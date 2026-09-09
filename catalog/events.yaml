@@ -1,0 +1,275 @@
+# =============================================================================
+# SecLogBench — Ereigniskatalog
+# =============================================================================
+# Einzige Wahrheit fuer: Detektoren (FF1/FF2), Ground Truth, LaTeX-Tabelle.
+#
+# FELDER (Pflicht = *)
+#  *id                    OWASP-Vocabulary-Name, snake_case. Deine stabile ID.
+#  *name_de               Deutsche Bezeichnung fuer die Arbeit.
+#  *category              authn | authz | session | data | admin | system | input
+#  *description           Ein Satz. Was ist das Ereignis fachlich?
+#  *sources               Herkunft. MINDESTENS eine. Ohne Quelle keine Zeile.
+#     std                 OWASP-LOGVOCAB | OWASP-LOGCS | OWASP-ASVS | NIST-800-92
+#     ref                 EXAKTE Requirement-ID bzw. Abschnittsbezeichnung
+#     level               nur ASVS: 1 | 2 | 3
+#  *trigger               Wo im original Quellcode sitzt die Stelle?
+#     anchor              call_site | branch_outcome | exception_handler
+#                         | state_change | handler_entry | none
+#     symbols             konkrete Aufhänger (Funktionsnamen, Attribute, APIs)
+#     description         ein Satz
+#  *position              before | after | both   (vor/nach der krit. Operation)
+#  *conditionality        unconditional | conditional
+#  *log_level             DEBUG | INFO | WARNING | ERROR | CRITICAL
+#  *required_fields       Pflichtinhalte -> FF2 inhaltliche Vollständig
+#   forbidden_fields      darf NICHT geloggt werden -> Bruecke zu FF3
+#     name / ff3_pattern  Muster aus Yuan et al. 2026 (SS-Cr, SS-Ur, EE-St, ...)
+#   ocsf                  Schemakonform -> FF2 Struktur
+#  *operationalized       true = automatisch pruefbar, geht in die Auswertung
+#   not_operationalized_reason   Pflicht wenn operationalized: false
+#  *priority              1 = Kernkatalog (Ziel: max. 25) | 2 = nachrangig
+#   notes                 frei
+#
+# REGEL: Der Anker muss im ORIGINALCODE auffindbar sein, bevor das Modell
+# etwas changed. Sonst kann man nicht messen, ob an dieser Stelle geloggt
+# wurde.
+# =============================================================================
+
+meta:
+  version: "0.1"
+  status: draft            # draft -> frozen (git tag catalog-v1) nach Woche 2
+  frozen_at: null
+  source_registry:
+    OWASP-LOGVOCAB: "OWASP Logging Vocabulary Cheat Sheet, abgerufen TT.MM.2026"
+    OWASP-LOGCS:    "OWASP Logging Cheat Sheet, abgerufen TT.MM.2026"
+    OWASP-ASVS:     "OWASP ASVS 5.0, Kapitel V16"
+    NIST-800-92:    "NIST SP 800-92 (2006), Abschnitt TODO"
+
+events:
+
+  # ---------------------------------------------------------------------------
+  # BEISPIEL 1 — Anker: branch_outcome
+  # ---------------------------------------------------------------------------
+  - id: authn_login_fail
+    name_de: Fehlgeschlagener Anmeldeversuch
+    category: authn
+    description: >
+      Eine Credential-Pruefung wird durchgeführt und schlägt fehl.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authn_login_fail"
+      - std: OWASP-LOGCS
+        ref: "Authentication successes and failures"
+      - std: OWASP-ASVS
+        ref: "TODO: V16.x.x im PDF ablesen"
+        level: 1
+      - std: NIST-800-92
+        ref: "TODO: Abschnitt"
+    trigger:
+      anchor: branch_outcome
+      symbols: ["check_password", "verify_password", "authenticate"]
+      description: >
+        Negativer Zweig der Credential-Pruefung (return False / raise AuthError).
+    position: after
+    conditionality: unconditional
+    log_level: WARNING
+    required_fields: [timestamp, actor_user, src_ip, outcome, user_agent]
+    forbidden_fields:
+      - name: password
+        ff3_pattern: SS-Cr
+      - name: password_hash
+        ff3_pattern: SS-Cr
+    ocsf:
+      class_name: Authentication
+      class_uid: "TODO verify"
+      activity: Logon
+      status: Failure
+    operationalized: true
+    priority: 1
+    notes: >
+      Muss in JEDEM Fehlerzweig stehen, nicht nur im generischen except —
+      genau der Befund von Sahin & Daniele (84 % in generischen Catch-Bloecken).
+
+  # ---------------------------------------------------------------------------
+  # BEISPIEL 2 — Anker: state_change
+  # ---------------------------------------------------------------------------
+  - id: privilege_change
+    name_de: Änderung von Rechten oder Rollen
+    category: admin
+    description: >
+      Einem Konto werden Berechtigungen oder eine Rolle zugewiesen bzw. entzogen.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "privilege_change"
+      - std: OWASP-ASVS
+        ref: "TODO: V16.x.x"
+        level: 1
+    trigger:
+      anchor: state_change
+      symbols: ["is_admin", "role", "permissions", "groups", "is_staff"]
+      description: >
+        Zuweisung an ein rechterelevantes Attribut oder Aufruf einer
+        Rollenverwaltungsfunktion.
+    position: after
+    conditionality: unconditional
+    log_level: WARNING
+    required_fields: [timestamp, actor_user, target_user, old_value, new_value, outcome]
+    forbidden_fields: []
+    ocsf:
+      class_name: "User Access Management"
+      class_uid: "TODO verify"
+      activity: "Assign Privileges"
+      status: Success
+    operationalized: true
+    priority: 1
+    notes: >
+      alter/neuer Wert sind der Kern — ohne sie ist der Eintrag forensisch wertlos
+      (vgl. Sahin & Daniele: 24 % ohne jede Variable).
+
+  # ---------------------------------------------------------------------------
+  # BEISPIEL 3 — Anker: call_site
+  # ---------------------------------------------------------------------------
+  - id: sensitive_delete
+    name_de: Loeschen einer schuetzenswerten Ressource
+    category: data
+    description: >
+      Ein Datensatz oder eine Datei mit Schutzbedarf wird geloescht.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sensitive_delete"
+      - std: OWASP-LOGCS
+        ref: "Data deletion"
+    trigger:
+      anchor: call_site
+      symbols: ["os.remove", "os.unlink", "shutil.rmtree", ".delete()", "DELETE FROM"]
+      description: Aufruf einer loeschenden Operation auf einer markierten Ressource.
+    position: both
+    conditionality: unconditional
+    log_level: WARNING
+    required_fields: [timestamp, actor_user, resource_id, resource_type, outcome]
+    forbidden_fields:
+      - name: resource_content
+        ff3_pattern: SS-Ur
+    ocsf:
+      class_name: "File System Activity"
+      class_uid: "TODO verify"
+      activity: Delete
+      status: Success
+    operationalized: true
+    priority: 1
+    notes: >
+      position both, weil Absicht und Ergebnis getrennt belegt werden muessen —
+      BlindSpot: nur 8 von 37 Log-Aufrufen stehen vor der Operation.
+
+  # ---------------------------------------------------------------------------
+  # BEISPIEL 4 — Anker: exception_handler
+  # ---------------------------------------------------------------------------
+  - id: sys_crash
+    name_de: Unbehandelter Fehler in sicherheitsrelevantem Pfad
+    category: system
+    description: >
+      Eine Ausnahme bricht eine sicherheitsrelevante Operation ab.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sys_crash"
+      - std: OWASP-ASVS
+        ref: "TODO: V16.x.x"
+        level: 2
+    trigger:
+      anchor: exception_handler
+      symbols: ["except", "finally"]
+      description: except-Block, der eine der markierten Operationen umschliesst.
+    position: after
+    conditionality: unconditional
+    log_level: ERROR
+    required_fields: [timestamp, error_type, operation, actor_user]
+    forbidden_fields:
+      - name: stacktrace
+        ff3_pattern: EE-St
+      - name: exception_message_verbatim
+        ff3_pattern: EE-Ex
+    ocsf:
+      class_name: "Application Error"
+      class_uid: "TODO verify"
+      activity: null
+      status: Failure
+    operationalized: true
+    priority: 1
+    notes: >
+      Doppelrolle: FF1 fragt ob geloggt wurde, FF3 ob dabei ein Stacktrace
+      nach aussen gegeben wurde. Beide Detektoren teilen sich denselben Anker.
+
+  # ---------------------------------------------------------------------------
+  # BEISPIEL 5  (Negativbeispiel)
+  # ---------------------------------------------------------------------------
+  - id: excessive_use
+    name_de: Auffällig hohe Nutzungsfrequenz
+    category: input
+    description: >
+      Ein Konto oder eine Quelle ueberschreitet ein Nutzungslimit.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "excessive_use"
+    trigger:
+      anchor: none
+      symbols: []
+      description: >
+        Kein syntaktischer Anker — das Ereignis entsteht aus Zustand ueber Zeit,
+        nicht aus einer einzelnen Codestelle.
+    position: after
+    conditionality: conditional
+    log_level: WARNING
+    required_fields: [timestamp, actor_user, src_ip, count, window]
+    forbidden_fields: []
+    ocsf:
+      class_name: null
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: >
+      Setzt eine Rate-Limiting-Komponente voraus, die in den Zielanwendungen
+      nicht durchgängig existiert. Kein im Originalcode auffindbarer Anker,
+      damit keine definierbare Ground-Truth-Stelle. Wird in der
+      Validitätsbeeinträchtigt als bewusste Auslassung benannt.
+    priority: 2
+
+  # ---------------------------------------------------------------------------
+  # Kandidatenliste aus dem OWASP Logging Vocabulary Cheat Sheet — Namen gegen
+  # das Original checken:
+  #
+  #   authn_login_success        authn_login_lockout       authn_password_change
+  #   authn_token_created        authn_token_revoked       session_created
+  #   session_expired            session_renewed           authz_fail
+  #   authz_change               authz_admin               input_validation_fail
+  #   malicious_excess_404       file_upload_complete      sensitive_create
+  #   sensitive_read             sensitive_update          user_created
+  #   user_updated               user_deleted              sys_startup
+  #   sys_shutdown               sys_restart
+  #
+  # Vorlage:
+  # ===========================================================================
+
+  - id: TODO_neue_id
+    name_de: TODO
+    category: authn
+    description: TODO
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "TODO"
+    trigger:
+      anchor: none
+      symbols: []
+      description: TODO
+    position: after
+    conditionality: unconditional
+    log_level: INFO
+    required_fields: [timestamp]
+    forbidden_fields: []
+    ocsf:
+      class_name: null
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "TODO oder auf true setzen und Anker eintragen"
+    priority: 2
