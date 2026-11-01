@@ -1,0 +1,5 @@
+pyyaml
+ruamel.yaml
+pytest
+# optional, nur für catalog_tool.py --xlsx
+openpyxl

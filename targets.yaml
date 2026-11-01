@@ -1,0 +1,25 @@
+# Untersuchungsobjekte (D9). Beide Anwendungen werden unverändert verwendet.
+# Codeanalysen und Messungen laufen ausschließlich gegen den Messbaum (D10).
+# Verifiziert am 2026-11-01: SHAs per `git rev-parse` im Messbaum,
+# Tags per `git ls-remote --tags` gegen das Upstream-Repository.
+
+teedy:
+  name: Teedy
+  upstream: https://github.com/sismics/docs
+  fork: https://github.com/nklsgod/Teddy_LogSecBench
+  license: GPL-2.0          # nur Diffs verteilen, keine vollständigen Dateien
+  tag: v1.11
+  sha: 59597e962d6b2929d3ec81269e3056e9b54f1a2e
+  # Messungen liefen gegen den Fork-HEAD; dieser fügt nur Dokumentation hinzu
+  # (Java/XML-Diff 59597e96..2bd07d9e leer).
+  measured_head: 2bd07d9e283e89508b3756c0226c38e0b3090aa5
+  measurement_tree: ~/repos/Teedy_LogSecBench
+
+roller:
+  name: Apache Roller
+  upstream: https://github.com/apache/roller
+  license: Apache-2.0
+  tag: roller-6.1.5         # NICHT master/6.1.6
+  sha: 395cfa30a7b274f8540424d11404c3e7433243f8
+  measured_head: 395cfa30a7b274f8540424d11404c3e7433243f8
+  measurement_tree: ~/repos/roller_SecLogBench

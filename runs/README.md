@@ -1,0 +1,8 @@
+# runs/
+
+Ein JSON-Datensatz je Lauf (D5), z. B. mit run_id, timestamp_utc, model_id,
+prompt_hash, commit_hash, file_hash vor/nach, parse_ok, compile_ok, tests.
+
+`runs/raw/` enthält die unveränderten Rohantworten der Modelle. Sie enthalten
+vollständige Quelldateien der Zielanwendungen (Teedy: GPL-2.0) und werden
+deshalb nicht versioniert, sondern nur lokal archiviert.

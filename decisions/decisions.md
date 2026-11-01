@@ -78,7 +78,9 @@ RoleAssignmentFilter.java:83, JPAUserManagerImpl.java:377, log4j2.xml:72).
 Der Zweit-Checkout `/mnt/c/Users/janni/Documents/roller_SecLogBench/roller_SecLogBench`
 (master `531f6c45`) ist nicht Grundlage.
 
-Tag-Abgleich: TODO (wird mit `targets.yaml` nachgetragen).
+Tag-Abgleich (`git ls-remote --tags`, 2026-11-01): `sismics/docs` Tag `v1.11` →
+`59597e962d6b2929d3ec81269e3056e9b54f1a2e`; `apache/roller` Tag `roller-6.1.5` →
+`395cfa30a7b274f8540424d11404c3e7433243f8`. Beide stimmen mit `targets.yaml` überein.
 
 ## D10 — Codeanalysen laufen ausschließlich gegen den Arbeitsbaum der Messungen
 
