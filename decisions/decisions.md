@@ -104,13 +104,6 @@ Dritter Fall desselben Fehlertyps: Fork-Drift bei Teedy, Master-Build bei Roller
 
 .gitignore Zeile 17 schließt docs/* aus, mit !docs/.gitkeep als einziger Ausnahme. Sämtliches Reproduktionsmaterial — Audit-Inventare, Testlogs, Bauzeitprotokolle — liegt damit nur lokal. Vorgesehene Ausnahmen: !docs/reproduction/, !docs/reproduction/**, !docs/*.md. Einzige bewusste Abweichung vom Upstream-Repository. — UMGESETZT 2026-11-01 im Repo SecLogBench (Commit faa3595 „Repo: .gitignore und Reproduktionsmaterial (D11)“), nicht im Teedy-Fork. Material aus Teedy-Fork, ~/repos/Teedy_LogSecBench und ~/repos/roller_SecLogBench nach docs/reproduction/ kopiert; Herkunft und SHA-256 je Datei in PROVENANCE.md.
 
-**Umsetzung 2026-11-01**
-
-Umgesetzt im Repository SecLogBench (nicht im Teedy-Fork): `.gitignore` mit `docs/*`,
-`!docs/reproduction/`, `!docs/reproduction/**`, `!docs/*.md`. Das Material aus dem Teedy-Fork,
-den ext4-Messbäumen und dem Roller-Messbaum liegt unverändert unter `docs/reproduction/`,
-Herkunft und Hashes in `docs/reproduction/PROVENANCE.md`.
-
 ## D12 — Zweiteiliges Auswertungsdesign: Modus A und Modus B
 
 - **Datum:** 2026-09-13
