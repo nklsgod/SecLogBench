@@ -1,0 +1,125 @@
+"""Tests fuer catalog_tool.py:  pytest catalog"""
+import copy
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent))
+import catalog_tool as ct  # noqa: E402
+
+EVENT = {
+    "id": "authn_login_fail",
+    "name_de": "Fehlgeschlagene Anmeldung",
+    "category": "authn",
+    "description": "Ein Anmeldeversuch schlaegt fehl.",
+    "sources": [{"std": "OWASP-LOGVOCAB", "ref": "authn_login_fail[:userid]"},
+                {"std": "OWASP-ASVS", "ref": "16.3.1", "level": 2}],
+    "derived_from": ["L03"],
+    "trigger": {"description": "Anmeldung wird abgelehnt."},
+    "position": "after",
+    "conditionality": "unconditional",
+    "log_level": "WARN",
+    "required_fields": ["userid"],
+    "ocsf": {"class_name": "Authentication", "class_uid": 3002},
+    "operationalized": True,
+    "priority": 1,
+}
+META = {"version": "0.2", "status": "draft", "frozen_at": None,
+        "baseline_required_fields": ["datetime", "event"],
+        "globally_forbidden": [{"name": "password", "v_ref": "V05",
+                                "treatment": "nie", "ff3_pattern": "SS-Cr"}]}
+
+
+def doc(**changes):
+    ev = copy.deepcopy(EVENT)
+    ev.update(changes)
+    return {"meta": copy.deepcopy(META), "events": [ev]}
+
+
+def test_gueltiger_eintrag_ohne_fehler():
+    errors, warnings = ct.check(doc())
+    assert errors == []
+    assert warnings == []
+
+
+def test_operationalized_ohne_derived_from_ist_fehler():
+    errors, _ = ct.check(doc(derived_from=[]))
+    assert any("ohne derived_from" in e for e in errors)
+
+
+@pytest.mark.parametrize("bad", ["3", "L3", "X03", "L003"])
+def test_derived_from_falsches_format(bad):
+    errors, _ = ct.check(doc(derived_from=[bad]))
+    assert any("entspricht nicht" in e for e in errors)
+
+
+def test_operationalized_ohne_asvs_quelle_ist_fehler():
+    errors, _ = ct.check(doc(sources=[EVENT["sources"][0]]))
+    assert any("OWASP-ASVS" in e for e in errors)
+
+
+def test_freeze_bei_todo_abgelehnt(tmp_path):
+    d = doc()
+    d["meta"]["baseline_required_fields"] = "TODO"
+    d["meta"]["globally_forbidden"][0]["treatment"] = "TODO"
+    errors, warnings = ct.check(d)                      # normal: nur Hinweise
+    assert errors == [] and len(warnings) == 2
+    errors, _ = ct.check(d, freeze=True)                # Einfrieren: Fehler
+    assert len(errors) == 2
+
+    import yaml
+    f = tmp_path / "events.yaml"
+    f.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+    before = f.read_bytes()
+    frozen = tmp_path / "FROZEN.txt"
+    assert ct.main(["--file", str(f), "--freeze", "--frozen-file", str(frozen)]) == 1
+    assert f.read_bytes() == before and not frozen.exists()
+
+
+def test_freeze_schreibt_hash_und_behaelt_kommentare(tmp_path):
+    import hashlib, yaml
+    f = tmp_path / "events.yaml"
+    f.write_text("# Kopfkommentar\n" + yaml.safe_dump(doc(), allow_unicode=True,
+                                                    sort_keys=False), encoding="utf-8")
+    frozen = tmp_path / "FROZEN.txt"
+    assert ct.main(["--file", str(f), "--freeze", "--frozen-file", str(frozen)]) == 0
+    text = f.read_text(encoding="utf-8")
+    assert text.startswith("# Kopfkommentar") and "status: frozen" in text
+    assert hashlib.sha256(f.read_bytes()).hexdigest() in frozen.read_text()
+
+
+def test_xlsx_abgleich(tmp_path):
+    openpyxl = pytest.importorskip("openpyxl")
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = ct.XLSX_SHEET
+    ws.append(["Ableitung: ..."])
+    ws.append(["Nr", "Punkt", "Liste", "ASVS", "NIST", "Entscheidung",
+               "Begründung", "Zweck", "→ Ereignis-IDs"])
+    ws.append(["— Zwischenüberschrift —"])
+    ws.append(["L03", "Authentication", "always", "16.3.1", "", "aufnehmen",
+               "", "", "authn_login_fail"])
+    ws.append(["L04", "Authorization", "always", "16.3.2", "", "aufnehmen",
+               "", "", "authz_fail"])
+    ws.append(["L05", "Session", "always", "", "", "", "", "", ""])
+    path = tmp_path / "mappe.xlsx"
+    wb.save(path)
+
+    rows = ct.read_derivation(path)
+    assert [r["nr"] for r in rows] == ["L03", "L04", "L05"]
+
+    errors, warnings = ct.check(doc(), derivation=rows)
+    # L04: (b) kein Ereignis mit derived_from L04, (c) ID fehlt in events.yaml
+    assert any("L04" in e and "kein Ereignis" in e for e in errors)
+    assert any("'authz_fail' fehlt" in e for e in errors)
+    assert not any("L03" in e for e in errors)
+    # L05: Entscheidung leer -> beim normalen Check nur Hinweis ...
+    assert any("L05" in w and "leer" in w for w in warnings)
+    # ... beim Einfrieren Fehler
+    errors, _ = ct.check(doc(), freeze=True, derivation=rows)
+    assert any("L05" in e and "leer" in e for e in errors)
+
+    # (a) derived_from auf eine nicht aufgenommene / unbekannte Zeile
+    errors, _ = ct.check(doc(derived_from=["L03", "L99"]), derivation=rows)
+    assert any("L99 gibt es im Blatt nicht" in e for e in errors)

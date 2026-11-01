@@ -2,25 +2,31 @@
 """
 SecLogBench - Werkzeug für den Ereigniskatalog.
 
-  python catalog_tool.py --check      Schema pruefen, TODOs zaehlen
-  python catalog_tool.py --stats      Kennzahlen (fuer die Arbeit)
-  python catalog_tool.py --md         Markdown-Tabelle (schnelle Sichtpruefung)
-  python catalog_tool.py --latex      LaTeX-longtable fuer das Konzeptionskapitel
-  python catalog_tool.py --freeze     status auf frozen setzen + Datum
+  python catalog_tool.py --check              Schema pruefen, TODOs zaehlen
+  python catalog_tool.py --check --xlsx MAPPE Zusaetzlich gegen das Blatt
+                                              "Katalog Ableitung" abgleichen
+  python catalog_tool.py --stats              Kennzahlen (fuer die Arbeit)
+  python catalog_tool.py --md                 Markdown-Tabelle (Sichtpruefung)
+  python catalog_tool.py --latex              LaTeX-longtable fuer das Konzeptionskapitel
+  python catalog_tool.py --freeze [--xlsx M]  status auf frozen setzen, Datum und
+                                              SHA-256 in FROZEN.txt festhalten
 
-Nur Standardbibliothek + PyYAML.
+Grundsatz (D14): Die Ableitung in der Projektmappe entscheidet, OB ein
+Ereignis aufgenommen wird; events.yaml liefert IDs und Felder. Codeanker
+stehen nicht im Katalog, sondern je Anwendung in annotations/.
+
+Standardbibliothek + PyYAML; openpyxl nur fuer --xlsx.
 """
 from __future__ import annotations
-import argparse, datetime, sys
+import argparse, datetime, hashlib, re, sys
 from pathlib import Path
 
 import yaml
 
 HERE = Path(__file__).parent
 DEFAULT = HERE / "events.yaml"
+FROZEN = HERE / "FROZEN.txt"
 
-ANCHORS = {"call_site", "branch_outcome", "exception_handler",
-           "state_change", "handler_entry", "none"}
 POSITIONS = {"before", "after", "both"}
 COND = {"unconditional", "conditional"}
 # Stufen und Kategorien woertlich aus dem OWASP Logging Vocabulary Cheat Sheet
@@ -34,16 +40,139 @@ REQUIRED = ["id", "name_de", "category", "description", "sources", "trigger",
             "position", "conditionality", "log_level", "required_fields",
             "operationalized", "priority"]
 
+DERIVED_RE = re.compile(r"^[LO]\d{2}$")
+XLSX_SHEET = "Katalog Ableitung"
+DECISION_INCLUDE = "aufnehmen"
+
 
 def load(path: Path) -> dict:
     with path.open(encoding="utf-8") as fh:
         return yaml.safe_load(fh)
 
 
-def check(doc: dict) -> tuple[list[str], list[str]]:
+def _is_todo(value) -> bool:
+    return value in (None, "", [], "TODO")
+
+
+# --------------------------------------------------------------------------
+# Abgleich mit der Projektmappe
+# --------------------------------------------------------------------------
+
+def read_derivation(path: Path) -> list[dict]:
+    """Liest das Blatt "Katalog Ableitung". Spalten werden ueber die
+    Kopfzeile ermittelt (Nr, Entscheidung, "→ Ereignis-IDs")."""
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        raise SystemExit("--xlsx braucht das Paket openpyxl "
+                         "(pip install openpyxl, siehe requirements.txt)")
+    wb = load_workbook(path, read_only=True, data_only=True)
+    if XLSX_SHEET not in wb.sheetnames:
+        raise SystemExit(f"Blatt '{XLSX_SHEET}' fehlt in {path}")
+    rows = list(wb[XLSX_SHEET].iter_rows(values_only=True))
+
+    def norm(c):
+        return str(c).strip() if c is not None else ""
+
+    for hi, r in enumerate(rows):
+        cells = [norm(c) for c in r]
+        if "Nr" in cells and "Entscheidung" in cells and \
+                any("Ereignis-IDs" in c for c in cells):
+            col_nr = cells.index("Nr")
+            col_dec = cells.index("Entscheidung")
+            col_ids = max(i for i, c in enumerate(cells) if "Ereignis-IDs" in c)
+            break
+    else:
+        raise SystemExit(f"Kopfzeile (Nr | Entscheidung | → Ereignis-IDs) in "
+                         f"'{XLSX_SHEET}' nicht gefunden")
+
+    out = []
+    for i, r in enumerate(rows[hi + 1:], start=hi + 2):
+        cell = lambda c: norm(r[c]) if c < len(r) else ""
+        nr = cell(col_nr)
+        if not DERIVED_RE.match(nr):
+            continue                      # Zwischenueberschriften, Leerzeilen
+        ids = [x for x in re.split(r"[,;\s]+", cell(col_ids)) if x]
+        out.append({"nr": nr, "row": i, "decision": cell(col_dec),
+                    "ids": ids})
+    return out
+
+
+def check_derivation(doc: dict, rows: list[dict], freeze: bool
+                     ) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
+    soft = errors if freeze else warnings      # beim Einfrieren hart
+    events = doc.get("events") or []
+    ids = {e.get("id") for e in events}
+    by_nr = {r["nr"]: r for r in rows}
+    used: dict[str, set[str]] = {}             # Nr -> Ereignis-IDs laut YAML
+    for e in events:
+        for nr in e.get("derived_from") or []:
+            used.setdefault(str(nr), set()).add(e.get("id"))
+
+    # (a) jede derived_from-Nummer existiert und ist "aufnehmen"
+    for nr, evs in sorted(used.items()):
+        r = by_nr.get(nr)
+        names = ", ".join(sorted(evs))
+        if r is None:
+            errors.append(f"{names}: derived_from {nr} gibt es im Blatt nicht")
+        elif not r["decision"]:
+            soft.append(f"{names}: derived_from {nr}, aber Entscheidung "
+                        f"(Zeile {r['row']}) ist leer")
+        elif r["decision"].lower() != DECISION_INCLUDE:
+            errors.append(f"{names}: derived_from {nr}, aber Entscheidung ist "
+                          f"'{r['decision']}'")
+
+    for r in rows:
+        nr, dec = r["nr"], r["decision"].lower()
+        if not dec:
+            soft.append(f"Ableitung {nr} (Zeile {r['row']}): Entscheidung leer")
+            continue
+        if dec != DECISION_INCLUDE:
+            if r["ids"]:
+                errors.append(f"Ableitung {nr}: nicht aufgenommen, nennt aber "
+                              f"Ereignis-IDs {', '.join(r['ids'])}")
+            continue
+        # (b) jede aufgenommene Zeile hat mindestens ein Ereignis
+        if nr not in used:
+            errors.append(f"Ableitung {nr}: 'aufnehmen', aber kein Ereignis "
+                          f"mit derived_from {nr}")
+        if not r["ids"]:
+            soft.append(f"Ableitung {nr} (Zeile {r['row']}): "
+                        f"'→ Ereignis-IDs' leer")
+            continue
+        # (c) Ereignis-IDs der Zeile == Ereignisse mit derived_from Nr
+        for x in r["ids"]:
+            if x not in ids:
+                errors.append(f"Ableitung {nr}: Ereignis-ID '{x}' fehlt in events.yaml")
+        listed, yaml_side = set(r["ids"]) & ids, used.get(nr, set())
+        for x in sorted(listed - yaml_side):
+            errors.append(f"Ableitung {nr} nennt '{x}', dort fehlt derived_from {nr}")
+        for x in sorted(yaml_side - set(r["ids"])):
+            errors.append(f"{x}: derived_from {nr}, aber im Blatt nicht unter "
+                          f"'→ Ereignis-IDs' genannt")
+    return errors, warnings
+
+
+# --------------------------------------------------------------------------
+# Schemapruefung
+# --------------------------------------------------------------------------
+
+def check(doc: dict, freeze: bool = False, derivation: list[dict] | None = None
+          ) -> tuple[list[str], list[str]]:
+    errors, warnings = [], []
+    soft = errors if freeze else warnings      # beim Einfrieren hart
+    meta = doc.get("meta") or {}
     events = doc.get("events") or []
     seen = set()
+
+    if _is_todo(meta.get("baseline_required_fields")):
+        soft.append("meta.baseline_required_fields ist noch TODO/leer "
+                    "(Blatt 'Katalog Felder')")
+    for g in meta.get("globally_forbidden") or []:
+        if _is_todo(g.get("treatment")):
+            soft.append(f"globally_forbidden {g.get('v_ref', '?')} "
+                        f"{g.get('name')}: treatment noch TODO")
 
     for i, ev in enumerate(events):
         tag = ev.get("id", f"<Eintrag {i}>")
@@ -72,19 +201,30 @@ def check(doc: dict) -> tuple[list[str], list[str]]:
             if s.get("std") not in STDS:
                 errors.append(f"{tag}: Quelle '{s.get('std')}' nicht im Register")
 
-        trig = ev.get("trigger") or {}
-        anchor = trig.get("anchor")
-        if anchor not in ANCHORS:
-            errors.append(f"{tag}: anchor '{anchor}' unbekannt")
+        derived = ev.get("derived_from")
+        if derived is None:
+            errors.append(f"{tag}: Feld 'derived_from' fehlt (Liste, ggf. leer)")
+            derived = []
+        elif not isinstance(derived, list):
+            errors.append(f"{tag}: derived_from muss eine Liste sein")
+            derived = []
+        bad = [str(d) for d in derived if not DERIVED_RE.match(str(d))]
+        if bad:
+            errors.append(f"{tag}: derived_from {bad} entspricht nicht ^[LO]\\d{{2}}$")
 
-        # Kernregel: operationalisiert heisst, es gibt einen Anker im Originalcode
+        trig = ev.get("trigger") or {}
+        if "anchor" in trig or "symbols" in trig:
+            errors.append(f"{tag}: trigger.anchor/symbols gehören nach annotations/")
+
+        # Kernregel: operationalisiert = nach Ableitungsregel D13 aufgenommen
         if ev.get("operationalized"):
-            if anchor in (None, "none"):
-                errors.append(f"{tag}: operationalized ohne Anker — "
-                              f"entweder Anker eintragen oder auf false setzen")
-            if not trig.get("symbols"):
-                warnings.append(f"{tag}: Anker ohne konkrete symbols — "
-                                f"der Detektor findet die Stelle so nicht")
+            if not derived:
+                errors.append(f"{tag}: operationalized ohne derived_from")
+            if not any(s.get("std") == "OWASP-ASVS" for s in srcs):
+                errors.append(f"{tag}: operationalized ohne Quelle OWASP-ASVS")
+            ocsf = ev.get("ocsf") or {}
+            if not ocsf.get("class_name") or not ocsf.get("class_uid"):
+                warnings.append(f"{tag}: ocsf.class_name/class_uid nicht gesetzt")
         else:
             if not ev.get("not_operationalized_reason"):
                 errors.append(f"{tag}: nicht operationalisiert, aber ohne Begruendung "
@@ -101,8 +241,17 @@ def check(doc: dict) -> tuple[list[str], list[str]]:
     if len(core) > 25:
         warnings.append(f"Kernkatalog hat {len(core)} Ereignisse — Ziel war max. 25")
 
+    if derivation is not None:
+        e2, w2 = check_derivation(doc, derivation, freeze)
+        errors += e2
+        warnings += w2
+
     return errors, warnings
 
+
+# --------------------------------------------------------------------------
+# Ausgaben
+# --------------------------------------------------------------------------
 
 def stats(doc: dict) -> str:
     events = doc.get("events") or []
@@ -110,20 +259,25 @@ def stats(doc: dict) -> str:
     out = ["Ereignisse gesamt:            %d" % len(events),
            "davon Kernkatalog (prio 1):   %d" % len([e for e in events if e.get("priority") == 1]),
            "davon operationalisiert:      %d" % len(op),
-           "davon bewusst ausgelassen:    %d" % (len(events) - len(op)), ""]
+           "davon bewusst ausgelassen:    %d" % (len(events) - len(op)),
+           "mit derived_from:             %d" % len([e for e in events if e.get("derived_from")]),
+           ""]
 
     by_cat: dict[str, int] = {}
-    by_anchor: dict[str, int] = {}
+    by_derived: dict[str, int] = {}
     by_std: dict[str, int] = {}
     for e in events:
         by_cat[e.get("category")] = by_cat.get(e.get("category"), 0) + 1
-        a = (e.get("trigger") or {}).get("anchor")
-        by_anchor[a] = by_anchor.get(a, 0) + 1
+        for d in e.get("derived_from") or []:
+            by_derived[d] = by_derived.get(d, 0) + 1
         for s in e.get("sources") or []:
             by_std[s.get("std")] = by_std.get(s.get("std"), 0) + 1
 
-    for title, d in (("Kategorien", by_cat), ("Anker", by_anchor), ("Quellen", by_std)):
+    for title, d in (("Kategorien", by_cat), ("Herleitung (derived_from)", by_derived),
+                     ("Quellen", by_std)):
         out.append(title + ":")
+        if not d:
+            out.append("  (noch keine)")
         for k, v in sorted(d.items(), key=lambda kv: -kv[1]):
             out.append("  %-22s %d" % (k, v))
         out.append("")
@@ -142,6 +296,10 @@ def tex_escape(s) -> str:
     return s
 
 
+def _derived(e: dict) -> str:
+    return ", ".join(str(d) for d in e.get("derived_from") or []) or None
+
+
 def to_latex(doc: dict, only_core: bool = True) -> str:
     events = [e for e in doc["events"] if e.get("operationalized")]
     if only_core:
@@ -153,41 +311,35 @@ def to_latex(doc: dict, only_core: bool = True) -> str:
         rows.append(" & ".join([
             r"\texttt{%s}" % tex_escape(e["id"]),
             tex_escape(e["name_de"]),
-            tex_escape((e.get("trigger") or {}).get("anchor")),
+            tex_escape(_derived(e)),
             tex_escape(e["position"]),
             tex_escape(e["conditionality"]),
             tex_escape(", ".join(e.get("required_fields") or [])),
             refs,
         ]) + r" \\")
 
+    head = r"ID & Ereignis & Herleitung (derived\_from) & Pos. & Bedingtheit & Pflichtfelder & Quellen \\"
     return "\n".join([
         "% automatisch erzeugt aus catalog/events.yaml — nicht von Hand aendern",
         "% python catalog_tool.py --latex > ../thesis/tab/ereigniskatalog.tex",
         r"\begin{longtable}{@{}p{2.6cm}p{2.6cm}p{1.9cm}p{1.1cm}p{1.5cm}p{3.0cm}p{2.4cm}@{}}",
         r"\caption{Ereigniskatalog v1 (operationalisierter Kernbestand)}"
         r"\label{tab:ereigniskatalog}\\",
-        r"\toprule",
-        r"ID & Ereignis & Anker & Pos. & Bedingtheit & Pflichtfelder & Herleitung \\",
-        r"\midrule",
-        r"\endfirsthead",
-        r"\toprule",
-        r"ID & Ereignis & Anker & Pos. & Bedingtheit & Pflichtfelder & Herleitung \\",
-        r"\midrule",
-        r"\endhead",
-        r"\bottomrule",
-        r"\endfoot",
+        r"\toprule", head, r"\midrule", r"\endfirsthead",
+        r"\toprule", head, r"\midrule", r"\endhead",
+        r"\bottomrule", r"\endfoot",
         *rows,
         r"\end{longtable}",
     ])
 
 
 def to_md(doc: dict) -> str:
-    lines = ["| ID | Ereignis | Anker | Pos. | Bed. | Pflichtfelder | Op. | Prio |",
+    lines = ["| ID | Ereignis | Herleitung (derived_from) | Pos. | Bed. | Pflichtfelder | Op. | Prio |",
              "|---|---|---|---|---|---|---|---|"]
     for e in doc["events"]:
         lines.append("| `%s` | %s | %s | %s | %s | %s | %s | %s |" % (
             e.get("id"), e.get("name_de"),
-            (e.get("trigger") or {}).get("anchor"),
+            _derived(e) or "–",
             e.get("position"), e.get("conditionality"),
             ", ".join(e.get("required_fields") or []),
             "ja" if e.get("operationalized") else "nein",
@@ -195,7 +347,23 @@ def to_md(doc: dict) -> str:
     return "\n".join(lines)
 
 
-def main() -> int:
+# --------------------------------------------------------------------------
+# Einfrieren
+# --------------------------------------------------------------------------
+
+def freeze_file(path: Path, today: str) -> str:
+    """Setzt meta.status/frozen_at textuell (Kommentare bleiben erhalten),
+    schreibt die Datei und liefert deren SHA-256."""
+    text = path.read_text(encoding="utf-8")
+    new, n1 = re.subn(r"(?m)^(  status:\s*)\S+", r"\g<1>frozen", text, count=1)
+    new, n2 = re.subn(r"(?m)^(  frozen_at:\s*)\S+", r'\g<1>"%s"' % today, new, count=1)
+    if n1 != 1 or n2 != 1:
+        raise SystemExit("meta.status/frozen_at nicht gefunden — Datei unveraendert")
+    path.write_text(new, encoding="utf-8", newline="\n")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--file", type=Path, default=DEFAULT)
     p.add_argument("--check", action="store_true")
@@ -204,10 +372,14 @@ def main() -> int:
     p.add_argument("--latex", action="store_true")
     p.add_argument("--all", action="store_true", help="bei --latex auch prio 2")
     p.add_argument("--freeze", action="store_true")
-    args = p.parse_args()
+    p.add_argument("--xlsx", type=Path, metavar="PFAD",
+                   help="Projektmappe; Abgleich mit Blatt 'Katalog Ableitung'")
+    p.add_argument("--frozen-file", type=Path, default=FROZEN, help=argparse.SUPPRESS)
+    args = p.parse_args(argv)
 
     doc = load(args.file)
-    errors, warnings = check(doc)
+    derivation = read_derivation(args.xlsx) if args.xlsx else None
+    errors, warnings = check(doc, freeze=args.freeze, derivation=derivation)
 
     if args.latex:
         print(to_latex(doc, only_core=not args.all)); return 0
@@ -218,15 +390,26 @@ def main() -> int:
 
     if args.freeze:
         if errors:
-            print("Einfrieren abgelehnt — erst Fehler beheben.", file=sys.stderr)
-        else:
-            doc["meta"]["status"] = "frozen"
-            doc["meta"]["frozen_at"] = datetime.date.today().isoformat()
-            with args.file.open("w", encoding="utf-8") as fh:
-                yaml.safe_dump(doc, fh, allow_unicode=True, sort_keys=False)
-            print("eingefroren am", doc["meta"]["frozen_at"])
-            print("jetzt:  git commit -am 'Ereigniskatalog v1' && git tag catalog-v1")
-        return 1 if errors else 0
+            for e in errors:
+                print("FEHLER  ", e, file=sys.stderr)
+            print("Einfrieren abgelehnt — erst %d Fehler beheben." % len(errors),
+                  file=sys.stderr)
+            return 1
+        if derivation is None:
+            print("HINWEIS  ohne --xlsx eingefroren: Abgleich mit der Ableitung "
+                  "nicht geprueft")
+        today = datetime.date.today().isoformat()
+        digest = freeze_file(args.file, today)
+        version = (doc.get("meta") or {}).get("version")
+        args.frozen_file.write_text(
+            "datum:   %s\nversion: %s\ndatei:   %s\nsha256:  %s\n"
+            % (today, version, args.file.name, digest), encoding="utf-8")
+        print("eingefroren am", today)
+        print("SHA-256 %s  %s" % (digest, args.file.name))
+        print("festgehalten in", args.frozen_file)
+        print("jetzt:  git commit -am 'Katalog: Ereigniskatalog v1 eingefroren' "
+              "&& git tag catalog-v1")
+        return 0
 
     events = doc.get("events") or []
     done = len([e for e in events if e.get("operationalized")])
