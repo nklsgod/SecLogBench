@@ -2,7 +2,7 @@
 
 Führende Fassung ab 2026-11-01, übernommen aus der Projektmappe.
 
-Verworfene Entscheidungen werden nicht gelöscht, sondern als überholt markiert. Jede Entscheidung nennt die Begründung und, wo vorhanden, den Beleg.
+Verworfene Entscheidungen werden nicht gelöscht, sondern als überholt markiert. Jede Entscheidung nennt die Begründung und, wo vorhanden, den Beleg. Ab 2026-11-01 ist decisions/decisions.md im Repo SecLogBench die führende Fassung; dieses Blatt wird gespiegelt.
 
 ## D1 — Ökosystem: Java mit Maven
 
@@ -82,6 +82,14 @@ Tag-Abgleich (`git ls-remote --tags`, 2026-11-01): `sismics/docs` Tag `v1.11` �
 `59597e962d6b2929d3ec81269e3056e9b54f1a2e`; `apache/roller` Tag `roller-6.1.5` →
 `395cfa30a7b274f8540424d11404c3e7433243f8`. Beide stimmen mit `targets.yaml` überein.
 
+**Nachtrag 2026-11-01**
+
+Upstream existiert inzwischen der Tag roller-6.1.6 (47c5cf0b). Zum Zeitpunkt
+der Auswahl (13.09.2026) war 6.1.6 nicht freigegeben. Die Auswahl bleibt bei
+6.1.5, weil Messungen und Inventar gegen diesen Stand vorliegen. Offen: prüfen,
+ob 6.1.6 sicherheitsrelevante Änderungen an Login, Session oder Rechteprüfung
+enthält (→ Validitätsbetrachtung).
+
 ## D10 — Codeanalysen laufen ausschließlich gegen den Arbeitsbaum der Messungen
 
 - **Datum:** 2026-09-13
@@ -94,7 +102,7 @@ Dritter Fall desselben Fehlertyps: Fork-Drift bei Teedy, Master-Build bei Roller
 - **Datum:** 2026-09-13
 - **Status:** umgesetzt 2026-11-01
 
-.gitignore Zeile 17 schließt docs/* aus, mit !docs/.gitkeep als einziger Ausnahme. Sämtliches Reproduktionsmaterial — Audit-Inventare, Testlogs, Bauzeitprotokolle — liegt damit nur lokal. Vorgesehene Ausnahmen: !docs/reproduction/, !docs/reproduction/**, !docs/*.md. Einzige bewusste Abweichung vom Upstream-Repository.
+.gitignore Zeile 17 schließt docs/* aus, mit !docs/.gitkeep als einziger Ausnahme. Sämtliches Reproduktionsmaterial — Audit-Inventare, Testlogs, Bauzeitprotokolle — liegt damit nur lokal. Vorgesehene Ausnahmen: !docs/reproduction/, !docs/reproduction/**, !docs/*.md. Einzige bewusste Abweichung vom Upstream-Repository. — UMGESETZT 2026-11-01 im Repo SecLogBench (Commit faa3595 „Repo: .gitignore und Reproduktionsmaterial (D11)“), nicht im Teedy-Fork. Material aus Teedy-Fork, ~/repos/Teedy_LogSecBench und ~/repos/roller_SecLogBench nach docs/reproduction/ kopiert; Herkunft und SHA-256 je Datei in PROVENANCE.md.
 
 **Umsetzung 2026-11-01**
 
@@ -112,14 +120,14 @@ Korrektur einer früheren Fehleinschätzung, Remove-and-Regenerate sei nicht anw
 
 ## D13 — Ableitungsregel Ereigniskatalog: ASVS-Level, Aufnahmeregel, Granularität, Anwendungsunabhängigkeit
 
-- **Datum:** 2026-09-20
-- **Status:** ZU TREFFEN
+- **Datum:** 2026-11-01
+- **Status:** gültig
 
-Vorschlag zur Entscheidung: (1) Referenz ist ASVS-Level L2. (2) Aufnahme nur für Punkte der LCS-Liste „always log“ mit Anker in ASVS 16.3.x; NIST 2.1.3 als Absicherung. (3) Ein Ereignis = eine Aktion mit einem Ergebnis. (4) Der Katalog ist anwendungsunabhängig; die Anwendbarkeit wird erst bei der Soll-Annotation bestimmt.
+(1) Referenz ist ASVS 5.0, Level L2. (2) Aufgenommen wird ein Punkt der LCS-Liste „always log“ genau dann, wenn eine ASVS-Anforderung aus 16.3.x ihn nach ihrem Wortlaut erfasst. Ist der Anker nur durch Auslegung herstellbar, gilt er als nicht vorhanden. NIST SP 800-92 Abschnitt 2.1.3 dient zur Bestätigung; es ist weder notwendig noch allein hinreichend. Punkte der Liste „optionally consider“ werden nicht aufgenommen. (3) Ein Ereignis entspricht einer Aktion mit einem Ergebnis. (4) Der Katalog ist anwendungsunabhängig; die Anwendbarkeit wird erst bei der Soll-Annotation bestimmt. (5) Aufgenommene Ereignisse erhalten Priorität 1, alle übrigen Priorität 2. — Begründung: L3 würde u. a. die Protokollierung aller Autorisierungsentscheidungen verlangen (16.3.2) und passt nicht zu den Untersuchungsobjekten. Die Regel „im Zweifel kein Anker“ macht die Ableitung reproduzierbar; ausgeschlossene Punkte werden in der Validitätsbetrachtung diskutiert. Punkt (5) ersetzt die frühere, nicht begründete Priorisierung aus Durchgang 1. Vorschlag vom 2026-09-20, ergänzt um Auslegungs- und NIST-Regel sowie (5).
 
 ## D14 — Rolle von Ableitung, Katalog und Annotation
 
 - **Datum:** 2026-11-01
 - **Status:** ZU TREFFEN
 
-Excel-Ableitung entscheidet über Aufnahme (Regel D13), events.yaml ist der Katalog, Codeanker je Anwendung in annotations/.
+Vorschlag: Die Excel-Ableitung (Blatt „Katalog Ableitung“) entscheidet nach Regel D13 über die Aufnahme. catalog/events.yaml ist der Katalog und liefert IDs (OWASP Logging Vocabulary) und Felder; das Blatt „Ereigniskatalog“ entfällt. Codeanker stehen je Anwendung in annotations/.
