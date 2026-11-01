@@ -1,0 +1,22 @@
+# Soll-Annotationen Teedy - Format siehe annotations/schema.md
+# Messbaum: ~/repos/Teedy_LogSecBench (D10)
+
+meta:
+  app: teedy
+  sha: 59597e962d6b2929d3ec81269e3056e9b54f1a2e
+  catalog_version: "0.2"
+  status: draft
+
+sites: []
+  # Beispiel (nur Format, Werte frei erfunden):
+  # - site_id: teedy-001
+  #   event_id: authn_login_fail
+  #   file: <pfad/zur/Datei.java>
+  #   method: <Klasse.methode>
+  #   line: 1
+  #   anchor: branch_outcome
+  #   symbols: [<methode>, <Exception>]
+  #   position: after
+  #   conditionality: conditional
+  #   derived_from: []
+  #   note: ""

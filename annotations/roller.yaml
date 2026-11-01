@@ -1,0 +1,22 @@
+# Soll-Annotationen Apache Roller - Format siehe annotations/schema.md
+# Messbaum: ~/repos/roller_SecLogBench (D10)
+
+meta:
+  app: roller
+  sha: 395cfa30a7b274f8540424d11404c3e7433243f8
+  catalog_version: "0.2"
+  status: draft
+
+sites: []
+  # Beispiel (nur Format, Werte frei erfunden):
+  # - site_id: roller-001
+  #   event_id: authn_login_fail
+  #   file: <pfad/zur/Datei.java>
+  #   method: <Klasse.methode>
+  #   line: 1
+  #   anchor: branch_outcome
+  #   symbols: [<methode>, <Exception>]
+  #   position: after
+  #   conditionality: conditional
+  #   derived_from: []
+  #   note: ""
