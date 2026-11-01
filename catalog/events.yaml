@@ -15,12 +15,12 @@
 #
 # ARBEITSSTAND
 #   Durchgang (1) IDs/Namen          -> erledigt (diese Datei)
-#   Durchgang (2) Ableitung/ASVS     -> derived_from, sources ergänzen, priority pruefen
+#   Durchgang (2) Ableitung nach D13 -> derived_from, ASVS-/LOGCS-Quellen, operationalized;
+#                                       priority folgt aus D13 (5)
 #   Durchgang (3) Anker              -> je Anwendung in annotations/<app>.yaml
 #   Durchgang (4) Pflichtfelder/Pos. -> position, conditionality pruefen
 #   Durchgang (5) OCSF               -> ocsf.class_name
-#   Durchgang (6) kuerzen+einfrieren -> priority 1 auf max. 25,
-#                                       --check --xlsx, --freeze
+#   Durchgang (6) einfrieren         -> --check --xlsx, --freeze
 #
 # FELDER siehe catalog_tool.py.
 #   derived_from      Zeilennummern aus "Katalog Ableitung" (L01.., O01..)
@@ -82,7 +82,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -94,7 +94,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: authn_login_successafterfail
@@ -109,7 +109,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -121,7 +121,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: authn_login_fail
@@ -136,7 +136,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -148,7 +148,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: authn_login_fail_max
@@ -163,7 +163,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -175,7 +175,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: authn_login_lock
@@ -190,7 +190,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -202,7 +202,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: authn_password_change
@@ -217,7 +217,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -229,7 +229,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: authn_password_change_fail
@@ -244,7 +244,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -256,7 +256,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: authn_impossible_travel
@@ -271,7 +271,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -283,7 +283,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
     notes: >-
       Zustand ueber Zeit, kein Anker im Code erwartbar
@@ -300,7 +300,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -312,7 +312,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: authn_token_revoked
@@ -327,7 +327,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -339,7 +339,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: authn_token_reuse
@@ -354,7 +354,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -366,7 +366,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: authn_token_delete
@@ -381,7 +381,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -393,7 +393,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: authz_fail
@@ -408,7 +408,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -420,7 +420,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: authz_change
@@ -435,7 +435,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -447,7 +447,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: authz_admin
@@ -462,7 +462,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -474,7 +474,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: crypt_decrypt_fail
@@ -489,7 +489,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -501,7 +501,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: crypt_encrypt_fail
@@ -516,7 +516,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -528,7 +528,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: excess_rate_limit_exceeded
@@ -543,7 +543,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -555,7 +555,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
     notes: >-
       Setzt Rate-Limiting-Komponente voraus
@@ -572,7 +572,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -584,7 +584,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: upload_complete
@@ -599,7 +599,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -611,7 +611,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: upload_stored
@@ -626,7 +626,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -638,7 +638,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: upload_validation
@@ -653,7 +653,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -665,7 +665,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
     notes: >-
       Quelle nennt INFO ODER CRITICAL je Ergebnis
@@ -682,7 +682,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -694,7 +694,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: input_validation_fail
@@ -709,7 +709,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -721,7 +721,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: input_validation_discrete_fail
@@ -736,7 +736,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -748,7 +748,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: malicious_excess_404
@@ -763,7 +763,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -775,7 +775,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
     notes: >-
       eher WAF-/Infrastrukturebene
@@ -792,7 +792,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -804,7 +804,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: malicious_attack_tool
@@ -819,7 +819,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -831,7 +831,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
     notes: >-
       eher WAF-/Infrastrukturebene
@@ -848,7 +848,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -860,7 +860,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
     notes: >-
       eher WAF-/Infrastrukturebene
@@ -877,7 +877,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -889,7 +889,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: malicious_direct_reference
@@ -904,7 +904,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -916,7 +916,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
     notes: >-
       Ueberschneidung mit authz_fail pruefen
@@ -933,7 +933,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -945,7 +945,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: malicious_csp_violation
@@ -960,7 +960,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -972,7 +972,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: mcp_prompt_injection
@@ -987,7 +987,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -999,7 +999,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
     notes: >-
       ausserhalb des Umfangs
@@ -1016,7 +1016,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1028,7 +1028,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
     notes: >-
       ausserhalb des Umfangs
@@ -1045,7 +1045,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1057,7 +1057,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
     notes: >-
       ausserhalb des Umfangs
@@ -1074,7 +1074,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1086,7 +1086,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: sensitive_create
@@ -1101,7 +1101,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1113,7 +1113,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: sensitive_read
@@ -1128,7 +1128,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1140,7 +1140,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: sensitive_update
@@ -1155,7 +1155,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1167,7 +1167,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: sensitive_delete
@@ -1182,7 +1182,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1194,7 +1194,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: sequence_fail
@@ -1209,7 +1209,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -1221,7 +1221,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
     notes: >-
       fachlicher Ablauf, Anker schwierig
@@ -1238,7 +1238,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -1250,7 +1250,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: session_renewed
@@ -1265,7 +1265,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -1277,7 +1277,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: session_expired
@@ -1292,7 +1292,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -1304,7 +1304,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: session_logout
@@ -1319,7 +1319,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -1331,7 +1331,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: session_use_after_expire
@@ -1346,7 +1346,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -1358,7 +1358,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: sys_startup
@@ -1373,7 +1373,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1385,7 +1385,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
     notes: >-
       meist Rahmenwerk, nicht Anwendungscode
@@ -1402,7 +1402,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1414,7 +1414,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
     notes: >-
       meist Rahmenwerk, nicht Anwendungscode
@@ -1431,7 +1431,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1443,7 +1443,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: sys_crash
@@ -1458,7 +1458,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1470,7 +1470,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: sys_monitor_disabled
@@ -1485,7 +1485,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1497,7 +1497,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: sys_monitor_enabled
@@ -1512,7 +1512,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1524,7 +1524,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: user_created
@@ -1539,7 +1539,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1551,7 +1551,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: user_updated
@@ -1566,7 +1566,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1578,7 +1578,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
 
   - id: user_archived
@@ -1593,7 +1593,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1605,7 +1605,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 2
 
   - id: user_deleted
@@ -1620,7 +1620,7 @@ events:
       # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (3)"
+      description: "TODO (4)"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1632,5 +1632,5 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
     priority: 1
