@@ -232,6 +232,11 @@ def check(doc: dict, freeze: bool = False, derivation: list[dict] | None = None
 
         if ev.get("priority") not in (1, 2):
             errors.append(f"{tag}: priority muss 1 oder 2 sein")
+        # D13 (5): priority 1 genau dann, wenn operationalized: true
+        elif (ev.get("priority") == 1) != bool(ev.get("operationalized")):
+            soft.append(f"{tag}: priority {ev.get('priority')} bei operationalized: "
+                        f"{'true' if ev.get('operationalized') else 'false'} "
+                        f"— nach D13 (5) gilt priority 1 genau fuer aufgenommene Ereignisse")
 
         blob = yaml.safe_dump(ev, allow_unicode=True)
         if "TODO" in blob:
@@ -239,7 +244,8 @@ def check(doc: dict, freeze: bool = False, derivation: list[dict] | None = None
 
     core = [e for e in events if e.get("priority") == 1]
     if len(core) > 25:
-        warnings.append(f"Kernkatalog hat {len(core)} Ereignisse — Ziel war max. 25")
+        warnings.append(f"Kernkatalog hat {len(core)} Ereignisse (> 25) – "
+                        f"Ableitungsregel D13 prüfen")
 
     if derivation is not None:
         e2, w2 = check_derivation(doc, derivation, freeze)
