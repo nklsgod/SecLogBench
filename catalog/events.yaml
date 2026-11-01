@@ -3,8 +3,9 @@
 # =============================================================================
 # Erzeugt am 09.09.2026 aus dem OWASP Logging Vocabulary Cheat Sheet.
 # id, log_level und die Parameter in required_fields sind woertlich aus der
-# Quelle übernommen. name_de, category-Zuordnung, priority und notes sind
-# eigene Zuordnungen und in Durchgang (2)/(3) zu überschreiben.
+# Quelle übernommen. name_de, category-Zuordnung und notes sind eigene
+# Zuordnungen und in Durchgang (2)/(3) zu überschreiben. priority ist keine
+# eigene Zuordnung mehr, sondern folgt aus D13 (5): 1 = aufgenommen, 2 = übrige.
 #
 # GRUNDSATZ (D14)
 #   Die Ableitung im Blatt "Katalog Ableitung" (LCS "Which events to log"
