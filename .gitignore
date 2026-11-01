@@ -1,0 +1,22 @@
+# docs/ wird grundsätzlich ignoriert; Reproduktionsmaterial ist ausgenommen (D11)
+docs/*
+!docs/reproduction/
+!docs/reproduction/**
+!docs/*.md
+
+# geklonte Zielanwendungen
+work/
+
+# unveränderte LLM-Rohantworten (enthalten vollständige GPL-Dateien), nur lokal archiviert
+runs/raw/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Build
+target/
+
+# lokale Umgebung
+.env

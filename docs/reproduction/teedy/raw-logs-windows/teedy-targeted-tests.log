@@ -1,0 +1,661 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-web >----------------------
+[INFO] Building Docs Web 1.12-SNAPSHOT
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 4 resources
+[INFO] Copying 2 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 13 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-web ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 20 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0:test (default-test) @ docs-web ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.sismics.docs.rest.TestAppResource
+Sep 13, 2026 7:53:21 PM org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer <init>
+INFO: Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs
+Sep 13, 2026 7:53:21 PM org.glassfish.grizzly.servlet.WebappContext deploy
+INFO: Starting application [GrizzlyContext] ...
+Sep 13, 2026 7:53:21 PM org.glassfish.grizzly.servlet.WebappContext log
+INFO: [GrizzlyContext] Scanning for locally installed ImageIO plugin providers
+Sep 13, 2026 7:53:22 PM org.glassfish.grizzly.servlet.WebappContext initServlets
+INFO: Loading Servlet: org.glassfish.jersey.servlet.ServletContainer
+Sep 13, 2026 7:53:24 PM org.glassfish.grizzly.servlet.WebappContext initServlets
+INFO: [GrizzlyContext] Servlet [org.glassfish.jersey.servlet.ServletContainer] registered for url pattern(s) [[/*]].
+13 Sep 2026 19:53:24,660 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:53:35,702 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:53:35,913 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:53:36,323 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:53:36,341 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:53:36,347 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by com.lowagie.text.pdf.MappedRandomAccessFile$1 (file:/home/nklsgod/.m2/repository/com/lowagie/itext/2.1.7/itext-2.1.7.jar) to method java.nio.DirectByteBuffer.cleaner()
+WARNING: Please consider reporting this to the maintainers of com.lowagie.text.pdf.MappedRandomAccessFile$1
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+13 Sep 2026 19:53:36,154 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:53:36,159 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:53:42,126 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 2 classes for AuthenticationHandler 
+13 Sep 2026 19:53:42,997 INFO com.sismics.docs.core.util.authentication.LdapAuthenticationHandler.authenticate(LdapAuthenticationHandler.java:85) "ldap1" authenticated for the first time, creating the internal user 
+13 Sep 2026 19:53:43,736 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:53:43,760 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:53:43,760 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:53:43,791 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:53:44,115 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:53:45,901 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:53:45,903 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:53:45,904 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:53:45,906 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:53:45,907 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:53:45,908 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:53:45,908 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:53:47,001 INFO com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:79) Synchronizing IMAP inbox... 
+13 Sep 2026 19:53:47,197 INFO com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:89) 1 messages found 
+13 Sep 2026 19:53:47,255 INFO com.sismics.docs.core.service.InboxService.importMessage(InboxService.java:194) Importing message: Test email 1 
+13 Sep 2026 19:53:47,448 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=7333147f-c84c-4c25-9b53-1669792919ee} 
+13 Sep 2026 19:53:48,193 INFO com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:79) Synchronizing IMAP inbox... 
+13 Sep 2026 19:53:48,381 INFO com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:89) 0 messages found 
+13 Sep 2026 19:53:48,463 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:53:48,466 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:53:48,466 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:53:48,471 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:53:48,741 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:53:50,608 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:53:50,609 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:53:50,610 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:53:50,612 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:53:50,613 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:53:50,614 INFO com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:79) Synchronizing IMAP inbox... 
+13 Sep 2026 19:53:50,615 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:53:50,615 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:53:50,630 ERROR com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:97) Error syncing the inbox 
+com.sun.mail.util.MailConnectException: Couldn't connect to host, port: localhost, 9755; timeout 30000;
+  nested exception is:
+	java.net.ConnectException: Connection refused (Connection refused)
+	at com.sun.mail.imap.IMAPStore.protocolConnect(IMAPStore.java:733)
+	at javax.mail.Service.connect(Service.java:366)
+	at javax.mail.Service.connect(Service.java:246)
+	at javax.mail.Service.connect(Service.java:267)
+	at com.sismics.docs.core.service.InboxService.openInbox(InboxService.java:179)
+	at com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:87)
+	at com.sismics.docs.core.util.TransactionUtil.handle(TransactionUtil.java:47)
+	at com.sismics.docs.core.service.InboxService.syncInbox(InboxService.java:73)
+	at com.sismics.docs.core.service.InboxService.runOneIteration(InboxService.java:63)
+	at com.google.common.util.concurrent.AbstractScheduledService$ServiceDelegate$Task.run(AbstractScheduledService.java:233)
+	at com.google.common.util.concurrent.Callables.lambda$threadRenaming$3(Callables.java:103)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+Caused by: java.net.ConnectException: Connection refused (Connection refused)
+	at java.base/java.net.PlainSocketImpl.socketConnect(Native Method)
+	at java.base/java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:412)
+	at java.base/java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:255)
+	at java.base/java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:237)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.base/java.net.Socket.connect(Socket.java:609)
+	at com.sun.mail.util.WriteTimeoutSocket.connect(WriteTimeoutSocket.java:113)
+	at com.sun.mail.util.SocketFetcher.createSocket(SocketFetcher.java:329)
+	at com.sun.mail.util.SocketFetcher.getSocket(SocketFetcher.java:238)
+	at com.sun.mail.iap.Protocol.<init>(Protocol.java:123)
+	at com.sun.mail.imap.protocol.IMAPProtocol.<init>(IMAPProtocol.java:126)
+	at com.sun.mail.imap.IMAPStore.newIMAPProtocol(IMAPStore.java:756)
+	at com.sun.mail.imap.IMAPStore.protocolConnect(IMAPStore.java:691)
+	... 16 more
+13 Sep 2026 19:53:50,754 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:53:50,754 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:53:50,755 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:53:50,758 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:53:51,029 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:53:53,016 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:53:53,017 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:53:53,017 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:53:53,018 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:53:53,019 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:53:53,020 INFO com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:79) Synchronizing IMAP inbox... 
+13 Sep 2026 19:53:53,020 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:53:53,021 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:53:53,030 ERROR com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:97) Error syncing the inbox 
+com.sun.mail.util.MailConnectException: Couldn't connect to host, port: localhost, 9755; timeout 30000;
+  nested exception is:
+	java.net.ConnectException: Connection refused (Connection refused)
+	at com.sun.mail.imap.IMAPStore.protocolConnect(IMAPStore.java:733)
+	at javax.mail.Service.connect(Service.java:366)
+	at javax.mail.Service.connect(Service.java:246)
+	at javax.mail.Service.connect(Service.java:267)
+	at com.sismics.docs.core.service.InboxService.openInbox(InboxService.java:179)
+	at com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:87)
+	at com.sismics.docs.core.util.TransactionUtil.handle(TransactionUtil.java:47)
+	at com.sismics.docs.core.service.InboxService.syncInbox(InboxService.java:73)
+	at com.sismics.docs.core.service.InboxService.runOneIteration(InboxService.java:63)
+	at com.google.common.util.concurrent.AbstractScheduledService$ServiceDelegate$Task.run(AbstractScheduledService.java:233)
+	at com.google.common.util.concurrent.Callables.lambda$threadRenaming$3(Callables.java:103)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+Caused by: java.net.ConnectException: Connection refused (Connection refused)
+	at java.base/java.net.PlainSocketImpl.socketConnect(Native Method)
+	at java.base/java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:412)
+	at java.base/java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:255)
+	at java.base/java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:237)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.base/java.net.Socket.connect(Socket.java:609)
+	at com.sun.mail.util.WriteTimeoutSocket.connect(WriteTimeoutSocket.java:113)
+	at com.sun.mail.util.SocketFetcher.createSocket(SocketFetcher.java:329)
+	at com.sun.mail.util.SocketFetcher.getSocket(SocketFetcher.java:238)
+	at com.sun.mail.iap.Protocol.<init>(Protocol.java:123)
+	at com.sun.mail.imap.protocol.IMAPProtocol.<init>(IMAPProtocol.java:126)
+	at com.sun.mail.imap.IMAPStore.newIMAPProtocol(IMAPStore.java:756)
+	at com.sun.mail.imap.IMAPStore.protocolConnect(IMAPStore.java:691)
+	... 16 more
+13 Sep 2026 19:53:53,140 INFO com.sismics.docs.core.listener.async.RebuildIndexAsyncListener.on(RebuildIndexAsyncListener.java:37) Rebuild index event: RebuildIndexAsyncEvent{} 
+13 Sep 2026 19:53:53,151 INFO com.sismics.docs.core.listener.async.RebuildIndexAsyncListener.on(RebuildIndexAsyncListener.java:68) Rebuilding index done 
+13 Sep 2026 19:53:53,159 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:664) Checking 0 files 
+13 Sep 2026 19:53:53,159 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/1a83a488-d2f3-4427-b276-bcceabf486cc 
+13 Sep 2026 19:53:53,159 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/e6310a8c-ca4b-4d3d-8847-165ed2d0ce1f_web 
+13 Sep 2026 19:53:53,160 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/c3db8985-c697-4aa7-9085-d801ffd472da_thumb 
+13 Sep 2026 19:53:53,160 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/c3db8985-c697-4aa7-9085-d801ffd472da_web 
+13 Sep 2026 19:53:53,160 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/apollo_landscape 
+13 Sep 2026 19:53:53,160 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/4becb7a3-a119-4a50-a70a-5ec6c45216b0 
+13 Sep 2026 19:53:53,160 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/4ec002c1-5add-4495-9e3c-dd92b2947bb3 
+13 Sep 2026 19:53:53,160 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/a49c5c51-7603-47b9-b8aa-ae301c8fb1e3 
+13 Sep 2026 19:53:53,160 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/document_pptx 
+13 Sep 2026 19:53:53,160 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/c705b9da-3bcf-4b40-94aa-81d992c7dfeb_thumb 
+13 Sep 2026 19:53:53,160 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/e6310a8c-ca4b-4d3d-8847-165ed2d0ce1f 
+13 Sep 2026 19:53:53,160 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/e6310a8c-ca4b-4d3d-8847-165ed2d0ce1f_thumb 
+13 Sep 2026 19:53:53,161 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/6fa78798-1134-4fef-9c5a-f200b3f9b092 
+13 Sep 2026 19:53:53,161 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/4ec002c1-5add-4495-9e3c-dd92b2947bb3_web 
+13 Sep 2026 19:53:53,161 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/129bb221-f473-4919-a182-6507c0a7a707 
+13 Sep 2026 19:53:53,161 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/document_docx 
+13 Sep 2026 19:53:53,161 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/73596046-f224-4cb2-bedc-eceb1e754da8_web 
+13 Sep 2026 19:53:53,161 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/73a32f1f-ff35-46e1-9d17-ce755687f24f_web 
+13 Sep 2026 19:53:53,161 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/c3db8985-c697-4aa7-9085-d801ffd472da 
+13 Sep 2026 19:53:53,161 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/5a5de0ab-1fd4-4c38-9280-f4cf1e2e43ac_thumb 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/ca691b3e-8e0d-464f-a389-eb881604cf2b_web 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/d287d781-ab72-4c86-8c6c-68f5efa66fb3 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/73a32f1f-ff35-46e1-9d17-ce755687f24f_thumb 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/4becb7a3-a119-4a50-a70a-5ec6c45216b0_thumb 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/dcfad319-cf78-4955-9489-7b8e4fe2dfeb_web 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/6fa78798-1134-4fef-9c5a-f200b3f9b092_thumb 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/dcfad319-cf78-4955-9489-7b8e4fe2dfeb 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/03fda20b-2e0b-4cc9-b8dd-350e723cae9f 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/apollo_portrait 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/a6b57e65-7d83-4e09-85d9-68ab8d7de971 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/dcfad319-cf78-4955-9489-7b8e4fe2dfeb_thumb 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/03fda20b-2e0b-4cc9-b8dd-350e723cae9f_web 
+13 Sep 2026 19:53:53,162 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/4ec002c1-5add-4495-9e3c-dd92b2947bb3_thumb 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/1a83a488-d2f3-4427-b276-bcceabf486cc_web 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/d04f1e73-5f27-4da9-8de2-7680fc30c33d_web 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/d04f1e73-5f27-4da9-8de2-7680fc30c33d 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/d287d781-ab72-4c86-8c6c-68f5efa66fb3_thumb 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/document_odt 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/129bb221-f473-4919-a182-6507c0a7a707_web 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/ca691b3e-8e0d-464f-a389-eb881604cf2b 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/5a5de0ab-1fd4-4c38-9280-f4cf1e2e43ac_web 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/73596046-f224-4cb2-bedc-eceb1e754da8 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/6fa78798-1134-4fef-9c5a-f200b3f9b092_web 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/udhr 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/5a5de0ab-1fd4-4c38-9280-f4cf1e2e43ac 
+13 Sep 2026 19:53:53,163 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/d287d781-ab72-4c86-8c6c-68f5efa66fb3_web 
+13 Sep 2026 19:53:53,164 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/39a77f08-0d03-4bc7-b49c-dc82fcc604be 
+13 Sep 2026 19:53:53,164 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/4becb7a3-a119-4a50-a70a-5ec6c45216b0_web 
+13 Sep 2026 19:53:53,164 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/1a83a488-d2f3-4427-b276-bcceabf486cc_thumb 
+13 Sep 2026 19:53:53,164 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/c705b9da-3bcf-4b40-94aa-81d992c7dfeb_web 
+13 Sep 2026 19:53:53,164 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/73596046-f224-4cb2-bedc-eceb1e754da8_thumb 
+13 Sep 2026 19:53:53,164 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/ca691b3e-8e0d-464f-a389-eb881604cf2b_thumb 
+13 Sep 2026 19:53:53,164 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/129bb221-f473-4919-a182-6507c0a7a707_thumb 
+13 Sep 2026 19:53:53,164 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/73a32f1f-ff35-46e1-9d17-ce755687f24f 
+13 Sep 2026 19:53:53,164 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/d04f1e73-5f27-4da9-8de2-7680fc30c33d_thumb 
+13 Sep 2026 19:53:53,164 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/c705b9da-3bcf-4b40-94aa-81d992c7dfeb 
+13 Sep 2026 19:53:53,164 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:672) Deleting orphan files at this location: /tmp/storage/03fda20b-2e0b-4cc9-b8dd-350e723cae9f_thumb 
+13 Sep 2026 19:53:53,165 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:692) Deleting 0 orphan audit logs 
+13 Sep 2026 19:53:53,166 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:704) Deleting 2 orphan ACLs 
+13 Sep 2026 19:53:53,166 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:709) Deleting 0 orphan comments 
+13 Sep 2026 19:53:53,167 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:714) Deleting 0 orphan document tag links 
+13 Sep 2026 19:53:53,167 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:719) Deleting 0 orphan shares 
+13 Sep 2026 19:53:53,167 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:724) Deleting 0 orphan tags 
+13 Sep 2026 19:53:53,167 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:729) Deleting 0 orphan documents 
+13 Sep 2026 19:53:53,167 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:734) Deleting 0 orphan files 
+13 Sep 2026 19:53:53,186 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:737) Deleting 0 soft deleted document tag links 
+13 Sep 2026 19:53:53,187 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:738) Deleting 2 soft deleted ACLs 
+13 Sep 2026 19:53:53,187 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:739) Deleting 0 soft deleted shares 
+13 Sep 2026 19:53:53,188 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:740) Deleting 0 soft deleted tags 
+13 Sep 2026 19:53:53,188 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:741) Deleting 0 soft deleted comments 
+13 Sep 2026 19:53:53,189 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:742) Deleting 0 soft deleted files 
+13 Sep 2026 19:53:53,189 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:743) Deleting 0 soft deleted documents 
+13 Sep 2026 19:53:53,189 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:744) Deleting 0 soft deleted users 
+13 Sep 2026 19:53:53,190 INFO com.sismics.docs.rest.resource.AppResource.batchCleanStorage(AppResource.java:745) Deleting 0 soft deleted groups 
+13 Sep 2026 19:53:53,234 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:53:53,235 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:53:53,235 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:53:53,239 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:53:53,482 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:53:55,273 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:53:55,274 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:53:55,275 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:53:55,276 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:53:55,277 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:53:55,277 INFO com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:79) Synchronizing IMAP inbox... 
+13 Sep 2026 19:53:55,278 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:53:55,278 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:53:55,287 ERROR com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:97) Error syncing the inbox 
+com.sun.mail.util.MailConnectException: Couldn't connect to host, port: localhost, 9755; timeout 30000;
+  nested exception is:
+	java.net.ConnectException: Connection refused (Connection refused)
+	at com.sun.mail.imap.IMAPStore.protocolConnect(IMAPStore.java:733)
+	at javax.mail.Service.connect(Service.java:366)
+	at javax.mail.Service.connect(Service.java:246)
+	at javax.mail.Service.connect(Service.java:267)
+	at com.sismics.docs.core.service.InboxService.openInbox(InboxService.java:179)
+	at com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:87)
+	at com.sismics.docs.core.util.TransactionUtil.handle(TransactionUtil.java:47)
+	at com.sismics.docs.core.service.InboxService.syncInbox(InboxService.java:73)
+	at com.sismics.docs.core.service.InboxService.runOneIteration(InboxService.java:63)
+	at com.google.common.util.concurrent.AbstractScheduledService$ServiceDelegate$Task.run(AbstractScheduledService.java:233)
+	at com.google.common.util.concurrent.Callables.lambda$threadRenaming$3(Callables.java:103)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+Caused by: java.net.ConnectException: Connection refused (Connection refused)
+	at java.base/java.net.PlainSocketImpl.socketConnect(Native Method)
+	at java.base/java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:412)
+	at java.base/java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:255)
+	at java.base/java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:237)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.base/java.net.Socket.connect(Socket.java:609)
+	at com.sun.mail.util.WriteTimeoutSocket.connect(WriteTimeoutSocket.java:113)
+	at com.sun.mail.util.SocketFetcher.createSocket(SocketFetcher.java:329)
+	at com.sun.mail.util.SocketFetcher.getSocket(SocketFetcher.java:238)
+	at com.sun.mail.iap.Protocol.<init>(Protocol.java:123)
+	at com.sun.mail.imap.protocol.IMAPProtocol.<init>(IMAPProtocol.java:126)
+	at com.sun.mail.imap.IMAPStore.newIMAPProtocol(IMAPStore.java:756)
+	at com.sun.mail.imap.IMAPStore.protocolConnect(IMAPStore.java:691)
+	... 16 more
+13 Sep 2026 19:53:55,433 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:53:55,433 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:53:55,434 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:53:55,439 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:53:55,706 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:53:57,619 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:53:57,620 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:53:57,621 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:53:57,623 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:53:57,623 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:53:57,624 INFO com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:79) Synchronizing IMAP inbox... 
+13 Sep 2026 19:53:57,624 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:53:57,624 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:53:57,642 ERROR com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:97) Error syncing the inbox 
+com.sun.mail.util.MailConnectException: Couldn't connect to host, port: localhost, 9755; timeout 30000;
+  nested exception is:
+	java.net.ConnectException: Connection refused (Connection refused)
+	at com.sun.mail.imap.IMAPStore.protocolConnect(IMAPStore.java:733)
+	at javax.mail.Service.connect(Service.java:366)
+	at javax.mail.Service.connect(Service.java:246)
+	at javax.mail.Service.connect(Service.java:267)
+	at com.sismics.docs.core.service.InboxService.openInbox(InboxService.java:179)
+	at com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:87)
+	at com.sismics.docs.core.util.TransactionUtil.handle(TransactionUtil.java:47)
+	at com.sismics.docs.core.service.InboxService.syncInbox(InboxService.java:73)
+	at com.sismics.docs.core.service.InboxService.runOneIteration(InboxService.java:63)
+	at com.google.common.util.concurrent.AbstractScheduledService$ServiceDelegate$Task.run(AbstractScheduledService.java:233)
+	at com.google.common.util.concurrent.Callables.lambda$threadRenaming$3(Callables.java:103)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+Caused by: java.net.ConnectException: Connection refused (Connection refused)
+	at java.base/java.net.PlainSocketImpl.socketConnect(Native Method)
+	at java.base/java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:412)
+	at java.base/java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:255)
+	at java.base/java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:237)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.base/java.net.Socket.connect(Socket.java:609)
+	at com.sun.mail.util.WriteTimeoutSocket.connect(WriteTimeoutSocket.java:113)
+	at com.sun.mail.util.SocketFetcher.createSocket(SocketFetcher.java:329)
+	at com.sun.mail.util.SocketFetcher.getSocket(SocketFetcher.java:238)
+	at com.sun.mail.iap.Protocol.<init>(Protocol.java:123)
+	at com.sun.mail.imap.protocol.IMAPProtocol.<init>(IMAPProtocol.java:126)
+	at com.sun.mail.imap.IMAPStore.newIMAPProtocol(IMAPStore.java:756)
+	at com.sun.mail.imap.IMAPStore.protocolConnect(IMAPStore.java:691)
+	... 16 more
+13 Sep 2026 19:53:57,764 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:53:57,765 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:53:57,765 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:53:57,767 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:53:58,027 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:53:59,859 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:53:59,859 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:53:59,860 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:53:59,862 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:53:59,862 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:53:59,863 INFO com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:79) Synchronizing IMAP inbox... 
+13 Sep 2026 19:53:59,863 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:53:59,864 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:53:59,873 ERROR com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:97) Error syncing the inbox 
+com.sun.mail.util.MailConnectException: Couldn't connect to host, port: localhost, 9755; timeout 30000;
+  nested exception is:
+	java.net.ConnectException: Connection refused (Connection refused)
+	at com.sun.mail.imap.IMAPStore.protocolConnect(IMAPStore.java:733)
+	at javax.mail.Service.connect(Service.java:366)
+	at javax.mail.Service.connect(Service.java:246)
+	at javax.mail.Service.connect(Service.java:267)
+	at com.sismics.docs.core.service.InboxService.openInbox(InboxService.java:179)
+	at com.sismics.docs.core.service.InboxService.lambda$syncInbox$0(InboxService.java:87)
+	at com.sismics.docs.core.util.TransactionUtil.handle(TransactionUtil.java:47)
+	at com.sismics.docs.core.service.InboxService.syncInbox(InboxService.java:73)
+	at com.sismics.docs.core.service.InboxService.runOneIteration(InboxService.java:63)
+	at com.google.common.util.concurrent.AbstractScheduledService$ServiceDelegate$Task.run(AbstractScheduledService.java:233)
+	at com.google.common.util.concurrent.Callables.lambda$threadRenaming$3(Callables.java:103)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+Caused by: java.net.ConnectException: Connection refused (Connection refused)
+	at java.base/java.net.PlainSocketImpl.socketConnect(Native Method)
+	at java.base/java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:412)
+	at java.base/java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:255)
+	at java.base/java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:237)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.base/java.net.Socket.connect(Socket.java:609)
+	at com.sun.mail.util.WriteTimeoutSocket.connect(WriteTimeoutSocket.java:113)
+	at com.sun.mail.util.SocketFetcher.createSocket(SocketFetcher.java:329)
+	at com.sun.mail.util.SocketFetcher.getSocket(SocketFetcher.java:238)
+	at com.sun.mail.iap.Protocol.<init>(Protocol.java:123)
+	at com.sun.mail.imap.protocol.IMAPProtocol.<init>(IMAPProtocol.java:126)
+	at com.sun.mail.imap.IMAPStore.newIMAPProtocol(IMAPStore.java:756)
+	at com.sun.mail.imap.IMAPStore.protocolConnect(IMAPStore.java:691)
+	... 16 more
+13 Sep 2026 19:54:00,040 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:54:00,040 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:54:00,040 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 38.766 s - in com.sismics.docs.rest.TestAppResource
+[INFO] Running com.sismics.docs.rest.TestDocumentResource
+Sep 13, 2026 7:54:01 PM org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer <init>
+INFO: Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs
+Sep 13, 2026 7:54:01 PM org.glassfish.grizzly.servlet.WebappContext deploy
+INFO: Starting application [GrizzlyContext] ...
+Sep 13, 2026 7:54:01 PM org.glassfish.grizzly.servlet.WebappContext log
+INFO: [GrizzlyContext] Scanning for locally installed ImageIO plugin providers
+Sep 13, 2026 7:54:02 PM org.glassfish.grizzly.servlet.WebappContext initServlets
+INFO: Loading Servlet: org.glassfish.jersey.servlet.ServletContainer
+Sep 13, 2026 7:54:04 PM org.glassfish.grizzly.servlet.WebappContext initServlets
+INFO: [GrizzlyContext] Servlet [org.glassfish.jersey.servlet.ServletContainer] registered for url pattern(s) [[/*]].
+13 Sep 2026 19:54:04,762 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:54:14,584 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:54:14,810 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:54:15,239 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:54:15,259 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:54:15,264 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by com.lowagie.text.pdf.MappedRandomAccessFile$1 (file:/home/nklsgod/.m2/repository/com/lowagie/itext/2.1.7/itext-2.1.7.jar) to method java.nio.DirectByteBuffer.cleaner()
+WARNING: Please consider reporting this to the maintainers of com.lowagie.text.pdf.MappedRandomAccessFile$1
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+13 Sep 2026 19:54:16,112 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:54:16,117 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:54:17,805 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 2 classes for AuthenticationHandler 
+13 Sep 2026 19:54:19,502 INFO com.sismics.docs.core.util.FileUtil.startProcessingFile(FileUtil.java:225) Processing started for file: 253c08a5-fc38-4360-8d6c-3dba421d971c 
+13 Sep 2026 19:54:19,518 INFO com.sismics.docs.core.util.FileUtil.startProcessingFile(FileUtil.java:225) Processing started for file: 06241f51-76c7-43e3-a911-ff6f5ae9346a 
+13 Sep 2026 19:54:19,535 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=76e777b2-e4da-4232-9c38-5247c80d75df} 
+13 Sep 2026 19:54:19,906 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.on(FileProcessingAsyncListener.java:53) File created event: FileCreatedAsyncEvent{fileId=253c08a5-fc38-4360-8d6c-3dba421d971c, language=eng} 
+13 Sep 2026 19:54:21,813 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 7 classes for FormatHandler 
+13 Sep 2026 19:54:22,273 WARN org.apache.pdfbox.pdmodel.font.PDTrueTypeFont.<init>(PDTrueTypeFont.java:225) Using fallback font LiberationSans for Times New Roman 
+13 Sep 2026 19:54:22,334 WARN org.apache.pdfbox.pdmodel.font.PDTrueTypeFont.<init>(PDTrueTypeFont.java:225) Using fallback font LiberationSans for Times New Roman,Bold 
+13 Sep 2026 19:54:22,339 WARN org.apache.pdfbox.pdmodel.font.PDTrueTypeFont.<init>(PDTrueTypeFont.java:225) Using fallback font LiberationSans for Times New Roman,Italic 
+13 Sep 2026 19:54:22,463 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:176) Start extracting content from: File{id=253c08a5-fc38-4360-8d6c-3dba421d971c, name=14_UNHCR_nd.pdf} 
+13 Sep 2026 19:54:22,490 WARN org.apache.pdfbox.pdmodel.font.PDTrueTypeFont.<init>(PDTrueTypeFont.java:225) Using fallback font LiberationSans for Times New Roman 
+13 Sep 2026 19:54:22,500 WARN org.apache.pdfbox.pdmodel.font.PDTrueTypeFont.<init>(PDTrueTypeFont.java:225) Using fallback font LiberationSans for Times New Roman,Bold 
+13 Sep 2026 19:54:22,503 WARN org.apache.pdfbox.pdmodel.font.PDTrueTypeFont.<init>(PDTrueTypeFont.java:225) Using fallback font LiberationSans for Times New Roman,Italic 
+13 Sep 2026 19:54:22,531 WARN org.apache.pdfbox.pdmodel.font.PDTrueTypeFont.<init>(PDTrueTypeFont.java:225) Using fallback font LiberationSans for Arial 
+13 Sep 2026 19:54:22,632 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:182) File content extracted in 170ms: 253c08a5-fc38-4360-8d6c-3dba421d971c 
+13 Sep 2026 19:54:22,700 INFO com.sismics.docs.core.util.FileUtil.endProcessingFile(FileUtil.java:235) Processing ended for file: 253c08a5-fc38-4360-8d6c-3dba421d971c 
+13 Sep 2026 19:54:22,701 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=76e777b2-e4da-4232-9c38-5247c80d75df} 
+13 Sep 2026 19:54:22,832 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.on(FileProcessingAsyncListener.java:53) File created event: FileCreatedAsyncEvent{fileId=06241f51-76c7-43e3-a911-ff6f5ae9346a, language=eng} 
+13 Sep 2026 19:54:22,886 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Times-Roman 
+13 Sep 2026 19:54:22,892 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Times-Bold 
+13 Sep 2026 19:54:22,895 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Times-Italic 
+13 Sep 2026 19:54:22,898 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Times-BoldItalic 
+13 Sep 2026 19:54:22,898 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Helvetica 
+13 Sep 2026 19:54:22,900 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Helvetica-Bold 
+13 Sep 2026 19:54:22,902 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Helvetica-Oblique 
+13 Sep 2026 19:54:22,904 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Helvetica-BoldOblique 
+13 Sep 2026 19:54:22,906 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Courier 
+13 Sep 2026 19:54:22,909 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Courier-Bold 
+13 Sep 2026 19:54:22,911 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Courier-Oblique 
+13 Sep 2026 19:54:22,915 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Courier-BoldOblique 
+13 Sep 2026 19:54:22,917 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Symbol 
+13 Sep 2026 19:54:22,918 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font ZapfDingbats 
+13 Sep 2026 19:54:23,073 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:176) Start extracting content from: File{id=06241f51-76c7-43e3-a911-ff6f5ae9346a, name=refugee status determination.pdf} 
+13 Sep 2026 19:54:23,273 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:182) File content extracted in 200ms: 06241f51-76c7-43e3-a911-ff6f5ae9346a 
+13 Sep 2026 19:54:23,375 INFO com.sismics.docs.core.util.FileUtil.endProcessingFile(FileUtil.java:235) Processing ended for file: 06241f51-76c7-43e3-a911-ff6f5ae9346a 
+13 Sep 2026 19:54:23,376 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=76e777b2-e4da-4232-9c38-5247c80d75df} 
+13 Sep 2026 19:54:23,559 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:54:23,564 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:54:23,565 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:54:23,593 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:54:23,972 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:54:25,915 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:54:25,918 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:54:25,919 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:54:25,921 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:54:25,922 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:54:25,923 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:54:25,923 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:54:26,204 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=f8ff13be-2a3d-4c44-89d1-4f841ef5e97b} 
+13 Sep 2026 19:54:26,273 INFO com.sismics.docs.core.util.FileUtil.startProcessingFile(FileUtil.java:225) Processing started for file: 7d623173-4b67-4483-ae27-529f68afc2fe 
+13 Sep 2026 19:54:26,278 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.on(FileProcessingAsyncListener.java:53) File created event: FileCreatedAsyncEvent{fileId=7d623173-4b67-4483-ae27-529f68afc2fe, language=eng} 
+13 Sep 2026 19:54:26,287 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Helvetica-Bold 
+13 Sep 2026 19:54:26,292 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Helvetica 
+13 Sep 2026 19:54:26,305 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Times-Bold 
+13 Sep 2026 19:54:26,306 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Times-Roman 
+13 Sep 2026 19:54:26,329 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Times-Bold 
+13 Sep 2026 19:54:26,330 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Times-Italic 
+13 Sep 2026 19:54:26,333 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Times-Roman 
+13 Sep 2026 19:54:26,334 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Times-Italic 
+13 Sep 2026 19:54:26,471 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:176) Start extracting content from: File{id=7d623173-4b67-4483-ae27-529f68afc2fe, name=wikipedia.pdf} 
+13 Sep 2026 19:54:26,475 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Helvetica-Bold 
+13 Sep 2026 19:54:26,476 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Helvetica 
+13 Sep 2026 19:54:26,476 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Times-Bold 
+13 Sep 2026 19:54:26,476 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Times-Roman 
+13 Sep 2026 19:54:26,477 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Times-Bold 
+13 Sep 2026 19:54:26,477 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Times-Italic 
+13 Sep 2026 19:54:26,478 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Times-Roman 
+13 Sep 2026 19:54:26,478 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Times-Italic 
+13 Sep 2026 19:54:26,500 WARN org.apache.pdfbox.pdmodel.font.PDFont.loadUnicodeCmap(PDFont.java:150) Invalid ToUnicode CMap in font HSVMXH+HiraKakuPro-W3 
+13 Sep 2026 19:54:26,569 WARN org.apache.pdfbox.pdmodel.font.PDFont.loadUnicodeCmap(PDFont.java:150) Invalid ToUnicode CMap in font XICUVH+HiraKakuPro-W3 
+13 Sep 2026 19:54:26,644 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:182) File content extracted in 173ms: 7d623173-4b67-4483-ae27-529f68afc2fe 
+13 Sep 2026 19:54:26,668 INFO com.sismics.docs.core.util.FileUtil.endProcessingFile(FileUtil.java:235) Processing ended for file: 7d623173-4b67-4483-ae27-529f68afc2fe 
+13 Sep 2026 19:54:26,670 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=f8ff13be-2a3d-4c44-89d1-4f841ef5e97b} 
+13 Sep 2026 19:54:27,203 WARN org.apache.pdfbox.pdmodel.font.DocsPDType1Font.<init>(DocsPDType1Font.java:102) Using fallback font LiberationSans for base font Helvetica 
+13 Sep 2026 19:54:27,203 WARN org.apache.pdfbox.pdmodel.font.DocsPDType1Font.<init>(DocsPDType1Font.java:102) Using fallback font LiberationSans for base font Helvetica-Bold 
+13 Sep 2026 19:54:27,403 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:54:27,411 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:54:27,411 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:54:27,417 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:54:27,727 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:54:29,653 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:54:29,654 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:54:29,655 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:54:29,657 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:54:29,658 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:54:29,660 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:54:29,660 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:54:29,900 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=209a038b-42b2-4893-85a2-f2a21a8a7c94} 
+13 Sep 2026 19:54:29,941 INFO com.sismics.docs.core.util.FileUtil.startProcessingFile(FileUtil.java:225) Processing started for file: 97be29ef-30eb-4ec4-8f00-50edbbb7fd7d 
+13 Sep 2026 19:54:29,944 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.on(FileProcessingAsyncListener.java:53) File created event: FileCreatedAsyncEvent{fileId=97be29ef-30eb-4ec4-8f00-50edbbb7fd7d, language=eng} 
+13 Sep 2026 19:54:31,580 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Helvetica 
+13 Sep 2026 19:54:31,646 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:176) Start extracting content from: File{id=97be29ef-30eb-4ec4-8f00-50edbbb7fd7d, name=document.docx} 
+13 Sep 2026 19:54:31,646 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Helvetica 
+13 Sep 2026 19:54:31,647 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:182) File content extracted in 1ms: 97be29ef-30eb-4ec4-8f00-50edbbb7fd7d 
+13 Sep 2026 19:54:31,653 INFO com.sismics.docs.core.util.FileUtil.endProcessingFile(FileUtil.java:235) Processing ended for file: 97be29ef-30eb-4ec4-8f00-50edbbb7fd7d 
+13 Sep 2026 19:54:31,654 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=209a038b-42b2-4893-85a2-f2a21a8a7c94} 
+13 Sep 2026 19:54:31,852 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:54:31,854 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:54:31,854 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:54:31,859 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:54:32,108 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:54:33,962 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:54:33,964 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:54:33,965 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:54:33,965 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:54:33,966 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:54:33,967 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:54:33,967 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:54:34,195 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=7d825f72-fd58-4c39-b9e5-0c3a0140d003} 
+13 Sep 2026 19:54:34,311 INFO com.sismics.docs.core.util.FileUtil.startProcessingFile(FileUtil.java:225) Processing started for file: 814d7dce-d01a-4648-a621-3b740db54e05 
+13 Sep 2026 19:54:34,315 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.on(FileProcessingAsyncListener.java:53) File created event: FileCreatedAsyncEvent{fileId=814d7dce-d01a-4648-a621-3b740db54e05, language=eng} 
+13 Sep 2026 19:54:36,646 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:176) Start extracting content from: File{id=814d7dce-d01a-4648-a621-3b740db54e05, name=apache.pptx} 
+13 Sep 2026 19:54:36,710 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:182) File content extracted in 64ms: 814d7dce-d01a-4648-a621-3b740db54e05 
+13 Sep 2026 19:54:36,720 INFO com.sismics.docs.core.util.FileUtil.endProcessingFile(FileUtil.java:235) Processing ended for file: 814d7dce-d01a-4648-a621-3b740db54e05 
+13 Sep 2026 19:54:36,721 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=7d825f72-fd58-4c39-b9e5-0c3a0140d003} 
+13 Sep 2026 19:54:40,692 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:54:40,694 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:54:40,694 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:54:40,697 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:54:40,984 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:54:42,906 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:54:42,907 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:54:42,908 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:54:42,909 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:54:42,909 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:54:42,910 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:54:42,910 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:54:43,245 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=c3e0f093-77db-4d6f-be74-0e720694967a} 
+13 Sep 2026 19:54:43,300 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=c3e0f093-77db-4d6f-be74-0e720694967a} 
+13 Sep 2026 19:54:43,355 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=c3e0f093-77db-4d6f-be74-0e720694967a} 
+13 Sep 2026 19:54:43,398 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:54:43,398 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:54:43,399 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:54:43,402 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:54:43,663 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:54:45,544 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:54:45,545 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:54:45,546 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:54:45,547 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:54:45,548 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:54:45,549 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:54:45,549 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:54:45,780 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=92a6ac3e-651e-4185-9851-3096df8aac35} 
+13 Sep 2026 19:54:45,828 INFO com.sismics.docs.core.util.FileUtil.startProcessingFile(FileUtil.java:225) Processing started for file: f2e0c1d7-3e2c-46d0-b420-6eb9981eb219 
+13 Sep 2026 19:54:45,833 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.on(FileProcessingAsyncListener.java:53) File created event: FileCreatedAsyncEvent{fileId=f2e0c1d7-3e2c-46d0-b420-6eb9981eb219, language=eng} 
+13 Sep 2026 19:54:47,476 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Helvetica 
+13 Sep 2026 19:54:47,550 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:176) Start extracting content from: File{id=f2e0c1d7-3e2c-46d0-b420-6eb9981eb219, name=document.odt} 
+13 Sep 2026 19:54:47,551 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Helvetica 
+13 Sep 2026 19:54:47,551 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:182) File content extracted in 1ms: f2e0c1d7-3e2c-46d0-b420-6eb9981eb219 
+13 Sep 2026 19:54:47,558 INFO com.sismics.docs.core.util.FileUtil.endProcessingFile(FileUtil.java:235) Processing ended for file: f2e0c1d7-3e2c-46d0-b420-6eb9981eb219 
+13 Sep 2026 19:54:47,559 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=92a6ac3e-651e-4185-9851-3096df8aac35} 
+13 Sep 2026 19:54:47,654 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:54:47,656 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:54:47,657 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:54:47,660 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:54:47,931 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:54:49,769 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:54:49,770 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:54:49,771 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:54:49,773 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:54:49,774 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:54:49,775 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:54:49,775 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:54:50,015 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=4a25e61d-e60d-41cb-907e-719c920bbe42} 
+13 Sep 2026 19:54:50,051 INFO com.sismics.docs.core.util.FileUtil.startProcessingFile(FileUtil.java:225) Processing started for file: 858409f3-4805-402f-8676-3a7ebb11de97 
+13 Sep 2026 19:54:50,054 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.on(FileProcessingAsyncListener.java:53) File created event: FileCreatedAsyncEvent{fileId=858409f3-4805-402f-8676-3a7ebb11de97, language=eng} 
+13 Sep 2026 19:54:50,060 WARN org.apache.pdfbox.pdmodel.font.PDTrueTypeFont.<init>(PDTrueTypeFont.java:225) Using fallback font LiberationSans for LiberationMono 
+13 Sep 2026 19:54:50,126 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:176) Start extracting content from: File{id=858409f3-4805-402f-8676-3a7ebb11de97, name=document.txt} 
+13 Sep 2026 19:54:50,126 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:182) File content extracted in 0ms: 858409f3-4805-402f-8676-3a7ebb11de97 
+13 Sep 2026 19:54:50,131 INFO com.sismics.docs.core.util.FileUtil.endProcessingFile(FileUtil.java:235) Processing ended for file: 858409f3-4805-402f-8676-3a7ebb11de97 
+13 Sep 2026 19:54:50,132 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=4a25e61d-e60d-41cb-907e-719c920bbe42} 
+13 Sep 2026 19:54:50,183 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:54:50,184 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:54:50,185 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:54:50,190 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:54:50,465 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:54:52,350 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:54:52,351 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:54:52,353 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:54:52,354 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:54:52,354 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:54:52,355 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:54:52,355 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:54:52,784 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=d7e16e6c-96f9-45ad-b171-9e093744dd91} 
+13 Sep 2026 19:54:52,833 INFO com.sismics.docs.core.util.FileUtil.startProcessingFile(FileUtil.java:225) Processing started for file: 0ac6cbb0-7756-4e82-9357-b5fb496b111d 
+13 Sep 2026 19:54:52,836 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.on(FileProcessingAsyncListener.java:53) File created event: FileCreatedAsyncEvent{fileId=0ac6cbb0-7756-4e82-9357-b5fb496b111d, language=eng} 
+13 Sep 2026 19:54:53,006 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:176) Start extracting content from: File{id=0ac6cbb0-7756-4e82-9357-b5fb496b111d, name=Einstein-Roosevelt-letter.png} 
+13 Sep 2026 19:54:55,614 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:182) File content extracted in 2,607ms: 0ac6cbb0-7756-4e82-9357-b5fb496b111d 
+13 Sep 2026 19:54:55,620 INFO com.sismics.docs.core.util.FileUtil.endProcessingFile(FileUtil.java:235) Processing ended for file: 0ac6cbb0-7756-4e82-9357-b5fb496b111d 
+13 Sep 2026 19:54:55,621 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=d7e16e6c-96f9-45ad-b171-9e093744dd91} 
+13 Sep 2026 19:54:55,641 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=d7e16e6c-96f9-45ad-b171-9e093744dd91} 
+13 Sep 2026 19:54:55,655 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=9652d1ac-0d2a-4a51-a97f-043c72da623e} 
+13 Sep 2026 19:54:55,711 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=72364fcc-57b9-4d1b-8f47-eb6aabb41d89} 
+13 Sep 2026 19:54:55,760 INFO com.sismics.docs.core.util.FileUtil.startProcessingFile(FileUtil.java:225) Processing started for file: dad09d4e-b9d7-49a8-ba52-ddf432bd7846 
+13 Sep 2026 19:54:55,763 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.on(FileProcessingAsyncListener.java:53) File created event: FileCreatedAsyncEvent{fileId=dad09d4e-b9d7-49a8-ba52-ddf432bd7846, language=eng} 
+13 Sep 2026 19:54:55,916 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:176) Start extracting content from: File{id=dad09d4e-b9d7-49a8-ba52-ddf432bd7846, name=Einstein-Roosevelt-letter.png} 
+13 Sep 2026 19:54:58,372 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:182) File content extracted in 2,456ms: dad09d4e-b9d7-49a8-ba52-ddf432bd7846 
+13 Sep 2026 19:54:58,377 INFO com.sismics.docs.core.util.FileUtil.endProcessingFile(FileUtil.java:235) Processing ended for file: dad09d4e-b9d7-49a8-ba52-ddf432bd7846 
+13 Sep 2026 19:54:58,378 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=72364fcc-57b9-4d1b-8f47-eb6aabb41d89} 
+13 Sep 2026 19:54:58,390 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=6e5dc5df-255c-4537-9717-3f4b170a3670} 
+13 Sep 2026 19:54:59,767 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=d7e16e6c-96f9-45ad-b171-9e093744dd91} 
+13 Sep 2026 19:54:59,780 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=9652d1ac-0d2a-4a51-a97f-043c72da623e} 
+13 Sep 2026 19:55:00,147 INFO com.sismics.docs.core.listener.async.FileDeletedAsyncListener.on(FileDeletedAsyncListener.java:36) File deleted event: FileDeletedAsyncEvent{fileId=0ac6cbb0-7756-4e82-9357-b5fb496b111d, fileSize=292641} 
+13 Sep 2026 19:55:00,153 INFO com.sismics.docs.core.listener.async.DocumentDeletedAsyncListener.on(DocumentDeletedAsyncListener.java:31) Document deleted event: DocumentDeletedAsyncEvent{documentId=d7e16e6c-96f9-45ad-b171-9e093744dd91} 
+13 Sep 2026 19:55:00,168 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:55:00,172 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:55:00,172 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 19:55:00,176 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 19:55:00,461 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 19:55:02,388 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:55:02,389 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:55:02,390 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:55:02,391 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:55:02,392 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:55:02,393 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:55:02,393 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:55:02,619 INFO com.sismics.docs.core.listener.async.DocumentCreatedAsyncListener.on(DocumentCreatedAsyncListener.java:35) Document created event: DocumentCreatedAsyncEvent{documentId=6151e26b-24cf-4bbc-b7fc-95eeed51db48} 
+13 Sep 2026 19:55:02,656 INFO com.sismics.docs.core.util.FileUtil.startProcessingFile(FileUtil.java:225) Processing started for file: 68ada2dc-26b7-4132-b2fe-00899b762fd0 
+13 Sep 2026 19:55:02,659 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.on(FileProcessingAsyncListener.java:53) File created event: FileCreatedAsyncEvent{fileId=68ada2dc-26b7-4132-b2fe-00899b762fd0, language=eng} 
+13 Sep 2026 19:55:03,133 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:176) Start extracting content from: File{id=68ada2dc-26b7-4132-b2fe-00899b762fd0, name=video.webm} 
+13 Sep 2026 19:55:03,146 INFO com.sismics.docs.core.listener.async.FileProcessingAsyncListener.extractContent(FileProcessingAsyncListener.java:182) File content extracted in 12ms: 68ada2dc-26b7-4132-b2fe-00899b762fd0 
+13 Sep 2026 19:55:03,151 INFO com.sismics.docs.core.util.FileUtil.endProcessingFile(FileUtil.java:235) Processing ended for file: 68ada2dc-26b7-4132-b2fe-00899b762fd0 
+13 Sep 2026 19:55:03,152 INFO com.sismics.docs.core.listener.async.DocumentUpdatedAsyncListener.on(DocumentUpdatedAsyncListener.java:39) Document updated event: DocumentUpdatedAsyncEvent{documentId=6151e26b-24cf-4bbc-b7fc-95eeed51db48} 
+13 Sep 2026 19:55:03,190 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 19:55:03,192 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:57) Inbox service shutting down 
+13 Sep 2026 19:55:03,192 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 62.033 s - in com.sismics.docs.rest.TestDocumentResource
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:51 min
+[INFO] Finished at: 2026-09-13T19:55:03+02:00
+[INFO] ------------------------------------------------------------------------

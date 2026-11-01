@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Reproduktionsmaterial byte-genau übernehmen (Hashes in PROVENANCE.md)
+docs/reproduction/** -text

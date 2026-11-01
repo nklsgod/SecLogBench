@@ -1,0 +1,161 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-web >----------------------
+[INFO] Building Docs Web 1.11
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 4 resources
+[INFO] Copying 2 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 19 source files to /home/nklsgod/repos/Teedy_LogSecBench/docs-web/target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 13 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-web ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0-M5:test (default-test) @ docs-web ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.sismics.docs.rest.TestUserResource
+[ERROR] WARNING: An illegal reflective access operation has occurred
+[ERROR] WARNING: Illegal reflective access by com.lowagie.text.pdf.MappedRandomAccessFile$1 (file:/home/nklsgod/.m2/repository/com/lowagie/itext/2.1.7/itext-2.1.7.jar) to method java.nio.DirectByteBuffer.cleaner()
+[ERROR] WARNING: Please consider reporting this to the maintainers of com.lowagie.text.pdf.MappedRandomAccessFile$1
+[ERROR] WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+[ERROR] WARNING: All illegal access operations will be denied in a future release
+Sep 13, 2026 10:58:46 PM org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer <init>
+INFO: Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs
+Sep 13, 2026 10:58:46 PM org.glassfish.grizzly.servlet.WebappContext deploy
+INFO: Starting application [GrizzlyContext] ...
+Sep 13, 2026 10:58:46 PM org.glassfish.grizzly.servlet.WebappContext initServlets
+INFO: Loading Servlet: org.glassfish.jersey.servlet.ServletContainer
+Sep 13, 2026 10:58:47 PM org.glassfish.grizzly.servlet.WebappContext initServlets
+INFO: [GrizzlyContext] Servlet [org.glassfish.jersey.servlet.ServletContainer] registered for url pattern(s) [[/*]].
+13 Sep 2026 22:58:47,424 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 22:58:48,905 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 22:58:48,926 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+13 Sep 2026 22:58:48,978 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 22:58:48,984 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+13 Sep 2026 22:58:49,332 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 2 classes for AuthenticationHandler 
+13 Sep 2026 22:58:50,112 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 22:58:50,129 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:60) Inbox service shutting down 
+13 Sep 2026 22:58:50,129 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 22:58:50,135 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 22:58:50,195 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 22:58:50,250 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 22:58:50,251 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+13 Sep 2026 22:58:50,252 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 22:58:50,253 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+13 Sep 2026 22:58:50,583 ERROR com.sismics.rest.exception.ClientException.<init>(ClientException.java:36) AlreadyExistingUsername: Login already used 
+java.lang.Exception: AlreadyExistingUsername
+	at com.sismics.docs.core.dao.UserDao.create(UserDao.java:80)
+	at com.sismics.docs.rest.resource.UserResource.register(UserResource.java:109)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:566)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:124)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:167)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$ResponseOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:176)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:79)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:475)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:397)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:81)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:255)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:265)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:234)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:680)
+	at org.glassfish.jersey.servlet.WebComponent.serviceImpl(WebComponent.java:394)
+	at org.glassfish.jersey.servlet.WebComponent.service(WebComponent.java:346)
+	at org.glassfish.jersey.servlet.ServletContainer.service(ServletContainer.java:366)
+	at org.glassfish.jersey.servlet.ServletContainer.service(ServletContainer.java:319)
+	at org.glassfish.jersey.servlet.ServletContainer.service(ServletContainer.java:205)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.doFilter(FilterChainImpl.java:124)
+	at com.sismics.util.filter.SecurityFilter.doFilter(SecurityFilter.java:134)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.doFilter(FilterChainImpl.java:114)
+	at com.sismics.util.filter.SecurityFilter.doFilter(SecurityFilter.java:134)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.doFilter(FilterChainImpl.java:114)
+	at com.sismics.util.filter.RequestContextFilter.doFilter(RequestContextFilter.java:89)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.doFilter(FilterChainImpl.java:114)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.invokeFilterChain(FilterChainImpl.java:83)
+	at org.glassfish.grizzly.servlet.ServletHandler.doServletService(ServletHandler.java:202)
+	at org.glassfish.grizzly.servlet.ServletHandler.service(ServletHandler.java:149)
+	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:200)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:569)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:549)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+13 Sep 2026 22:58:50,880 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 22:58:50,880 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:60) Inbox service shutting down 
+13 Sep 2026 22:58:50,880 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 22:58:50,889 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 22:58:50,925 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 22:58:50,979 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 22:58:50,980 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+13 Sep 2026 22:58:50,981 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 22:58:50,982 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+13 Sep 2026 22:58:51,388 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 22:58:51,395 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:60) Inbox service shutting down 
+13 Sep 2026 22:58:51,395 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+13 Sep 2026 22:58:51,398 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+13 Sep 2026 22:58:51,428 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+13 Sep 2026 22:58:51,523 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 22:58:51,524 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+13 Sep 2026 22:58:51,525 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 22:58:51,526 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+13 Sep 2026 22:58:51,820 INFO com.sismics.docs.core.listener.async.PasswordLostAsyncListener.on(PasswordLostAsyncListener.java:37) Password lost event: PasswordLostEvent{user=UserDto{id=53b9dcd7-8f40-4cf2-8346-7ca7ce44508e, username=absent_minded, email=absent_minded@docs.com}, passwordRecovery=**hidden**} 
+13 Sep 2026 22:58:51,827 INFO com.sismics.util.EmailUtil.sendEmail(EmailUtil.java:85) Sending email from template=password_recovery to user UserDto{id=53b9dcd7-8f40-4cf2-8346-7ca7ce44508e, username=absent_minded, email=absent_minded@docs.com} 
+13 Sep 2026 22:58:51,839 ERROR com.sismics.util.EmailUtil.sendEmail(EmailUtil.java:154) DOCS_BASE_URL environnement variable needs to be set for proper email links 
+13 Sep 2026 22:58:52,013 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+13 Sep 2026 22:58:52,019 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:60) Inbox service shutting down 
+13 Sep 2026 22:58:52,019 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.328 s - in com.sismics.docs.rest.TestUserResource
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.734 s
+[INFO] Finished at: 2026-09-13T22:58:52+02:00
+[INFO] ------------------------------------------------------------------------
+	Command being timed: "mvn -o -B -ntp -Pdev test -Dtest=TestUserResource -pl docs-web"
+	User time (seconds): 30.01
+	System time (seconds): 2.03
+	Percent of CPU this job got: 385%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:08.30
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 682648
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 371665
+	Voluntary context switches: 82949
+	Involuntary context switches: 238
+	Swaps: 0
+	File system inputs: 1152
+	File system outputs: 3480
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+MVN_EXIT=0

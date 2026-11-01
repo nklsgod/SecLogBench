@@ -1,0 +1,167 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Docs Parent                                                        [pom]
+[INFO] Docs Core                                                          [jar]
+[INFO] Docs Web Commons                                                   [jar]
+[INFO] Docs Web                                                           [war]
+[INFO] 
+[INFO] --------------------< com.sismics.docs:docs-parent >--------------------
+[INFO] Building Docs Parent 1.12-SNAPSHOT                                 [1/4]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ docs-parent ---
+[INFO] 
+[INFO] --- maven-install-plugin:2.4:install (default-install) @ docs-parent ---
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/pom.xml to /home/nklsgod/.m2/repository/com/sismics/docs/docs-parent/1.12-SNAPSHOT/docs-parent-1.12-SNAPSHOT.pom
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-core >---------------------
+[INFO] Building Docs Core 1.12-SNAPSHOT                                   [2/4]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ docs-core ---
+[INFO] Deleting /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/target
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 45 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-core ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 184 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/target/classes
+[WARNING] /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/src/main/java/org/apache/pdfbox/pdmodel/font/DocsPDType1Font.java: Some input files use or override a deprecated API.
+[WARNING] /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/src/main/java/org/apache/pdfbox/pdmodel/font/DocsPDType1Font.java: Recompile with -Xlint:deprecation for details.
+[WARNING] /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/src/main/java/com/sismics/docs/core/dao/FileDao.java: /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/src/main/java/com/sismics/docs/core/dao/FileDao.java uses unchecked or unsafe operations.
+[WARNING] /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/src/main/java/com/sismics/docs/core/dao/FileDao.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 19 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-core ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 13 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0:test (default-test) @ docs-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.3.0:jar (default-jar) @ docs-core ---
+[INFO] Building jar: /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/target/docs-core-1.12-SNAPSHOT.jar
+[INFO] 
+[INFO] --- maven-install-plugin:2.4:install (default-install) @ docs-core ---
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/target/docs-core-1.12-SNAPSHOT.jar to /home/nklsgod/.m2/repository/com/sismics/docs/docs-core/1.12-SNAPSHOT/docs-core-1.12-SNAPSHOT.jar
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/pom.xml to /home/nklsgod/.m2/repository/com/sismics/docs/docs-core/1.12-SNAPSHOT/docs-core-1.12-SNAPSHOT.pom
+[INFO] 
+[INFO] ------------------< com.sismics.docs:docs-web-common >------------------
+[INFO] Building Docs Web Commons 1.12-SNAPSHOT                            [3/4]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ docs-web-common ---
+[INFO] Deleting /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web-common ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 16 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-web-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-web-common ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 3 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0:test (default-test) @ docs-web-common ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.3.0:jar (default-jar) @ docs-web-common ---
+[INFO] Building jar: /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target/docs-web-common-1.12-SNAPSHOT.jar
+[INFO] 
+[INFO] --- maven-jar-plugin:3.3.0:test-jar (default) @ docs-web-common ---
+[INFO] Building jar: /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target/docs-web-common-1.12-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- maven-install-plugin:2.4:install (default-install) @ docs-web-common ---
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target/docs-web-common-1.12-SNAPSHOT.jar to /home/nklsgod/.m2/repository/com/sismics/docs/docs-web-common/1.12-SNAPSHOT/docs-web-common-1.12-SNAPSHOT.jar
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/pom.xml to /home/nklsgod/.m2/repository/com/sismics/docs/docs-web-common/1.12-SNAPSHOT/docs-web-common-1.12-SNAPSHOT.pom
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target/docs-web-common-1.12-SNAPSHOT-tests.jar to /home/nklsgod/.m2/repository/com/sismics/docs/docs-web-common/1.12-SNAPSHOT/docs-web-common-1.12-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-web >----------------------
+[INFO] Building Docs Web 1.12-SNAPSHOT                                    [4/4]
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ docs-web ---
+[INFO] Deleting /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 4 resources
+[INFO] Copying 2 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 21 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 13 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-web ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 20 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0:test (default-test) @ docs-web ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- maven-war-plugin:3.3.2:war (default-war) @ docs-web ---
+[INFO] Packaging webapp
+[INFO] Assembling webapp [docs-web] in [/mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/docs-web-1.12-SNAPSHOT]
+[INFO] Processing war project
+[INFO] Copying webapp resources [/mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/src/main/webapp]
+[INFO] Building war: /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/docs-web-1.12-SNAPSHOT.war
+[INFO] 
+[INFO] --- maven-install-plugin:2.4:install (default-install) @ docs-web ---
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/docs-web-1.12-SNAPSHOT.war to /home/nklsgod/.m2/repository/com/sismics/docs/docs-web/1.12-SNAPSHOT/docs-web-1.12-SNAPSHOT.war
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/pom.xml to /home/nklsgod/.m2/repository/com/sismics/docs/docs-web/1.12-SNAPSHOT/docs-web-1.12-SNAPSHOT.pom
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Docs Parent 1.12-SNAPSHOT:
+[INFO] 
+[INFO] Docs Parent ........................................ SUCCESS [  0.169 s]
+[INFO] Docs Core .......................................... SUCCESS [ 38.752 s]
+[INFO] Docs Web Commons ................................... SUCCESS [  5.339 s]
+[INFO] Docs Web ........................................... SUCCESS [01:00 min]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:44 min
+[INFO] Finished at: 2026-09-13T20:45:16+02:00
+[INFO] ------------------------------------------------------------------------
+	Command being timed: "mvn -B -ntp -Pdev clean install -DskipTests"
+	User time (seconds): 28.06
+	System time (seconds): 6.21
+	Percent of CPU this job got: 32%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:45.37
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 619528
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 25
+	Minor (reclaiming a frame) page faults: 213558
+	Voluntary context switches: 849298
+	Involuntary context switches: 616
+	Swaps: 0
+	File system inputs: 808605
+	File system outputs: 201336
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

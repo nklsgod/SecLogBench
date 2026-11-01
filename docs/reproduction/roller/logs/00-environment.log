@@ -1,0 +1,34 @@
+=== date ===
+Sun Sep 13 23:19:12 CEST 2026
+=== uname -a ===
+Linux NKLS 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+=== CPU model ===
+model name	: Intel(R) Core(TM) Ultra 9 386H
+=== CPU count ===
+16
+=== RAM ===
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.2Gi        13Gi       3.6Mi       565Mi        14Gi
+Swap:          4.0Gi          0B       4.0Gi
+=== java -version ===
+openjdk version "11.0.32" 2026-07-21
+OpenJDK Runtime Environment (build 11.0.32+9-post-1ubuntu1-24.04-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.32+9-post-1ubuntu1-24.04-Ubuntu, mixed mode, sharing)
+=== mvn -version ===
+[1mApache Maven 3.8.7[m
+Maven home: /usr/share/maven
+Java version: 11.0.32, vendor: Ubuntu, runtime: /usr/lib/jvm/java-11-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "6.18.33.2-microsoft-standard-wsl2", arch: "amd64", family: "unix"
+=== filesystem ===
+Filesystem     Type  1K-blocks     Used Available Use% Mounted on
+/dev/sdd       ext4 1055762868 18968912 983090484   2% /
+=== HEAD SHA ===
+395cfa30a7b274f8540424d11404c3e7433243f8
+=== git status --porcelain ===
+?? docs/reproduction/
+(leer)
+=== git config core.autocrlf (local) ===
+(leer = unset)
+=== git config --global core.autocrlf ===
+(leer = unset)

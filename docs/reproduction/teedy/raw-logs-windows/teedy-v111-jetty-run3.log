@@ -1,0 +1,113 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-web >----------------------
+[INFO] Building Docs Web 1.11
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] >>> jetty-maven-plugin:9.4.51.v20230217:run (default-cli) > test-compile @ docs-web >>>
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 4 resources
+[INFO] Copying 2 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 13 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-web ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] <<< jetty-maven-plugin:9.4.51.v20230217:run (default-cli) < test-compile @ docs-web <<<
+[INFO] 
+[INFO] 
+[INFO] --- jetty-maven-plugin:9.4.51.v20230217:run (default-cli) @ docs-web ---
+[INFO] Logging initialized @11941ms to org.eclipse.jetty.util.log.Slf4jLog
+[INFO] webAppSourceDirectory not set. Trying src/main/webapp
+[INFO] Reload Mechanic: automatic
+[INFO] nonBlocking:false
+[INFO] Classes = /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/classes
+[INFO] Configuring Jetty for project: Docs Web
+[INFO] Context path = /docs-web
+[INFO] Tmp directory = /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/tmp
+[INFO] Web defaults = org/eclipse/jetty/webapp/webdefault.xml
+[INFO] Web overrides = src/dev/main/webapp/web-override.xml
+[INFO] web.xml file = file:///mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/src/main/webapp/WEB-INF/web.xml
+[INFO] Webapp directory = /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/src/main/webapp
+[INFO] jetty-9.4.51.v20230217; built: 2023-02-17T08:19:37.309Z; git: b45c405e4544384de066f814ed42ae3dceacdd49; jvm 11.0.32+9-post-1ubuntu1-24.04-Ubuntu
+[WARNING] Failed startup of context o.e.j.m.p.JettyWebAppContext@1310fcb0{/docs-web,file:///mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/src/main/webapp/,STOPPED}{file:///mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/src/main/webapp/}
+java.nio.file.NoSuchFileException: src/dev/main/webapp/web-override.xml
+    at sun.nio.fs.UnixException.translateToIOException (UnixException.java:92)
+    at sun.nio.fs.UnixException.rethrowAsIOException (UnixException.java:111)
+    at sun.nio.fs.UnixException.rethrowAsIOException (UnixException.java:116)
+    at sun.nio.fs.UnixFileSystemProvider.newByteChannel (UnixFileSystemProvider.java:219)
+    at java.nio.file.Files.newByteChannel (Files.java:371)
+    at java.nio.file.Files.newByteChannel (Files.java:422)
+    at java.nio.file.spi.FileSystemProvider.newInputStream (FileSystemProvider.java:420)
+    at java.nio.file.Files.newInputStream (Files.java:156)
+    at org.eclipse.jetty.util.resource.PathResource.getInputStream (PathResource.java:463)
+    at org.eclipse.jetty.webapp.Descriptor.parse (Descriptor.java:53)
+    at org.eclipse.jetty.webapp.WebDescriptor.parse (WebDescriptor.java:213)
+    at org.eclipse.jetty.webapp.MetaData.addOverride (MetaData.java:221)
+    at org.eclipse.jetty.webapp.WebXmlConfiguration.preConfigure (WebXmlConfiguration.java:68)
+    at org.eclipse.jetty.webapp.WebAppContext.preConfigure (WebAppContext.java:488)
+    at org.eclipse.jetty.webapp.WebAppContext.doStart (WebAppContext.java:523)
+    at org.eclipse.jetty.maven.plugin.JettyWebAppContext.doStart (JettyWebAppContext.java:397)
+    at org.eclipse.jetty.util.component.AbstractLifeCycle.start (AbstractLifeCycle.java:73)
+    at org.eclipse.jetty.util.component.ContainerLifeCycle.start (ContainerLifeCycle.java:169)
+    at org.eclipse.jetty.util.component.ContainerLifeCycle.doStart (ContainerLifeCycle.java:117)
+    at org.eclipse.jetty.server.handler.AbstractHandler.doStart (AbstractHandler.java:97)
+    at org.eclipse.jetty.util.component.AbstractLifeCycle.start (AbstractLifeCycle.java:73)
+    at org.eclipse.jetty.util.component.ContainerLifeCycle.start (ContainerLifeCycle.java:169)
+    at org.eclipse.jetty.util.component.ContainerLifeCycle.doStart (ContainerLifeCycle.java:117)
+    at org.eclipse.jetty.server.handler.AbstractHandler.doStart (AbstractHandler.java:97)
+    at org.eclipse.jetty.util.component.AbstractLifeCycle.start (AbstractLifeCycle.java:73)
+    at org.eclipse.jetty.util.component.ContainerLifeCycle.start (ContainerLifeCycle.java:169)
+    at org.eclipse.jetty.server.Server.start (Server.java:423)
+    at org.eclipse.jetty.util.component.ContainerLifeCycle.doStart (ContainerLifeCycle.java:110)
+    at org.eclipse.jetty.server.handler.AbstractHandler.doStart (AbstractHandler.java:97)
+    at org.eclipse.jetty.server.Server.doStart (Server.java:387)
+    at org.eclipse.jetty.util.component.AbstractLifeCycle.start (AbstractLifeCycle.java:73)
+    at org.eclipse.jetty.maven.plugin.AbstractJettyMojo.startJetty (AbstractJettyMojo.java:449)
+    at org.eclipse.jetty.maven.plugin.AbstractJettyMojo.execute (AbstractJettyMojo.java:310)
+    at org.eclipse.jetty.maven.plugin.JettyRunMojo.execute (JettyRunMojo.java:150)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:137)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:370)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:351)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:215)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:171)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:163)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:117)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:81)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:128)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:298)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:192)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:960)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:293)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:196)
+    at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0 (Native Method)
+    at jdk.internal.reflect.NativeMethodAccessorImpl.invoke (NativeMethodAccessorImpl.java:62)
+    at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke (DelegatingMethodAccessorImpl.java:43)
+    at java.lang.reflect.Method.invoke (Method.java:566)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:283)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:226)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:407)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:348)
+[INFO] Started ServerConnector@4fb64e14{HTTP/1.1, (http/1.1)}{0.0.0.0:8080}
+[INFO] Started @12294ms
+[INFO] Started Jetty Server
+[INFO] Stopped ServerConnector@4fb64e14{HTTP/1.1, (http/1.1)}{0.0.0.0:8080}
+[INFO] Stopped o.e.j.m.p.JettyWebAppContext@1310fcb0{/docs-web,file:///mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/src/main/webapp/,STOPPED}{file:///mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/src/main/webapp/}
+[INFO] Jetty server exiting.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  45.365 s
+[INFO] Finished at: 2026-09-13T21:14:58+02:00
+[INFO] ------------------------------------------------------------------------

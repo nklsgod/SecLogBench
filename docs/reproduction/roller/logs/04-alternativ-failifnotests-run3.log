@@ -1,0 +1,144 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Roller                                                             [pom]
+[INFO] Apache Roller DB Utilities                                         [jar]
+[INFO] Roller webapp                                                      [war]
+[INFO] 
+[INFO] ------------------< org.apache.roller:roller-project >------------------
+[INFO] Building Roller 6.1.5                                              [1/3]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ---------------------< org.apache.roller:db-utils >---------------------
+[INFO] Building Apache Roller DB Utilities 6.1.5                          [2/3]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ db-utils ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/nklsgod/repos/roller_SecLogBench/db-utils/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ db-utils ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ db-utils ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/nklsgod/repos/roller_SecLogBench/db-utils/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ db-utils ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:2.12.4:test (default-test) @ db-utils ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------------< org.apache.roller:roller-webapp >-------------------
+[INFO] Building Roller webapp 6.1.5                                       [3/3]
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:copy-resources (copy-main-resources) @ roller-webapp ---
+[INFO] Copying 94 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- buildnumber-maven-plugin:3.2.1:create (default) @ roller-webapp ---
+[INFO] maven is executed in offline mode, Updating project files from SCM: skipped.
+[INFO] Executing: /bin/sh -c cd '/home/nklsgod/repos/roller_SecLogBench/app' && 'git' 'log' '-1' '--no-merges' '--format=format:%H %aI %aE %aN'
+[INFO] Working directory: /home/nklsgod/repos/roller_SecLogBench/app
+[INFO] Storing buildNumber: 395cfa30a7b274f8540424d11404c3e7433243f8 at timestamp: 1789334851423
+[INFO] Executing: /bin/sh -c cd '/home/nklsgod/repos/roller_SecLogBench/app' && 'git' 'symbolic-ref' 'HEAD'
+[INFO] Working directory: /home/nklsgod/repos/roller_SecLogBench/app
+[INFO] Storing scmBranch: roller-6.1.5
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:copy-resources (copy-dbscripts-resources) @ roller-webapp ---
+[INFO] Copying 24 resources from src/main/resources/sql to target/classes/dbscripts
+[INFO] 
+[INFO] --- maven-antrun-plugin:3.1.0:run (gen-db-scripts) @ roller-webapp ---
+[INFO] Executing tasks
+[INFO]     [texen] Using contextProperties file: /home/nklsgod/repos/roller_SecLogBench/app/src/main/resources/sql/dbscripts.properties
+/home/nklsgod/repos/roller_SecLogBench/app/src/main/resources/sql
+[INFO]     [texen] Generating to file /home/nklsgod/repos/roller_SecLogBench/app/target/classes/dbscripts/README.txt
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ roller-webapp ---
+[INFO] Copying 50 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from src/main/resources-filtered to target/classes
+[INFO] The encoding used to copy filtered properties files have not been set. This means that the same encoding will be used to copy filtered properties files as when copying other filtered resources. This might not be what you want! Run your build with --debug to see which files might be affected. Read more at https://maven.apache.org/plugins/maven-resources-plugin/examples/filtering-properties-files.html
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ roller-webapp ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ roller-webapp ---
+[INFO] Copying 111 resources from src/main/webapp to target/test-classes
+[INFO] Copying 26 resources from src/test/resources to target/test-classes
+[INFO] The encoding used to copy filtered properties files have not been set. This means that the same encoding will be used to copy filtered properties files as when copying other filtered resources. This might not be what you want! Run your build with --debug to see which files might be affected. Read more at https://maven.apache.org/plugins/maven-resources-plugin/examples/filtering-properties-files.html
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ roller-webapp ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.2:test (default-test) @ roller-webapp ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.apache.roller.weblogger.business.UserTest
+==============
+Starting Derby
+==============
+Sun Sep 13 23:27:35 CEST 2026 : Apache Derby Network Server - 10.11.1.1 - (1616546) started and ready to accept connections on port 4224
+Runtime Info: --- Derby Network Server Runtime Information ---
+---------- Session Information ---------------
+Session # :1
+
+
+-------------------------------------------------------------
+# Connection Threads : 1
+# Active Sessions : 1
+# Waiting  Sessions : 0
+
+Total Memory : 59768832	Free Memory : 45960920
+
+
+Roller Weblogger: Successfully loaded custom properties file from classpath
+File path : /home/nklsgod/repos/roller_SecLogBench/app/target/test-classes/roller-custom.properties
+(To run eclipse junit local tests see docs/testing/roller-junit.properties)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.489 s -- in org.apache.roller.weblogger.business.UserTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Roller 6.1.5:
+[INFO] 
+[INFO] Roller ............................................. SUCCESS [  0.003 s]
+[INFO] Apache Roller DB Utilities ......................... SUCCESS [  0.750 s]
+[INFO] Roller webapp ...................................... SUCCESS [ 11.191 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.071 s
+[INFO] Finished at: 2026-09-13T23:27:41+02:00
+[INFO] ------------------------------------------------------------------------
+	Command being timed: "mvn -o -B -ntp test -Dtest=UserTest -DfailIfNoTests=false"
+	User time (seconds): 41.55
+	System time (seconds): 2.81
+	Percent of CPU this job got: 333%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:13.31
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 566316
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 271710
+	Voluntary context switches: 58524
+	Involuntary context switches: 175
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 36912
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+EXITCODE:0

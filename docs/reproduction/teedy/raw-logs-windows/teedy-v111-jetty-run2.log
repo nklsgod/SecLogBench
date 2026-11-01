@@ -1,0 +1,20 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-web >----------------------
+[INFO] Building Docs Web 1.11
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] >>> jetty-maven-plugin:9.4.51.v20230217:run (default-cli) > test-compile @ docs-web >>>
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.109 s
+[INFO] Finished at: 2026-09-13T21:13:49+02:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal on project docs-web: Could not resolve dependencies for project com.sismics.docs:docs-web:war:1.11: Failed to collect dependencies at com.sismics.docs:docs-core:jar:1.11: Failed to read artifact descriptor for com.sismics.docs:docs-core:jar:1.11: Could not find artifact com.sismics.docs:docs-parent:pom:1.11 in ApacheSnapshot (https://repository.apache.org/content/groups/snapshots/) -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException

@@ -1,0 +1,900 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Docs Parent                                                        [pom]
+[INFO] Docs Core                                                          [jar]
+[INFO] Docs Web Commons                                                   [jar]
+[INFO] Docs Web                                                           [war]
+[INFO] 
+[INFO] --------------------< com.sismics.docs:docs-parent >--------------------
+[INFO] Building Docs Parent 1.12-SNAPSHOT                                 [1/4]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ docs-parent ---
+[INFO] 
+[INFO] --- maven-install-plugin:2.4:install (default-install) @ docs-parent ---
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/pom.xml to /home/nklsgod/.m2/repository/com/sismics/docs/docs-parent/1.12-SNAPSHOT/docs-parent-1.12-SNAPSHOT.pom
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-core >---------------------
+[INFO] Building Docs Core 1.12-SNAPSHOT                                   [2/4]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ docs-core ---
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 45 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-core ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 184 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/target/classes
+[WARNING] /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/src/main/java/org/apache/pdfbox/pdmodel/font/DocsPDType1Font.java: Some input files use or override a deprecated API.
+[WARNING] /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/src/main/java/org/apache/pdfbox/pdmodel/font/DocsPDType1Font.java: Recompile with -Xlint:deprecation for details.
+[WARNING] /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/src/main/java/com/sismics/docs/core/dao/FileDao.java: /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/src/main/java/com/sismics/docs/core/dao/FileDao.java uses unchecked or unsafe operations.
+[WARNING] /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/src/main/java/com/sismics/docs/core/dao/FileDao.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 19 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-core ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 13 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0:test (default-test) @ docs-core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junit4.JUnit4Provider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.sismics.docs.core.dao.jpa.TestJpa
+13 Sep 2026 19:14:51,405 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+13 Sep 2026 19:14:53,790 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:57) Opening database and executing incremental updates 
+13 Sep 2026 19:14:53,799 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:83) Unable to get database version: Table T_CONFIG not found 
+13 Sep 2026 19:14:53,799 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:98) Executing initial schema creation script 
+13 Sep 2026 19:14:53,811 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-0.sql 
+13 Sep 2026 19:14:53,896 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-1.sql 
+13 Sep 2026 19:14:53,918 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:106) Found database version 0, new version is 31, executing database incremental update scripts 
+13 Sep 2026 19:14:53,922 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-001-0.sql 
+13 Sep 2026 19:14:53,953 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-002-0.sql 
+13 Sep 2026 19:14:53,963 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-003-0.sql 
+13 Sep 2026 19:14:53,972 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-004-0.sql 
+13 Sep 2026 19:14:53,988 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-005-0.sql 
+13 Sep 2026 19:14:53,995 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-006-0.sql 
+13 Sep 2026 19:14:54,059 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-007-0.sql 
+13 Sep 2026 19:14:54,067 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-008-0.sql 
+13 Sep 2026 19:14:54,076 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-009-0.sql 
+13 Sep 2026 19:14:54,086 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-010-0.sql 
+13 Sep 2026 19:14:54,093 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-011-0.sql 
+13 Sep 2026 19:14:54,102 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-012-0.sql 
+13 Sep 2026 19:14:54,111 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-013-0.sql 
+13 Sep 2026 19:14:54,118 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-014-0.sql 
+13 Sep 2026 19:14:54,126 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-015-0.sql 
+13 Sep 2026 19:14:54,139 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-016-0.sql 
+13 Sep 2026 19:14:54,144 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-017-0.sql 
+13 Sep 2026 19:14:54,150 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-018-0.sql 
+13 Sep 2026 19:14:54,180 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-019-0.sql 
+13 Sep 2026 19:14:54,186 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-020-0.sql 
+13 Sep 2026 19:14:54,192 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-021-0.sql 
+13 Sep 2026 19:14:54,202 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-022-0.sql 
+13 Sep 2026 19:14:54,213 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-023-0.sql 
+13 Sep 2026 19:14:54,221 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-024-0.sql 
+13 Sep 2026 19:14:54,229 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-025-0.sql 
+13 Sep 2026 19:14:54,234 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-026-0.sql 
+13 Sep 2026 19:14:54,241 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-027-0.sql 
+13 Sep 2026 19:14:54,247 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-028-0.sql 
+13 Sep 2026 19:14:54,254 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-029-0.sql 
+13 Sep 2026 19:14:54,267 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-030-0.sql 
+13 Sep 2026 19:14:54,273 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-031-0.sql 
+13 Sep 2026 19:14:54,278 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:108) Database upgrade complete 
+13 Sep 2026 19:14:54,279 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_USERNAME_C=? and u1_0.USE_DELETEDATE_D is null
+Hibernate: insert into T_USER (USE_CREATEDATE_D,USE_DELETEDATE_D,USE_DISABLEDATE_D,USE_EMAIL_C,USE_ONBOARDING_B,USE_PASSWORD_C,USE_PRIVATEKEY_C,USE_IDROLE_C,USE_STORAGECURRENT_N,USE_STORAGEQUOTA_N,USE_TOTPKEY_C,USE_USERNAME_C,USE_ID_C) values (?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into T_AUDIT_LOG (LOG_CREATEDATE_D,LOG_CLASSENTITY_C,LOG_IDENTITY_C,LOG_MESSAGE_C,LOG_TYPE_C,LOG_IDUSER_C,LOG_ID_C) values (?,?,?,?,?,?,?)
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=?
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_USERNAME_C=? and u1_0.USE_DELETEDATE_D is null
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_USERNAME_C=? and u1_0.USE_DELETEDATE_D is null
+Hibernate: delete from T_AUTHENTICATION_TOKEN where AUT_IDUSER_C=?
+Hibernate: update T_DOCUMENT set DOC_DELETEDATE_D=? where DOC_IDUSER_C=? and DOC_DELETEDATE_D is null
+Hibernate: update T_FILE set FIL_DELETEDATE_D=? where FIL_IDUSER_C=? and FIL_DELETEDATE_D is null
+Hibernate: update T_ACL set ACL_DELETEDATE_D=? where ACL_TARGETID_C=? and ACL_DELETEDATE_D is null
+Hibernate: update T_COMMENT set COM_DELETEDATE_D=? where COM_IDUSER_C=? and COM_DELETEDATE_D is null
+Hibernate: update T_USER set USE_CREATEDATE_D=?,USE_DELETEDATE_D=?,USE_DISABLEDATE_D=?,USE_EMAIL_C=?,USE_ONBOARDING_B=?,USE_PASSWORD_C=?,USE_PRIVATEKEY_C=?,USE_IDROLE_C=?,USE_STORAGECURRENT_N=?,USE_STORAGEQUOTA_N=?,USE_TOTPKEY_C=?,USE_USERNAME_C=? where USE_ID_C=?
+Hibernate: insert into T_AUDIT_LOG (LOG_CREATEDATE_D,LOG_CLASSENTITY_C,LOG_IDENTITY_C,LOG_MESSAGE_C,LOG_TYPE_C,LOG_IDUSER_C,LOG_ID_C) values (?,?,?,?,?,?,?)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.245 s - in com.sismics.docs.core.dao.jpa.TestJpa
+[INFO] Running com.sismics.docs.core.listener.async.FileDeletedAsyncListenerTest
+13 Sep 2026 19:15:06,121 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+13 Sep 2026 19:15:08,418 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:57) Opening database and executing incremental updates 
+13 Sep 2026 19:15:08,426 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:83) Unable to get database version: Table T_CONFIG not found 
+13 Sep 2026 19:15:08,426 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:98) Executing initial schema creation script 
+13 Sep 2026 19:15:08,442 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-0.sql 
+13 Sep 2026 19:15:08,527 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-1.sql 
+13 Sep 2026 19:15:08,549 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:106) Found database version 0, new version is 31, executing database incremental update scripts 
+13 Sep 2026 19:15:08,552 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-001-0.sql 
+13 Sep 2026 19:15:08,582 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-002-0.sql 
+13 Sep 2026 19:15:08,592 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-003-0.sql 
+13 Sep 2026 19:15:08,602 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-004-0.sql 
+13 Sep 2026 19:15:08,616 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-005-0.sql 
+13 Sep 2026 19:15:08,624 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-006-0.sql 
+13 Sep 2026 19:15:08,683 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-007-0.sql 
+13 Sep 2026 19:15:08,691 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-008-0.sql 
+13 Sep 2026 19:15:08,700 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-009-0.sql 
+13 Sep 2026 19:15:08,712 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-010-0.sql 
+13 Sep 2026 19:15:08,717 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-011-0.sql 
+13 Sep 2026 19:15:08,726 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-012-0.sql 
+13 Sep 2026 19:15:08,735 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-013-0.sql 
+13 Sep 2026 19:15:08,742 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-014-0.sql 
+13 Sep 2026 19:15:08,751 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-015-0.sql 
+13 Sep 2026 19:15:08,766 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-016-0.sql 
+13 Sep 2026 19:15:08,772 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-017-0.sql 
+13 Sep 2026 19:15:08,779 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-018-0.sql 
+13 Sep 2026 19:15:08,811 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-019-0.sql 
+13 Sep 2026 19:15:08,818 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-020-0.sql 
+13 Sep 2026 19:15:08,823 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-021-0.sql 
+13 Sep 2026 19:15:08,833 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-022-0.sql 
+13 Sep 2026 19:15:08,847 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-023-0.sql 
+13 Sep 2026 19:15:08,859 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-024-0.sql 
+13 Sep 2026 19:15:08,867 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-025-0.sql 
+13 Sep 2026 19:15:08,873 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-026-0.sql 
+13 Sep 2026 19:15:08,878 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-027-0.sql 
+13 Sep 2026 19:15:08,884 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-028-0.sql 
+13 Sep 2026 19:15:08,890 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-029-0.sql 
+13 Sep 2026 19:15:08,897 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-030-0.sql 
+13 Sep 2026 19:15:08,903 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-031-0.sql 
+13 Sep 2026 19:15:08,905 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:108) Database upgrade complete 
+13 Sep 2026 19:15:08,906 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_USERNAME_C=? and u1_0.USE_DELETEDATE_D is null
+Hibernate: insert into T_USER (USE_CREATEDATE_D,USE_DELETEDATE_D,USE_DISABLEDATE_D,USE_EMAIL_C,USE_ONBOARDING_B,USE_PASSWORD_C,USE_PRIVATEKEY_C,USE_IDROLE_C,USE_STORAGECURRENT_N,USE_STORAGEQUOTA_N,USE_TOTPKEY_C,USE_USERNAME_C,USE_ID_C) values (?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into T_AUDIT_LOG (LOG_CREATEDATE_D,LOG_CLASSENTITY_C,LOG_IDENTITY_C,LOG_MESSAGE_C,LOG_TYPE_C,LOG_IDUSER_C,LOG_ID_C) values (?,?,?,?,?,?,?)
+Hibernate: insert into T_FILE (FIL_CONTENT_C,FIL_CREATEDATE_D,FIL_DELETEDATE_D,FIL_IDDOC_C,FIL_LATESTVERSION_B,FIL_MIMETYPE_C,FIL_NAME_C,FIL_ORDER_N,FIL_SIZE_N,FIL_IDUSER_C,FIL_VERSION_N,FIL_IDVERSION_C,FIL_ID_C) values (?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into T_AUDIT_LOG (LOG_CREATEDATE_D,LOG_CLASSENTITY_C,LOG_IDENTITY_C,LOG_MESSAGE_C,LOG_TYPE_C,LOG_IDUSER_C,LOG_ID_C) values (?,?,?,?,?,?,?)
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=?
+Hibernate: update T_USER set USE_CREATEDATE_D=?,USE_DELETEDATE_D=?,USE_DISABLEDATE_D=?,USE_EMAIL_C=?,USE_ONBOARDING_B=?,USE_PASSWORD_C=?,USE_PRIVATEKEY_C=?,USE_IDROLE_C=?,USE_STORAGECURRENT_N=?,USE_STORAGEQUOTA_N=?,USE_TOTPKEY_C=?,USE_USERNAME_C=? where USE_ID_C=?
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=? and u1_0.USE_DELETEDATE_D is null
+13 Sep 2026 19:15:20,479 INFO com.sismics.docs.core.listener.async.FileDeletedAsyncListener.on(FileDeletedAsyncListener.java:36) File deleted event: FileDeletedAsyncEvent{fileId=e0a5b536-e13b-4ace-8a6e-5a8651a7fda6, fileSize=7907} 
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=?
+Hibernate: update T_USER set USE_CREATEDATE_D=?,USE_DELETEDATE_D=?,USE_DISABLEDATE_D=?,USE_EMAIL_C=?,USE_ONBOARDING_B=?,USE_PASSWORD_C=?,USE_PRIVATEKEY_C=?,USE_IDROLE_C=?,USE_STORAGECURRENT_N=?,USE_STORAGEQUOTA_N=?,USE_TOTPKEY_C=?,USE_USERNAME_C=? where USE_ID_C=?
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=? and u1_0.USE_DELETEDATE_D is null
+13 Sep 2026 19:15:25,813 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+Hibernate: select c1_0.CFG_ID_C,c1_0.CFG_VALUE_C from T_CONFIG c1_0 where c1_0.CFG_ID_C=?
+13 Sep 2026 19:15:25,909 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:15:26,516 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:15:26,549 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+Hibernate: select c1_0.CFG_ID_C,c1_0.CFG_VALUE_C from T_CONFIG c1_0 where c1_0.CFG_ID_C=?
+13 Sep 2026 19:15:26,564 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+Hibernate: select f1_0.FIL_ID_C,f1_0.FIL_CONTENT_C,f1_0.FIL_CREATEDATE_D,f1_0.FIL_DELETEDATE_D,f1_0.FIL_IDDOC_C,f1_0.FIL_LATESTVERSION_B,f1_0.FIL_MIMETYPE_C,f1_0.FIL_NAME_C,f1_0.FIL_ORDER_N,f1_0.FIL_SIZE_N,f1_0.FIL_IDUSER_C,f1_0.FIL_VERSION_N,f1_0.FIL_IDVERSION_C from T_FILE f1_0 where f1_0.FIL_SIZE_N=? and f1_0.FIL_DELETEDATE_D is null order by f1_0.FIL_ORDER_N fetch first ? rows only
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=?
+13 Sep 2026 19:15:26,599 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:15:26,605 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by com.lowagie.text.pdf.MappedRandomAccessFile$1 (file:/home/nklsgod/.m2/repository/com/lowagie/itext/2.1.7/itext-2.1.7.jar) to method java.nio.DirectByteBuffer.cleaner()
+WARNING: Please consider reporting this to the maintainers of com.lowagie.text.pdf.MappedRandomAccessFile$1
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=?
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_USERNAME_C=? and u1_0.USE_DELETEDATE_D is null
+Hibernate: insert into T_USER (USE_CREATEDATE_D,USE_DELETEDATE_D,USE_DISABLEDATE_D,USE_EMAIL_C,USE_ONBOARDING_B,USE_PASSWORD_C,USE_PRIVATEKEY_C,USE_IDROLE_C,USE_STORAGECURRENT_N,USE_STORAGEQUOTA_N,USE_TOTPKEY_C,USE_USERNAME_C,USE_ID_C) values (?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into T_AUDIT_LOG (LOG_CREATEDATE_D,LOG_CLASSENTITY_C,LOG_IDENTITY_C,LOG_MESSAGE_C,LOG_TYPE_C,LOG_IDUSER_C,LOG_ID_C) values (?,?,?,?,?,?,?)
+Hibernate: insert into T_FILE (FIL_CONTENT_C,FIL_CREATEDATE_D,FIL_DELETEDATE_D,FIL_IDDOC_C,FIL_LATESTVERSION_B,FIL_MIMETYPE_C,FIL_NAME_C,FIL_ORDER_N,FIL_SIZE_N,FIL_IDUSER_C,FIL_VERSION_N,FIL_IDVERSION_C,FIL_ID_C) values (?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into T_AUDIT_LOG (LOG_CREATEDATE_D,LOG_CLASSENTITY_C,LOG_IDENTITY_C,LOG_MESSAGE_C,LOG_TYPE_C,LOG_IDUSER_C,LOG_ID_C) values (?,?,?,?,?,?,?)
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=?
+Hibernate: update T_USER set USE_CREATEDATE_D=?,USE_DELETEDATE_D=?,USE_DISABLEDATE_D=?,USE_EMAIL_C=?,USE_ONBOARDING_B=?,USE_PASSWORD_C=?,USE_PRIVATEKEY_C=?,USE_IDROLE_C=?,USE_STORAGECURRENT_N=?,USE_STORAGEQUOTA_N=?,USE_TOTPKEY_C=?,USE_USERNAME_C=? where USE_ID_C=?
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=? and u1_0.USE_DELETEDATE_D is null
+13 Sep 2026 19:15:26,161 INFO com.sismics.docs.core.listener.async.FileDeletedAsyncListener.on(FileDeletedAsyncListener.java:36) File deleted event: FileDeletedAsyncEvent{fileId=1d5e01c4-b7df-45a0-9319-670f4ecac84f, fileSize=7907} 
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=?
+Hibernate: update T_USER set USE_CREATEDATE_D=?,USE_DELETEDATE_D=?,USE_DISABLEDATE_D=?,USE_EMAIL_C=?,USE_ONBOARDING_B=?,USE_PASSWORD_C=?,USE_PRIVATEKEY_C=?,USE_IDROLE_C=?,USE_STORAGECURRENT_N=?,USE_STORAGEQUOTA_N=?,USE_TOTPKEY_C=?,USE_USERNAME_C=? where USE_ID_C=?
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=? and u1_0.USE_DELETEDATE_D is null
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=?
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.542 s - in com.sismics.docs.core.listener.async.FileDeletedAsyncListenerTest
+[INFO] Running com.sismics.docs.core.service.TestFileSizeService
+13 Sep 2026 19:15:27,145 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+13 Sep 2026 19:15:29,643 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:57) Opening database and executing incremental updates 
+13 Sep 2026 19:15:29,650 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:83) Unable to get database version: Table T_CONFIG not found 
+13 Sep 2026 19:15:29,650 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:98) Executing initial schema creation script 
+13 Sep 2026 19:15:29,661 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-0.sql 
+13 Sep 2026 19:15:29,744 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-1.sql 
+13 Sep 2026 19:15:29,765 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:106) Found database version 0, new version is 31, executing database incremental update scripts 
+13 Sep 2026 19:15:29,768 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-001-0.sql 
+13 Sep 2026 19:15:29,797 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-002-0.sql 
+13 Sep 2026 19:15:29,806 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-003-0.sql 
+13 Sep 2026 19:15:29,817 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-004-0.sql 
+13 Sep 2026 19:15:29,833 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-005-0.sql 
+13 Sep 2026 19:15:29,838 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-006-0.sql 
+13 Sep 2026 19:15:29,903 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-007-0.sql 
+13 Sep 2026 19:15:29,912 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-008-0.sql 
+13 Sep 2026 19:15:29,922 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-009-0.sql 
+13 Sep 2026 19:15:29,933 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-010-0.sql 
+13 Sep 2026 19:15:29,940 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-011-0.sql 
+13 Sep 2026 19:15:29,949 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-012-0.sql 
+13 Sep 2026 19:15:29,959 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-013-0.sql 
+13 Sep 2026 19:15:29,965 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-014-0.sql 
+13 Sep 2026 19:15:29,974 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-015-0.sql 
+13 Sep 2026 19:15:29,989 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-016-0.sql 
+13 Sep 2026 19:15:29,995 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-017-0.sql 
+13 Sep 2026 19:15:30,003 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-018-0.sql 
+13 Sep 2026 19:15:30,041 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-019-0.sql 
+13 Sep 2026 19:15:30,046 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-020-0.sql 
+13 Sep 2026 19:15:30,053 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-021-0.sql 
+13 Sep 2026 19:15:30,064 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-022-0.sql 
+13 Sep 2026 19:15:30,076 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-023-0.sql 
+13 Sep 2026 19:15:30,085 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-024-0.sql 
+13 Sep 2026 19:15:30,093 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-025-0.sql 
+13 Sep 2026 19:15:30,098 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-026-0.sql 
+13 Sep 2026 19:15:30,104 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-027-0.sql 
+13 Sep 2026 19:15:30,110 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-028-0.sql 
+13 Sep 2026 19:15:30,116 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-029-0.sql 
+13 Sep 2026 19:15:30,132 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-030-0.sql 
+13 Sep 2026 19:15:30,139 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-031-0.sql 
+13 Sep 2026 19:15:30,144 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:108) Database upgrade complete 
+13 Sep 2026 19:15:30,145 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_USERNAME_C=? and u1_0.USE_DELETEDATE_D is null
+Hibernate: insert into T_USER (USE_CREATEDATE_D,USE_DELETEDATE_D,USE_DISABLEDATE_D,USE_EMAIL_C,USE_ONBOARDING_B,USE_PASSWORD_C,USE_PRIVATEKEY_C,USE_IDROLE_C,USE_STORAGECURRENT_N,USE_STORAGEQUOTA_N,USE_TOTPKEY_C,USE_USERNAME_C,USE_ID_C) values (?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into T_AUDIT_LOG (LOG_CREATEDATE_D,LOG_CLASSENTITY_C,LOG_IDENTITY_C,LOG_MESSAGE_C,LOG_TYPE_C,LOG_IDUSER_C,LOG_ID_C) values (?,?,?,?,?,?,?)
+Hibernate: insert into T_FILE (FIL_CONTENT_C,FIL_CREATEDATE_D,FIL_DELETEDATE_D,FIL_IDDOC_C,FIL_LATESTVERSION_B,FIL_MIMETYPE_C,FIL_NAME_C,FIL_ORDER_N,FIL_SIZE_N,FIL_IDUSER_C,FIL_VERSION_N,FIL_IDVERSION_C,FIL_ID_C) values (?,?,?,?,?,?,?,?,?,?,?,?,?)
+Hibernate: insert into T_AUDIT_LOG (LOG_CREATEDATE_D,LOG_CLASSENTITY_C,LOG_IDENTITY_C,LOG_MESSAGE_C,LOG_TYPE_C,LOG_IDUSER_C,LOG_ID_C) values (?,?,?,?,?,?,?)
+Hibernate: select u1_0.USE_ID_C,u1_0.USE_CREATEDATE_D,u1_0.USE_DELETEDATE_D,u1_0.USE_DISABLEDATE_D,u1_0.USE_EMAIL_C,u1_0.USE_ONBOARDING_B,u1_0.USE_PASSWORD_C,u1_0.USE_PRIVATEKEY_C,u1_0.USE_IDROLE_C,u1_0.USE_STORAGECURRENT_N,u1_0.USE_STORAGEQUOTA_N,u1_0.USE_TOTPKEY_C,u1_0.USE_USERNAME_C from T_USER u1_0 where u1_0.USE_ID_C=?
+Hibernate: select f1_0.FIL_ID_C,f1_0.FIL_CONTENT_C,f1_0.FIL_CREATEDATE_D,f1_0.FIL_DELETEDATE_D,f1_0.FIL_IDDOC_C,f1_0.FIL_LATESTVERSION_B,f1_0.FIL_MIMETYPE_C,f1_0.FIL_NAME_C,f1_0.FIL_ORDER_N,f1_0.FIL_SIZE_N,f1_0.FIL_IDUSER_C,f1_0.FIL_VERSION_N,f1_0.FIL_IDVERSION_C from T_FILE f1_0 where f1_0.FIL_ID_C=? and f1_0.FIL_DELETEDATE_D is null
+Hibernate: update T_FILE set FIL_CONTENT_C=?,FIL_CREATEDATE_D=?,FIL_DELETEDATE_D=?,FIL_IDDOC_C=?,FIL_LATESTVERSION_B=?,FIL_MIMETYPE_C=?,FIL_NAME_C=?,FIL_ORDER_N=?,FIL_SIZE_N=?,FIL_IDUSER_C=?,FIL_VERSION_N=?,FIL_IDVERSION_C=? where FIL_ID_C=?
+Hibernate: select f1_0.FIL_ID_C,f1_0.FIL_CONTENT_C,f1_0.FIL_CREATEDATE_D,f1_0.FIL_DELETEDATE_D,f1_0.FIL_IDDOC_C,f1_0.FIL_LATESTVERSION_B,f1_0.FIL_MIMETYPE_C,f1_0.FIL_NAME_C,f1_0.FIL_ORDER_N,f1_0.FIL_SIZE_N,f1_0.FIL_IDUSER_C,f1_0.FIL_VERSION_N,f1_0.FIL_IDVERSION_C from T_FILE f1_0 where f1_0.FIL_ID_C in (?) and f1_0.FIL_DELETEDATE_D is null
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.897 s - in com.sismics.docs.core.service.TestFileSizeService
+[INFO] Running com.sismics.docs.core.util.TestEncryptUtil
+11g649l51obhorkcefk547g1nsr87n2h41vl
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.01 s - in com.sismics.docs.core.util.TestEncryptUtil
+[INFO] Running com.sismics.docs.core.util.TestFileUtil
+13 Sep 2026 19:15:48,517 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 7 classes for FormatHandler 
+13 Sep 2026 19:15:52,539 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:15:52,642 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:15:53,200 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:15:53,231 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:15:53,239 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:15:53,264 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by com.lowagie.text.pdf.MappedRandomAccessFile$1 (file:/home/nklsgod/.m2/repository/com/lowagie/itext/2.1.7/itext-2.1.7.jar) to method java.nio.DirectByteBuffer.cleaner()
+WARNING: Please consider reporting this to the maintainers of com.lowagie.text.pdf.MappedRandomAccessFile$1
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+13 Sep 2026 19:15:54,964 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:57) Opening database and executing incremental updates 
+13 Sep 2026 19:15:54,973 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:83) Unable to get database version: Table T_CONFIG not found 
+13 Sep 2026 19:15:54,973 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:98) Executing initial schema creation script 
+13 Sep 2026 19:15:54,986 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-0.sql 
+13 Sep 2026 19:15:55,048 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-1.sql 
+13 Sep 2026 19:15:55,072 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:106) Found database version 0, new version is 31, executing database incremental update scripts 
+13 Sep 2026 19:15:55,076 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-001-0.sql 
+13 Sep 2026 19:15:55,104 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-002-0.sql 
+13 Sep 2026 19:15:55,112 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-003-0.sql 
+13 Sep 2026 19:15:55,122 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-004-0.sql 
+13 Sep 2026 19:15:55,133 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-005-0.sql 
+13 Sep 2026 19:15:55,140 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-006-0.sql 
+13 Sep 2026 19:15:55,194 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-007-0.sql 
+13 Sep 2026 19:15:55,202 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-008-0.sql 
+13 Sep 2026 19:15:55,210 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-009-0.sql 
+13 Sep 2026 19:15:55,220 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-010-0.sql 
+13 Sep 2026 19:15:55,229 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-011-0.sql 
+13 Sep 2026 19:15:55,237 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-012-0.sql 
+13 Sep 2026 19:15:55,246 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-013-0.sql 
+13 Sep 2026 19:15:55,253 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-014-0.sql 
+13 Sep 2026 19:15:55,262 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-015-0.sql 
+13 Sep 2026 19:15:55,271 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-016-0.sql 
+13 Sep 2026 19:15:55,277 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-017-0.sql 
+13 Sep 2026 19:15:55,283 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-018-0.sql 
+13 Sep 2026 19:15:55,305 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-019-0.sql 
+13 Sep 2026 19:15:55,312 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-020-0.sql 
+13 Sep 2026 19:15:55,317 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-021-0.sql 
+13 Sep 2026 19:15:55,328 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-022-0.sql 
+13 Sep 2026 19:15:55,338 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-023-0.sql 
+13 Sep 2026 19:15:55,347 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-024-0.sql 
+13 Sep 2026 19:15:55,354 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-025-0.sql 
+13 Sep 2026 19:15:55,360 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-026-0.sql 
+13 Sep 2026 19:15:55,365 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-027-0.sql 
+13 Sep 2026 19:15:55,371 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-028-0.sql 
+13 Sep 2026 19:15:55,376 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-029-0.sql 
+13 Sep 2026 19:15:55,384 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-030-0.sql 
+13 Sep 2026 19:15:55,390 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-031-0.sql 
+13 Sep 2026 19:15:55,394 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:108) Database upgrade complete 
+13 Sep 2026 19:15:55,395 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+13 Sep 2026 19:15:56,787 DEBUG org.apache.fontbox.ttf.GlyphSubstitutionTable.readLookupTable(GlyphSubstitutionTable.java:265) Type 4 GSUB lookup table is not supported and will be ignored 
+13 Sep 2026 19:15:56,788 DEBUG org.apache.fontbox.ttf.GlyphSubstitutionTable.readLookupTable(GlyphSubstitutionTable.java:265) Type 4 GSUB lookup table is not supported and will be ignored 
+13 Sep 2026 19:15:56,788 DEBUG org.apache.fontbox.ttf.GlyphSubstitutionTable.readLookupTable(GlyphSubstitutionTable.java:265) Type 6 GSUB lookup table is not supported and will be ignored 
+13 Sep 2026 19:15:56,788 DEBUG org.apache.fontbox.ttf.GlyphSubstitutionTable.readLookupTable(GlyphSubstitutionTable.java:265) Type 4 GSUB lookup table is not supported and will be ignored 
+13 Sep 2026 19:15:56,788 DEBUG org.apache.fontbox.ttf.GlyphSubstitutionTable.readLookupTable(GlyphSubstitutionTable.java:265) Type 4 GSUB lookup table is not supported and will be ignored 
+13 Sep 2026 19:15:56,819 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf 
+13 Sep 2026 19:15:56,819 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf 
+13 Sep 2026 19:15:56,819 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf 
+13 Sep 2026 19:15:56,819 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf 
+13 Sep 2026 19:15:56,819 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-BoldItalic.ttf 
+13 Sep 2026 19:15:56,819 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-BoldItalic.ttf 
+13 Sep 2026 19:15:56,819 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf 
+13 Sep 2026 19:15:56,820 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf 
+13 Sep 2026 19:15:56,820 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf 
+13 Sep 2026 19:15:56,820 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf 
+13 Sep 2026 19:15:56,820 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-BoldOblique.ttf 
+13 Sep 2026 19:15:56,820 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-BoldOblique.ttf 
+13 Sep 2026 19:15:56,820 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf 
+13 Sep 2026 19:15:56,820 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf 
+13 Sep 2026 19:15:56,820 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf 
+13 Sep 2026 19:15:56,820 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf 
+13 Sep 2026 19:15:56,821 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansMono-BoldOblique.ttf 
+13 Sep 2026 19:15:56,821 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansMono-BoldOblique.ttf 
+13 Sep 2026 19:15:56,821 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf 
+13 Sep 2026 19:15:56,821 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf 
+13 Sep 2026 19:15:56,821 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed.ttf 
+13 Sep 2026 19:15:56,821 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed.ttf 
+13 Sep 2026 19:15:56,821 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuMathTeXGyre.ttf 
+13 Sep 2026 19:15:56,821 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuMathTeXGyre.ttf 
+13 Sep 2026 19:15:56,821 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf 
+13 Sep 2026 19:15:56,821 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Oblique.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Oblique.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-Italic.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-Italic.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-Bold.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-Bold.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf 
+13 Sep 2026 19:15:56,822 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSans-ExtraLight.ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSans-ExtraLight.ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansMono-Oblique.ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansMono-Oblique.ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-Italic[wdth,wght].ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-Italic[wdth,wght].ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuMono-BI.ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuMono-BI.ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuMono-RI.ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuMono-RI.ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-C.ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-C.ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuMono-B.ttf 
+13 Sep 2026 19:15:56,823 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuMono-B.ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuSans-Italic[wdth,wght].ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuSans-Italic[wdth,wght].ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-RI.ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-RI.ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-L.ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-L.ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuSansMono-Italic[wght].ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuSansMono-Italic[wght].ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuSansMono[wght].ttf 
+13 Sep 2026 19:15:56,824 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuSansMono[wght].ttf 
+13 Sep 2026 19:15:56,825 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuMono-Italic[wght].ttf 
+13 Sep 2026 19:15:56,825 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuMono-Italic[wght].ttf 
+13 Sep 2026 19:15:56,825 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-M.ttf 
+13 Sep 2026 19:15:56,825 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-M.ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-LI.ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-LI.ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuMono[wght].ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuMono[wght].ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-MI.ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-MI.ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-BI.ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-BI.ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuSans[wdth,wght].ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuSans[wdth,wght].ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-Th.ttf 
+13 Sep 2026 19:15:56,826 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-Th.ttf 
+13 Sep 2026 19:15:56,827 WARN org.apache.pdfbox.pdmodel.font.FileSystemFontProvider.loadDiskCache(FileSystemFontProvider.java:612) New fonts found, font cache will be re-built 
+13 Sep 2026 19:15:56,827 WARN org.apache.pdfbox.pdmodel.font.FileSystemFontProvider.<init>(FileSystemFontProvider.java:360) Building on-disk font cache, this may take a while 
+13 Sep 2026 19:15:56,852 WARN org.apache.pdfbox.pdmodel.font.FileSystemFontProvider.<init>(FileSystemFontProvider.java:363) Finished building on-disk font cache, found 44 fonts 
+13 Sep 2026 19:15:56,855 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Times-Roman 
+13 Sep 2026 19:15:56,860 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Times-Bold 
+13 Sep 2026 19:15:56,863 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Times-Italic 
+13 Sep 2026 19:15:56,866 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Times-BoldItalic 
+13 Sep 2026 19:15:56,870 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Helvetica 
+13 Sep 2026 19:15:56,872 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Helvetica-Bold 
+13 Sep 2026 19:15:56,876 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Helvetica-Oblique 
+13 Sep 2026 19:15:56,879 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Helvetica-BoldOblique 
+13 Sep 2026 19:15:56,881 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Courier 
+13 Sep 2026 19:15:56,884 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Courier-Bold 
+13 Sep 2026 19:15:56,886 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Courier-Oblique 
+13 Sep 2026 19:15:56,889 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Courier-BoldOblique 
+13 Sep 2026 19:15:56,891 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Symbol 
+13 Sep 2026 19:15:56,894 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font ZapfDingbats 
+13 Sep 2026 19:15:56,894 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Helvetica 
+Sep 13, 2026 7:15:58 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:58 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:58 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:58 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:58 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:58 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:58 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:58 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:58 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for officeooo:rsid
+Sep 13, 2026 7:15:58 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for officeooo:paragraph-rsid
+13 Sep 2026 19:15:58,709 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Helvetica 
+13 Sep 2026 19:15:58,839 WARN org.apache.pdfbox.pdmodel.font.DocsPDType1Font.<init>(DocsPDType1Font.java:102) Using fallback font LiberationSans for base font Helvetica 
+13 Sep 2026 19:15:58,840 WARN org.apache.pdfbox.pdmodel.font.DocsPDType1Font.<init>(DocsPDType1Font.java:102) Using fallback font LiberationSans for base font Helvetica-Bold 
+13 Sep 2026 19:15:59,695 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+13 Sep 2026 19:15:59,695 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+13 Sep 2026 19:15:59,798 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+13 Sep 2026 19:15:59,798 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+13 Sep 2026 19:15:59,798 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+13 Sep 2026 19:15:59,798 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+Sep 13, 2026 7:15:59 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:59 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:59 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:59 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:59 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:59 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:59 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:59 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Sep 13, 2026 7:15:59 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for officeooo:rsid
+Sep 13, 2026 7:15:59 PM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for officeooo:paragraph-rsid
+13 Sep 2026 19:15:59,832 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+13 Sep 2026 19:15:59,832 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+13 Sep 2026 19:15:59,832 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+13 Sep 2026 19:15:59,832 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+13 Sep 2026 19:16:01,767 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:01,767 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 0, raf length: 0, file length: 0 
+13 Sep 2026 19:16:01,767 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 65536, raf length: 65536, file length: 65536 
+13 Sep 2026 19:16:01,768 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:01,768 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 65536, raf length: 65536, file length: 65536 
+13 Sep 2026 19:16:01,768 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 131072, raf length: 131072, file length: 131072 
+13 Sep 2026 19:16:01,886 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:01,886 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 131072, raf length: 131072, file length: 131072 
+13 Sep 2026 19:16:01,886 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 196608, raf length: 196608, file length: 196608 
+13 Sep 2026 19:16:01,887 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:01,887 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 196608, raf length: 196608, file length: 196608 
+13 Sep 2026 19:16:01,887 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 262144, raf length: 262144, file length: 262144 
+13 Sep 2026 19:16:01,989 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:01,989 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 262144, raf length: 262144, file length: 262144 
+13 Sep 2026 19:16:01,989 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 327680, raf length: 327680, file length: 327680 
+13 Sep 2026 19:16:01,990 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:01,990 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 327680, raf length: 327680, file length: 327680 
+13 Sep 2026 19:16:01,990 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 393216, raf length: 393216, file length: 393216 
+13 Sep 2026 19:16:02,089 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,089 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 393216, raf length: 393216, file length: 393216 
+13 Sep 2026 19:16:02,089 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 458752, raf length: 458752, file length: 458752 
+13 Sep 2026 19:16:02,089 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,089 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 458752, raf length: 458752, file length: 458752 
+13 Sep 2026 19:16:02,090 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 524288, raf length: 524288, file length: 524288 
+13 Sep 2026 19:16:02,195 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,195 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 524288, raf length: 524288, file length: 524288 
+13 Sep 2026 19:16:02,195 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 589824, raf length: 589824, file length: 589824 
+13 Sep 2026 19:16:02,195 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,195 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 589824, raf length: 589824, file length: 589824 
+13 Sep 2026 19:16:02,196 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 655360, raf length: 655360, file length: 655360 
+13 Sep 2026 19:16:02,336 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,337 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 655360, raf length: 655360, file length: 655360 
+13 Sep 2026 19:16:02,337 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 720896, raf length: 720896, file length: 720896 
+13 Sep 2026 19:16:02,337 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,337 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 720896, raf length: 720896, file length: 720896 
+13 Sep 2026 19:16:02,337 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 786432, raf length: 786432, file length: 786432 
+13 Sep 2026 19:16:02,513 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,513 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 786432, raf length: 786432, file length: 786432 
+13 Sep 2026 19:16:02,513 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 851968, raf length: 851968, file length: 851968 
+13 Sep 2026 19:16:02,513 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,513 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 851968, raf length: 851968, file length: 851968 
+13 Sep 2026 19:16:02,513 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 917504, raf length: 917504, file length: 917504 
+13 Sep 2026 19:16:02,650 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,651 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 917504, raf length: 917504, file length: 917504 
+13 Sep 2026 19:16:02,651 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 983040, raf length: 983040, file length: 983040 
+13 Sep 2026 19:16:02,795 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,795 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 983040, raf length: 983040, file length: 983040 
+13 Sep 2026 19:16:02,795 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1048576, raf length: 1048576, file length: 1048576 
+13 Sep 2026 19:16:02,796 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,796 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1048576, raf length: 1048576, file length: 1048576 
+13 Sep 2026 19:16:02,796 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1114112, raf length: 1114112, file length: 1114112 
+13 Sep 2026 19:16:02,928 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,928 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1114112, raf length: 1114112, file length: 1114112 
+13 Sep 2026 19:16:02,929 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1179648, raf length: 1179648, file length: 1179648 
+13 Sep 2026 19:16:02,929 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:02,929 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1179648, raf length: 1179648, file length: 1179648 
+13 Sep 2026 19:16:02,930 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1245184, raf length: 1245184, file length: 1245184 
+13 Sep 2026 19:16:03,055 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,056 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1245184, raf length: 1245184, file length: 1245184 
+13 Sep 2026 19:16:03,058 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1310720, raf length: 1310720, file length: 1310720 
+13 Sep 2026 19:16:03,059 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,059 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1310720, raf length: 1310720, file length: 1310720 
+13 Sep 2026 19:16:03,059 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1376256, raf length: 1376256, file length: 1376256 
+13 Sep 2026 19:16:03,182 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,182 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1376256, raf length: 1376256, file length: 1376256 
+13 Sep 2026 19:16:03,183 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1441792, raf length: 1441792, file length: 1441792 
+13 Sep 2026 19:16:03,183 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,183 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1441792, raf length: 1441792, file length: 1441792 
+13 Sep 2026 19:16:03,183 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1507328, raf length: 1507328, file length: 1507328 
+13 Sep 2026 19:16:03,271 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,271 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1507328, raf length: 1507328, file length: 1507328 
+13 Sep 2026 19:16:03,271 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1572864, raf length: 1572864, file length: 1572864 
+13 Sep 2026 19:16:03,271 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,271 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1572864, raf length: 1572864, file length: 1572864 
+13 Sep 2026 19:16:03,271 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1638400, raf length: 1638400, file length: 1638400 
+13 Sep 2026 19:16:03,365 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,365 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1638400, raf length: 1638400, file length: 1638400 
+13 Sep 2026 19:16:03,365 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1703936, raf length: 1703936, file length: 1703936 
+13 Sep 2026 19:16:03,365 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,365 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1703936, raf length: 1703936, file length: 1703936 
+13 Sep 2026 19:16:03,365 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1769472, raf length: 1769472, file length: 1769472 
+13 Sep 2026 19:16:03,463 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,463 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1769472, raf length: 1769472, file length: 1769472 
+13 Sep 2026 19:16:03,463 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1835008, raf length: 1835008, file length: 1835008 
+13 Sep 2026 19:16:03,463 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,463 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1835008, raf length: 1835008, file length: 1835008 
+13 Sep 2026 19:16:03,463 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1900544, raf length: 1900544, file length: 1900544 
+13 Sep 2026 19:16:03,567 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,567 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1900544, raf length: 1900544, file length: 1900544 
+13 Sep 2026 19:16:03,567 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 1966080, raf length: 1966080, file length: 1966080 
+13 Sep 2026 19:16:03,687 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,688 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 1966080, raf length: 1966080, file length: 1966080 
+13 Sep 2026 19:16:03,688 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2031616, raf length: 2031616, file length: 2031616 
+13 Sep 2026 19:16:03,688 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,688 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2031616, raf length: 2031616, file length: 2031616 
+13 Sep 2026 19:16:03,688 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2097152, raf length: 2097152, file length: 2097152 
+13 Sep 2026 19:16:03,801 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,801 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2097152, raf length: 2097152, file length: 2097152 
+13 Sep 2026 19:16:03,801 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2162688, raf length: 2162688, file length: 2162688 
+13 Sep 2026 19:16:03,801 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,801 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2162688, raf length: 2162688, file length: 2162688 
+13 Sep 2026 19:16:03,801 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2228224, raf length: 2228224, file length: 2228224 
+13 Sep 2026 19:16:03,912 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,912 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2228224, raf length: 2228224, file length: 2228224 
+13 Sep 2026 19:16:03,912 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2293760, raf length: 2293760, file length: 2293760 
+13 Sep 2026 19:16:03,912 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:03,912 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2293760, raf length: 2293760, file length: 2293760 
+13 Sep 2026 19:16:03,912 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2359296, raf length: 2359296, file length: 2359296 
+13 Sep 2026 19:16:04,030 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,030 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2359296, raf length: 2359296, file length: 2359296 
+13 Sep 2026 19:16:04,030 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2424832, raf length: 2424832, file length: 2424832 
+13 Sep 2026 19:16:04,030 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,030 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2424832, raf length: 2424832, file length: 2424832 
+13 Sep 2026 19:16:04,030 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2490368, raf length: 2490368, file length: 2490368 
+Hibernate: select c1_0.CFG_ID_C,c1_0.CFG_VALUE_C from T_CONFIG c1_0 where c1_0.CFG_ID_C=?
+13 Sep 2026 19:16:04,127 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,128 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2490368, raf length: 2490368, file length: 2490368 
+13 Sep 2026 19:16:04,128 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2555904, raf length: 2555904, file length: 2555904 
+13 Sep 2026 19:16:04,128 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,128 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2555904, raf length: 2555904, file length: 2555904 
+13 Sep 2026 19:16:04,128 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2621440, raf length: 2621440, file length: 2621440 
+13 Sep 2026 19:16:04,224 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,225 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2621440, raf length: 2621440, file length: 2621440 
+13 Sep 2026 19:16:04,225 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2686976, raf length: 2686976, file length: 2686976 
+13 Sep 2026 19:16:04,328 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,328 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2686976, raf length: 2686976, file length: 2686976 
+13 Sep 2026 19:16:04,328 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2752512, raf length: 2752512, file length: 2752512 
+13 Sep 2026 19:16:04,328 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,328 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2752512, raf length: 2752512, file length: 2752512 
+13 Sep 2026 19:16:04,328 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2818048, raf length: 2818048, file length: 2818048 
+13 Sep 2026 19:16:04,437 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,438 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2818048, raf length: 2818048, file length: 2818048 
+13 Sep 2026 19:16:04,438 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2883584, raf length: 2883584, file length: 2883584 
+13 Sep 2026 19:16:04,438 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,438 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2883584, raf length: 2883584, file length: 2883584 
+13 Sep 2026 19:16:04,438 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 2949120, raf length: 2949120, file length: 2949120 
+13 Sep 2026 19:16:04,527 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,527 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 2949120, raf length: 2949120, file length: 2949120 
+13 Sep 2026 19:16:04,527 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3014656, raf length: 3014656, file length: 3014656 
+13 Sep 2026 19:16:04,527 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,527 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3014656, raf length: 3014656, file length: 3014656 
+13 Sep 2026 19:16:04,528 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3080192, raf length: 3080192, file length: 3080192 
+13 Sep 2026 19:16:04,643 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,643 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3080192, raf length: 3080192, file length: 3080192 
+13 Sep 2026 19:16:04,644 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3145728, raf length: 3145728, file length: 3145728 
+13 Sep 2026 19:16:04,644 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,644 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3145728, raf length: 3145728, file length: 3145728 
+13 Sep 2026 19:16:04,644 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3211264, raf length: 3211264, file length: 3211264 
+13 Sep 2026 19:16:04,752 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,752 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3211264, raf length: 3211264, file length: 3211264 
+13 Sep 2026 19:16:04,752 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3276800, raf length: 3276800, file length: 3276800 
+13 Sep 2026 19:16:04,977 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,977 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3276800, raf length: 3276800, file length: 3276800 
+13 Sep 2026 19:16:04,977 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3342336, raf length: 3342336, file length: 3342336 
+13 Sep 2026 19:16:04,978 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,978 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3342336, raf length: 3342336, file length: 3342336 
+13 Sep 2026 19:16:04,978 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3407872, raf length: 3407872, file length: 3407872 
+13 Sep 2026 19:16:04,978 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:04,978 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3407872, raf length: 3407872, file length: 3407872 
+13 Sep 2026 19:16:04,978 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3473408, raf length: 3473408, file length: 3473408 
+13 Sep 2026 19:16:05,094 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:05,094 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3473408, raf length: 3473408, file length: 3473408 
+13 Sep 2026 19:16:05,094 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3538944, raf length: 3538944, file length: 3538944 
+13 Sep 2026 19:16:05,205 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:05,206 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3538944, raf length: 3538944, file length: 3538944 
+13 Sep 2026 19:16:05,206 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3604480, raf length: 3604480, file length: 3604480 
+13 Sep 2026 19:16:05,206 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:05,206 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3604480, raf length: 3604480, file length: 3604480 
+13 Sep 2026 19:16:05,206 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3670016, raf length: 3670016, file length: 3670016 
+13 Sep 2026 19:16:05,309 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:05,309 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3670016, raf length: 3670016, file length: 3670016 
+13 Sep 2026 19:16:05,309 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3735552, raf length: 3735552, file length: 3735552 
+13 Sep 2026 19:16:05,310 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:05,310 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3735552, raf length: 3735552, file length: 3735552 
+13 Sep 2026 19:16:05,310 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3801088, raf length: 3801088, file length: 3801088 
+Hibernate: select f1_0.FIL_ID_C,f1_0.FIL_CONTENT_C,f1_0.FIL_CREATEDATE_D,f1_0.FIL_DELETEDATE_D,f1_0.FIL_IDDOC_C,f1_0.FIL_LATESTVERSION_B,f1_0.FIL_MIMETYPE_C,f1_0.FIL_NAME_C,f1_0.FIL_ORDER_N,f1_0.FIL_SIZE_N,f1_0.FIL_IDUSER_C,f1_0.FIL_VERSION_N,f1_0.FIL_IDVERSION_C from T_FILE f1_0 where f1_0.FIL_SIZE_N=? and f1_0.FIL_DELETEDATE_D is null order by f1_0.FIL_ORDER_N fetch first ? rows only
+13 Sep 2026 19:16:05,346 INFO com.sismics.docs.core.service.FileSizeService.lambda$runOneIteration$0(FileSizeService.java:50) No more file to process, stopping the service 
+13 Sep 2026 19:16:05,353 INFO com.sismics.docs.core.service.FileSizeService.shutDown(FileSizeService.java:35) File size service shutting down 
+13 Sep 2026 19:16:05,415 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:05,415 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3801088, raf length: 3801088, file length: 3801088 
+13 Sep 2026 19:16:05,415 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3866624, raf length: 3866624, file length: 3866624 
+13 Sep 2026 19:16:05,416 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:05,416 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3866624, raf length: 3866624, file length: 3866624 
+13 Sep 2026 19:16:05,416 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3932160, raf length: 3932160, file length: 3932160 
+13 Sep 2026 19:16:05,508 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:05,509 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3932160, raf length: 3932160, file length: 3932160 
+13 Sep 2026 19:16:05,509 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 3997696, raf length: 3997696, file length: 3997696 
+13 Sep 2026 19:16:05,509 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:05,509 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 3997696, raf length: 3997696, file length: 3997696 
+13 Sep 2026 19:16:05,509 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 4063232, raf length: 4063232, file length: 4063232 
+13 Sep 2026 19:16:05,601 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:250) file: /tmp/PDFBox5170461970755487000.tmp 
+13 Sep 2026 19:16:05,602 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:251) fileLen before: 4063232, raf length: 4063232, file length: 4063232 
+13 Sep 2026 19:16:05,602 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:259) fileLen after1: 4128768, raf length: 4128768, file length: 4128768 
+13 Sep 2026 19:16:05,665 DEBUG org.apache.fontbox.ttf.PostScriptTable.read(PostScriptTable.java:170) No PostScript name information is provided for the font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,666 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 3 (32) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,666 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 56 (85) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,667 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 81 (110) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,667 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 76 (105) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,667 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 89 (118) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,667 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 72 (101) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,667 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 85 (114) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,667 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 86 (115) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,667 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 68 (97) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,667 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 79 (108) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,667 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 39 (68) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,668 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 70 (99) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,668 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 87 (116) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,668 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 82 (111) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,668 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 73 (102) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,668 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 43 (72) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,668 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 88 (117) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,668 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 80 (109) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,668 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 53 (82) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,668 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 74 (103) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,668 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 75 (104) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,668 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 51 (80) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,669 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 69 (98) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,669 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 58 (87) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,669 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 71 (100) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,670 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 92 (121) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,670 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 84 (113) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,671 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 15 (44) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,671 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 77 (106) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,672 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 83 (112) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,672 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 90 (119) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,674 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 78 (107) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,679 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 49 (78) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,679 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 38 (67) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,680 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 48 (77) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,680 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 54 (83) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,681 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 93 (122) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,681 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 55 (84) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,681 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 42 (71) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,681 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 36 (65) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,687 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 17 (46) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,687 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 44 (73) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,687 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 21 (50) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,688 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 40 (69) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,688 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 91 (120) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,688 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 41 (70) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,688 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 16 (45) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,689 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 22 (51) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,689 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 23 (52) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,689 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 30 (59) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,689 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 24 (53) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,691 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 25 (54) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,691 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 26 (55) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,692 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 27 (56) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,693 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 28 (57) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,693 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 20 (49) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,693 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:300) No Unicode mapping for 19 (48) in font DGCDAO+ArialUnicodeMS 
+13 Sep 2026 19:16:05,771 INFO com.sismics.docs.core.util.format.PdfFormatHandler.extractContent(PdfFormatHandler.java:64) OCR page 1/3 of PDF file containing only images 
+13 Sep 2026 19:16:16,504 INFO com.sismics.docs.core.util.format.PdfFormatHandler.extractContent(PdfFormatHandler.java:64) OCR page 2/3 of PDF file containing only images 
+13 Sep 2026 19:16:27,450 INFO com.sismics.docs.core.util.format.PdfFormatHandler.extractContent(PdfFormatHandler.java:64) OCR page 3/3 of PDF file containing only images 
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 52.882 s - in com.sismics.docs.core.util.TestFileUtil
+[INFO] Running com.sismics.util.format.TestPdfFormatHandler
+13 Sep 2026 19:16:37,975 INFO com.sismics.docs.core.util.format.PdfFormatHandler.extractContent(PdfFormatHandler.java:64) OCR page 1/1 of PDF file containing only images 
+13 Sep 2026 19:16:44,205 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+13 Sep 2026 19:16:44,264 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:129) Using RAM Lucene storage 
+13 Sep 2026 19:16:44,718 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+13 Sep 2026 19:16:44,742 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:52) Inbox service starting up 
+13 Sep 2026 19:16:44,751 INFO com.sismics.docs.core.service.FileSizeService.startUp(FileSizeService.java:30) File size service starting up 
+13 Sep 2026 19:16:44,772 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by com.lowagie.text.pdf.MappedRandomAccessFile$1 (file:/home/nklsgod/.m2/repository/com/lowagie/itext/2.1.7/itext-2.1.7.jar) to method java.nio.DirectByteBuffer.cleaner()
+WARNING: Please consider reporting this to the maintainers of com.lowagie.text.pdf.MappedRandomAccessFile$1
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+13 Sep 2026 19:16:47,195 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:57) Opening database and executing incremental updates 
+13 Sep 2026 19:16:47,205 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:83) Unable to get database version: Table T_CONFIG not found 
+13 Sep 2026 19:16:47,205 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:98) Executing initial schema creation script 
+13 Sep 2026 19:16:47,216 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-0.sql 
+13 Sep 2026 19:16:47,290 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-1.sql 
+13 Sep 2026 19:16:47,306 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:106) Found database version 0, new version is 31, executing database incremental update scripts 
+13 Sep 2026 19:16:47,309 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-001-0.sql 
+13 Sep 2026 19:16:47,335 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-002-0.sql 
+13 Sep 2026 19:16:47,345 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-003-0.sql 
+13 Sep 2026 19:16:47,356 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-004-0.sql 
+13 Sep 2026 19:16:47,373 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-005-0.sql 
+13 Sep 2026 19:16:47,382 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-006-0.sql 
+13 Sep 2026 19:16:47,438 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-007-0.sql 
+13 Sep 2026 19:16:47,449 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-008-0.sql 
+13 Sep 2026 19:16:47,459 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-009-0.sql 
+13 Sep 2026 19:16:47,469 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-010-0.sql 
+13 Sep 2026 19:16:47,477 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-011-0.sql 
+13 Sep 2026 19:16:47,485 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-012-0.sql 
+13 Sep 2026 19:16:47,496 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-013-0.sql 
+13 Sep 2026 19:16:47,502 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-014-0.sql 
+13 Sep 2026 19:16:47,514 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-015-0.sql 
+13 Sep 2026 19:16:47,526 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-016-0.sql 
+13 Sep 2026 19:16:47,534 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-017-0.sql 
+13 Sep 2026 19:16:47,540 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-018-0.sql 
+13 Sep 2026 19:16:47,570 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-019-0.sql 
+13 Sep 2026 19:16:47,576 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-020-0.sql 
+13 Sep 2026 19:16:47,582 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-021-0.sql 
+13 Sep 2026 19:16:47,591 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-022-0.sql 
+13 Sep 2026 19:16:47,601 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-023-0.sql 
+13 Sep 2026 19:16:47,609 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-024-0.sql 
+13 Sep 2026 19:16:47,618 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-025-0.sql 
+13 Sep 2026 19:16:47,624 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-026-0.sql 
+13 Sep 2026 19:16:47,631 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-027-0.sql 
+13 Sep 2026 19:16:47,638 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-028-0.sql 
+13 Sep 2026 19:16:47,643 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-029-0.sql 
+13 Sep 2026 19:16:47,651 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-030-0.sql 
+13 Sep 2026 19:16:47,657 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-031-0.sql 
+13 Sep 2026 19:16:47,661 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:108) Database upgrade complete 
+13 Sep 2026 19:16:47,662 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.019 s - in com.sismics.util.format.TestPdfFormatHandler
+[INFO] Running com.sismics.util.TestCss
+.test {
+  background-color: yellow;
+  font-family: Comic Sans;
+}
+
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.236 s - in com.sismics.util.TestCss
+[INFO] Running com.sismics.util.TestGoogleAuthenticator
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.316 s - in com.sismics.util.TestGoogleAuthenticator
+[INFO] Running com.sismics.util.TestImageUtil
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.246 s - in com.sismics.util.TestImageUtil
+[INFO] Running com.sismics.util.TestMimeTypeUtil
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.287 s - in com.sismics.util.TestMimeTypeUtil
+[INFO] Running com.sismics.util.TestResourceUtil
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.227 s - in com.sismics.util.TestResourceUtil
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.3.0:jar (default-jar) @ docs-core ---
+[INFO] Building jar: /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/target/docs-core-1.12-SNAPSHOT.jar
+[INFO] 
+[INFO] --- maven-install-plugin:2.4:install (default-install) @ docs-core ---
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/target/docs-core-1.12-SNAPSHOT.jar to /home/nklsgod/.m2/repository/com/sismics/docs/docs-core/1.12-SNAPSHOT/docs-core-1.12-SNAPSHOT.jar
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-core/pom.xml to /home/nklsgod/.m2/repository/com/sismics/docs/docs-core/1.12-SNAPSHOT/docs-core-1.12-SNAPSHOT.pom
+[INFO] 
+[INFO] ------------------< com.sismics.docs:docs-web-common >------------------
+[INFO] Building Docs Web Commons 1.12-SNAPSHOT                            [3/4]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ docs-web-common ---
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web-common ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 16 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-web-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-web-common ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 3 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0:test (default-test) @ docs-web-common ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.3.0:jar (default-jar) @ docs-web-common ---
+[INFO] Building jar: /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target/docs-web-common-1.12-SNAPSHOT.jar
+[INFO] 
+[INFO] --- maven-jar-plugin:3.3.0:test-jar (default) @ docs-web-common ---
+[INFO] Building jar: /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target/docs-web-common-1.12-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- maven-install-plugin:2.4:install (default-install) @ docs-web-common ---
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target/docs-web-common-1.12-SNAPSHOT.jar to /home/nklsgod/.m2/repository/com/sismics/docs/docs-web-common/1.12-SNAPSHOT/docs-web-common-1.12-SNAPSHOT.jar
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/pom.xml to /home/nklsgod/.m2/repository/com/sismics/docs/docs-web-common/1.12-SNAPSHOT/docs-web-common-1.12-SNAPSHOT.pom
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web-common/target/docs-web-common-1.12-SNAPSHOT-tests.jar to /home/nklsgod/.m2/repository/com/sismics/docs/docs-web-common/1.12-SNAPSHOT/docs-web-common-1.12-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-web >----------------------
+[INFO] Building Docs Web 1.12-SNAPSHOT                                    [4/4]
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ docs-web ---
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 4 resources
+[INFO] Copying 2 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 21 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 13 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-web ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 20 source files to /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0:test (default-test) @ docs-web ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-war-plugin:3.3.2:war (default-war) @ docs-web ---
+[INFO] Packaging webapp
+[INFO] Assembling webapp [docs-web] in [/mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/docs-web-1.12-SNAPSHOT]
+[INFO] Processing war project
+[INFO] Copying webapp resources [/mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/src/main/webapp]
+[INFO] Building war: /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/docs-web-1.12-SNAPSHOT.war
+[INFO] 
+[INFO] --- maven-install-plugin:2.4:install (default-install) @ docs-web ---
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/target/docs-web-1.12-SNAPSHOT.war to /home/nklsgod/.m2/repository/com/sismics/docs/docs-web/1.12-SNAPSHOT/docs-web-1.12-SNAPSHOT.war
+[INFO] Installing /mnt/c/Users/janni/Documents/Teddy_SecLogBench/Teddy_LogSecBench/docs-web/pom.xml to /home/nklsgod/.m2/repository/com/sismics/docs/docs-web/1.12-SNAPSHOT/docs-web-1.12-SNAPSHOT.pom
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Docs Parent 1.12-SNAPSHOT:
+[INFO] 
+[INFO] Docs Parent ........................................ SUCCESS [  3.506 s]
+[INFO] Docs Core .......................................... SUCCESS [03:20 min]
+[INFO] Docs Web Commons ................................... SUCCESS [ 14.009 s]
+[INFO] Docs Web ........................................... SUCCESS [01:15 min]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  04:53 min
+[INFO] Finished at: 2026-09-13T19:18:35+02:00
+[INFO] ------------------------------------------------------------------------

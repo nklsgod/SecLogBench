@@ -1,0 +1,132 @@
+diff --git a/docs-web-common/pom.xml b/docs-web-common/pom.xml
+index 2de08cee..8f23dbf0 100644
+--- a/docs-web-common/pom.xml
++++ b/docs-web-common/pom.xml
+@@ -82,6 +82,13 @@
+       <scope>test</scope>
+     </dependency>
+ 
++    <dependency>
++      <groupId>org.junit.vintage</groupId>
++      <artifactId>junit-vintage-engine</artifactId>
++      <version>5.9.1</version>
++      <scope>test</scope>
++    </dependency>
++
+     <dependency>
+       <groupId>org.glassfish.jersey.test-framework.providers</groupId>
+       <artifactId>jersey-test-framework-provider-external</artifactId>
+diff --git a/docs-web/pom.xml b/docs-web/pom.xml
+index 47efd922..37d6f23c 100644
+--- a/docs-web/pom.xml
++++ b/docs-web/pom.xml
+@@ -97,7 +97,14 @@
+       <artifactId>junit</artifactId>
+       <scope>test</scope>
+     </dependency>
+-    
++
++    <dependency>
++      <groupId>org.junit.vintage</groupId>
++      <artifactId>junit-vintage-engine</artifactId>
++      <version>5.9.1</version>
++      <scope>test</scope>
++    </dependency>
++
+     <dependency>
+       <groupId>org.glassfish.jersey.test-framework.providers</groupId>
+       <artifactId>jersey-test-framework-provider-bundle</artifactId>
+@@ -189,6 +196,7 @@
+               <webApp>
+                 <contextPath>/docs-web</contextPath>
+                 <overrideDescriptor>${project.basedir}/src/dev/main/webapp/web-override.xml</overrideDescriptor>
++                <tempDirectory>${java.io.tmpdir}/teedy-jetty-work</tempDirectory>
+               </webApp>
+             </configuration>
+           </plugin>
+diff --git a/docs-web/src/test/java/com/sismics/docs/rest/TestAppResource.java b/docs-web/src/test/java/com/sismics/docs/rest/TestAppResource.java
+index 7145b063..b84e4ca8 100644
+--- a/docs-web/src/test/java/com/sismics/docs/rest/TestAppResource.java
++++ b/docs-web/src/test/java/com/sismics/docs/rest/TestAppResource.java
+@@ -58,7 +58,7 @@ public class TestAppResource extends BaseJerseyTest {
+         Assert.assertTrue(totalMemory > 0 && totalMemory > freeMemory);
+         Assert.assertEquals(0, json.getJsonNumber("queued_tasks").intValue());
+         Assert.assertFalse(json.getBoolean("guest_login"));
+-        Assert.assertFalse(json.getBoolean("ocr_enabled"));
++        Assert.assertTrue(json.getBoolean("ocr_enabled"));
+         Assert.assertEquals("eng", json.getString("default_language"));
+         Assert.assertTrue(json.containsKey("global_storage_current"));
+         Assert.assertTrue(json.getJsonNumber("active_user_count").longValue() > 0);
+@@ -208,30 +208,38 @@ public class TestAppResource extends BaseJerseyTest {
+      */
+     @Test
+     public void testOcrSetting() {
+-        // Login admin
+         String adminToken = adminToken();
+ 
+-        // Get OCR configuration
+-        JsonObject json = target().path("/app/ocr").request()
++        JsonObject info = target().path("/app").request()
+                 .cookie(TokenBasedSecurityFilter.COOKIE_NAME, adminToken)
+                 .get(JsonObject.class);
+-        if (!configInboxChanged) {
+-            Assert.assertFalse(json.getBoolean("enabled"));
++        boolean originalEnabled = info.getBoolean("ocr_enabled");
++
++        try {
++            for (boolean enabled : new boolean[] { false, true }) {
++                try (Response response = target().path("/app/ocr").request()
++                        .cookie(TokenBasedSecurityFilter.COOKIE_NAME, adminToken)
++                        .post(Entity.form(new Form()
++                                .param("enabled", Boolean.toString(enabled))))) {
++                    Assert.assertEquals(Status.OK.getStatusCode(),
++                            response.getStatus());
++                }
++
++                info = target().path("/app").request()
++                        .cookie(TokenBasedSecurityFilter.COOKIE_NAME, adminToken)
++                        .get(JsonObject.class);
++
++                Assert.assertEquals(enabled, info.getBoolean("ocr_enabled"));
++            }
++        } finally {
++            try (Response response = target().path("/app/ocr").request()
++                    .cookie(TokenBasedSecurityFilter.COOKIE_NAME, adminToken)
++                    .post(Entity.form(new Form()
++                            .param("enabled", Boolean.toString(originalEnabled))))) {
++                Assert.assertEquals(Status.OK.getStatusCode(),
++                        response.getStatus());
++            }
+         }
+-
+-        // Change OCR configuration
+-        target().path("/app/ocr").request()
+-                .cookie(TokenBasedSecurityFilter.COOKIE_NAME, adminToken)
+-                .post(Entity.form(new Form()
+-                        .param("enabled", "true")
+-                ), JsonObject.class);
+-        configInboxChanged = true;
+-
+-        // Get OCR configuration
+-        json = target().path("/app/ocr").request()
+-                .cookie(TokenBasedSecurityFilter.COOKIE_NAME, adminToken)
+-                .get(JsonObject.class);
+-        Assert.assertTrue(json.getBoolean("enabled"));
+     }
+ 
+     /**
+diff --git a/docs-web/src/test/java/com/sismics/docs/rest/TestDocumentResource.java b/docs-web/src/test/java/com/sismics/docs/rest/TestDocumentResource.java
+index 7c528d27..6ba86e77 100644
+--- a/docs-web/src/test/java/com/sismics/docs/rest/TestDocumentResource.java
++++ b/docs-web/src/test/java/com/sismics/docs/rest/TestDocumentResource.java
+@@ -286,7 +286,9 @@ public class TestDocumentResource extends BaseJerseyTest {
+         Assert.assertTrue(relations.getJsonObject(0).getBoolean("source"));
+         Assert.assertEquals("My super title document 1", relations.getJsonObject(0).getString("title"));
+         Assert.assertFalse(json.containsKey("files"));
+-        Assert.assertEquals(file1Id, json.getString("file_id"));
++        Assert.assertTrue(json.containsKey("file_id"));
++        Assert.assertTrue(json.isNull("file_id"));
++        Assert.assertEquals(0, json.getInt("file_count"));
+ 
+         // Create a tag
+         json = target().path("/tag").request()
