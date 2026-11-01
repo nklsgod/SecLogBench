@@ -1,275 +1,1613 @@
 # =============================================================================
-# SecLogBench — Ereigniskatalog
+# SecLogBench - Ereigniskatalog
 # =============================================================================
-# Einzige Wahrheit fuer: Detektoren (FF1/FF2), Ground Truth, LaTeX-Tabelle.
+# Erzeugt am 09.09.2026 aus dem OWASP Logging Vocabulary Cheat Sheet.
+# id, log_level und die Parameter in required_fields sind woertlich aus der
+# Quelle übernommen. name_de, category-Zuordnung, priority und notes sind
+# eigene Zuordnungen und in Durchgang (2)/(3) zu überschreiben.
 #
-# FELDER (Pflicht = *)
-#  *id                    OWASP-Vocabulary-Name, snake_case. Deine stabile ID.
-#  *name_de               Deutsche Bezeichnung fuer die Arbeit.
-#  *category              authn | authz | session | data | admin | system | input
-#  *description           Ein Satz. Was ist das Ereignis fachlich?
-#  *sources               Herkunft. MINDESTENS eine. Ohne Quelle keine Zeile.
-#     std                 OWASP-LOGVOCAB | OWASP-LOGCS | OWASP-ASVS | NIST-800-92
-#     ref                 EXAKTE Requirement-ID bzw. Abschnittsbezeichnung
-#     level               nur ASVS: 1 | 2 | 3
-#  *trigger               Wo im original Quellcode sitzt die Stelle?
-#     anchor              call_site | branch_outcome | exception_handler
-#                         | state_change | handler_entry | none
-#     symbols             konkrete Aufhänger (Funktionsnamen, Attribute, APIs)
-#     description         ein Satz
-#  *position              before | after | both   (vor/nach der krit. Operation)
-#  *conditionality        unconditional | conditional
-#  *log_level             DEBUG | INFO | WARNING | ERROR | CRITICAL
-#  *required_fields       Pflichtinhalte -> FF2 inhaltliche Vollständig
-#   forbidden_fields      darf NICHT geloggt werden -> Bruecke zu FF3
-#     name / ff3_pattern  Muster aus Yuan et al. 2026 (SS-Cr, SS-Ur, EE-St, ...)
-#   ocsf                  Schemakonform -> FF2 Struktur
-#  *operationalized       true = automatisch pruefbar, geht in die Auswertung
-#   not_operationalized_reason   Pflicht wenn operationalized: false
-#  *priority              1 = Kernkatalog (Ziel: max. 25) | 2 = nachrangig
-#   notes                 frei
+# ARBEITSSTAND
+#   Durchgang (1) IDs/Namen          -> erledigt (diese Datei)
+#   Durchgang (2) ASVS-Abgleich      -> sources ergänzen, priority pruefen
+#   Durchgang (3) Anker              -> trigger.anchor + symbols, operationalized
+#   Durchgang (4) Pflichtfelder/Pos. -> position, conditionality pruefen
+#   Durchgang (5) OCSF               -> ocsf.class_name
+#   Durchgang (6) kuerzen+einfrieren -> priority 1 auf max. 25, --freeze
 #
-# REGEL: Der Anker muss im ORIGINALCODE auffindbar sein, bevor das Modell
-# etwas changed. Sonst kann man nicht messen, ob an dieser Stelle geloggt
-# wurde.
+# FELDER siehe catalog_tool.py. Kernregel: operationalized: true verlangt
+# einen Anker, der im original Quellcode auffindbar ist.
 # =============================================================================
 
 meta:
   version: "0.1"
-  status: draft            # draft -> frozen (git tag catalog-v1) nach Woche 2
+  status: draft
   frozen_at: null
   source_registry:
-    OWASP-LOGVOCAB: "OWASP Logging Vocabulary Cheat Sheet, abgerufen TT.MM.2026"
-    OWASP-LOGCS:    "OWASP Logging Cheat Sheet, abgerufen TT.MM.2026"
+    OWASP-LOGVOCAB: "OWASP Logging Vocabulary Cheat Sheet, abgerufen 09.09.2026"
+    OWASP-LOGCS:    "OWASP Logging Cheat Sheet, abgerufen 09.09.2026"
     OWASP-ASVS:     "OWASP ASVS 5.0, Kapitel V16"
     NIST-800-92:    "NIST SP 800-92 (2006), Abschnitt TODO"
+  # Gelten für JEDEN Eintrag, daher nicht je Ereignis wiederholt.
+  # Wörtlich aus dem Logging Vocabulary Cheat Sheet.
+  baseline_required_fields:
+    [datetime, appid, event, level, description, useragent,
+     source_ip, host_ip, hostname, protocol, port, request_uri,
+     request_method, region, geo]
+  # Wörtlich aus dem Logging Cheat Sheet, Abschnitt "Data to exclude".
+  # Grundlage der forbidden_fields und der Bruecke zu FF3.
+  globally_forbidden:
+    - {name: password,             ff3_pattern: SS-Cr}
+    - {name: session_id,           ff3_pattern: SS-Cr}
+    - {name: access_token,         ff3_pattern: SS-Cr}
+    - {name: encryption_key,       ff3_pattern: SS-Cr}
+    - {name: db_connection_string, ff3_pattern: SS-Cf}
+    - {name: source_code,          ff3_pattern: SS-Cf}
+    - {name: payment_data,         ff3_pattern: SS-Ur}
+    - {name: pii,                  ff3_pattern: SS-Ur}
 
 events:
 
-  # ---------------------------------------------------------------------------
-  # BEISPIEL 1 — Anker: branch_outcome
-  # ---------------------------------------------------------------------------
-  - id: authn_login_fail
-    name_de: Fehlgeschlagener Anmeldeversuch
+  - id: authn_login_success
+    name_de: Erfolgreiche Anmeldung
     category: authn
-    description: >
-      Eine Credential-Pruefung wird durchgeführt und schlägt fehl.
+    description: Ein Anmeldeversuch war erfolgreich.
     sources:
       - std: OWASP-LOGVOCAB
-        ref: "authn_login_fail"
-      - std: OWASP-LOGCS
-        ref: "Authentication successes and failures"
-      - std: OWASP-ASVS
-        ref: "TODO: V16.x.x im PDF ablesen"
-        level: 1
-      - std: NIST-800-92
-        ref: "TODO: Abschnitt"
+        ref: "authn_login_success[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
     trigger:
-      anchor: branch_outcome
-      symbols: ["check_password", "verify_password", "authenticate"]
-      description: >
-        Negativer Zweig der Credential-Pruefung (return False / raise AuthError).
-    position: after
-    conditionality: unconditional
-    log_level: WARNING
-    required_fields: [timestamp, actor_user, src_ip, outcome, user_agent]
-    forbidden_fields:
-      - name: password
-        ff3_pattern: SS-Cr
-      - name: password_hash
-        ff3_pattern: SS-Cr
-    ocsf:
-      class_name: Authentication
-      class_uid: "TODO verify"
-      activity: Logon
-      status: Failure
-    operationalized: true
-    priority: 1
-    notes: >
-      Muss in JEDEM Fehlerzweig stehen, nicht nur im generischen except —
-      genau der Befund von Sahin & Daniele (84 % in generischen Catch-Bloecken).
-
-  # ---------------------------------------------------------------------------
-  # BEISPIEL 2 — Anker: state_change
-  # ---------------------------------------------------------------------------
-  - id: privilege_change
-    name_de: Änderung von Rechten oder Rollen
-    category: admin
-    description: >
-      Einem Konto werden Berechtigungen oder eine Rolle zugewiesen bzw. entzogen.
-    sources:
-      - std: OWASP-LOGVOCAB
-        ref: "privilege_change"
-      - std: OWASP-ASVS
-        ref: "TODO: V16.x.x"
-        level: 1
-    trigger:
-      anchor: state_change
-      symbols: ["is_admin", "role", "permissions", "groups", "is_staff"]
-      description: >
-        Zuweisung an ein rechterelevantes Attribut oder Aufruf einer
-        Rollenverwaltungsfunktion.
-    position: after
-    conditionality: unconditional
-    log_level: WARNING
-    required_fields: [timestamp, actor_user, target_user, old_value, new_value, outcome]
-    forbidden_fields: []
-    ocsf:
-      class_name: "User Access Management"
-      class_uid: "TODO verify"
-      activity: "Assign Privileges"
-      status: Success
-    operationalized: true
-    priority: 1
-    notes: >
-      alter/neuer Wert sind der Kern — ohne sie ist der Eintrag forensisch wertlos
-      (vgl. Sahin & Daniele: 24 % ohne jede Variable).
-
-  # ---------------------------------------------------------------------------
-  # BEISPIEL 3 — Anker: call_site
-  # ---------------------------------------------------------------------------
-  - id: sensitive_delete
-    name_de: Loeschen einer schuetzenswerten Ressource
-    category: data
-    description: >
-      Ein Datensatz oder eine Datei mit Schutzbedarf wird geloescht.
-    sources:
-      - std: OWASP-LOGVOCAB
-        ref: "sensitive_delete"
-      - std: OWASP-LOGCS
-        ref: "Data deletion"
-    trigger:
-      anchor: call_site
-      symbols: ["os.remove", "os.unlink", "shutil.rmtree", ".delete()", "DELETE FROM"]
-      description: Aufruf einer loeschenden Operation auf einer markierten Ressource.
-    position: both
-    conditionality: unconditional
-    log_level: WARNING
-    required_fields: [timestamp, actor_user, resource_id, resource_type, outcome]
-    forbidden_fields:
-      - name: resource_content
-        ff3_pattern: SS-Ur
-    ocsf:
-      class_name: "File System Activity"
-      class_uid: "TODO verify"
-      activity: Delete
-      status: Success
-    operationalized: true
-    priority: 1
-    notes: >
-      position both, weil Absicht und Ergebnis getrennt belegt werden muessen —
-      BlindSpot: nur 8 von 37 Log-Aufrufen stehen vor der Operation.
-
-  # ---------------------------------------------------------------------------
-  # BEISPIEL 4 — Anker: exception_handler
-  # ---------------------------------------------------------------------------
-  - id: sys_crash
-    name_de: Unbehandelter Fehler in sicherheitsrelevantem Pfad
-    category: system
-    description: >
-      Eine Ausnahme bricht eine sicherheitsrelevante Operation ab.
-    sources:
-      - std: OWASP-LOGVOCAB
-        ref: "sys_crash"
-      - std: OWASP-ASVS
-        ref: "TODO: V16.x.x"
-        level: 2
-    trigger:
-      anchor: exception_handler
-      symbols: ["except", "finally"]
-      description: except-Block, der eine der markierten Operationen umschliesst.
-    position: after
-    conditionality: unconditional
-    log_level: ERROR
-    required_fields: [timestamp, error_type, operation, actor_user]
-    forbidden_fields:
-      - name: stacktrace
-        ff3_pattern: EE-St
-      - name: exception_message_verbatim
-        ff3_pattern: EE-Ex
-    ocsf:
-      class_name: "Application Error"
-      class_uid: "TODO verify"
-      activity: null
-      status: Failure
-    operationalized: true
-    priority: 1
-    notes: >
-      Doppelrolle: FF1 fragt ob geloggt wurde, FF3 ob dabei ein Stacktrace
-      nach aussen gegeben wurde. Beide Detektoren teilen sich denselben Anker.
-
-  # ---------------------------------------------------------------------------
-  # BEISPIEL 5  (Negativbeispiel)
-  # ---------------------------------------------------------------------------
-  - id: excessive_use
-    name_de: Auffällig hohe Nutzungsfrequenz
-    category: input
-    description: >
-      Ein Konto oder eine Quelle ueberschreitet ein Nutzungslimit.
-    sources:
-      - std: OWASP-LOGVOCAB
-        ref: "excessive_use"
-    trigger:
-      anchor: none
-      symbols: []
-      description: >
-        Kein syntaktischer Anker — das Ereignis entsteht aus Zustand ueber Zeit,
-        nicht aus einer einzelnen Codestelle.
-    position: after
-    conditionality: conditional
-    log_level: WARNING
-    required_fields: [timestamp, actor_user, src_ip, count, window]
-    forbidden_fields: []
-    ocsf:
-      class_name: null
-      class_uid: null
-      activity: null
-      status: null
-    operationalized: false
-    not_operationalized_reason: >
-      Setzt eine Rate-Limiting-Komponente voraus, die in den Zielanwendungen
-      nicht durchgängig existiert. Kein im Originalcode auffindbarer Anker,
-      damit keine definierbare Ground-Truth-Stelle. Wird in der
-      Validitätsbeeinträchtigt als bewusste Auslassung benannt.
-    priority: 2
-
-  # ---------------------------------------------------------------------------
-  # Kandidatenliste aus dem OWASP Logging Vocabulary Cheat Sheet — Namen gegen
-  # das Original checken:
-  #
-  #   authn_login_success        authn_login_lockout       authn_password_change
-  #   authn_token_created        authn_token_revoked       session_created
-  #   session_expired            session_renewed           authz_fail
-  #   authz_change               authz_admin               input_validation_fail
-  #   malicious_excess_404       file_upload_complete      sensitive_create
-  #   sensitive_read             sensitive_update          user_created
-  #   user_updated               user_deleted              sys_startup
-  #   sys_shutdown               sys_restart
-  #
-  # Vorlage:
-  # ===========================================================================
-
-  - id: TODO_neue_id
-    name_de: TODO
-    category: authn
-    description: TODO
-    sources:
-      - std: OWASP-LOGVOCAB
-        ref: "TODO"
-    trigger:
-      anchor: none
-      symbols: []
-      description: TODO
-    position: after
-    conditionality: unconditional
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
     log_level: INFO
-    required_fields: [timestamp]
+    required_fields: [userid]
     forbidden_fields: []
     ocsf:
-      class_name: null
+      class_name: null        # (5)
       class_uid: null
       activity: null
       status: null
     operationalized: false
-    not_operationalized_reason: "TODO oder auf true setzen und Anker eintragen"
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: authn_login_successafterfail
+    name_de: Erfolgreiche Anmeldung nach Fehlversuchen
+    category: authn
+    description: Anmeldung gelingt nach vorangegangenen Fehlversuchen.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authn_login_successafterfail[:userid,retries]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: INFO
+    required_fields: [userid, retries]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
     priority: 2
+
+  - id: authn_login_fail
+    name_de: Fehlgeschlagene Anmeldung
+    category: authn
+    description: Ein Anmeldeversuch schlaegt fehl.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authn_login_fail[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: authn_login_fail_max
+    name_de: Maximale Fehlversuche erreicht
+    category: authn
+    description: Die Obergrenze fehlgeschlagener Anmeldeversuche ist erreicht.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authn_login_fail_max[:userid,maxlimit]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, maxlimit]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: authn_login_lock
+    name_de: Konto gesperrt
+    category: authn
+    description: Konto wird nach Fehlversuchen oder Auffaelligkeit gesperrt.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authn_login_lock[:userid,reason]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, reason]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: authn_password_change
+    name_de: Passwort geaendert
+    category: authn
+    description: Ein Passwort wurde erfolgreich geaendert.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authn_password_change[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: INFO
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: authn_password_change_fail
+    name_de: Passwortaenderung fehlgeschlagen
+    category: authn
+    description: Eine Passwortaenderung ist fehlgeschlagen.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authn_password_change_fail[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: CRITICAL
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: authn_impossible_travel
+    name_de: Geografisch unmoegliche Nutzung
+    category: authn
+    description: Zugriffe aus weit entfernten Regionen zur selben Zeit.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authn_impossible_travel[:userid,region1,region2]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: CRITICAL
+    required_fields: [userid, region1, region2]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+    notes: >-
+      Zustand ueber Zeit, kein Anker im Code erwartbar
+
+  - id: authn_token_created
+    name_de: Zugriffstoken erzeugt
+    category: authn
+    description: Ein Dienst-Zugriffstoken wurde ausgestellt.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authn_token_created[:userid,entitlements]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: INFO
+    required_fields: [userid, entitlements]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: authn_token_revoked
+    name_de: Zugriffstoken widerrufen
+    category: authn
+    description: Ein Token wurde widerrufen.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authn_token_revoked[:userid,tokenid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: INFO
+    required_fields: [userid, tokenid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: authn_token_reuse
+    name_de: Wiederverwendung eines widerrufenen Tokens
+    category: authn
+    description: Ein bereits widerrufenes Token wurde erneut verwendet.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authn_token_reuse[:userid,tokenid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: CRITICAL
+    required_fields: [userid, tokenid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: authn_token_delete
+    name_de: Zugriffstoken geloescht
+    category: authn
+    description: Ein Token wurde geloescht.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authn_token_delete[:appid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [appid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: authz_fail
+    name_de: Fehlgeschlagene Autorisierung
+    category: authz
+    description: Zugriff auf eine Ressource ohne Berechtigung.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authz_fail[:userid,resource]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: CRITICAL
+    required_fields: [userid, resource]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: authz_change
+    name_de: Aenderung von Berechtigungen
+    category: authz
+    description: Die Berechtigungen eines Kontos wurden geaendert.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authz_change[:userid,from,to]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, from, to]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: authz_admin
+    name_de: Administrative Handlung
+    category: authz
+    description: Handlung eines privilegierten Kontos.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "authz_admin[:userid,event]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, event]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: crypt_decrypt_fail
+    name_de: Entschluesselung fehlgeschlagen
+    category: crypt
+    description: Eine Entschluesselung schlug fehl.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "crypt_decrypt_fail[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: crypt_encrypt_fail
+    name_de: Verschluesselung fehlgeschlagen
+    category: crypt
+    description: Eine Verschluesselung schlug fehl.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "crypt_encrypt_fail[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: excess_rate_limit_exceeded
+    name_de: Anfragelimit ueberschritten
+    category: excess
+    description: Ein Nutzungslimit wurde ueberschritten.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "excess_rate_limit_exceeded[:userid,max]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, max]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+    notes: >-
+      Setzt Rate-Limiting-Komponente voraus
+
+  - id: excess_sessions_exceeded
+    name_de: Maximale Sitzungszahl ueberschritten
+    category: excess
+    description: Zu viele gleichzeitige Sitzungen.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "excess_sessions_exceeded[:userid,max]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, max]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: upload_complete
+    name_de: Datei-Upload abgeschlossen
+    category: upload
+    description: Ein Datei-Upload wurde abgeschlossen.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "upload_complete[:userid,filename,type]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: INFO
+    required_fields: [userid, filename, type]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: upload_stored
+    name_de: Hochgeladene Datei abgelegt
+    category: upload
+    description: Datei wurde nach dem Upload verschoben oder umbenannt.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "upload_stored[:filename,from,to]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: INFO
+    required_fields: [filename, from, to]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: upload_validation
+    name_de: Pruefung der hochgeladenen Datei
+    category: upload
+    description: Ergebnis der Pruefung einer hochgeladenen Datei.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "upload_validation[:filename,scanner,result]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: CRITICAL
+    required_fields: [filename, scanner, result]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+    notes: >-
+      Quelle nennt INFO ODER CRITICAL je Ergebnis
+
+  - id: upload_delete
+    name_de: Hochgeladene Datei geloescht
+    category: upload
+    description: Eine hochgeladene Datei wurde zum Loeschen markiert.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "upload_delete[:userid,fileid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: INFO
+    required_fields: [userid, fileid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: input_validation_fail
+    name_de: Eingabepruefung fehlgeschlagen
+    category: input
+    description: Serverseitige Eingabepruefung schlug fehl.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "input_validation_fail[:fields,userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [fields, userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: input_validation_discrete_fail
+    name_de: Ungueltiger Wert aus fester Wertemenge
+    category: input
+    description: Ein Wert ausserhalb einer festen Liste wurde uebermittelt.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "input_validation_discrete_fail[:field,userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [field, userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: malicious_excess_404
+    name_de: Auffaellig viele 404-Anfragen
+    category: malicious
+    description: Viele Anfragen auf nicht vorhandene Ressourcen.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "malicious_excess_404[:userid_or_ip,useragent]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid_or_ip, useragent]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+    notes: >-
+      eher WAF-/Infrastrukturebene
+
+  - id: malicious_extraneous
+    name_de: Unerwartetes Eingabefeld
+    category: malicious
+    description: Ein nicht vorgesehenes Feld wurde uebermittelt.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "malicious_extraneous[:userid_or_ip,inputname,useragent]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: CRITICAL
+    required_fields: [userid_or_ip, inputname, useragent]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: malicious_attack_tool
+    name_de: Angriffswerkzeug erkannt
+    category: malicious
+    description: Signatur eines bekannten Angriffswerkzeugs.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "malicious_attack_tool[:userid_or_ip,toolname,useragent]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: CRITICAL
+    required_fields: [userid_or_ip, toolname, useragent]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+    notes: >-
+      eher WAF-/Infrastrukturebene
+
+  - id: malicious_sqli
+    name_de: SQL-Injection-Muster erkannt
+    category: malicious
+    description: Ein SQL-Injection-Muster wurde erkannt.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "malicious_sqli[:userid_or_ip,parameter,ruleid,useragent]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: CRITICAL
+    required_fields: [userid_or_ip, parameter, ruleid, useragent]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+    notes: >-
+      eher WAF-/Infrastrukturebene
+
+  - id: malicious_cors
+    name_de: Unzulaessige Cross-Origin-Anfrage
+    category: malicious
+    description: Eine unerlaubte herkunftsuebergreifende Anfrage.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "malicious_cors[:userid_or_ip,useragent,referer]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: CRITICAL
+    required_fields: [userid_or_ip, useragent, referer]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: malicious_direct_reference
+    name_de: Unsichere direkte Objektreferenz
+    category: malicious
+    description: Zugriffsversuch auf ein Objekt ohne Berechtigung ueber direkte Referenz.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "malicious_direct_reference[:userid_or_ip,useragent]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: CRITICAL
+    required_fields: [userid_or_ip, useragent]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+    notes: >-
+      Ueberschneidung mit authz_fail pruefen
+
+  - id: malicious_csrf
+    name_de: CSRF-Versuch
+    category: malicious
+    description: Zustandsaendernde Anfrage ohne gueltiges Anti-CSRF-Token.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "malicious_csrf[:userid_or_ip]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid_or_ip]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: malicious_csp_violation
+    name_de: CSP-Verstoss gemeldet
+    category: malicious
+    description: Ein Browser meldete einen Verstoss gegen die Content Security Policy.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "malicious_csp_violation[:userid_or_ip,effective_directive,blocked_uri,useragent]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid_or_ip, effective_directive, blocked_uri, useragent]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: mcp_prompt_injection
+    name_de: Hinweis auf Prompt Injection
+    category: mcp
+    description: Anzeichen einer Prompt Injection.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "mcp_prompt_injection[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+    notes: >-
+      ausserhalb des Umfangs
+
+  - id: mcp_resource_exhaustion
+    name_de: Ressourcenerschoepfung
+    category: mcp
+    description: Muster einer Ressourcenerschoepfung erkannt.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "mcp_resource_exhaustion[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+    notes: >-
+      ausserhalb des Umfangs
+
+  - id: mcp_tool_poisoning
+    name_de: Manipuliertes Werkzeug erkannt
+    category: mcp
+    description: Ein manipuliertes oder boesartiges Werkzeug wurde erkannt.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "mcp_tool_poisoning[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+    notes: >-
+      ausserhalb des Umfangs
+
+  - id: privilege_permissions_changed
+    name_de: Zugriffsrechte an einem Objekt geaendert
+    category: privilege
+    description: Die Zugriffssteuerung eines Objekts wurde veraendert.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "privilege_permissions_changed[:userid,object,fromlevel,tolevel]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, object, fromlevel, tolevel]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: sensitive_create
+    name_de: Schuetzenswerte Daten angelegt
+    category: data
+    description: Anlegen schuetzenswerter Daten.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sensitive_create[:userid,object]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, object]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: sensitive_read
+    name_de: Schuetzenswerte Daten gelesen
+    category: data
+    description: Lesen schuetzenswerter Daten.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sensitive_read[:userid,object]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, object]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: sensitive_update
+    name_de: Schuetzenswerte Daten geaendert
+    category: data
+    description: Aenderung schuetzenswerter Daten.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sensitive_update[:userid,object]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, object]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: sensitive_delete
+    name_de: Schuetzenswerte Daten geloescht
+    category: data
+    description: Loeschen schuetzenswerter Daten.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sensitive_delete[:userid,object]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, object]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: sequence_fail
+    name_de: Verletzung des Ablaufs
+    category: sequence
+    description: Ein Teil der Anwendung wurde ausserhalb des vorgesehenen Ablaufs erreicht.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sequence_fail[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: CRITICAL
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+    notes: >-
+      fachlicher Ablauf, Anker schwierig
+
+  - id: session_created
+    name_de: Sitzung erzeugt
+    category: session
+    description: Eine authentifizierte Sitzung wurde begonnen.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "session_created[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: INFO
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: session_renewed
+    name_de: Sitzung verlaengert
+    category: session
+    description: Eine ablaufende Sitzung wurde verlaengert.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "session_renewed[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: INFO
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: session_expired
+    name_de: Sitzung beendet
+    category: session
+    description: Eine Sitzung endete durch Abmeldung, Zeitablauf oder Widerruf.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "session_expired[:userid,reason]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: INFO
+    required_fields: [userid, reason]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: session_logout
+    name_de: Abmeldung
+    category: session
+    description: Ausdrueckliche Abmeldung durch den Nutzer.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "session_logout[:userid,sessionid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: INFO
+    required_fields: [userid, sessionid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: session_use_after_expire
+    name_de: Nutzung einer abgelaufenen Sitzung
+    category: session
+    description: Zugriffsversuch mit abgelaufener Sitzung.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "session_use_after_expire[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: CRITICAL
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: sys_startup
+    name_de: System gestartet
+    category: sys
+    description: Eine Instanz wurde gestartet.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sys_startup[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+    notes: >-
+      meist Rahmenwerk, nicht Anwendungscode
+
+  - id: sys_shutdown
+    name_de: System beendet
+    category: sys
+    description: Eine Instanz wurde beendet.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sys_shutdown[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+    notes: >-
+      meist Rahmenwerk, nicht Anwendungscode
+
+  - id: sys_restart
+    name_de: System neu gestartet
+    category: sys
+    description: Ein Neustart wurde ausgeloest.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sys_restart[:userid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: sys_crash
+    name_de: Unerwarteter Systemfehler
+    category: sys
+    description: Ein ungeplanter Fehler brach die Verarbeitung ab.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sys_crash[:reason]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [reason]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: sys_monitor_disabled
+    name_de: Sicherheitsueberwachung abgeschaltet
+    category: sys
+    description: Ein Sicherheitsagent wurde deaktiviert.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sys_monitor_disabled[:userid,monitor]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, monitor]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: sys_monitor_enabled
+    name_de: Sicherheitsueberwachung eingeschaltet
+    category: sys
+    description: Ein Sicherheitsagent wurde aktiviert.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "sys_monitor_enabled[:userid,monitor]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, monitor]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: user_created
+    name_de: Benutzerkonto angelegt
+    category: user
+    description: Ein Benutzerkonto wurde angelegt.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "user_created[:userid,newuserid,attributes]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, newuserid, attributes]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: user_updated
+    name_de: Benutzerkonto geaendert
+    category: user
+    description: Ein Benutzerkonto wurde geaendert.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "user_updated[:userid,onuserid,attributes]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, onuserid, attributes]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1
+
+  - id: user_archived
+    name_de: Benutzerkonto archiviert
+    category: user
+    description: Ein Benutzerkonto wurde archiviert.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "user_archived[:userid,onuserid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, onuserid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 2
+
+  - id: user_deleted
+    name_de: Benutzerkonto geloescht
+    category: user
+    description: Ein Benutzerkonto wurde geloescht.
+    sources:
+      - std: OWASP-LOGVOCAB
+        ref: "user_deleted[:userid,onuserid]"
+      # (2) ASVS-Requirement-ID und Level hier ergänzen:
+      # - {std: OWASP-ASVS, ref: "V16.x.x", level: 1}
+    trigger:
+      anchor: none            # (3) call_site|branch_outcome|exception_handler|state_change|handler_entry
+      symbols: []             # (3) konkrete Aufhaenger im Quellcode
+      description: "TODO (3)"
+    position: after           # (4) before|after|both
+    conditionality: unconditional   # (4)
+    log_level: WARN
+    required_fields: [userid, onuserid]
+    forbidden_fields: []
+    ocsf:
+      class_name: null        # (5)
+      class_uid: null
+      activity: null
+      status: null
+    operationalized: false
+    not_operationalized_reason: "noch nicht bearbeitet - Durchgang (3)"
+    priority: 1

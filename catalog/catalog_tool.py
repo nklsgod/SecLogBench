@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SecLogBench - Werkzeug fuer den Ereigniskatalog.
+SecLogBench - Werkzeug für den Ereigniskatalog.
 
   python catalog_tool.py --check      Schema pruefen, TODOs zaehlen
   python catalog_tool.py --stats      Kennzahlen (fuer die Arbeit)
@@ -23,8 +23,11 @@ ANCHORS = {"call_site", "branch_outcome", "exception_handler",
            "state_change", "handler_entry", "none"}
 POSITIONS = {"before", "after", "both"}
 COND = {"unconditional", "conditional"}
-LEVELS = {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}
-CATEGORIES = {"authn", "authz", "session", "data", "admin", "system", "input"}
+# Stufen und Kategorien woertlich aus dem OWASP Logging Vocabulary Cheat Sheet
+LEVELS = {"DEBUG", "INFO", "WARN", "ERROR", "CRITICAL"}
+CATEGORIES = {"authn", "authz", "crypt", "excess", "upload", "input",
+              "malicious", "mcp", "privilege", "data", "sequence",
+              "session", "sys", "user"}
 STDS = {"OWASP-LOGVOCAB", "OWASP-LOGCS", "OWASP-ASVS", "NIST-800-92"}
 
 REQUIRED = ["id", "name_de", "category", "description", "sources", "trigger",
@@ -225,8 +228,15 @@ def main() -> int:
             print("jetzt:  git commit -am 'Ereigniskatalog v1' && git tag catalog-v1")
         return 1 if errors else 0
 
-    for w in warnings:
+    events = doc.get("events") or []
+    done = len([e for e in events if e.get("operationalized")])
+    core = len([e for e in events if e.get("priority") == 1])
+    print("Fortschritt: %d/%d Ereignisse operationalisiert, %d im Kernkatalog (Ziel <=25)\n"
+          % (done, len(events), core))
+    for w in warnings[:12]:
         print("HINWEIS ", w)
+    if len(warnings) > 12:
+        print("HINWEIS  ... und %d weitere" % (len(warnings) - 12))
     for e in errors:
         print("FEHLER  ", e)
     if not errors and not warnings:
