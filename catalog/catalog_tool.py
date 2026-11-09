@@ -222,9 +222,6 @@ def check(doc: dict, freeze: bool = False, derivation: list[dict] | None = None
                 errors.append(f"{tag}: operationalized ohne derived_from")
             if not any(s.get("std") == "OWASP-ASVS" for s in srcs):
                 errors.append(f"{tag}: operationalized ohne Quelle OWASP-ASVS")
-            ocsf = ev.get("ocsf") or {}
-            if not ocsf.get("class_name") or not ocsf.get("class_uid"):
-                warnings.append(f"{tag}: ocsf.class_name/class_uid nicht gesetzt")
         else:
             if not ev.get("not_operationalized_reason"):
                 errors.append(f"{tag}: nicht operationalisiert, aber ohne Begruendung "

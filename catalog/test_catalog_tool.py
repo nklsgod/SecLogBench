@@ -43,6 +43,14 @@ def test_gueltiger_eintrag_ohne_fehler():
     assert warnings == []
 
 
+def test_fehlende_ocsf_zuordnung_ohne_hinweis():
+    # OCSF-Zuordnung gestrichen (Kuerzung 09.11.): kein Hinweis mehr
+    for ocsf in (None, {}, {"class_name": "TODO", "class_uid": None}):
+        errors, warnings = ct.check(doc(ocsf=ocsf))
+        assert errors == []
+        assert not any("ocsf" in w for w in warnings)
+
+
 def test_operationalized_ohne_derived_from_ist_fehler():
     errors, _ = ct.check(doc(derived_from=[]))
     assert any("ohne derived_from" in e for e in errors)
