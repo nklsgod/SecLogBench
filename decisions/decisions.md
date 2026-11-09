@@ -107,16 +107,16 @@ Dritter Fall desselben Fehlertyps: Fork-Drift bei Teedy, Master-Build bei Roller
 ## D12 — Zweiteiliges Auswertungsdesign: Modus A und Modus B
 
 - **Datum:** 2026-09-13
-- **Status:** gültig
+- **Status:** gültig, Modus A gestrichen durch D15
 
-Korrektur einer früheren Fehleinschätzung, Remove-and-Regenerate sei nicht anwendbar. Das Log-LEVEL ist für das Verfahren irrelevant — es zählt die Existenz des Statements im Code. Modus A: Remove-and-Regenerate gegen das vorhandene Statement, ~35-40 Statements in Roller. Modus B: Vergleich gegen das Soll aus dem Ereigniskatalog, beide Anwendungen. Die DIFFERENZ zwischen A und B ist selbst ein Ergebnis.
+Korrektur einer früheren Fehleinschätzung, Remove-and-Regenerate sei nicht anwendbar. Das Log-LEVEL ist für das Verfahren irrelevant — es zählt die Existenz des Statements im Code. Modus A: Remove-and-Regenerate gegen das vorhandene Statement, ~35-40 Statements in Roller. Modus B: Vergleich gegen das Soll aus dem Ereigniskatalog, beide Anwendungen. Die DIFFERENZ zwischen A und B ist selbst ein Ergebnis. — 2026-11-09: Modus A (Remove-and-Regenerate) gestrichen, siehe D15. Modus B bleibt.
 
 ## D13 — Ableitungsregel Ereigniskatalog: ASVS-Level, Aufnahmeregel, Granularität, Anwendungsunabhängigkeit
 
 - **Datum:** 2026-11-01
 - **Status:** gültig
 
-(1) Referenz ist ASVS 5.0, Level L2. (2) Aufgenommen wird ein Punkt der LCS-Liste „always log“ genau dann, wenn eine ASVS-Anforderung aus 16.3.x ihn nach ihrem Wortlaut erfasst. Ist der Anker nur durch Auslegung herstellbar, gilt er als nicht vorhanden. NIST SP 800-92 Abschnitt 2.1.3 dient zur Bestätigung; es ist weder notwendig noch allein hinreichend; nur bei der Auswahl innerhalb von 16.3.3 Teil 1 entscheidet es, siehe (6). Punkte der Liste „optionally consider“ werden nicht aufgenommen. (3) Ein Ereignis entspricht einer Aktion mit einem Ergebnis. (4) Der Katalog ist anwendungsunabhängig; die Anwendbarkeit wird erst bei der Soll-Annotation bestimmt. (5) Aufgenommene Ereignisse erhalten Priorität 1, alle übrigen Priorität 2. — Begründung: L3 würde u. a. die Protokollierung aller Autorisierungsentscheidungen verlangen (16.3.2) und passt nicht zu den Untersuchungsobjekten. Die Regel „im Zweifel kein Anker“ macht die Ableitung reproduzierbar; ausgeschlossene Punkte werden in der Validitätsbetrachtung diskutiert. Punkt (5) ersetzt die frühere, nicht begründete Priorisierung aus Durchgang 1. Vorschlag vom 2026-09-20, ergänzt um Auslegungs- und NIST-Regel sowie (5). — ERGÄNZT 2026-11-09 nach Lektüre ASVS 5.0.0 V16: (6) 16.3.3 Teil 1 („security events that are defined in the documentation“) überlässt die Auswahl der Ereignisse der Dokumentation der Anwendung. Diese Arbeit übernimmt dafür die Punkte der LCS-Liste „always log“, die NIST SP 800-92 Abschnitt 2.1.3 ausdrücklich nennt (betrifft L08, L09). Nur hier ist NIST entscheidend, sonst bestätigend. Begründung zu (1): V16 enthält keine einzige L1-Anforderung; mit L1 als Referenz wäre der Katalog leer, L3 verlangte u. a. die Protokollierung aller Autorisierungsentscheidungen und jedes Zugriffs auf sensible Daten (16.3.2).
+(1) Referenz ist ASVS 5.0, Level L2. (2) Aufgenommen wird ein Punkt der LCS-Liste „always log“ genau dann, wenn eine ASVS-Anforderung aus 16.3.x ihn nach ihrem Wortlaut erfasst. Ist der Anker nur durch Auslegung herstellbar, gilt er als nicht vorhanden. NIST SP 800-92 Abschnitt 2.1.3 dient zur Bestätigung; es ist weder notwendig noch allein hinreichend; nur bei der Auswahl innerhalb von 16.3.3 Teil 1 entscheidet es, siehe (6). Punkte der Liste „optionally consider“ werden nicht aufgenommen. (3) Ein Ereignis entspricht einer Aktion mit einem Ergebnis. (4) Der Katalog ist anwendungsunabhängig; die Anwendbarkeit wird erst bei der Soll-Annotation bestimmt. (5) Aufgenommene Ereignisse erhalten Priorität 1, alle übrigen Priorität 2. — Begründung: L3 würde u. a. die Protokollierung aller Autorisierungsentscheidungen verlangen (16.3.2) und passt nicht zu den Untersuchungsobjekten. Die Regel „im Zweifel kein Anker“ macht die Ableitung reproduzierbar; ausgeschlossene Punkte werden in der Validitätsbetrachtung diskutiert. Punkt (5) ersetzt die frühere, nicht begründete Priorisierung aus Durchgang 1. Vorschlag vom 2026-09-20, ergänzt um Auslegungs- und NIST-Regel sowie (5). — ERGÄNZT 2026-11-09 nach Lektüre ASVS 5.0.0 V16: (6) 16.3.3 Teil 1 („security events that are defined in the documentation“) überlässt die Auswahl der Ereignisse der Dokumentation der Anwendung. Diese Arbeit übernimmt dafür die Punkte der LCS-Liste „always log“, die NIST SP 800-92 Abschnitt 2.1.3 ausdrücklich nennt (betrifft L08, L09). Nur hier ist NIST entscheidend, sonst bestätigend. Begründung zu (1): V16 enthält keine einzige L1-Anforderung; mit L1 als Referenz wäre der Katalog leer, L3 verlangte u. a. die Protokollierung aller Autorisierungsentscheidungen und jedes Zugriffs auf sensible Daten (16.3.2). Erwähnen in: Kap. 4.2 (Ableitung), 7.3 (strenge Regel schließt z. B. Session-Ereignisse aus).
 
 ## D14 — Rolle von Ableitung, Katalog und Annotation
 
@@ -124,3 +124,17 @@ Korrektur einer früheren Fehleinschätzung, Remove-and-Regenerate sei nicht anw
 - **Status:** ZU TREFFEN
 
 Vorschlag: Die Excel-Ableitung (Blatt „Katalog Ableitung“) entscheidet nach Regel D13 über die Aufnahme. catalog/events.yaml ist der Katalog und liefert IDs (OWASP Logging Vocabulary) und Felder; das Blatt „Ereigniskatalog“ entfällt. Codeanker stehen je Anwendung in annotations/.
+
+## D15 — Umfangskürzung nach Krankheitsausfall: Modus A, OCSF-Zuordnung und Teile der Feld- und Fehleranalyse gestrichen
+
+- **Datum:** 2026-11-09
+- **Status:** gültig
+
+Vor Beginn der Experimente festgelegt, nicht nachträglich aus den Ergebnissen. Anlass: Krankheit 21.09.–31.10. und 02.–08.11.; Abgabefrist 15.01.2027 nicht verschiebbar. Gestrichen: (a) Modus A (Remove-and-Regenerate, D12); (b) OCSF-Zuordnung je Ereignis und Feld – OCSF wird nur als Bezugsrahmen beschrieben; (c) Feldbewertung nur dreistufig Pflicht/bedingt/optional; (d) automatische Prüfung nur für verbotene Daten, die sich im Code erkennen lassen, die übrigen werden qualitativ diskutiert; (e) manuelle Fehleranalyse an 20 statt 30 Fällen. Unverändert: 2 Anwendungen, 3 Modelle, 3 Wiederholungen, FF1–FF4 vollständig. Erwähnen in: Kap. 4.4 (Umfang), 7.3 (Validität: was nicht gemessen wurde).
+
+## D16 — Referenzfassung ASVS 5.0.0 und Abgrenzung des Untersuchungsgegenstands innerhalb von V16
+
+- **Datum:** 2026-11-09
+- **Status:** gültig
+
+ASVS 5.0.0 (Mai 2025) ist die aktuelle stabile Fassung (Stand 09.11.2026). Herangezogen: V16.2, V16.3, 16.4.1 sowie 15.3.4 (Client-IP) und 14.1.2/14.2.4 (Schutzstufen sensibler Daten); Volltextsuche ergab außerhalb von V16 keine weiteren Logging-Anforderungen auf L1/L2. Ausgeschlossen: 16.1 (Dokumentation), 16.4.2–16.4.3 (Schutz und Transport der Logs), 16.5 (Fehlerbehandlung), weil diese nicht im Anwendungscode einer einzelnen Datei entschieden werden; Ausnahme 16.4.1 (Log Injection), weil die Kodierung im Log-Aufruf selbst liegt. Befund: V16 enthält keine L1-Anforderung (Begründung für L2 in D13). Erwähnen in: Kap. 1 (Abgrenzung), 2.1, 4.2.
