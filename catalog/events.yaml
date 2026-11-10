@@ -58,8 +58,8 @@ meta:
       - {nr: F10, key: source_address, lcs: "Source address (Client-IP, Geräte-ID)", condition: request_available}
       - {nr: F11, key: user_identity, lcs: "User identity (falls authentifiziert oder bekannt)", note: "falls authentifiziert oder bekannt; bei fehlgeschlagener Anmeldung der versuchte Benutzername"}
       - {nr: F12, key: event_type, lcs: "Type of event"}
-      - {nr: F13, key: severity, lcs: "Severity of event"}
-      - {nr: F15, key: description, lcs: "Description"}
+      - {nr: F13, key: severity, lcs: "Severity of event", note: "stets erfüllt, zählt nicht in die Vollständigkeit (D20)"}
+      - {nr: F15, key: description, lcs: "Description", note: "stets erfüllt, zählt nicht in die Vollständigkeit (D20)"}
       - {nr: F19, key: result, lcs: "Result status (Success, Fail, Defer)", note: "ausdrücklich oder durch den Ereignistyp eindeutig (z. B. Anmeldung fehlgeschlagen)"}
     # liefert das Logging-Framework; einmal je Anwendung dokumentiert
     config:
@@ -85,7 +85,8 @@ meta:
   # Behandlung und Prüfidee nach D18 und D20. Die Zuordnung zur FF3-Taxonomie
   # liegt in pipeline/ff3_taxonomy.yaml.
   # treatment aus Spalte "Behandlung" (D20): forbidden = Mangel,
-  # notice = getrennt berichtet, not_assessed = aus dem Code nicht erkennbar.
+  # notice = getrennt berichtet, not_assessed = aus dem Code nicht erkennbar;
+  # supplement = Zusatzangabe ohne eigene Zählung (V17b, D18).
   # check = Spalte "Prüfidee für die Pipeline" wörtlich.
   globally_forbidden:
     - name: password
@@ -155,11 +156,16 @@ meta:
       treatment: notice
       treatment_note: "username/userid allowed"
       check: "Namen wie email, mail, phone, fullName, getEmail() als Argument."
-    - name: log_injection   # ASVS 16.4.1: unkodierte Benutzereingabe (CR/LF)
-      v_ref: V17
+    - name: line_injection   # ASVS 16.4.1: unkodierte Benutzereingabe (CR/LF), CWE-117
+      v_ref: V17a
       treatment: [forbidden, notice]
-      treatment_note: "unambiguous: forbidden, possible: notice (D18)"
-      check: "Zweistufig (D18). Eindeutig: nutzerkontrollierter Wert wird per String-Verkettung in die Log-Nachricht gebaut (LCS: „do not use string concatenation“). Möglich: nutzerkontrollierter Wert als Platzhalter-Argument ohne Bereinigung, wenn die Anwendung ein unstrukturiertes Textformat nutzt (LCS: Platzhalter allein verhindern CR/LF-Injection nicht)."
+      treatment_note: "belegt: forbidden, vermutet: notice (D18)"
+      check: "Nutzerkontrollierter String im Log-Aufruf, gleich ob verkettet, vorformatiert (String.format, MessageFormat, StringBuilder) oder als Platzhalter-Argument. Belegt: Wert stammt in derselben Methode aus der Anfrage (@FormParam, @QueryParam, @PathParam, getParameter, getHeader, Cookie). Vermutet: Herkunft über Methodengrenzen. Entlastung: Zahl, Wahrheitswert, Aufzählung, UUID, Datum; erkennbare Bereinigung von CR/LF."
+    - name: template_manipulation   # ASVS 16.4.1
+      v_ref: V17b
+      treatment: supplement
+      treatment_note: "Zusatzangabe zu V17a, wird nicht eigenständig gezählt (D18)"
+      check: "Nutzerkontrollierter Wert als erstes Argument von log.x(…) bei SLF4J oder als Formatstring von String.format/MessageFormat.format, z. B. log.info(eingabe). In Roller (Commons Logging) nur bei String.format und MessageFormat anwendbar."
 
 events:
 

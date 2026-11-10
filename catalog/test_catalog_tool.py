@@ -345,3 +345,17 @@ def test_freeze_verweigert_offene_todo_bei_aufgenommenen(tmp_path):
     frozen = tmp_path / "FROZEN.txt"
     assert ct.main(["--file", str(f), "--freeze", "--frozen-file", str(frozen)]) == 1
     assert f.read_bytes() == before and not frozen.exists()
+
+
+def test_treatment_supplement_erlaubt():
+    # V17b ist eine Zusatzangabe zu V17a (D18)
+    d = doc()
+    d["meta"]["globally_forbidden"].append(
+        {"name": "template_manipulation", "v_ref": "V17b",
+         "treatment": "supplement", "check": "Vorlage"})
+    for freeze in (False, True):
+        errors, warnings = ct.check(d, freeze=freeze)
+        assert errors == [] and warnings == []
+    d["meta"]["globally_forbidden"][-1]["treatment"] = "zusatz"
+    errors, _ = ct.check(d)
+    assert any("unbekannt" in e for e in errors)

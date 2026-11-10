@@ -47,7 +47,9 @@ REQUIRED_OPERATIONALIZED = ["position", "conditionality", "trigger.description"]
 FIELD_GROUPS = ["call", "config", "conditional", "reported_separately"]
 FIELD_GROUPS_REQUIRED = {"call", "config"}
 FIELD_RE = re.compile(r"^F\d{2}$")
-TREATMENTS = {"forbidden", "notice", "not_assessed"}
+# supplement: Zusatzangabe ohne eigene Zählung (V17b, D18); die drei
+# zählenden Stufen nach D20 sind forbidden, notice, not_assessed
+TREATMENTS = {"forbidden", "notice", "not_assessed", "supplement"}
 
 DERIVED_RE = re.compile(r"^[LO]\d{2}$")
 XLSX_SHEET = "Katalog Ableitung"
