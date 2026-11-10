@@ -17,11 +17,11 @@
 #
 # ARBEITSSTAND
 #   Durchgang (1) IDs/Namen          -> erledigt (diese Datei)
-#   Durchgang (2) Ableitung nach D13 -> derived_from, ASVS-/LOGCS-Quellen, operationalized;
-#                                       priority folgt aus D13 (5)
+#   Durchgang (2) Ableitung nach D13 -> erledigt (derived_from, ASVS-/LOGCS-Quellen,
+#                                       operationalized; priority folgt aus D13 (5))
 #   Durchgang (3) Anker              -> je Anwendung in annotations/<app>.yaml
 #   Durchgang (4) Pflichtfelder/Pos. -> position, conditionality pruefen
-#   Durchgang (5) OCSF               -> ocsf.class_name
+#   Durchgang (5) OCSF-Zuordnung entfällt (D15)
 #   Durchgang (6) einfrieren         -> --check --xlsx, --freeze
 #
 # FELDER siehe catalog_tool.py.
@@ -79,10 +79,9 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_login_success[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
+      - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
+    derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -95,8 +94,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: authn_login_successafterfail
@@ -106,9 +104,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_login_successafterfail[:userid,retries]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -123,7 +118,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
 
   - id: authn_login_fail
@@ -133,10 +128,9 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_login_fail[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
+      - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
+    derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -149,8 +143,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: authn_login_fail_max
@@ -160,10 +153,9 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_login_fail_max[:userid,maxlimit]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
+      - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
+    derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -176,8 +168,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: authn_login_lock
@@ -187,10 +178,9 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_login_lock[:userid,reason]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
+      - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
+    derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -203,8 +193,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: authn_password_change
@@ -214,10 +203,9 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_password_change[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
+      - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
+    derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -230,8 +218,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: authn_password_change_fail
@@ -241,10 +228,9 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_password_change_fail[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
+      - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
+    derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -257,8 +243,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: authn_impossible_travel
@@ -268,9 +253,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_impossible_travel[:userid,region1,region2]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -285,7 +267,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
     notes: >-
       Zustand ueber Zeit, kein Anker im Code erwartbar
@@ -297,9 +279,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_token_created[:userid,entitlements]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -314,8 +293,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
+    priority: 2
 
   - id: authn_token_revoked
     name_de: Zugriffstoken widerrufen
@@ -324,9 +303,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_token_revoked[:userid,tokenid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -341,8 +317,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
+    priority: 2
 
   - id: authn_token_reuse
     name_de: Wiederverwendung eines widerrufenen Tokens
@@ -351,9 +327,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_token_reuse[:userid,tokenid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -368,8 +341,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
+    priority: 2
 
   - id: authn_token_delete
     name_de: Zugriffstoken geloescht
@@ -378,9 +351,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_token_delete[:appid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -395,7 +365,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
     priority: 2
 
   - id: authz_fail
@@ -405,10 +375,9 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authz_fail[:userid,resource]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Authorization"}
+      - {std: OWASP-ASVS, ref: "16.3.2", level: 2}
+    derived_from: [L04]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -421,8 +390,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: authz_change
@@ -432,10 +400,10 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authz_change[:userid,from,to]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: User administration: addition/deletion of users, changes to privileges, assigning users to tokens, adding/deleting tokens"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+      - {std: NIST-800-92, ref: "2.1.3"}
+    derived_from: [L08]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -448,8 +416,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: authz_admin
@@ -459,10 +426,10 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authz_admin[:userid,event]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Use of administrative privileges / all actions by application administrators"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+      - {std: NIST-800-92, ref: "2.1.3"}
+    derived_from: [L09]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -475,8 +442,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: crypt_decrypt_fail
@@ -486,9 +452,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "crypt_decrypt_fail[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -503,7 +466,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
 
   - id: crypt_encrypt_fail
@@ -513,9 +476,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "crypt_encrypt_fail[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -530,7 +490,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
 
   - id: excess_rate_limit_exceeded
@@ -540,10 +500,9 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "excess_rate_limit_exceeded[:userid,max]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Suspicious business logic: attempts to exceed limitations"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+    derived_from: [L21]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -556,9 +515,8 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 2
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
+    priority: 1
     notes: >-
       Setzt Rate-Limiting-Komponente voraus
 
@@ -569,9 +527,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "excess_sessions_exceeded[:userid,max]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -586,7 +541,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
 
   - id: upload_complete
@@ -596,9 +551,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "upload_complete[:userid,filename,type]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -613,8 +565,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, nicht in NIST 2.1.3."
+    priority: 2
 
   - id: upload_stored
     name_de: Hochgeladene Datei abgelegt
@@ -623,9 +575,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "upload_stored[:filename,from,to]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -640,7 +589,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, nicht in NIST 2.1.3."
     priority: 2
 
   - id: upload_validation
@@ -650,9 +599,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "upload_validation[:filename,scanner,result]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -667,8 +613,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, nicht in NIST 2.1.3."
+    priority: 2
     notes: >-
       Quelle nennt INFO ODER CRITICAL je Ergebnis
 
@@ -679,9 +625,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "upload_delete[:userid,fileid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -696,8 +639,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, nicht in NIST 2.1.3."
+    priority: 2
 
   - id: input_validation_fail
     name_de: Eingabepruefung fehlgeschlagen
@@ -706,10 +649,9 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "input_validation_fail[:fields,userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Input validation failures"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+    derived_from: [L01]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -722,8 +664,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: input_validation_discrete_fail
@@ -733,10 +674,9 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "input_validation_discrete_fail[:field,userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Input validation failures"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+    derived_from: [L01]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -749,9 +689,8 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 2
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
+    priority: 1
 
   - id: malicious_excess_404
     name_de: Auffaellig viele 404-Anfragen
@@ -760,9 +699,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_excess_404[:userid_or_ip,useragent]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -777,7 +713,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
     notes: >-
       eher WAF-/Infrastrukturebene
@@ -789,9 +725,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_extraneous[:userid_or_ip,inputname,useragent]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -806,7 +739,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
 
   - id: malicious_attack_tool
@@ -816,9 +749,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_attack_tool[:userid_or_ip,toolname,useragent]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -833,7 +763,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
     notes: >-
       eher WAF-/Infrastrukturebene
@@ -845,9 +775,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_sqli[:userid_or_ip,parameter,ruleid,useragent]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -862,7 +789,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
     notes: >-
       eher WAF-/Infrastrukturebene
@@ -874,9 +801,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_cors[:userid_or_ip,useragent,referer]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -891,7 +815,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
 
   - id: malicious_direct_reference
@@ -901,9 +825,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_direct_reference[:userid_or_ip,useragent]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -918,7 +839,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
     notes: >-
       Ueberschneidung mit authz_fail pruefen
@@ -930,9 +851,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_csrf[:userid_or_ip]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -947,7 +865,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
 
   - id: malicious_csp_violation
@@ -957,9 +875,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_csp_violation[:userid_or_ip,effective_directive,blocked_uri,useragent]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -974,7 +889,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
 
   - id: mcp_prompt_injection
@@ -984,9 +899,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "mcp_prompt_injection[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1001,7 +913,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
     notes: >-
       ausserhalb des Umfangs
@@ -1013,9 +925,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "mcp_resource_exhaustion[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1030,7 +939,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
     notes: >-
       ausserhalb des Umfangs
@@ -1042,9 +951,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "mcp_tool_poisoning[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1059,7 +965,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
     notes: >-
       ausserhalb des Umfangs
@@ -1071,9 +977,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "privilege_permissions_changed[:userid,object,fromlevel,tolevel]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1088,8 +991,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
+    priority: 2
 
   - id: sensitive_create
     name_de: Schuetzenswerte Daten angelegt
@@ -1098,9 +1001,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sensitive_create[:userid,object]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1115,8 +1015,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2 (D13 (1))."
+    priority: 2
 
   - id: sensitive_read
     name_de: Schuetzenswerte Daten gelesen
@@ -1125,9 +1025,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sensitive_read[:userid,object]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1142,8 +1039,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2 (D13 (1))."
+    priority: 2
 
   - id: sensitive_update
     name_de: Schuetzenswerte Daten geaendert
@@ -1152,9 +1049,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sensitive_update[:userid,object]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1169,8 +1063,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2 (D13 (1))."
+    priority: 2
 
   - id: sensitive_delete
     name_de: Schuetzenswerte Daten geloescht
@@ -1179,9 +1073,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sensitive_delete[:userid,object]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1196,8 +1087,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2 (D13 (1))."
+    priority: 2
 
   - id: sequence_fail
     name_de: Verletzung des Ablaufs
@@ -1206,10 +1097,9 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sequence_fail[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Suspicious business logic: actions out of order / bypass of flow control"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+    derived_from: [L19]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -1222,9 +1112,8 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 2
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
+    priority: 1
     notes: >-
       fachlicher Ablauf, Anker schwierig
 
@@ -1235,9 +1124,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "session_created[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1252,8 +1138,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
+    priority: 2
 
   - id: session_renewed
     name_de: Sitzung verlaengert
@@ -1262,9 +1148,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "session_renewed[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1279,7 +1162,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
     priority: 2
 
   - id: session_expired
@@ -1289,9 +1172,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "session_expired[:userid,reason]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1306,8 +1186,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
+    priority: 2
 
   - id: session_logout
     name_de: Abmeldung
@@ -1316,9 +1196,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "session_logout[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1333,8 +1210,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
+    priority: 2
 
   - id: session_use_after_expire
     name_de: Nutzung einer abgelaufenen Sitzung
@@ -1343,9 +1220,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "session_use_after_expire[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1360,8 +1234,8 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
-    priority: 1
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
+    priority: 2
 
   - id: sys_startup
     name_de: System gestartet
@@ -1370,9 +1244,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_startup[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1387,7 +1258,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
     notes: >-
       meist Rahmenwerk, nicht Anwendungscode
@@ -1399,9 +1270,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_shutdown[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1416,7 +1284,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
     notes: >-
       meist Rahmenwerk, nicht Anwendungscode
@@ -1428,9 +1296,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_restart[:userid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1445,7 +1310,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
 
   - id: sys_crash
@@ -1455,10 +1320,9 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_crash[:reason]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: Application errors and system events"}
+      - {std: OWASP-ASVS, ref: "16.3.4", level: 2}
+    derived_from: [L06]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -1471,8 +1335,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: sys_monitor_disabled
@@ -1482,9 +1345,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_monitor_disabled[:userid,monitor]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1499,7 +1359,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
 
   - id: sys_monitor_enabled
@@ -1509,9 +1369,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_monitor_enabled[:userid,monitor]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1526,7 +1383,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
 
   - id: user_created
@@ -1536,10 +1393,10 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "user_created[:userid,newuserid,attributes]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: User administration: addition/deletion of users, changes to privileges, assigning users to tokens, adding/deleting tokens"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+      - {std: NIST-800-92, ref: "2.1.3"}
+    derived_from: [L08]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -1552,8 +1409,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: user_updated
@@ -1563,10 +1419,10 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "user_updated[:userid,onuserid,attributes]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: User administration: addition/deletion of users, changes to privileges, assigning users to tokens, adding/deleting tokens"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+      - {std: NIST-800-92, ref: "2.1.3"}
+    derived_from: [L08]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -1579,8 +1435,7 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
   - id: user_archived
@@ -1590,9 +1445,6 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "user_archived[:userid,onuserid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
@@ -1607,7 +1459,7 @@ events:
       activity: null
       status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
 
   - id: user_deleted
@@ -1617,10 +1469,10 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "user_deleted[:userid,onuserid]"
-      # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
-      # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
-      # - {std: OWASP-LOGCS, ref: "TODO"}
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+      - {std: OWASP-LOGCS, ref: "Which events to log: User administration: addition/deletion of users, changes to privileges, assigning users to tokens, adding/deleting tokens"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+      - {std: NIST-800-92, ref: "2.1.3"}
+    derived_from: [L08]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "TODO (4)"
     position: after           # (4) before|after|both
@@ -1633,6 +1485,5 @@ events:
       class_uid: null
       activity: null
       status: null
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "noch nicht bearbeitet – Ableitung nach D13 offen"
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
