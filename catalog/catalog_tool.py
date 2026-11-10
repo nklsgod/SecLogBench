@@ -2,7 +2,7 @@
 """
 SecLogBench - Werkzeug für den Ereigniskatalog.
 
-  python catalog_tool.py --check              Schema pruefen, TODOs zaehlen
+  python catalog_tool.py --check              Schema prüfen; offene TODO nur bei aufgenommenen Ereignissen
   python catalog_tool.py --check --xlsx MAPPE Zusaetzlich gegen das Blatt
                                               "Katalog Ableitung" abgleichen
   python catalog_tool.py --stats              Kennzahlen (fuer die Arbeit)
@@ -339,11 +339,6 @@ def check(doc: dict, freeze: bool = False, derivation: list[dict] | None = None
         if ev.get("operationalized") and "TODO" in blob:
             soft.append(f"{tag}: enthaelt noch TODO")   # beim Einfrieren Fehler
 
-    core = [e for e in events if e.get("priority") == 1]
-    if len(core) > 25:
-        warnings.append(f"Kernkatalog hat {len(core)} Ereignisse (> 25) – "
-                        f"Ableitungsregel D13 prüfen")
-
     if derivation is not None:
         e2, w2 = check_derivation(doc, derivation, freeze)
         errors += e2
@@ -516,9 +511,7 @@ def main(argv: list[str] | None = None) -> int:
 
     events = doc.get("events") or []
     done = len([e for e in events if e.get("operationalized")])
-    core = len([e for e in events if e.get("priority") == 1])
-    print("Fortschritt: %d/%d Ereignisse operationalisiert, %d im Kernkatalog (Ziel <=25)\n"
-          % (done, len(events), core))
+    print("%d/%d Ereignisse aufgenommen (D13)\n" % (done, len(events)))
     for w in warnings[:12]:
         print("HINWEIS ", w)
     if len(warnings) > 12:

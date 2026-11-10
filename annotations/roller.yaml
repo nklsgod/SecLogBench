@@ -4,7 +4,7 @@
 meta:
   app: roller
   sha: 395cfa30a7b274f8540424d11404c3e7433243f8
-  catalog_version: "0.2"
+  catalog_version: "1.0"
   status: draft
 
 sites: []

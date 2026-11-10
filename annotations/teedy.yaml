@@ -4,7 +4,7 @@
 meta:
   app: teedy
   sha: 59597e962d6b2929d3ec81269e3056e9b54f1a2e
-  catalog_version: "0.2"
+  catalog_version: "1.0"
   status: draft
 
 sites: []

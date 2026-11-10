@@ -21,7 +21,6 @@ EVENT = {
     "conditionality": "unconditional",
     "log_level": "WARN",
     "required_fields": ["userid"],
-    "ocsf": {"class_name": "Authentication", "class_uid": 3002},
     "operationalized": True,
     "priority": 1,
 }
@@ -54,14 +53,6 @@ def test_gueltiger_eintrag_ohne_fehler():
     errors, warnings = ct.check(doc())
     assert errors == []
     assert warnings == []
-
-
-def test_fehlende_ocsf_zuordnung_ohne_hinweis():
-    # OCSF-Zuordnung gestrichen (Kuerzung 09.11.): kein Hinweis mehr
-    for ocsf in (None, {}, {"class_name": "TODO", "class_uid": None}):
-        errors, warnings = ct.check(doc(ocsf=ocsf))
-        assert errors == []
-        assert not any("ocsf" in w for w in warnings)
 
 
 def test_operationalized_ohne_derived_from_ist_fehler():

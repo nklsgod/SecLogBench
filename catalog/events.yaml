@@ -3,10 +3,9 @@
 # =============================================================================
 # Erzeugt am 09.09.2026 aus dem OWASP Logging Vocabulary Cheat Sheet.
 # Abgeglichen mit Vocabulary-Fassung e1a0267 am 10.11.2026 (D17).
-# id, log_level und die Parameter in required_fields sind woertlich aus der
-# Quelle übernommen. name_de, category-Zuordnung und notes sind eigene
-# Zuordnungen und in Durchgang (2)/(3) zu überschreiben. priority ist keine
-# eigene Zuordnung mehr, sondern folgt aus D13 (5): 1 = aufgenommen, 2 = übrige.
+# id, log_level und required_fields sind wörtlich aus dem Logging
+# Vocabulary übernommen. name_de, category und notes sind eigene
+# Zuordnungen. priority folgt aus D13 (5): 1 = aufgenommen, 2 = übrige.
 #
 # GRUNDSATZ (D14)
 #   Die Ableitung im Blatt "Katalog Ableitung" (LCS "Which events to log"
@@ -16,22 +15,26 @@
 #   Codeanker stehen nicht hier, sondern je Anwendung in annotations/.
 #
 # ARBEITSSTAND
-#   Durchgang (1) IDs/Namen          -> erledigt (diese Datei)
-#   Durchgang (2) Ableitung nach D13 -> erledigt (derived_from, ASVS-/LOGCS-Quellen,
-#                                       operationalized; priority folgt aus D13 (5))
-#   Durchgang (3) Anker              -> je Anwendung in annotations/<app>.yaml
-#   Durchgang (4) Pflichtfelder/Pos. -> erledigt (trigger, position, conditionality; D21)
-#   Durchgang (5) OCSF-Zuordnung entfällt (D15)
-#   Durchgang (6) einfrieren         -> --check --xlsx, --freeze
+#   (1) IDs und Parameter aus dem Vocabulary – erledigt (09.09., abgeglichen 10.11., D17)
+#   (2) Ableitung nach D13: derived_from, Quellen, operationalized, priority – erledigt
+#   (3) Feldmodell und verbotene Daten nach D20 (meta) – erledigt
+#   (4) Auslöser, Position, Bedingtheit nach D21 – erledigt
+#   (5) Einfrieren – offen
+#   Eine OCSF-Zuordnung erfolgt nicht (D15).
 #
 # FELDER siehe catalog_tool.py.
 #   derived_from      Zeilennummern aus "Katalog Ableitung" (L01.., O01..)
 #   operationalized   true = nach Ableitungsregel D13 aufgenommen; verlangt
 #                     derived_from und eine Quelle OWASP-ASVS
+#   not_operationalized_reason  Grund des Ausschlusses nach D13
+#   trigger.description         Auslöser; "–" bei nicht aufgenommenen Ereignissen
+#   meta.position_rule, meta.level_rule   Regeln für Position und Log-Level (D21)
+#   meta.baseline_required_fields         Feldmodell (D20)
+#   meta.globally_forbidden               verbotene Daten mit treatment/check (D18, D20)
 # =============================================================================
 
 meta:
-  version: "0.2"
+  version: "1.0"
   status: draft
   frozen_at: null
   source_registry:
@@ -42,7 +45,9 @@ meta:
   # D21: gelten für alle aufgenommenen Ereignisse.
   position_rule: "Nach der Aktion bzw. Prüfung, vor einem return oder throw (D21)."
   level_rule: "Mindestens so hoch wie log_level; CRITICAL entspricht ERROR (D21)."
-  # Gelten für JEDEN Eintrag, daher nicht je Ereignis wiederholt.
+  # Feldmodell nach D20. call zählt je Soll-Stelle, config wird einmal je
+  # Anwendung dokumentiert, conditional gilt nur unter der genannten
+  # Bedingung, F10 nur bei request_available.
   # Aus dem Blatt "Katalog Felder" der Projektmappe, Spalte "Einstufung" (D20).
   # nr = Nr im Blatt, lcs = Attribut (LCS) wörtlich aus dem Blatt.
   baseline_required_fields:
@@ -75,7 +80,8 @@ meta:
   # Wörtlich aus dem Logging Cheat Sheet, Abschnitt "Data to exclude",
   # bzw. ASVS 16.4.1. v_ref = Nr im Blatt "Katalog Verbotene Daten"
   # (V14 verweist auf V06: im LCS doppelt genannte DB-Verbindungszeichenfolgen).
-  # Grundlage der forbidden_fields und der Bruecke zu FF3.
+  # Behandlung und Prüfidee nach D18 und D20. Die Zuordnung zur FF3-Taxonomie
+  # liegt in pipeline/ff3_taxonomy.yaml.
   # treatment aus Spalte "Behandlung" (D20): forbidden = Mangel,
   # notice = getrennt berichtet, not_assessed = aus dem Code nicht erkennbar.
   # check = Spalte "Prüfidee für die Pipeline" wörtlich.
@@ -164,19 +170,14 @@ events:
         ref: "authn_login_success[:userid]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
       - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
-    derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Die Prüfung der Anmeldedaten war erfolgreich."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: INFO
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
@@ -187,19 +188,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_login_successafterfail[:userid,retries]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: INFO
     required_fields: [userid, retries]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -213,19 +209,14 @@ events:
         ref: "authn_login_fail[:userid]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
       - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
-    derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Die Prüfung der Anmeldedaten schlägt fehl (unbekannter Benutzer, falsches Passwort, gesperrtes Konto)."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
     notes: >-
@@ -240,19 +231,14 @@ events:
         ref: "authn_login_fail_max[:userid,maxlimit]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
       - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
-    derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Die Zahl der Fehlversuche erreicht die festgelegte Obergrenze."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, maxlimit]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
@@ -265,19 +251,14 @@ events:
         ref: "authn_login_lock[:userid,reason]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
       - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
-    derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Ein Konto wird wegen Fehlversuchen oder Auffälligkeit gesperrt."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, reason]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
@@ -290,19 +271,14 @@ events:
         ref: "authn_password_change[:userid]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
       - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
-    derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Ein Passwort wurde erfolgreich geändert oder zurückgesetzt."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: INFO
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
@@ -315,19 +291,14 @@ events:
         ref: "authn_password_change_fail[:userid]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
       - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
-    derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Eine Passwortänderung schlägt fehl (altes Passwort falsch, Regel verletzt, Token ungültig)."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
@@ -338,24 +309,19 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_impossible_travel[:userid,region1,region2]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid, region1, region2]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
     notes: >-
-      Zustand ueber Zeit, kein Anker im Code erwartbar
+      Zustand über Zeit, im Code einer einzelnen Datei nicht bestimmbar.
 
   - id: authn_token_created
     name_de: Zugriffstoken erzeugt
@@ -364,19 +330,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_token_created[:userid,entitlements]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: INFO
     required_fields: [userid, entitlements]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
     priority: 2
@@ -388,19 +349,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_token_revoked[:userid,tokenid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: INFO
     required_fields: [userid, tokenid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
     priority: 2
@@ -412,19 +368,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_token_reuse[:userid,tokenid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid, tokenid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
     priority: 2
@@ -436,19 +387,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_token_delete[:appid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [appid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
     priority: 2
@@ -462,19 +408,14 @@ events:
         ref: "authz_fail[:userid,resource]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Authorization (access control) failures"}
       - {std: OWASP-ASVS, ref: "16.3.2", level: 2}
-    derived_from: [L04]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L04]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Eine Rechteprüfung verweigert den Zugriff auf eine Ressource oder Funktion."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid, resource]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
@@ -488,19 +429,14 @@ events:
       - {std: OWASP-LOGCS, ref: "Which events to log: User administration: addition/deletion of users, changes to privileges, assigning users to tokens, adding/deleting tokens"}
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
       - {std: NIST-800-92, ref: "2.1.3"}
-    derived_from: [L08]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L08]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Rollen oder Rechte eines Benutzerkontos wurden geändert."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, from, to]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
@@ -514,19 +450,14 @@ events:
       - {std: OWASP-LOGCS, ref: "Which events to log: Use of administrative privileges / all actions by application administrators"}
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
       - {std: NIST-800-92, ref: "2.1.3"}
-    derived_from: [L09]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L09]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Ein privilegiertes Konto hat eine administrative Funktion ausgeführt."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, event]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
     notes: >-
@@ -539,19 +470,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "crypt_decrypt_fail[:userid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -563,19 +489,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "crypt_encrypt_fail[:userid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -589,23 +510,18 @@ events:
         ref: "excess_rate_limit_exceeded[:userid,max]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Suspicious business logic: attempts to exceed limitations"}
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
-    derived_from: [L21]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L21]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Eine Begrenzung der Anfrage- oder Aktionshäufigkeit wird überschritten."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, max]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
     notes: >-
-      Setzt Rate-Limiting-Komponente voraus
+      Setzt eine Rate-Limiting-Komponente voraus; Anwendbarkeit wird bei der Soll-Annotation festgestellt (D13 (4)).
 
   - id: excess_sessions_exceeded
     name_de: Maximale Sitzungszahl ueberschritten
@@ -614,19 +530,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "excess_sessions_exceeded[:userid,max]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, max]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -638,19 +549,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "upload_complete[:userid,filename,type]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: INFO
     required_fields: [userid, filename, type]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, nicht in NIST 2.1.3."
     priority: 2
@@ -662,19 +568,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "upload_stored[:filename,from,to]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: INFO
     required_fields: [filename, from, to]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, nicht in NIST 2.1.3."
     priority: 2
@@ -686,19 +587,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "upload_validation[:filename,scanner,result]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: CRITICAL
     required_fields: [filename, scanner, result]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, nicht in NIST 2.1.3."
     priority: 2
@@ -712,19 +608,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "upload_delete[:userid,fileid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: INFO
     required_fields: [userid, fileid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, nicht in NIST 2.1.3."
     priority: 2
@@ -738,19 +629,14 @@ events:
         ref: "input_validation_fail[:fields,userid]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Input validation failures"}
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
-    derived_from: [L01]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L01]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Die serverseitige Prüfung einer Eingabe schlägt fehl."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [fields, userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
@@ -763,19 +649,14 @@ events:
         ref: "input_validation_discrete_fail[:field,userid]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Input validation failures"}
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
-    derived_from: [L01]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L01]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Ein Wert liegt außerhalb einer festen Liste zulässiger Werte."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [field, userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
@@ -786,19 +667,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_excess_404[:userid_or_ip,useragent]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid_or_ip, useragent]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -812,19 +688,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_extraneous[:userid_or_ip,inputname,useragent]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid_or_ip, inputname, useragent]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -836,19 +707,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_attack_tool[:userid_or_ip,toolname,useragent]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid_or_ip, toolname, useragent]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -862,19 +728,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_sqli[:userid_or_ip,parameter,ruleid,useragent]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid_or_ip, parameter, ruleid, useragent]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -888,19 +749,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_cors[:userid_or_ip,useragent,referer]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid_or_ip, useragent, referer]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -912,24 +768,17 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_direct_reference[:userid_or_ip,useragent]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid_or_ip, useragent]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
-    notes: >-
-      Ueberschneidung mit authz_fail pruefen
 
   - id: malicious_csrf
     name_de: CSRF-Versuch
@@ -938,19 +787,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_csrf[:userid_or_ip]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid_or_ip]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -962,19 +806,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_csp_violation[:userid_or_ip,effective_directive,blocked_uri,useragent]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid_or_ip, effective_directive, blocked_uri, useragent]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -986,19 +825,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "mcp_prompt_injection[:userid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -1012,19 +846,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "mcp_resource_exhaustion[:userid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -1038,19 +867,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "mcp_tool_poisoning[:userid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -1064,19 +888,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "privilege_permissions_changed[:userid,object,fromlevel,tolevel]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, object, fromlevel, tolevel]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
     priority: 2
@@ -1088,19 +907,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sensitive_create[:userid,object]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, object]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2 (D13 (1))."
     priority: 2
@@ -1112,19 +926,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sensitive_read[:userid,object]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, object]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2 (D13 (1))."
     priority: 2
@@ -1136,19 +945,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sensitive_update[:userid,object]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, object]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2 (D13 (1))."
     priority: 2
@@ -1160,19 +964,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sensitive_delete[:userid,object]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, object]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2 (D13 (1))."
     priority: 2
@@ -1186,23 +985,18 @@ events:
         ref: "sequence_fail[:userid]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Suspicious business logic: actions out of order / bypass of flow control"}
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
-    derived_from: [L19]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L19]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Ein Schritt wird außerhalb der vorgesehenen Reihenfolge aufgerufen."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
     notes: >-
-      fachlicher Ablauf, Anker schwierig
+      Nur je Anwendung bestimmbar; Anwendbarkeit wird bei der Soll-Annotation festgestellt (D13 (4)).
 
   - id: session_created
     name_de: Sitzung erzeugt
@@ -1211,19 +1005,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "session_created[:userid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: INFO
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
     priority: 2
@@ -1235,19 +1024,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "session_renewed[:userid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: INFO
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
     priority: 2
@@ -1259,19 +1043,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "session_expired[:userid,reason]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: INFO
     required_fields: [userid, reason]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
     priority: 2
@@ -1283,19 +1062,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "session_logout[:userid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: INFO
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
     priority: 2
@@ -1307,19 +1081,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "session_use_after_expire[:userid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
     priority: 2
@@ -1331,19 +1100,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_startup[:userid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -1357,19 +1121,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_shutdown[:userid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -1383,19 +1142,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_restart[:userid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -1409,19 +1163,14 @@ events:
         ref: "sys_crash[:reason]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Application errors and system events"}
       - {std: OWASP-ASVS, ref: "16.3.4", level: 2}
-    derived_from: [L06]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L06]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Ein unerwarteter Fehler bricht die Verarbeitung ab."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [reason]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
 
@@ -1432,19 +1181,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_monitor_disabled[:userid,monitor]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, monitor]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -1456,19 +1200,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_monitor_enabled[:userid,monitor]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, monitor]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -1483,19 +1222,14 @@ events:
       - {std: OWASP-LOGCS, ref: "Which events to log: User administration: addition/deletion of users, changes to privileges, assigning users to tokens, adding/deleting tokens"}
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
       - {std: NIST-800-92, ref: "2.1.3"}
-    derived_from: [L08]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L08]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Ein Benutzerkonto wurde angelegt."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, newuserid, attributes]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
     notes: >-
@@ -1511,19 +1245,14 @@ events:
       - {std: OWASP-LOGCS, ref: "Which events to log: User administration: addition/deletion of users, changes to privileges, assigning users to tokens, adding/deleting tokens"}
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
       - {std: NIST-800-92, ref: "2.1.3"}
-    derived_from: [L08]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L08]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Stammdaten eines Benutzerkontos wurden geändert."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, onuserid, attributes]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
     notes: >-
@@ -1536,19 +1265,14 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "user_archived[:userid,onuserid]"
-    derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "–"
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, onuserid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
     not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
     priority: 2
@@ -1563,18 +1287,13 @@ events:
       - {std: OWASP-LOGCS, ref: "Which events to log: User administration: addition/deletion of users, changes to privileges, assigning users to tokens, adding/deleting tokens"}
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
       - {std: NIST-800-92, ref: "2.1.3"}
-    derived_from: [L08]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
+    derived_from: [L08]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Ein Benutzerkonto wurde gelöscht."
-    position: after           # (4) before|after|both
-    conditionality: unconditional   # (4)
+    position: after
+    conditionality: unconditional
     log_level: WARN
     required_fields: [userid, onuserid]
     forbidden_fields: []
-    ocsf:
-      class_name: null        # (5)
-      class_uid: null
-      activity: null
-      status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
