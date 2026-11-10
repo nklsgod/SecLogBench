@@ -43,6 +43,8 @@ REQUIRED = ["id", "name_de", "category", "description", "sources", "trigger",
 DERIVED_RE = re.compile(r"^[LO]\d{2}$")
 XLSX_SHEET = "Katalog Ableitung"
 DECISION_INCLUDE = "aufnehmen"
+# D13 (7): Punkt mit Anker, aber ohne Ereignis im Logging Vocabulary
+DECISION_NO_EVENT = "aufnehmen (ohne ereignis)"
 
 
 def load(path: Path) -> dict:
@@ -60,7 +62,7 @@ def _is_todo(value) -> bool:
 
 def read_derivation(path: Path) -> list[dict]:
     """Liest das Blatt "Katalog Ableitung". Spalten werden ueber die
-    Kopfzeile ermittelt (Nr, Entscheidung, "→ Ereignis-IDs")."""
+    Kopfzeile ermittelt (Nr, Entscheidung, Begründung, "→ Ereignis-IDs")."""
     try:
         from openpyxl import load_workbook
     except ImportError:
@@ -81,6 +83,8 @@ def read_derivation(path: Path) -> list[dict]:
             col_nr = cells.index("Nr")
             col_dec = cells.index("Entscheidung")
             col_ids = max(i for i, c in enumerate(cells) if "Ereignis-IDs" in c)
+            col_reason = next((i for i, c in enumerate(cells)
+                               if c.startswith("Begründung")), None)
             break
     else:
         raise SystemExit(f"Kopfzeile (Nr | Entscheidung | → Ereignis-IDs) in "
@@ -93,9 +97,15 @@ def read_derivation(path: Path) -> list[dict]:
         if not DERIVED_RE.match(nr):
             continue                      # Zwischenueberschriften, Leerzeilen
         ids = [x for x in re.split(r"[,;\s]+", cell(col_ids)) if x]
+        reason = cell(col_reason) if col_reason is not None else ""
         out.append({"nr": nr, "row": i, "decision": cell(col_dec),
-                    "ids": ids})
+                    "reason": reason, "ids": ids})
     return out
+
+
+def _decision(r: dict) -> str:
+    """Entscheidung normalisiert: Kleinschreibung, einfache Leerzeichen."""
+    return " ".join(r["decision"].split()).lower()
 
 
 def check_derivation(doc: dict, rows: list[dict], freeze: bool
@@ -119,14 +129,27 @@ def check_derivation(doc: dict, rows: list[dict], freeze: bool
         elif not r["decision"]:
             soft.append(f"{names}: derived_from {nr}, aber Entscheidung "
                         f"(Zeile {r['row']}) ist leer")
-        elif r["decision"].lower() != DECISION_INCLUDE:
+        elif _decision(r) == DECISION_NO_EVENT:
+            errors.append(f"{names}: derived_from {nr}, aber Entscheidung ist "
+                          f"'aufnehmen (ohne Ereignis)' — darauf darf kein "
+                          f"Ereignis verweisen")
+        elif _decision(r) != DECISION_INCLUDE:
             errors.append(f"{names}: derived_from {nr}, aber Entscheidung ist "
                           f"'{r['decision']}'")
 
     for r in rows:
-        nr, dec = r["nr"], r["decision"].lower()
+        nr, dec = r["nr"], _decision(r)
         if not dec:
             soft.append(f"Ableitung {nr} (Zeile {r['row']}): Entscheidung leer")
+            continue
+        if dec == DECISION_NO_EVENT:
+            # D13 (7): Begruendung Pflicht, keine Ereignis-IDs
+            if not r.get("reason"):
+                errors.append(f"Ableitung {nr} (Zeile {r['row']}): 'aufnehmen "
+                              f"(ohne Ereignis)' ohne Begründung")
+            if r["ids"]:
+                errors.append(f"Ableitung {nr}: 'aufnehmen (ohne Ereignis)', "
+                              f"nennt aber Ereignis-IDs {', '.join(r['ids'])}")
             continue
         if dec != DECISION_INCLUDE:
             if r["ids"]:

@@ -133,6 +133,56 @@ def test_xlsx_abgleich(tmp_path):
     assert any("L99 gibt es im Blatt nicht" in e for e in errors)
 
 
+def _mappe(tmp_path, *zeilen):
+    openpyxl = pytest.importorskip("openpyxl")
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = ct.XLSX_SHEET
+    ws.append(["Nr", "Punkt", "Liste", "ASVS", "NIST", "Entscheidung",
+               "Begründung (1 Satz)", "Zweck", "→ Ereignis-IDs"])
+    ws.append(["L03", "Authentication", "always", "16.3.1", "", "aufnehmen",
+               "16.3.1", "", "authn_login_fail"])
+    for z in zeilen:
+        ws.append(z)
+    path = tmp_path / "mappe.xlsx"
+    wb.save(path)
+    return ct.read_derivation(path)
+
+
+def test_xlsx_aufnehmen_ohne_ereignis_gueltig(tmp_path):
+    rows = _mappe(tmp_path, ["L17", "Network", "always", "16.3.4", "",
+                             "aufnehmen (ohne Ereignis)", "kein LVCS-Ereignis",
+                             "", ""])
+    assert rows[1]["reason"] == "kein LVCS-Ereignis"
+    for freeze in (False, True):
+        errors, warnings = ct.check(doc(), freeze=freeze, derivation=rows)
+        assert errors == []
+        assert not any("L17" in w for w in warnings)
+
+
+def test_xlsx_aufnehmen_ohne_ereignis_ohne_begruendung(tmp_path):
+    rows = _mappe(tmp_path, ["L17", "Network", "always", "16.3.4", "",
+                             "Aufnehmen  (ohne Ereignis)", "", "", ""])
+    errors, _ = ct.check(doc(), derivation=rows)
+    assert any("L17" in e and "ohne Begründung" in e for e in errors)
+
+
+def test_xlsx_aufnehmen_ohne_ereignis_mit_ids(tmp_path):
+    rows = _mappe(tmp_path, ["L17", "Network", "always", "16.3.4", "",
+                             "aufnehmen (ohne Ereignis)", "Begründung", "",
+                             "authn_login_fail"])
+    errors, _ = ct.check(doc(), derivation=rows)
+    assert any("L17" in e and "nennt aber Ereignis-IDs" in e for e in errors)
+
+
+def test_xlsx_derived_from_auf_ohne_ereignis(tmp_path):
+    rows = _mappe(tmp_path, ["L17", "Network", "always", "16.3.4", "",
+                             "aufnehmen (ohne Ereignis)", "Begründung", "", ""])
+    errors, _ = ct.check(doc(derived_from=["L03", "L17"]), derivation=rows)
+    assert any("derived_from L17" in e and "kein Ereignis verweisen" in e
+               for e in errors)
+
+
 def test_priority_1_ohne_operationalized(tmp_path):
     d = doc(operationalized=False, not_operationalized_reason="ausgeschlossen")
     errors, warnings = ct.check(d)                      # normal: Hinweis
