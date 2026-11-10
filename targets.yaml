@@ -14,6 +14,15 @@ teedy:
   # (Java/XML-Diff 59597e96..2bd07d9e leer).
   measured_head: 2bd07d9e283e89508b3756c0226c38e0b3090aa5
   measurement_tree: ~/repos/Teedy_LogSecBench
+  # Geprüft am 2026-11-10 im Messbaum (measured_head).
+  logging:
+    api: SLF4J
+    backend: log4j 1.x
+    config: docs-web/src/prod/resources/log4j.properties
+    layout: PatternLayout (Text)
+    pattern: "%d{DATE} %p %l %m %n"
+    threshold: "com.sismics=INFO (rootCategory WARN)"
+    placeholders: true
 
 roller:
   name: Apache Roller
@@ -23,3 +32,12 @@ roller:
   sha: 395cfa30a7b274f8540424d11404c3e7433243f8
   measured_head: 395cfa30a7b274f8540424d11404c3e7433243f8
   measurement_tree: ~/repos/roller_SecLogBench
+  # Geprüft am 2026-11-10 im Messbaum (measured_head).
+  logging:
+    api: Apache Commons Logging
+    backend: log4j 2
+    config: app/src/main/resources/log4j2.xml
+    layout: PatternLayout (Text)
+    pattern: "%-5p %d{yyyy-MM-dd HH:mm:ss} [%t] %c{1} - %m%n"
+    threshold: "org.apache.roller=info"
+    placeholders: false
