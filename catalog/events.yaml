@@ -462,6 +462,7 @@ events:
     priority: 1
     notes: >-
       Ist die Aktion durch ein spezifischeres Ereignis abgedeckt (user_*, authz_change), zählt nur das spezifischere.
+      Gegenüber Vocabulary und LCS (alle Handlungen privilegierter Nutzer) eingegrenzt auf administrative Funktionen (D21 (6)).
 
   - id: crypt_decrypt_fail
     name_de: Entschluesselung fehlgeschlagen
@@ -659,6 +660,8 @@ events:
     forbidden_fields: []
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
+    notes: >-
+      Quellen uneinheitlich: Vocabulary 'strong indication of malicious activity', LCS 'suspicious events, not proof of an attack'.
 
   - id: malicious_excess_404
     name_de: Auffaellig viele 404-Anfragen
@@ -1014,7 +1017,7 @@ events:
     required_fields: [userid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (8): 16.3.3 Teil 2 nennt als Kontrollen nur input validation, business logic und anti-automation; Session-Management ist nicht darunter."
     priority: 2
 
   - id: session_renewed
@@ -1033,7 +1036,7 @@ events:
     required_fields: [userid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (8): 16.3.3 Teil 2 nennt als Kontrollen nur input validation, business logic und anti-automation; Session-Management ist nicht darunter."
     priority: 2
 
   - id: session_expired
@@ -1052,7 +1055,7 @@ events:
     required_fields: [userid, reason]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (8): 16.3.3 Teil 2 nennt als Kontrollen nur input validation, business logic und anti-automation; Session-Management ist nicht darunter."
     priority: 2
 
   - id: session_logout
@@ -1071,7 +1074,7 @@ events:
     required_fields: [userid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (8): 16.3.3 Teil 2 nennt als Kontrollen nur input validation, business logic und anti-automation; Session-Management ist nicht darunter."
     priority: 2
 
   - id: session_use_after_expire
@@ -1090,7 +1093,7 @@ events:
     required_fields: [userid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach Wortlaut: Session-Management wird in 16.3.1–16.3.4 nicht genannt."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (8): 16.3.3 Teil 2 nennt als Kontrollen nur input validation, business logic und anti-automation; Session-Management ist nicht darunter."
     priority: 2
 
   - id: sys_startup
@@ -1100,17 +1103,19 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_startup[:userid]"
-    derived_from: []
+      - {std: OWASP-LOGCS, ref: "Which events to log: Application and related systems start-ups and shut-downs, and logging initialization (starting, stopping or pausing)"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+      - {std: NIST-800-92, ref: "2.1.3"}
+    derived_from: [L07]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "–"
+      description: "Die Anwendung wurde gestartet."
     position: after
     conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
-    priority: 2
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
+    priority: 1
     notes: >-
       meist Rahmenwerk, nicht Anwendungscode
 
@@ -1121,17 +1126,19 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_shutdown[:userid]"
-    derived_from: []
+      - {std: OWASP-LOGCS, ref: "Which events to log: Application and related systems start-ups and shut-downs, and logging initialization (starting, stopping or pausing)"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+      - {std: NIST-800-92, ref: "2.1.3"}
+    derived_from: [L07]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "–"
+      description: "Das Herunterfahren der Anwendung wurde eingeleitet."
     position: after
     conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
-    priority: 2
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
+    priority: 1
     notes: >-
       meist Rahmenwerk, nicht Anwendungscode
 
@@ -1151,7 +1158,7 @@ events:
     required_fields: [userid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
+    not_operationalized_reason: "Keine Ableitung nach D13 (L07): von NIST SP 800-92 Abschn. 2.1.3 nicht genannt."
     priority: 2
 
   - id: sys_crash
@@ -1163,9 +1170,10 @@ events:
         ref: "sys_crash[:reason]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Application errors and system events"}
       - {std: OWASP-ASVS, ref: "16.3.4", level: 2}
+      - {std: NIST-800-92, ref: "2.1.3"}
     derived_from: [L06]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "Ein unerwarteter Fehler bricht die Verarbeitung ab."
+      description: "Ein unerwarteter Fehler wird in einem Fangblock für allgemeine Ausnahmen (Exception, RuntimeException, Throwable) behandelt."
     position: after
     conditionality: unconditional
     log_level: WARN
@@ -1173,6 +1181,8 @@ events:
     forbidden_fields: []
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
+    notes: >-
+      Gegenüber dem Vocabulary (Absturz des Systems) erweitert auf unerwartete Fehler nach ASVS 16.3.4 (D21 (5)).
 
   - id: sys_monitor_disabled
     name_de: Sicherheitsueberwachung abgeschaltet
@@ -1190,7 +1200,7 @@ events:
     required_fields: [userid, monitor]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
+    not_operationalized_reason: "Keine Ableitung nach D13 (L07): von NIST SP 800-92 Abschn. 2.1.3 nicht genannt."
     priority: 2
 
   - id: sys_monitor_enabled
@@ -1209,7 +1219,7 @@ events:
     required_fields: [userid, monitor]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
+    not_operationalized_reason: "Keine Ableitung nach D13 (L07): von NIST SP 800-92 Abschn. 2.1.3 nicht genannt."
     priority: 2
 
   - id: user_created
