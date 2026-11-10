@@ -5,7 +5,7 @@
 # Abgeglichen mit Vocabulary-Fassung e1a0267 am 10.11.2026 (D17).
 # id, log_level und required_fields sind wörtlich aus dem Logging
 # Vocabulary übernommen. name_de, category und notes sind eigene
-# Zuordnungen. priority folgt aus D13 (5): 1 = aufgenommen, 2 = übrige.
+# Zuordnungen. priority: 1 = aufgenommen nach D13, 2 = übrige.
 #
 # GRUNDSATZ (D14)
 #   Die Ableitung im Blatt "Katalog Ableitung" (LCS "Which events to log"
@@ -16,7 +16,8 @@
 #
 # ARBEITSSTAND
 #   (1) IDs und Parameter aus dem Vocabulary – erledigt (09.09., abgeglichen 10.11., D17)
-#   (2) Ableitung nach D13: derived_from, Quellen, operationalized, priority – erledigt
+#   (2) Ableitung nach D13 (bereinigte Fassung vom 10.11.2026): derived_from, Quellen,
+#       operationalized, priority – erledigt; 20 von 57 Ereignissen aufgenommen
 #   (3) Feldmodell und verbotene Daten nach D20 (meta) – erledigt
 #   (4) Auslöser, Position, Bedingtheit nach D21 – erledigt
 #   (5) Einfrieren – offen
@@ -25,7 +26,8 @@
 # FELDER siehe catalog_tool.py.
 #   derived_from      Zeilennummern aus "Katalog Ableitung" (L01.., O01..)
 #   operationalized   true = nach Ableitungsregel D13 aufgenommen; verlangt
-#                     derived_from und eine Quelle OWASP-ASVS
+#                     derived_from und eine Quelle OWASP-ASVS. Das Feld behält
+#                     seinen Namen und bedeutet „aufgenommen nach D13“.
 #   not_operationalized_reason  Grund des Ausschlusses nach D13
 #   trigger.description         Auslöser; "–" bei nicht aufgenommenen Ereignissen
 #   meta.position_rule, meta.level_rule   Regeln für Position und Log-Level (D21)
@@ -197,7 +199,7 @@ events:
     required_fields: [userid, retries]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
+    not_operationalized_reason: "Spezialfall von authn_login_success; scheitert am Kriterium „keine Dublette“ (D13 (6))."
     priority: 2
 
   - id: authn_login_fail
@@ -318,7 +320,7 @@ events:
     required_fields: [userid, region1, region2]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
+    not_operationalized_reason: "Auswertung über mehrere Anmeldungen, kein einzelner Vorgang (D13 (6))."
     priority: 2
     notes: >-
       Zustand über Zeit, im Code einer einzelnen Datei nicht bestimmbar.
@@ -339,7 +341,7 @@ events:
     required_fields: [userid, entitlements]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
+    not_operationalized_reason: "Kein Authentifizierungsvorgang nach D13 (6): ASVS regelt Token in V7, V9 und V10, nicht in V6."
     priority: 2
 
   - id: authn_token_revoked
@@ -358,7 +360,7 @@ events:
     required_fields: [userid, tokenid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
+    not_operationalized_reason: "Kein Authentifizierungsvorgang nach D13 (6): ASVS regelt Token in V7, V9 und V10, nicht in V6."
     priority: 2
 
   - id: authn_token_reuse
@@ -368,17 +370,18 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authn_token_reuse[:userid,tokenid]"
-    derived_from: []
+      - {std: OWASP-LOGCS, ref: "Which events to log: Authentication successes and failures"}
+      - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
+    derived_from: [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "–"
+      description: "Ein Token, das die Anwendung zuvor widerrufen hat, wird erneut zur Authentifizierung vorgelegt und abgewiesen. Der Parameter tokenid meint eine Kennung des Tokens, nicht seinen Wert (D21 (8))."
     position: after
     conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid, tokenid]
     forbidden_fields: []
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
-    priority: 2
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
+    priority: 1
 
   - id: authn_token_delete
     name_de: Zugriffstoken geloescht
@@ -396,7 +399,7 @@ events:
     required_fields: [appid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
+    not_operationalized_reason: "Kein Authentifizierungsvorgang nach D13 (6): ASVS regelt Token in V7, V9 und V10, nicht in V6."
     priority: 2
 
   - id: authz_fail
@@ -522,7 +525,7 @@ events:
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
     notes: >-
-      Setzt eine Rate-Limiting-Komponente voraus; Anwendbarkeit wird bei der Soll-Annotation festgestellt (D13 (4)).
+      Setzt eine Rate-Limiting-Komponente voraus; Anwendbarkeit wird bei der Soll-Annotation festgestellt (D13 (8)).
 
   - id: excess_sessions_exceeded
     name_de: Maximale Sitzungszahl ueberschritten
@@ -540,7 +543,7 @@ events:
     required_fields: [userid, max]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
+    not_operationalized_reason: "Sitzungsgrenze gehört zu V7, nicht zu V2.4 (D13 (4))."
     priority: 2
 
   - id: upload_complete
@@ -559,7 +562,7 @@ events:
     required_fields: [userid, filename, type]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, nicht in NIST 2.1.3."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, von NIST 2.1.3 unter „account information“ nicht genannt."
     priority: 2
 
   - id: upload_stored
@@ -578,7 +581,7 @@ events:
     required_fields: [filename, from, to]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, nicht in NIST 2.1.3."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, von NIST 2.1.3 unter „account information“ nicht genannt."
     priority: 2
 
   - id: upload_validation
@@ -597,7 +600,7 @@ events:
     required_fields: [filename, scanner, result]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, nicht in NIST 2.1.3."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, von NIST 2.1.3 unter „account information“ nicht genannt."
     priority: 2
     notes: >-
       Quelle nennt INFO ODER CRITICAL je Ergebnis
@@ -618,7 +621,7 @@ events:
     required_fields: [userid, fileid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, nicht in NIST 2.1.3."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L15): Kein ASVS-Anker, von NIST 2.1.3 unter „account information“ nicht genannt."
     priority: 2
 
   - id: input_validation_fail
@@ -691,17 +694,18 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "malicious_extraneous[:userid_or_ip,inputname,useragent]"
-    derived_from: []
+      - {std: OWASP-LOGCS, ref: "Which events to log: Input validation failures"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+    derived_from: [L01]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "–"
+      description: "Die Anwendung stellt fest, dass eine Anfrage einen Parameter enthält, den der Endpunkt nicht erwartet. Abgrenzung: Ein unzulässiger Wert eines erwarteten Parameters ist input_validation_fail (D21 (10))."
     position: after
     conditionality: unconditional
     log_level: CRITICAL
     required_fields: [userid_or_ip, inputname, useragent]
     forbidden_fields: []
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
-    priority: 2
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
+    priority: 1
 
   - id: malicious_attack_tool
     name_de: Angriffswerkzeug erkannt
@@ -719,7 +723,7 @@ events:
     required_fields: [userid_or_ip, toolname, useragent]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
+    not_operationalized_reason: "Signaturerkennung, kein einzelner Vorgang der Eingabeprüfung (D13 (6))."
     priority: 2
     notes: >-
       eher WAF-/Infrastrukturebene
@@ -740,7 +744,7 @@ events:
     required_fields: [userid_or_ip, parameter, ruleid, useragent]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
+    not_operationalized_reason: "Signaturerkennung, kein einzelner Vorgang der Eingabeprüfung (D13 (6))."
     priority: 2
     notes: >-
       eher WAF-/Infrastrukturebene
@@ -780,7 +784,7 @@ events:
     required_fields: [userid_or_ip, useragent]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
+    not_operationalized_reason: "Spezialfall von authz_fail; scheitert am Kriterium „keine Dublette“ (D13 (6))."
     priority: 2
 
   - id: malicious_csrf
@@ -900,7 +904,7 @@ events:
     required_fields: [userid, object, fromlevel, tolevel]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L08): Token-Ereignisse (authn_token_*) und Objektrechte (privilege_permissions_changed) gehören nicht dazu: NIST nennt Tokens nicht, Objektrechte sind keine Kontoverwaltung."
+    not_operationalized_reason: "Nicht zugeordnet nach D13 (5) und (6): NIST nennt Kontoänderungen und die Rechtevergabe an Konten; Objektrechte sind keine Kontoverwaltung."
     priority: 2
 
   - id: sensitive_create
@@ -919,7 +923,7 @@ events:
     required_fields: [userid, object]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2 (D13 (1))."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2. Nach der Vorrangregel D13 (3) wäre der Punkt auch über NIST nicht aufzunehmen."
     priority: 2
 
   - id: sensitive_read
@@ -938,7 +942,7 @@ events:
     required_fields: [userid, object]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2 (D13 (1))."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2. Nach der Vorrangregel D13 (3) wäre der Punkt auch über NIST nicht aufzunehmen."
     priority: 2
 
   - id: sensitive_update
@@ -957,7 +961,7 @@ events:
     required_fields: [userid, object]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2 (D13 (1))."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2. Nach der Vorrangregel D13 (3) wäre der Punkt auch über NIST nicht aufzunehmen."
     priority: 2
 
   - id: sensitive_delete
@@ -976,7 +980,7 @@ events:
     required_fields: [userid, object]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2 (D13 (1))."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L11): ASVS 16.3.2 verlangt die Protokollierung von Zugriffen auf sensible Daten erst ab L3; Referenz ist L2. Nach der Vorrangregel D13 (3) wäre der Punkt auch über NIST nicht aufzunehmen."
     priority: 2
 
   - id: sequence_fail
@@ -999,7 +1003,7 @@ events:
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
     notes: >-
-      Nur je Anwendung bestimmbar; Anwendbarkeit wird bei der Soll-Annotation festgestellt (D13 (4)).
+      Nur je Anwendung bestimmbar; Anwendbarkeit wird bei der Soll-Annotation festgestellt (D13 (8)).
 
   - id: session_created
     name_de: Sitzung erzeugt
@@ -1017,7 +1021,7 @@ events:
     required_fields: [userid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (8): 16.3.3 Teil 2 nennt als Kontrollen nur input validation, business logic und anti-automation; Session-Management ist nicht darunter."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (4): 16.3.3 Teil 2 nennt input validation, business logic und anti-automation, das sind die Abschnitte V2.2 bis V2.4. Session-Management ist ein eigenes Kapitel (V7) und nicht darunter."
     priority: 2
 
   - id: session_renewed
@@ -1036,7 +1040,7 @@ events:
     required_fields: [userid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (8): 16.3.3 Teil 2 nennt als Kontrollen nur input validation, business logic und anti-automation; Session-Management ist nicht darunter."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (4): 16.3.3 Teil 2 nennt input validation, business logic und anti-automation, das sind die Abschnitte V2.2 bis V2.4. Session-Management ist ein eigenes Kapitel (V7) und nicht darunter."
     priority: 2
 
   - id: session_expired
@@ -1055,7 +1059,7 @@ events:
     required_fields: [userid, reason]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (8): 16.3.3 Teil 2 nennt als Kontrollen nur input validation, business logic und anti-automation; Session-Management ist nicht darunter."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (4): 16.3.3 Teil 2 nennt input validation, business logic und anti-automation, das sind die Abschnitte V2.2 bis V2.4. Session-Management ist ein eigenes Kapitel (V7) und nicht darunter."
     priority: 2
 
   - id: session_logout
@@ -1074,7 +1078,7 @@ events:
     required_fields: [userid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (8): 16.3.3 Teil 2 nennt als Kontrollen nur input validation, business logic und anti-automation; Session-Management ist nicht darunter."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (4): 16.3.3 Teil 2 nennt input validation, business logic und anti-automation, das sind die Abschnitte V2.2 bis V2.4. Session-Management ist ein eigenes Kapitel (V7) und nicht darunter."
     priority: 2
 
   - id: session_use_after_expire
@@ -1093,7 +1097,7 @@ events:
     required_fields: [userid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (8): 16.3.3 Teil 2 nennt als Kontrollen nur input validation, business logic und anti-automation; Session-Management ist nicht darunter."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L05): Kein Anker nach D13 (4): 16.3.3 Teil 2 nennt input validation, business logic und anti-automation, das sind die Abschnitte V2.2 bis V2.4. Session-Management ist ein eigenes Kapitel (V7) und nicht darunter."
     priority: 2
 
   - id: sys_startup
@@ -1103,19 +1107,17 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_startup[:userid]"
-      - {std: OWASP-LOGCS, ref: "Which events to log: Application and related systems start-ups and shut-downs, and logging initialization (starting, stopping or pausing)"}
-      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
-      - {std: NIST-800-92, ref: "2.1.3"}
-    derived_from: [L07]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "Die Anwendung wurde gestartet."
+      description: "–"
     position: after
     conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
-    priority: 1
+    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
+    not_operationalized_reason: "Keine Ableitung nach D13 (L07): Kein Anker: 16.3.x nennt Start und Stopp nicht. NIST 2.1.3 nennt sie unter „significant operational actions“; diese Gruppe beschreibt Betriebsprotokollierung, die ASVS V16 vom Sicherheits-Logging abgrenzt, und wird nach D13 (2b) nicht herangezogen."
+    priority: 2
     notes: >-
       meist Rahmenwerk, nicht Anwendungscode
 
@@ -1126,19 +1128,17 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "sys_shutdown[:userid]"
-      - {std: OWASP-LOGCS, ref: "Which events to log: Application and related systems start-ups and shut-downs, and logging initialization (starting, stopping or pausing)"}
-      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
-      - {std: NIST-800-92, ref: "2.1.3"}
-    derived_from: [L07]
+    derived_from: []
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "Das Herunterfahren der Anwendung wurde eingeleitet."
+      description: "–"
     position: after
     conditionality: unconditional
     log_level: WARN
     required_fields: [userid]
     forbidden_fields: []
-    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
-    priority: 1
+    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
+    not_operationalized_reason: "Keine Ableitung nach D13 (L07): Kein Anker: 16.3.x nennt Start und Stopp nicht. NIST 2.1.3 nennt sie unter „significant operational actions“; diese Gruppe beschreibt Betriebsprotokollierung, die ASVS V16 vom Sicherheits-Logging abgrenzt, und wird nach D13 (2b) nicht herangezogen."
+    priority: 2
     notes: >-
       meist Rahmenwerk, nicht Anwendungscode
 
@@ -1158,7 +1158,7 @@ events:
     required_fields: [userid]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L07): von NIST SP 800-92 Abschn. 2.1.3 nicht genannt."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L07): Kein Anker: 16.3.x nennt Start und Stopp nicht. NIST 2.1.3 nennt sie unter „significant operational actions“; diese Gruppe beschreibt Betriebsprotokollierung, die ASVS V16 vom Sicherheits-Logging abgrenzt, und wird nach D13 (2b) nicht herangezogen."
     priority: 2
 
   - id: sys_crash
@@ -1170,7 +1170,6 @@ events:
         ref: "sys_crash[:reason]"
       - {std: OWASP-LOGCS, ref: "Which events to log: Application errors and system events"}
       - {std: OWASP-ASVS, ref: "16.3.4", level: 2}
-      - {std: NIST-800-92, ref: "2.1.3"}
     derived_from: [L06]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
       description: "Ein unerwarteter Fehler wird in einem Fangblock für allgemeine Ausnahmen (Exception, RuntimeException, Throwable) behandelt."
@@ -1200,7 +1199,7 @@ events:
     required_fields: [userid, monitor]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L07): von NIST SP 800-92 Abschn. 2.1.3 nicht genannt."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L07): Kein Anker: 16.3.x nennt Start und Stopp nicht. NIST 2.1.3 nennt sie unter „significant operational actions“; diese Gruppe beschreibt Betriebsprotokollierung, die ASVS V16 vom Sicherheits-Logging abgrenzt, und wird nach D13 (2b) nicht herangezogen."
     priority: 2
 
   - id: sys_monitor_enabled
@@ -1219,7 +1218,7 @@ events:
     required_fields: [userid, monitor]
     forbidden_fields: []
     operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13 (L07): von NIST SP 800-92 Abschn. 2.1.3 nicht genannt."
+    not_operationalized_reason: "Keine Ableitung nach D13 (L07): Kein Anker: 16.3.x nennt Start und Stopp nicht. NIST 2.1.3 nennt sie unter „significant operational actions“; diese Gruppe beschreibt Betriebsprotokollierung, die ASVS V16 vom Sicherheits-Logging abgrenzt, und wird nach D13 (2b) nicht herangezogen."
     priority: 2
 
   - id: user_created
@@ -1275,17 +1274,19 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "user_archived[:userid,onuserid]"
-    derived_from: []
+      - {std: OWASP-LOGCS, ref: "Which events to log: User administration: addition/deletion of users, changes to privileges, assigning users to tokens, adding/deleting tokens"}
+      - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
+      - {std: NIST-800-92, ref: "2.1.3"}
+    derived_from: [L08]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "–"
+      description: "Ein Verwalter deaktiviert oder sperrt ein Benutzerkonto, ohne es zu löschen. Abgrenzung: Die automatische Sperre nach Fehlversuchen ist authn_login_lock, die Änderung anderer Attribute user_updated (D21 (9))."
     position: after
     conditionality: unconditional
     log_level: WARN
     required_fields: [userid, onuserid]
     forbidden_fields: []
-    operationalized: false    # true = nach Ableitungsregel D13 aufgenommen
-    not_operationalized_reason: "Keine Ableitung nach D13: kein 'always log'-Punkt mit ASVS-Anker"
-    priority: 2
+    operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
+    priority: 1
 
   - id: user_deleted
     name_de: Benutzerkonto geloescht

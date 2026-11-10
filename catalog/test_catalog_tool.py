@@ -190,17 +190,17 @@ def test_xlsx_derived_from_auf_ohne_ereignis(tmp_path):
 def test_priority_1_ohne_operationalized(tmp_path):
     d = doc(operationalized=False, not_operationalized_reason="ausgeschlossen")
     errors, warnings = ct.check(d)                      # normal: Hinweis
-    assert errors == [] and any("D13 (5)" in w for w in warnings)
+    assert errors == [] and any("1 = aufgenommen nach D13" in w for w in warnings)
     errors, _ = ct.check(d, freeze=True)                # Einfrieren: Fehler
-    assert any("D13 (5)" in e for e in errors)
+    assert any("1 = aufgenommen nach D13" in e for e in errors)
 
 
 def test_operationalized_mit_priority_2():
     d = doc(priority=2)
     errors, warnings = ct.check(d)
-    assert errors == [] and any("D13 (5)" in w for w in warnings)
+    assert errors == [] and any("1 = aufgenommen nach D13" in w for w in warnings)
     errors, _ = ct.check(d, freeze=True)
-    assert any("D13 (5)" in e for e in errors)
+    assert any("1 = aufgenommen nach D13" in e for e in errors)
 
 
 def _nicht_aufgenommen(**changes):

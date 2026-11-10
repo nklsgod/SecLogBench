@@ -329,11 +329,11 @@ def check(doc: dict, freeze: bool = False, derivation: list[dict] | None = None
 
         if ev.get("priority") not in (1, 2):
             errors.append(f"{tag}: priority muss 1 oder 2 sein")
-        # D13 (5): priority 1 genau dann, wenn operationalized: true
+        # priority: 1 = aufgenommen nach D13, 2 = übrige
         elif (ev.get("priority") == 1) != bool(ev.get("operationalized")):
             soft.append(f"{tag}: priority {ev.get('priority')} bei operationalized: "
                         f"{'true' if ev.get('operationalized') else 'false'} "
-                        f"— nach D13 (5) gilt priority 1 genau fuer aufgenommene Ereignisse")
+                        f"— priority: 1 = aufgenommen nach D13, 2 = übrige")
 
         blob = yaml.safe_dump(ev, allow_unicode=True)
         if ev.get("operationalized") and "TODO" in blob:
