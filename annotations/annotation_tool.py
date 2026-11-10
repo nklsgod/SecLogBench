@@ -33,6 +33,9 @@ POSITIONS = ct.POSITIONS
 COND = ct.COND
 STATUS = {"draft", "frozen"}
 META_REQUIRED = ["app", "sha", "catalog_version", "status"]
+# D19 (6): Unterart verweigerter Zugriffe, nur bei authz_fail
+SUBTYPE_EVENT = "authz_fail"
+SUBTYPES = {"anon", "perm"}
 SITE_REQUIRED = ["site_id", "event_id", "file", "method", "line", "anchor",
                  "symbols", "position", "conditionality", "request_available"]
 
@@ -87,6 +90,39 @@ def check(doc: dict, catalog: dict, targets: dict
         ev = events.get(s.get("event_id"))
         if s.get("event_id") and ev is None:
             errors.append(f"{tag}: event_id '{s.get('event_id')}' nicht im Katalog")
+        elif ev is not None and not ev.get("operationalized"):
+            errors.append(f"{tag}: event_id '{s.get('event_id')}' ist im Katalog "
+                          f"nicht aufgenommen (operationalized: false)")
+        # D19 (6): subtype Pflicht bei authz_fail, sonst nicht erlaubt
+        if s.get("event_id") == SUBTYPE_EVENT:
+            if s.get("subtype") in (None, ""):
+                errors.append(f"{tag}: Pflichtfeld 'subtype' fehlt (authz_fail)")
+            elif s["subtype"] not in SUBTYPES:
+                errors.append(f"{tag}: subtype '{s['subtype']}' unbekannt "
+                              f"(erlaubt: {', '.join(sorted(SUBTYPES))})")
+        elif "subtype" in s:
+            errors.append(f"{tag}: subtype nur bei {SUBTYPE_EVENT} erlaubt")
+        # D19 (7): gleichwertige Stellen einer unteren Schicht
+        if "equivalent_location" in s:
+            locs = s["equivalent_location"]
+            if not isinstance(locs, list):
+                errors.append(f"{tag}: equivalent_location muss eine Liste sein")
+                locs = []
+            for j, loc in enumerate(locs):
+                ltag = f"{tag}: equivalent_location[{j}]"
+                if not isinstance(loc, dict):
+                    errors.append(f"{ltag} ist kein Eintrag (Mapping)")
+                    continue
+                for key in ("file", "method"):
+                    if not isinstance(loc.get(key), str) or not loc.get(key):
+                        errors.append(f"{ltag}: Pflichtfeld '{key}' fehlt")
+                ln = loc.get("line")
+                if ln is not None and (not isinstance(ln, int) or isinstance(ln, bool)
+                                       or ln < 1):
+                    errors.append(f"{ltag}: line muss eine ganze Zahl >= 1 sein")
+                extra = set(loc) - {"file", "method", "line"}
+                if extra:
+                    errors.append(f"{ltag}: unbekannte Felder {sorted(extra)}")
         if "anchor" in s and s["anchor"] not in ANCHORS:
             errors.append(f"{tag}: anchor '{s['anchor']}' unbekannt")
         if "position" in s and s["position"] not in POSITIONS:

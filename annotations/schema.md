@@ -22,7 +22,7 @@ Ort im Code zu. Ein Ereignis kann mehrere Stellen haben.
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
 | `site_id` | ja | eindeutig innerhalb der Datei, z. B. `teedy-001` |
-| `event_id` | ja | `id` eines Eintrags in `catalog/events.yaml` |
+| `event_id` | ja | `id` eines Eintrags in `catalog/events.yaml`, der aufgenommen ist (`operationalized: true`) |
 | `file` | ja | Pfad relativ zur Wurzel des Messbaums |
 | `method` | ja | umschließende Methode (ggf. `Klasse.methode`) |
 | `line` | ja | Zeilennummer im Messbaum (ganze Zahl ≥ 1) |
@@ -31,8 +31,26 @@ Ort im Code zu. Ein Ereignis kann mehrere Stellen haben.
 | `position` | ja | `before`, `after` oder `both` (relativ zur kritischen Operation) |
 | `conditionality` | ja | `unconditional` oder `conditional` |
 | `request_available` | ja | `true` oder `false`: Ist an dieser Stelle die Anfrage (Client-IP) erreichbar? Nur dann zählt die Quelladresse (F10) als Pflichtfeld (D20 (4)) |
+| `subtype` | bei `authz_fail` ja, sonst nicht erlaubt | Unterart des verweigerten Zugriffs: `anon` (nicht angemeldet) oder `perm` (angemeldet, Recht fehlt) (D19 (6)) |
+| `equivalent_location` | nein | Liste gleichwertiger Stellen einer unteren Schicht, an denen dasselbe Ereignis sichtbar ist (D19 (7)); je Eintrag `file` und `method` (Pflicht) sowie `line` (ganze Zahl ≥ 1, optional) |
 | `derived_from` | nein | aus dem Katalog übernommen; wenn angegeben, muss es dem Katalogeintrag entsprechen |
 | `note` | nein | freie Anmerkung |
+
+## Regeln für Soll-Stellen (D19 (6) bis (8))
+
+1. Soll-Stelle ist die äußerste Schicht (Resource, Action, Servlet), in der Handelnder und Ergebnis der Prüfung zugleich bekannt sind. Die entsprechende Stelle einer unteren Schicht wird als equivalent_location eingetragen.
+2. Verweigerte Zugriffe sind Soll-Stellen für authz_fail, auch wenn der Aufrufer nicht angemeldet ist; die Unterart steht in subtype.
+3. Kommen an einer Stelle zwei Ereignistypen in Frage, wird der speziellere eingetragen (user_archived vor user_updated; user_* und authz_change vor authz_admin).
+
+Beispiel für die beiden Felder (nur Format, Werte frei erfunden):
+
+```yaml
+- site_id: teedy-010
+  event_id: authz_fail
+  subtype: perm
+  equivalent_location:
+    - {file: <pfad/zur/UntereSchicht.java>, method: <Klasse.methode>, line: 1}
+```
 
 ## Prüfung
 
@@ -41,8 +59,10 @@ python annotations/annotation_tool.py --check          # alle annotations/*.yaml
 python annotations/annotation_tool.py --check teedy.yaml
 ```
 
-Geprüft wird: `event_id` existiert im Katalog, `meta.sha` stimmt mit
-`targets.yaml` überein, Pflichtfelder und Wertebereiche (auch
-`request_available` als `true`/`false`), `site_id` eindeutig,
+Geprüft wird: `event_id` existiert im Katalog und ist dort aufgenommen,
+`meta.sha` stimmt mit `targets.yaml` überein, Pflichtfelder und
+Wertebereiche (auch `request_available` als `true`/`false`), `subtype`
+nur bei `authz_fail` und nur mit `anon`/`perm`, `equivalent_location`
+wohlgeformt, `site_id` eindeutig,
 `derived_from` (falls angegeben) wie im Katalog. Eine abweichende
 `catalog_version` ist ein Hinweis.
