@@ -2,6 +2,7 @@
 # SecLogBench - Ereigniskatalog
 # =============================================================================
 # Erzeugt am 09.09.2026 aus dem OWASP Logging Vocabulary Cheat Sheet.
+# Abgeglichen mit Vocabulary-Fassung e1a0267 am 10.11.2026 (D17).
 # id, log_level und die Parameter in required_fields sind woertlich aus der
 # Quelle übernommen. name_de, category-Zuordnung und notes sind eigene
 # Zuordnungen und in Durchgang (2)/(3) zu überschreiben. priority ist keine
@@ -34,8 +35,8 @@ meta:
   status: draft
   frozen_at: null
   source_registry:
-    OWASP-LOGVOCAB: "OWASP Logging Vocabulary Cheat Sheet, abgerufen 09.09.2026"
-    OWASP-LOGCS:    "OWASP Logging Cheat Sheet, abgerufen 09.09.2026"
+    OWASP-LOGVOCAB: "OWASP Logging Vocabulary Cheat Sheet, Commit e1a0267 (04.10.2026), abgerufen 10.11.2026"
+    OWASP-LOGCS:    "OWASP Logging Cheat Sheet, Commit f1d0311 (22.10.2026), abgerufen 10.11.2026"
     OWASP-ASVS:     "OWASP ASVS 5.0.0 (Mai 2025), Kapitel V16 sowie 15.3.4, 14.1.2, 14.2.4; PDF abgerufen 09.11.2026"
     NIST-800-92:    "NIST SP 800-92 (2006), Abschnitt 2.1.3"
   # Gelten für JEDEN Eintrag, daher nicht je Ereignis wiederholt.
@@ -1314,7 +1315,7 @@ events:
     description: Ausdrueckliche Abmeldung durch den Nutzer.
     sources:
       - std: OWASP-LOGVOCAB
-        ref: "session_logout[:userid,sessionid]"
+        ref: "session_logout[:userid]"
       # (2) ASVS-Anforderung und LCS-Abschnitt hier ergänzen:
       # - {std: OWASP-ASVS, ref: "16.3.x", level: 2}
       # - {std: OWASP-LOGCS, ref: "TODO"}
@@ -1324,7 +1325,7 @@ events:
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
-    required_fields: [userid, sessionid]
+    required_fields: [userid]
     forbidden_fields: []
     ocsf:
       class_name: null        # (5)
