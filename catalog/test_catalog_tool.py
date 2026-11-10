@@ -333,3 +333,23 @@ def test_same_as_ohne_ziel():
     d["meta"]["globally_forbidden"][2]["same_as"] = "V99"
     errors, _ = ct.check(d)
     assert any("same_as 'V99'" in e for e in errors)
+
+
+def test_freeze_verweigert_offene_todo_bei_aufgenommenen(tmp_path):
+    d = doc(trigger={"description": "TODO (4)"})
+    errors, warnings = ct.check(d)                      # normal: Hinweis
+    assert errors == [] and any("enthaelt noch TODO" in w for w in warnings)
+    errors, _ = ct.check(d, freeze=True)                # Einfrieren: Fehler
+    assert any("enthaelt noch TODO" in e for e in errors)
+    # nicht aufgenommen: auch beim Einfrieren kein Fehler
+    errors, _ = ct.check(_nicht_aufgenommen(trigger={"description": "TODO (4)"}),
+                         freeze=True)
+    assert errors == []
+
+    import yaml
+    f = tmp_path / "events.yaml"
+    f.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+    before = f.read_bytes()
+    frozen = tmp_path / "FROZEN.txt"
+    assert ct.main(["--file", str(f), "--freeze", "--frozen-file", str(frozen)]) == 1
+    assert f.read_bytes() == before and not frozen.exists()

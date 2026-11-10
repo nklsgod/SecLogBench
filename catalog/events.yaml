@@ -46,11 +46,11 @@ meta:
     # liefert der Log-Aufruf; zählt je Soll-Stelle (FF2 a)
     call:
       - {nr: F10, key: source_address, lcs: "Source address (Client-IP, Geräte-ID)", condition: request_available}
-      - {nr: F11, key: user_identity, lcs: "User identity (falls authentifiziert oder bekannt)"}
+      - {nr: F11, key: user_identity, lcs: "User identity (falls authentifiziert oder bekannt)", note: "falls authentifiziert oder bekannt; bei fehlgeschlagener Anmeldung der versuchte Benutzername"}
       - {nr: F12, key: event_type, lcs: "Type of event"}
       - {nr: F13, key: severity, lcs: "Severity of event"}
       - {nr: F15, key: description, lcs: "Description"}
-      - {nr: F19, key: result, lcs: "Result status (Success, Fail, Defer)"}
+      - {nr: F19, key: result, lcs: "Result status (Success, Fail, Defer)", note: "ausdrücklich oder durch den Ereignistyp eindeutig (z. B. Anmeldung fehlgeschlagen)"}
     # liefert das Logging-Framework; einmal je Anwendung dokumentiert
     config:
       - {nr: F01, key: timestamp, lcs: "Log date and time (international format)"}

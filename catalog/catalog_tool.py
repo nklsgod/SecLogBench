@@ -339,7 +339,7 @@ def check(doc: dict, freeze: bool = False, derivation: list[dict] | None = None
 
         blob = yaml.safe_dump(ev, allow_unicode=True)
         if ev.get("operationalized") and "TODO" in blob:
-            warnings.append(f"{tag}: enthaelt noch TODO")
+            soft.append(f"{tag}: enthaelt noch TODO")   # beim Einfrieren Fehler
 
     core = [e for e in events if e.get("priority") == 1]
     if len(core) > 25:
