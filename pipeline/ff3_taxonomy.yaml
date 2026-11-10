@@ -1,0 +1,23 @@
+# Zuordnung der verbotenen Daten zur Taxonomie von Yuan et al. (2026).
+# Vorläufig, noch nicht gegen die Quelle geprüft.
+# Teil der Auswertung, nicht des eingefrorenen Katalogs.
+#
+# Schlüssel = v_ref aus catalog/events.yaml, meta.globally_forbidden.
+
+V01: {name: source_code,                ff3_pattern: SS-Cf}
+V02: {name: session_id,                 ff3_pattern: SS-Cr}
+V03: {name: access_token,               ff3_pattern: SS-Cr}
+V04: {name: pii,                        ff3_pattern: SS-Ur}
+V05: {name: password,                   ff3_pattern: SS-Cr}
+V06: {name: db_connection_string,       ff3_pattern: SS-Cf}
+V07: {name: encryption_key,             ff3_pattern: SS-Cr}
+V08: {name: payment_data,               ff3_pattern: SS-Ur}
+V09: {name: higher_classification_data, ff3_pattern: TODO}
+V10: {name: commercially_sensitive,     ff3_pattern: TODO}
+V11: {name: illegal_to_collect,         ff3_pattern: TODO}
+V12: {name: no_consent_data,            ff3_pattern: TODO}
+V13: {name: file_paths,                 ff3_pattern: TODO}
+V14: {name: db_connection_string,       ff3_pattern: TODO}
+V15: {name: internal_network_names,     ff3_pattern: TODO}
+V16: {name: non_sensitive_pii,          ff3_pattern: TODO}
+V17: {name: log_injection,              ff3_pattern: TODO}

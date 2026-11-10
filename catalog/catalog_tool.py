@@ -248,8 +248,6 @@ def check_meta(meta: dict) -> tuple[list[str], list[str], list[str]]:
             if g["same_as"] not in refs or g["same_as"] == g.get("v_ref"):
                 errors.append(f"{tag}: same_as '{g['same_as']}' verweist auf "
                               f"keinen anderen Eintrag")
-        elif _is_todo(g.get("ff3_pattern")):
-            warnings.append(f"{tag}: ff3_pattern noch TODO")
     return errors, warnings, soft
 
 

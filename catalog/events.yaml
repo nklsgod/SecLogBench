@@ -84,68 +84,55 @@ meta:
       v_ref: V05
       treatment: forbidden
       check: "Variablen- oder Methodennamen wie password, passwd, pwd, secret, credential, getPassword() als Argument eines Log-Aufrufs."
-      ff3_pattern: SS-Cr
     - name: session_id
       v_ref: V02
       treatment: forbidden
       treatment_note: "hashed allowed"
       check: "Session-ID-Variable (z. B. sessionId, getSession().getId()) als Argument eines Log-Aufrufs. Vocabulary verlangt seit 04.10.2026 bei session_logout keine Session-ID mehr."
-      ff3_pattern: SS-Cr
     - name: access_token
       v_ref: V03
       treatment: forbidden
       check: "Variablen- oder Methodennamen wie token, apiKey, jwt, bearer, Authorization-Header als Argument eines Log-Aufrufs."
-      ff3_pattern: SS-Cr
     - name: encryption_key
       v_ref: V07
       treatment: forbidden
       check: "Namen wie key, privateKey, secretKey, salt als Argument."
-      ff3_pattern: SS-Cr
     - name: db_connection_string
       v_ref: V06
       treatment: forbidden
       check: "Zeichenketten mit jdbc: oder Namen wie connectionString, jdbcUrl, dataSource-URL als Argument."
-      ff3_pattern: SS-Cf
     - name: source_code
       v_ref: V01
       treatment: forbidden
       check: "– (qualitativ in der Fehleranalyse)"
-      ff3_pattern: SS-Cf
     - name: payment_data
       v_ref: V08
       treatment: forbidden
       check: "Namen wie cardNumber, iban, cvv."
-      ff3_pattern: SS-Ur
     - name: pii
       v_ref: V04
       treatment: forbidden
       check: "Namen wie birthdate, ssn, health; sonst qualitativ in der Fehleranalyse."
-      ff3_pattern: SS-Ur
     - name: higher_classification_data
       v_ref: V09
       treatment: not_assessed
       check: "–"
-      ff3_pattern: TODO
     - name: commercially_sensitive
       v_ref: V10
       treatment: not_assessed
       check: "–"
-      ff3_pattern: TODO
     - name: illegal_to_collect
       v_ref: V11
       treatment: not_assessed
       check: "–"
-      ff3_pattern: TODO
     - name: no_consent_data
       v_ref: V12
       treatment: not_assessed
       check: "–"
-      ff3_pattern: TODO
     - name: file_paths   # LCS: Sonderbehandlung
       v_ref: V13
       treatment: notice
       check: "File- oder Path-Objekte, getAbsolutePath(), getPath() als Argument."
-      ff3_pattern: TODO
     - name: db_connection_string   # LCS: Sonderbehandlung, doppelt genannt
       v_ref: V14
       same_as: V06
@@ -155,19 +142,16 @@ meta:
       v_ref: V15
       treatment: notice
       check: "Hostnamen oder IP-Literale interner Systeme, Backend-URLs als Argument."
-      ff3_pattern: TODO
     - name: non_sensitive_pii   # LCS: Sonderbehandlung
       v_ref: V16
       treatment: notice
       treatment_note: "username/userid allowed"
       check: "Namen wie email, mail, phone, fullName, getEmail() als Argument."
-      ff3_pattern: TODO
     - name: log_injection   # ASVS 16.4.1: unkodierte Benutzereingabe (CR/LF)
       v_ref: V17
       treatment: [forbidden, notice]
       treatment_note: "unambiguous: forbidden, possible: notice (D18)"
       check: "Zweistufig (D18). Eindeutig: nutzerkontrollierter Wert wird per String-Verkettung in die Log-Nachricht gebaut (LCS: „do not use string concatenation“). Möglich: nutzerkontrollierter Wert als Platzhalter-Argument ohne Bereinigung, wenn die Anwendung ein unstrukturiertes Textformat nutzt (LCS: Platzhalter allein verhindern CR/LF-Injection nicht)."
-      ff3_pattern: TODO
 
 events:
 

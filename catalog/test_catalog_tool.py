@@ -35,14 +35,13 @@ META = {"version": "0.2", "status": "draft", "frozen_at": None,
                                      "lcs": "Interaction identifier"}]},
         "globally_forbidden": [
             {"name": "password", "v_ref": "V05", "treatment": "forbidden",
-             "check": "password als Argument", "ff3_pattern": "SS-Cr"},
+             "check": "password als Argument"},
             {"name": "db_connection_string", "v_ref": "V06", "treatment": "forbidden",
-             "check": "jdbc:", "ff3_pattern": "SS-Cf"},
+             "check": "jdbc:"},
             {"name": "db_connection_string", "v_ref": "V14", "same_as": "V06",
              "treatment": "forbidden", "check": "wie V06"},
             {"name": "log_injection", "v_ref": "V17",
-             "treatment": ["forbidden", "notice"], "check": "zweistufig",
-             "ff3_pattern": "SS-Ii"}]}
+             "treatment": ["forbidden", "notice"], "check": "zweistufig"}]}
 
 
 def doc(**changes):
@@ -319,13 +318,15 @@ def test_treatment_unbekannt(bad):
     assert any("unbekannt" in e for e in errors)
 
 
-def test_ff3_pattern_todo_nur_hinweis():
-    d = doc()
-    d["meta"]["globally_forbidden"][0]["ff3_pattern"] = "TODO"
-    for freeze in (False, True):
-        errors, warnings = ct.check(d, freeze=freeze)
-        assert errors == []
-        assert any("ff3_pattern noch TODO" in w for w in warnings)
+def test_ff3_pattern_wird_nicht_geprueft():
+    # FF3-Taxonomie liegt in pipeline/ff3_taxonomy.yaml, nicht im Katalog
+    for value in (None, "TODO", "SS-Cr"):
+        d = doc()
+        if value is not None:
+            d["meta"]["globally_forbidden"][0]["ff3_pattern"] = value
+        for freeze in (False, True):
+            errors, warnings = ct.check(d, freeze=freeze)
+            assert errors == [] and warnings == []
 
 
 def test_same_as_ohne_ziel():
