@@ -20,4 +20,23 @@ V13: {name: file_paths,                 ff3_pattern: TODO}
 V14: {name: db_connection_string,       ff3_pattern: TODO}
 V15: {name: internal_network_names,     ff3_pattern: TODO}
 V16: {name: non_sensitive_pii,          ff3_pattern: TODO}
-V17: {name: log_injection,              ff3_pattern: TODO}
+
+# V17 nach D18 in zwei Kriterien getrennt; Stufen nach D20.
+V17a:
+  name: line_injection          # CWE-117
+  ff3_pattern: TODO
+  criterion: "Nutzerkontrollierter Zeichenkettenwert gelangt ohne Bereinigung in die Log-Nachricht, gleich ob verkettet, vorformatiert oder als Platzhalter-Argument."
+  rating: {belegt: forbidden, vermutet: notice}
+  # belegt = Wert stammt in derselben Methode aus der Anfrage; vermutet = Herkunft über Methodengrenzen
+V17b:
+  name: template_manipulation
+  ff3_pattern: TODO
+  criterion: "Nutzerkontrollierter Wert ist Teil der Vorlage einer parametrisierten Ausgabe."
+  rating: supplement_to_V17a    # wird nicht doppelt gezählt
+
+# Gilt für V17a und V17b (D18)
+V17_common:
+  exonerated_types: [number, boolean, enum, uuid, date]
+  exonerated_by: "erkennbare Bereinigung von CR/LF"
+  user_controlled: [request_parameter, path_segment, header, cookie, request_body_field, upload_filename]
+  not_user_controlled: ["getRemoteAddr()", stored_value]
