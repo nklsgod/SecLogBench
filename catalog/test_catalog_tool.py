@@ -26,9 +26,23 @@ EVENT = {
     "priority": 1,
 }
 META = {"version": "0.2", "status": "draft", "frozen_at": None,
-        "baseline_required_fields": ["datetime", "event"],
-        "globally_forbidden": [{"name": "password", "v_ref": "V05",
-                                "treatment": "nie", "ff3_pattern": "SS-Cr"}]}
+        "baseline_required_fields": {
+            "call": [{"nr": "F11", "key": "user_identity", "lcs": "User identity"}],
+            "config": [{"nr": "F01", "key": "timestamp", "lcs": "Log date and time"}],
+            "conditional": [{"nr": "F20", "key": "reason", "lcs": "Reason",
+                             "condition": "nur bei Fehlschlag"}],
+            "reported_separately": [{"nr": "F03", "key": "interaction_id",
+                                     "lcs": "Interaction identifier"}]},
+        "globally_forbidden": [
+            {"name": "password", "v_ref": "V05", "treatment": "forbidden",
+             "check": "password als Argument", "ff3_pattern": "SS-Cr"},
+            {"name": "db_connection_string", "v_ref": "V06", "treatment": "forbidden",
+             "check": "jdbc:", "ff3_pattern": "SS-Cf"},
+            {"name": "db_connection_string", "v_ref": "V14", "same_as": "V06",
+             "treatment": "forbidden", "check": "wie V06"},
+            {"name": "log_injection", "v_ref": "V17",
+             "treatment": ["forbidden", "notice"], "check": "zweistufig",
+             "ff3_pattern": "SS-Ii"}]}
 
 
 def doc(**changes):
@@ -69,12 +83,12 @@ def test_operationalized_ohne_asvs_quelle_ist_fehler():
 
 def test_freeze_bei_todo_abgelehnt(tmp_path):
     d = doc()
-    d["meta"]["baseline_required_fields"] = "TODO"
+    d["meta"]["baseline_required_fields"] = "TODO"     # call + config leer
     d["meta"]["globally_forbidden"][0]["treatment"] = "TODO"
     errors, warnings = ct.check(d)                      # normal: nur Hinweise
-    assert errors == [] and len(warnings) == 2
+    assert errors == [] and len(warnings) == 3
     errors, _ = ct.check(d, freeze=True)                # Einfrieren: Fehler
-    assert len(errors) == 2
+    assert len(errors) == 3
 
     import yaml
     f = tmp_path / "events.yaml"
@@ -242,3 +256,80 @@ def test_ungueltige_werte_nur_bei_aufgenommenen():
                            trigger={"description": "–"})
     errors, warnings = ct.check(d)
     assert errors == [] and warnings == []
+
+
+# --- D20: Feldmodell und Behandlung verbotener Daten ----------------------
+
+@pytest.mark.parametrize("group", ["call", "config"])
+def test_feldgruppe_leer_ist_freeze_fehler(group):
+    d = doc()
+    d["meta"]["baseline_required_fields"][group] = []
+    errors, warnings = ct.check(d)
+    assert errors == [] and any(f".{group} ist leer" in w for w in warnings)
+    errors, _ = ct.check(d, freeze=True)
+    assert any(f".{group} ist leer" in e for e in errors)
+
+
+@pytest.mark.parametrize("group", ["conditional", "reported_separately"])
+def test_optionale_feldgruppe_darf_fehlen(group):
+    d = doc()
+    del d["meta"]["baseline_required_fields"][group]
+    for freeze in (False, True):
+        errors, warnings = ct.check(d, freeze=freeze)
+        assert errors == [] and warnings == []
+
+
+def test_feld_ohne_key_oder_mit_falscher_nr():
+    d = doc()
+    d["meta"]["baseline_required_fields"]["call"].append({"nr": "X1", "lcs": "?"})
+    errors, _ = ct.check(d)
+    assert any("Pflichtfeld 'key' fehlt" in e for e in errors)
+    assert any("nr entspricht nicht" in e for e in errors)
+
+
+def test_bedingtes_feld_ohne_condition():
+    d = doc()
+    del d["meta"]["baseline_required_fields"]["conditional"][0]["condition"]
+    errors, _ = ct.check(d)
+    assert any("ohne condition" in e for e in errors)
+
+
+def test_feld_nr_doppelt():
+    d = doc()
+    d["meta"]["baseline_required_fields"]["config"].append(
+        {"nr": "F11", "key": "other", "lcs": "?"})
+    errors, _ = ct.check(d)
+    assert any("nr doppelt" in e for e in errors)
+
+
+def test_treatment_fehlt_ist_freeze_fehler():
+    d = doc()
+    del d["meta"]["globally_forbidden"][0]["treatment"]
+    errors, warnings = ct.check(d)
+    assert errors == [] and any("treatment fehlt" in w for w in warnings)
+    errors, _ = ct.check(d, freeze=True)
+    assert any("treatment fehlt" in e for e in errors)
+
+
+@pytest.mark.parametrize("bad", ["verboten", ["forbidden", "maybe"]])
+def test_treatment_unbekannt(bad):
+    d = doc()
+    d["meta"]["globally_forbidden"][0]["treatment"] = bad
+    errors, _ = ct.check(d)
+    assert any("unbekannt" in e for e in errors)
+
+
+def test_ff3_pattern_todo_nur_hinweis():
+    d = doc()
+    d["meta"]["globally_forbidden"][0]["ff3_pattern"] = "TODO"
+    for freeze in (False, True):
+        errors, warnings = ct.check(d, freeze=freeze)
+        assert errors == []
+        assert any("ff3_pattern noch TODO" in w for w in warnings)
+
+
+def test_same_as_ohne_ziel():
+    d = doc()
+    d["meta"]["globally_forbidden"][2]["same_as"] = "V99"
+    errors, _ = ct.check(d)
+    assert any("same_as 'V99'" in e for e in errors)

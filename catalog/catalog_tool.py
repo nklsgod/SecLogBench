@@ -42,6 +42,13 @@ REQUIRED = ["id", "name_de", "category", "description", "sources",
 # beschrieben (trigger.description "–") und nicht auf TODO geprueft.
 REQUIRED_OPERATIONALIZED = ["position", "conditionality", "trigger.description"]
 
+# D20: Feldmodell (Blatt "Katalog Felder") und Behandlungsstufen
+# (Blatt "Katalog Verbotene Daten")
+FIELD_GROUPS = ["call", "config", "conditional", "reported_separately"]
+FIELD_GROUPS_REQUIRED = {"call", "config"}
+FIELD_RE = re.compile(r"^F\d{2}$")
+TREATMENTS = {"forbidden", "notice", "not_assessed"}
+
 DERIVED_RE = re.compile(r"^[LO]\d{2}$")
 XLSX_SHEET = "Katalog Ableitung"
 DECISION_INCLUDE = "aufnehmen"
@@ -183,6 +190,69 @@ def check_derivation(doc: dict, rows: list[dict], freeze: bool
 # Schemapruefung
 # --------------------------------------------------------------------------
 
+def check_meta(meta: dict) -> tuple[list[str], list[str], list[str]]:
+    """Feldmodell und verbotene Daten (D20). Liefert (Fehler, Hinweise,
+    beim Einfrieren harte Hinweise)."""
+    errors, warnings, soft = [], [], []
+
+    brf = meta.get("baseline_required_fields")
+    if not isinstance(brf, dict):
+        brf = {}
+    seen_nr, seen_key = set(), set()
+    for group in FIELD_GROUPS:
+        entries = brf.get(group)
+        if entries in (None, "", [], "TODO"):
+            if group in FIELD_GROUPS_REQUIRED:
+                soft.append(f"meta.baseline_required_fields.{group} ist leer "
+                            f"(Blatt 'Katalog Felder')")
+            continue
+        if not isinstance(entries, list):
+            errors.append(f"meta.baseline_required_fields.{group} muss eine Liste sein")
+            continue
+        for f in entries:
+            f = f if isinstance(f, dict) else {}
+            tag = f"baseline_required_fields.{group} {f.get('nr', '?')}"
+            for key in ("nr", "key", "lcs"):
+                if f.get(key) in (None, ""):
+                    errors.append(f"{tag}: Pflichtfeld '{key}' fehlt")
+            if f.get("nr") and not FIELD_RE.match(str(f["nr"])):
+                errors.append(f"{tag}: nr entspricht nicht ^F\\d{{2}}$")
+            if group == "conditional" and f.get("condition") in (None, ""):
+                errors.append(f"{tag}: bedingtes Feld ohne condition")
+            if f.get("nr") in seen_nr:
+                errors.append(f"{tag}: nr doppelt")
+            if f.get("key") in seen_key:
+                errors.append(f"{tag}: key '{f.get('key')}' doppelt")
+            seen_nr.add(f.get("nr"))
+            seen_key.add(f.get("key"))
+
+    gf = meta.get("globally_forbidden") or []
+    refs = {g.get("v_ref") for g in gf if isinstance(g, dict)}
+    seen_v = set()
+    for g in gf:
+        g = g if isinstance(g, dict) else {}
+        tag = f"globally_forbidden {g.get('v_ref', '?')} {g.get('name')}"
+        if g.get("v_ref") in seen_v:
+            errors.append(f"{tag}: v_ref doppelt")
+        seen_v.add(g.get("v_ref"))
+        t = g.get("treatment")
+        if _is_todo(t):
+            soft.append(f"{tag}: treatment fehlt oder ist TODO")
+        else:
+            values = t if isinstance(t, list) else [t]
+            bad = [v for v in values if v not in TREATMENTS]
+            if bad:
+                errors.append(f"{tag}: treatment {bad} unbekannt "
+                              f"(erlaubt: {', '.join(sorted(TREATMENTS))})")
+        if "same_as" in g:
+            if g["same_as"] not in refs or g["same_as"] == g.get("v_ref"):
+                errors.append(f"{tag}: same_as '{g['same_as']}' verweist auf "
+                              f"keinen anderen Eintrag")
+        elif _is_todo(g.get("ff3_pattern")):
+            warnings.append(f"{tag}: ff3_pattern noch TODO")
+    return errors, warnings, soft
+
+
 def check(doc: dict, freeze: bool = False, derivation: list[dict] | None = None
           ) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
@@ -191,13 +261,10 @@ def check(doc: dict, freeze: bool = False, derivation: list[dict] | None = None
     events = doc.get("events") or []
     seen = set()
 
-    if _is_todo(meta.get("baseline_required_fields")):
-        soft.append("meta.baseline_required_fields ist noch TODO/leer "
-                    "(Blatt 'Katalog Felder')")
-    for g in meta.get("globally_forbidden") or []:
-        if _is_todo(g.get("treatment")):
-            soft.append(f"globally_forbidden {g.get('v_ref', '?')} "
-                        f"{g.get('name')}: treatment noch TODO")
+    e2, w2, s2 = check_meta(meta)
+    errors += e2
+    warnings += w2
+    soft += s2
 
     for i, ev in enumerate(events):
         tag = ev.get("id", f"<Eintrag {i}>")

@@ -34,7 +34,7 @@ COND = ct.COND
 STATUS = {"draft", "frozen"}
 META_REQUIRED = ["app", "sha", "catalog_version", "status"]
 SITE_REQUIRED = ["site_id", "event_id", "file", "method", "line", "anchor",
-                 "symbols", "position", "conditionality"]
+                 "symbols", "position", "conditionality", "request_available"]
 
 
 def check(doc: dict, catalog: dict, targets: dict
@@ -97,6 +97,10 @@ def check(doc: dict, catalog: dict, targets: dict
         if line is not None and (not isinstance(line, int) or isinstance(line, bool)
                                  or line < 1):
             errors.append(f"{tag}: line muss eine ganze Zahl >= 1 sein")
+        # D20 (4): Quelladresse (F10) zählt nur, wo die Anfrage erreichbar ist
+        if "request_available" in s and s["request_available"] is not None \
+                and not isinstance(s["request_available"], bool):
+            errors.append(f"{tag}: request_available muss true oder false sein")
         if "symbols" in s and not isinstance(s["symbols"], list):
             errors.append(f"{tag}: symbols muss eine Liste sein")
         if "derived_from" in s and ev is not None:

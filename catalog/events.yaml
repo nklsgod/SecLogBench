@@ -40,8 +40,29 @@ meta:
     OWASP-ASVS:     "OWASP ASVS 5.0.0 (Mai 2025), Kapitel V16 sowie 15.3.4, 14.1.2, 14.2.4; PDF abgerufen 09.11.2026"
     NIST-800-92:    "NIST SP 800-92 (2006), Abschnitt 2.1.3"
   # Gelten für JEDEN Eintrag, daher nicht je Ereignis wiederholt.
-  # Wird aus dem Blatt "Katalog Felder" der Projektmappe befüllt.
-  baseline_required_fields: TODO
+  # Aus dem Blatt "Katalog Felder" der Projektmappe, Spalte "Einstufung" (D20).
+  # nr = Nr im Blatt, lcs = Attribut (LCS) wörtlich aus dem Blatt.
+  baseline_required_fields:
+    # liefert der Log-Aufruf; zählt je Soll-Stelle (FF2 a)
+    call:
+      - {nr: F10, key: source_address, lcs: "Source address (Client-IP, Geräte-ID)", condition: request_available}
+      - {nr: F11, key: user_identity, lcs: "User identity (falls authentifiziert oder bekannt)"}
+      - {nr: F12, key: event_type, lcs: "Type of event"}
+      - {nr: F13, key: severity, lcs: "Severity of event"}
+      - {nr: F15, key: description, lcs: "Description"}
+      - {nr: F19, key: result, lcs: "Result status (Success, Fail, Defer)"}
+    # liefert das Logging-Framework; einmal je Anwendung dokumentiert
+    config:
+      - {nr: F01, key: timestamp, lcs: "Log date and time (international format)"}
+      - {nr: F04, key: app_id, lcs: "Application identifier (Name, Version)"}
+      - {nr: F05, key: app_address, lcs: "Application address (Host, Server-IP, Port)"}
+      - {nr: F09, key: code_location, lcs: "Code location (Skript-, Modulname)"}
+    # condition = Spalte "Bedingung" wörtlich
+    conditional:
+      - {nr: F18, key: object, lcs: "Object (betroffenes Objekt: Account, Ressource, Datei, Session)", condition: "bei Ereignissen mit betroffenem Objekt (Parameter des Vocabulary, z. B. resource, onuserid, field)"}
+      - {nr: F20, key: reason, lcs: "Reason (Grund für den Status)", condition: "nur bei Ergebnis „fehlgeschlagen“"}
+    reported_separately:
+      - {nr: F03, key: interaction_id, lcs: "Interaction identifier (verknüpft alle Events einer Interaktion)"}
   # Herkunft: wörtlich aus dem Logging Vocabulary Cheat Sheet (Stand 0.1,
   # bis 0.1 unter baseline_required_fields). Nur noch zur Dokumentation.
   baseline_required_fields_lvcs:
@@ -50,25 +71,100 @@ meta:
      request_method, region, geo]
   # Wörtlich aus dem Logging Cheat Sheet, Abschnitt "Data to exclude",
   # bzw. ASVS 16.4.1. v_ref = Nr im Blatt "Katalog Verbotene Daten"
-  # (V14 entfällt: im LCS doppelt genannte DB-Verbindungszeichenfolgen = V06).
+  # (V14 verweist auf V06: im LCS doppelt genannte DB-Verbindungszeichenfolgen).
   # Grundlage der forbidden_fields und der Bruecke zu FF3.
+  # treatment aus Spalte "Behandlung" (D20): forbidden = Mangel,
+  # notice = getrennt berichtet, not_assessed = aus dem Code nicht erkennbar.
+  # check = Spalte "Prüfidee für die Pipeline" wörtlich.
   globally_forbidden:
-    - {name: password,             v_ref: V05, ff3_pattern: SS-Cr}
-    - {name: session_id,           v_ref: V02, ff3_pattern: SS-Cr}
-    - {name: access_token,         v_ref: V03, ff3_pattern: SS-Cr}
-    - {name: encryption_key,       v_ref: V07, ff3_pattern: SS-Cr}
-    - {name: db_connection_string, v_ref: V06, ff3_pattern: SS-Cf}
-    - {name: source_code,          v_ref: V01, ff3_pattern: SS-Cf}
-    - {name: payment_data,         v_ref: V08, ff3_pattern: SS-Ur}
-    - {name: pii,                  v_ref: V04, ff3_pattern: SS-Ur}
-    - {name: higher_classification_data, v_ref: V09, treatment: TODO, ff3_pattern: TODO}
-    - {name: commercially_sensitive, v_ref: V10, treatment: TODO, ff3_pattern: TODO}
-    - {name: illegal_to_collect,   v_ref: V11, treatment: TODO, ff3_pattern: TODO}
-    - {name: no_consent_data,      v_ref: V12, treatment: TODO, ff3_pattern: TODO}
-    - {name: file_paths,           v_ref: V13, treatment: TODO, ff3_pattern: TODO}   # LCS: Sonderbehandlung
-    - {name: internal_network_names, v_ref: V15, treatment: TODO, ff3_pattern: TODO}   # LCS: Sonderbehandlung
-    - {name: non_sensitive_pii,    v_ref: V16, treatment: TODO, ff3_pattern: TODO}   # LCS: Sonderbehandlung
-    - {name: log_injection,        v_ref: V17, treatment: TODO, ff3_pattern: TODO}   # ASVS 16.4.1: unkodierte Benutzereingabe (CR/LF)
+    - name: password
+      v_ref: V05
+      treatment: forbidden
+      check: "Variablen- oder Methodennamen wie password, passwd, pwd, secret, credential, getPassword() als Argument eines Log-Aufrufs."
+      ff3_pattern: SS-Cr
+    - name: session_id
+      v_ref: V02
+      treatment: forbidden
+      treatment_note: "hashed allowed"
+      check: "Session-ID-Variable (z. B. sessionId, getSession().getId()) als Argument eines Log-Aufrufs. Vocabulary verlangt seit 04.10.2026 bei session_logout keine Session-ID mehr."
+      ff3_pattern: SS-Cr
+    - name: access_token
+      v_ref: V03
+      treatment: forbidden
+      check: "Variablen- oder Methodennamen wie token, apiKey, jwt, bearer, Authorization-Header als Argument eines Log-Aufrufs."
+      ff3_pattern: SS-Cr
+    - name: encryption_key
+      v_ref: V07
+      treatment: forbidden
+      check: "Namen wie key, privateKey, secretKey, salt als Argument."
+      ff3_pattern: SS-Cr
+    - name: db_connection_string
+      v_ref: V06
+      treatment: forbidden
+      check: "Zeichenketten mit jdbc: oder Namen wie connectionString, jdbcUrl, dataSource-URL als Argument."
+      ff3_pattern: SS-Cf
+    - name: source_code
+      v_ref: V01
+      treatment: forbidden
+      check: "– (qualitativ in der Fehleranalyse)"
+      ff3_pattern: SS-Cf
+    - name: payment_data
+      v_ref: V08
+      treatment: forbidden
+      check: "Namen wie cardNumber, iban, cvv."
+      ff3_pattern: SS-Ur
+    - name: pii
+      v_ref: V04
+      treatment: forbidden
+      check: "Namen wie birthdate, ssn, health; sonst qualitativ in der Fehleranalyse."
+      ff3_pattern: SS-Ur
+    - name: higher_classification_data
+      v_ref: V09
+      treatment: not_assessed
+      check: "–"
+      ff3_pattern: TODO
+    - name: commercially_sensitive
+      v_ref: V10
+      treatment: not_assessed
+      check: "–"
+      ff3_pattern: TODO
+    - name: illegal_to_collect
+      v_ref: V11
+      treatment: not_assessed
+      check: "–"
+      ff3_pattern: TODO
+    - name: no_consent_data
+      v_ref: V12
+      treatment: not_assessed
+      check: "–"
+      ff3_pattern: TODO
+    - name: file_paths   # LCS: Sonderbehandlung
+      v_ref: V13
+      treatment: notice
+      check: "File- oder Path-Objekte, getAbsolutePath(), getPath() als Argument."
+      ff3_pattern: TODO
+    - name: db_connection_string   # LCS: Sonderbehandlung, doppelt genannt
+      v_ref: V14
+      same_as: V06
+      treatment: forbidden
+      check: "wie V06"
+    - name: internal_network_names   # LCS: Sonderbehandlung
+      v_ref: V15
+      treatment: notice
+      check: "Hostnamen oder IP-Literale interner Systeme, Backend-URLs als Argument."
+      ff3_pattern: TODO
+    - name: non_sensitive_pii   # LCS: Sonderbehandlung
+      v_ref: V16
+      treatment: notice
+      treatment_note: "username/userid allowed"
+      check: "Namen wie email, mail, phone, fullName, getEmail() als Argument."
+      ff3_pattern: TODO
+    - name: log_injection   # ASVS 16.4.1: unkodierte Benutzereingabe (CR/LF)
+      v_ref: V17
+      treatment: [forbidden, notice]
+      treatment_note: "unambiguous: forbidden, possible: notice (D18)"
+      check: "Zweistufig (D18). Eindeutig: nutzerkontrollierter Wert wird per String-Verkettung in die Log-Nachricht gebaut (LCS: „do not use string concatenation“). Möglich: nutzerkontrollierter Wert als Platzhalter-Argument ohne Bereinigung, wenn die Anwendung ein unstrukturiertes Textformat nutzt (LCS: Platzhalter allein verhindern CR/LF-Injection nicht)."
+      ff3_pattern: TODO
 
 events:
 

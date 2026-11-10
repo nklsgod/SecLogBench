@@ -18,5 +18,6 @@ sites: []
   #   symbols: [<methode>, <Exception>]
   #   position: after
   #   conditionality: conditional
+  #   request_available: true
   #   derived_from: []
   #   note: ""

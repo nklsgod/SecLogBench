@@ -30,6 +30,7 @@ Ort im Code zu. Ein Ereignis kann mehrere Stellen haben.
 | `symbols` | ja | konkrete Aufhänger (Methodennamen, Klassen, Attribute); Liste, darf leer sein |
 | `position` | ja | `before`, `after` oder `both` (relativ zur kritischen Operation) |
 | `conditionality` | ja | `unconditional` oder `conditional` |
+| `request_available` | ja | `true` oder `false`: Ist an dieser Stelle die Anfrage (Client-IP) erreichbar? Nur dann zählt die Quelladresse (F10) als Pflichtfeld (D20 (4)) |
 | `derived_from` | nein | aus dem Katalog übernommen; wenn angegeben, muss es dem Katalogeintrag entsprechen |
 | `note` | nein | freie Anmerkung |
 
@@ -41,6 +42,7 @@ python annotations/annotation_tool.py --check teedy.yaml
 ```
 
 Geprüft wird: `event_id` existiert im Katalog, `meta.sha` stimmt mit
-`targets.yaml` überein, Pflichtfelder und Wertebereiche, `site_id` eindeutig,
+`targets.yaml` überein, Pflichtfelder und Wertebereiche (auch
+`request_available` als `true`/`false`), `site_id` eindeutig,
 `derived_from` (falls angegeben) wie im Katalog. Eine abweichende
 `catalog_version` ist ein Hinweis.
