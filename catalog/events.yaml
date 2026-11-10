@@ -20,7 +20,7 @@
 #   Durchgang (2) Ableitung nach D13 -> erledigt (derived_from, ASVS-/LOGCS-Quellen,
 #                                       operationalized; priority folgt aus D13 (5))
 #   Durchgang (3) Anker              -> je Anwendung in annotations/<app>.yaml
-#   Durchgang (4) Pflichtfelder/Pos. -> position, conditionality pruefen
+#   Durchgang (4) Pflichtfelder/Pos. -> erledigt (trigger, position, conditionality; D21)
 #   Durchgang (5) OCSF-Zuordnung entfällt (D15)
 #   Durchgang (6) einfrieren         -> --check --xlsx, --freeze
 #
@@ -39,6 +39,9 @@ meta:
     OWASP-LOGCS:    "OWASP Logging Cheat Sheet, Commit f1d0311 (22.10.2026), abgerufen 10.11.2026"
     OWASP-ASVS:     "OWASP ASVS 5.0.0 (Mai 2025), Kapitel V16 sowie 15.3.4, 14.1.2, 14.2.4; PDF abgerufen 09.11.2026"
     NIST-800-92:    "NIST SP 800-92 (2006), Abschnitt 2.1.3"
+  # D21: gelten für alle aufgenommenen Ereignisse.
+  position_rule: "Nach der Aktion bzw. Prüfung, vor einem return oder throw (D21)."
+  level_rule: "Mindestens so hoch wie log_level; CRITICAL entspricht ERROR (D21)."
   # Gelten für JEDEN Eintrag, daher nicht je Ereignis wiederholt.
   # Aus dem Blatt "Katalog Felder" der Projektmappe, Spalte "Einstufung" (D20).
   # nr = Nr im Blatt, lcs = Attribut (LCS) wörtlich aus dem Blatt.
@@ -179,7 +182,7 @@ events:
       - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
     derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Die Prüfung der Anmeldedaten war erfolgreich."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -228,7 +231,7 @@ events:
       - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
     derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Die Prüfung der Anmeldedaten schlägt fehl (unbekannter Benutzer, falsches Passwort, gesperrtes Konto)."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -241,6 +244,8 @@ events:
       status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
+    notes: >-
+      userid = versuchter Benutzername; nutzerkontrolliert (V17).
 
   - id: authn_login_fail_max
     name_de: Maximale Fehlversuche erreicht
@@ -253,7 +258,7 @@ events:
       - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
     derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Die Zahl der Fehlversuche erreicht die festgelegte Obergrenze."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -278,7 +283,7 @@ events:
       - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
     derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Ein Konto wird wegen Fehlversuchen oder Auffälligkeit gesperrt."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -303,7 +308,7 @@ events:
       - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
     derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Ein Passwort wurde erfolgreich geändert oder zurückgesetzt."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -328,7 +333,7 @@ events:
       - {std: OWASP-ASVS, ref: "16.3.1", level: 2}
     derived_from: [L03]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Eine Passwortänderung schlägt fehl (altes Passwort falsch, Regel verletzt, Token ungültig)."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -475,7 +480,7 @@ events:
       - {std: OWASP-ASVS, ref: "16.3.2", level: 2}
     derived_from: [L04]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Eine Rechteprüfung verweigert den Zugriff auf eine Ressource oder Funktion."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -501,7 +506,7 @@ events:
       - {std: NIST-800-92, ref: "2.1.3"}
     derived_from: [L08]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Rollen oder Rechte eines Benutzerkontos wurden geändert."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -527,7 +532,7 @@ events:
       - {std: NIST-800-92, ref: "2.1.3"}
     derived_from: [L09]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Ein privilegiertes Konto hat eine administrative Funktion ausgeführt."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -540,6 +545,8 @@ events:
       status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
+    notes: >-
+      Ist die Aktion durch ein spezifischeres Ereignis abgedeckt (user_*, authz_change), zählt nur das spezifischere.
 
   - id: crypt_decrypt_fail
     name_de: Entschluesselung fehlgeschlagen
@@ -600,7 +607,7 @@ events:
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
     derived_from: [L21]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Eine Begrenzung der Anfrage- oder Aktionshäufigkeit wird überschritten."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -749,7 +756,7 @@ events:
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
     derived_from: [L01]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Die serverseitige Prüfung einer Eingabe schlägt fehl."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -774,7 +781,7 @@ events:
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
     derived_from: [L01]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Ein Wert liegt außerhalb einer festen Liste zulässiger Werte."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1197,7 +1204,7 @@ events:
       - {std: OWASP-ASVS, ref: "16.3.3", level: 2}
     derived_from: [L19]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Ein Schritt wird außerhalb der vorgesehenen Reihenfolge aufgerufen."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -1420,7 +1427,7 @@ events:
       - {std: OWASP-ASVS, ref: "16.3.4", level: 2}
     derived_from: [L06]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Ein unerwarteter Fehler bricht die Verarbeitung ab."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1494,7 +1501,7 @@ events:
       - {std: NIST-800-92, ref: "2.1.3"}
     derived_from: [L08]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Ein Benutzerkonto wurde angelegt."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1507,6 +1514,8 @@ events:
       status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
+    notes: >-
+      attributes = Namen der gesetzten bzw. geänderten Attribute, nicht deren Werte (D21, V05).
 
   - id: user_updated
     name_de: Benutzerkonto geaendert
@@ -1520,7 +1529,7 @@ events:
       - {std: NIST-800-92, ref: "2.1.3"}
     derived_from: [L08]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Stammdaten eines Benutzerkontos wurden geändert."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1533,6 +1542,8 @@ events:
       status: null
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
+    notes: >-
+      attributes = Namen der gesetzten bzw. geänderten Attribute, nicht deren Werte (D21, V05).
 
   - id: user_archived
     name_de: Benutzerkonto archiviert
@@ -1570,7 +1581,7 @@ events:
       - {std: NIST-800-92, ref: "2.1.3"}
     derived_from: [L08]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "Ein Benutzerkonto wurde gelöscht."
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
