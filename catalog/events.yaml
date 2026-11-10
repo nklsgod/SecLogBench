@@ -106,7 +106,7 @@ events:
         ref: "authn_login_successafterfail[:userid,retries]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -255,7 +255,7 @@ events:
         ref: "authn_impossible_travel[:userid,region1,region2]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -281,7 +281,7 @@ events:
         ref: "authn_token_created[:userid,entitlements]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -305,7 +305,7 @@ events:
         ref: "authn_token_revoked[:userid,tokenid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -329,7 +329,7 @@ events:
         ref: "authn_token_reuse[:userid,tokenid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -353,7 +353,7 @@ events:
         ref: "authn_token_delete[:appid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -375,7 +375,7 @@ events:
     sources:
       - std: OWASP-LOGVOCAB
         ref: "authz_fail[:userid,resource]"
-      - {std: OWASP-LOGCS, ref: "Which events to log: Authorization"}
+      - {std: OWASP-LOGCS, ref: "Which events to log: Authorization (access control) failures"}
       - {std: OWASP-ASVS, ref: "16.3.2", level: 2}
     derived_from: [L04]       # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
@@ -454,7 +454,7 @@ events:
         ref: "crypt_decrypt_fail[:userid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -478,7 +478,7 @@ events:
         ref: "crypt_encrypt_fail[:userid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -529,7 +529,7 @@ events:
         ref: "excess_sessions_exceeded[:userid,max]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -553,7 +553,7 @@ events:
         ref: "upload_complete[:userid,filename,type]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -577,7 +577,7 @@ events:
         ref: "upload_stored[:filename,from,to]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -601,7 +601,7 @@ events:
         ref: "upload_validation[:filename,scanner,result]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -627,7 +627,7 @@ events:
         ref: "upload_delete[:userid,fileid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -701,7 +701,7 @@ events:
         ref: "malicious_excess_404[:userid_or_ip,useragent]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -727,7 +727,7 @@ events:
         ref: "malicious_extraneous[:userid_or_ip,inputname,useragent]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -751,7 +751,7 @@ events:
         ref: "malicious_attack_tool[:userid_or_ip,toolname,useragent]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -777,7 +777,7 @@ events:
         ref: "malicious_sqli[:userid_or_ip,parameter,ruleid,useragent]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -803,7 +803,7 @@ events:
         ref: "malicious_cors[:userid_or_ip,useragent,referer]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -827,7 +827,7 @@ events:
         ref: "malicious_direct_reference[:userid_or_ip,useragent]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -853,7 +853,7 @@ events:
         ref: "malicious_csrf[:userid_or_ip]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -877,7 +877,7 @@ events:
         ref: "malicious_csp_violation[:userid_or_ip,effective_directive,blocked_uri,useragent]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -901,7 +901,7 @@ events:
         ref: "mcp_prompt_injection[:userid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -927,7 +927,7 @@ events:
         ref: "mcp_resource_exhaustion[:userid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -953,7 +953,7 @@ events:
         ref: "mcp_tool_poisoning[:userid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -979,7 +979,7 @@ events:
         ref: "privilege_permissions_changed[:userid,object,fromlevel,tolevel]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1003,7 +1003,7 @@ events:
         ref: "sensitive_create[:userid,object]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1027,7 +1027,7 @@ events:
         ref: "sensitive_read[:userid,object]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1051,7 +1051,7 @@ events:
         ref: "sensitive_update[:userid,object]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1075,7 +1075,7 @@ events:
         ref: "sensitive_delete[:userid,object]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1126,7 +1126,7 @@ events:
         ref: "session_created[:userid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -1150,7 +1150,7 @@ events:
         ref: "session_renewed[:userid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -1174,7 +1174,7 @@ events:
         ref: "session_expired[:userid,reason]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -1198,7 +1198,7 @@ events:
         ref: "session_logout[:userid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: INFO
@@ -1222,7 +1222,7 @@ events:
         ref: "session_use_after_expire[:userid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: CRITICAL
@@ -1246,7 +1246,7 @@ events:
         ref: "sys_startup[:userid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1272,7 +1272,7 @@ events:
         ref: "sys_shutdown[:userid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1298,7 +1298,7 @@ events:
         ref: "sys_restart[:userid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1347,7 +1347,7 @@ events:
         ref: "sys_monitor_disabled[:userid,monitor]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1371,7 +1371,7 @@ events:
         ref: "sys_monitor_enabled[:userid,monitor]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN
@@ -1447,7 +1447,7 @@ events:
         ref: "user_archived[:userid,onuserid]"
     derived_from: []          # (2) Zeilen aus "Katalog Ableitung", z. B. [L03]
     trigger:                  # allgemeiner Auslöser; Codeanker in annotations/
-      description: "TODO (4)"
+      description: "–"
     position: after           # (4) before|after|both
     conditionality: unconditional   # (4)
     log_level: WARN

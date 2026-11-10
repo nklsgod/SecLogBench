@@ -36,9 +36,11 @@ CATEGORIES = {"authn", "authz", "crypt", "excess", "upload", "input",
               "session", "sys", "user"}
 STDS = {"OWASP-LOGVOCAB", "OWASP-LOGCS", "OWASP-ASVS", "NIST-800-92"}
 
-REQUIRED = ["id", "name_de", "category", "description", "sources", "trigger",
-            "position", "conditionality", "log_level", "required_fields",
-            "operationalized", "priority"]
+REQUIRED = ["id", "name_de", "category", "description", "sources",
+            "log_level", "required_fields", "operationalized", "priority"]
+# Nur fuer operationalized: true. Nicht aufgenommene Ereignisse werden nicht
+# beschrieben (trigger.description "–") und nicht auf TODO geprueft.
+REQUIRED_OPERATIONALIZED = ["position", "conditionality", "trigger.description"]
 
 DERIVED_RE = re.compile(r"^[LO]\d{2}$")
 XLSX_SHEET = "Katalog Ableitung"
@@ -210,10 +212,20 @@ def check(doc: dict, freeze: bool = False, derivation: list[dict] | None = None
 
         if ev.get("category") not in CATEGORIES:
             errors.append(f"{tag}: category '{ev.get('category')}' unbekannt")
-        if ev.get("position") not in POSITIONS:
-            errors.append(f"{tag}: position '{ev.get('position')}' unbekannt")
-        if ev.get("conditionality") not in COND:
-            errors.append(f"{tag}: conditionality unbekannt")
+        if ev.get("operationalized"):
+            trig = ev.get("trigger") if isinstance(ev.get("trigger"), dict) else {}
+            values = {"position": ev.get("position"),
+                      "conditionality": ev.get("conditionality"),
+                      "trigger.description": trig.get("description")}
+            for key in REQUIRED_OPERATIONALIZED:
+                if values[key] in (None, ""):
+                    errors.append(f"{tag}: Pflichtfeld '{key}' fehlt")
+            if values["position"] not in (None, "") and \
+                    values["position"] not in POSITIONS:
+                errors.append(f"{tag}: position '{ev.get('position')}' unbekannt")
+            if values["conditionality"] not in (None, "") and \
+                    values["conditionality"] not in COND:
+                errors.append(f"{tag}: conditionality unbekannt")
         if ev.get("log_level") not in LEVELS:
             errors.append(f"{tag}: log_level '{ev.get('log_level')}' unbekannt")
 
@@ -259,7 +271,7 @@ def check(doc: dict, freeze: bool = False, derivation: list[dict] | None = None
                         f"— nach D13 (5) gilt priority 1 genau fuer aufgenommene Ereignisse")
 
         blob = yaml.safe_dump(ev, allow_unicode=True)
-        if "TODO" in blob:
+        if ev.get("operationalized") and "TODO" in blob:
             warnings.append(f"{tag}: enthaelt noch TODO")
 
     core = [e for e in events if e.get("priority") == 1]

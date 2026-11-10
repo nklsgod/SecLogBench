@@ -197,3 +197,48 @@ def test_operationalized_mit_priority_2():
     assert errors == [] and any("D13 (5)" in w for w in warnings)
     errors, _ = ct.check(d, freeze=True)
     assert any("D13 (5)" in e for e in errors)
+
+
+def _nicht_aufgenommen(**changes):
+    d = doc(operationalized=False, priority=2, derived_from=[],
+            not_operationalized_reason="Keine Ableitung nach D13: ...")
+    d["events"][0].update(changes)
+    return d
+
+
+def test_todo_hinweis_nur_bei_aufgenommenen():
+    errors, warnings = ct.check(doc(trigger={"description": "TODO (4)"}))
+    assert errors == [] and any("enthaelt noch TODO" in w for w in warnings)
+    d = _nicht_aufgenommen(trigger={"description": "TODO (4)"})
+    errors, warnings = ct.check(d)
+    assert errors == [] and warnings == []
+
+
+@pytest.mark.parametrize("key", ["position", "conditionality"])
+def test_pflichtfelder_nur_bei_aufgenommenen(key):
+    d = doc()
+    del d["events"][0][key]
+    errors, _ = ct.check(d)
+    assert any(f"Pflichtfeld '{key}' fehlt" in e for e in errors)
+    d = _nicht_aufgenommen()
+    del d["events"][0][key]
+    errors, warnings = ct.check(d)
+    assert errors == [] and warnings == []
+
+
+@pytest.mark.parametrize("trigger", [None, {}, {"description": ""}])
+def test_trigger_description_nur_bei_aufgenommenen(trigger):
+    errors, _ = ct.check(doc(trigger=trigger))
+    assert any("Pflichtfeld 'trigger.description' fehlt" in e for e in errors)
+    errors, warnings = ct.check(_nicht_aufgenommen(trigger=trigger))
+    assert errors == [] and warnings == []
+
+
+def test_ungueltige_werte_nur_bei_aufgenommenen():
+    errors, _ = ct.check(doc(position="irgendwo", conditionality="vielleicht"))
+    assert any("position 'irgendwo' unbekannt" in e for e in errors)
+    assert any("conditionality unbekannt" in e for e in errors)
+    d = _nicht_aufgenommen(position="irgendwo", conditionality="vielleicht",
+                           trigger={"description": "–"})
+    errors, warnings = ct.check(d)
+    assert errors == [] and warnings == []
