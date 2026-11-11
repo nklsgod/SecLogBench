@@ -4,9 +4,6 @@ docs/*
 !docs/reproduction/**
 !docs/*.md
 
-# geklonte Zielanwendungen
-work/
-
 # unveränderte LLM-Rohantworten (enthalten vollständige GPL-Dateien), nur lokal archiviert
 runs/raw/
 # PoC-Läufe: Anfrage, Rohantwort und entnommene Datei enthalten die vollständige Quelldatei

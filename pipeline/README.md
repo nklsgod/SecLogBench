@@ -18,4 +18,9 @@ Inhalt:
 - `runner.py`: ein Lauf je Aufruf (`--dry-run` ohne Modellaufruf). Ablage
   unter `runs/poc/<lauf-id>/`
 - `tests/`: Tests für das Entnehmen der Datei aus der Antwort
-  (`.venv/bin/python -m pytest pipeline/tests`)
+  (`~/.venvs/seclogbench/bin/python -m pytest pipeline/tests`)
+
+Python-Umgebung: venv auf ext4 unter `~/.venvs/seclogbench`
+(`python3 -m venv ~/.venvs/seclogbench && ~/.venvs/seclogbench/bin/pip install -r requirements.txt`).
+Eine venv unter `/mnt/c` (NTFS) braucht allein für `import anthropic` rund 130 s
+statt rund 2 s.
