@@ -1,5 +1,7 @@
 pyyaml
 ruamel.yaml
 pytest
+# Modellaufrufe (pipeline/runner.py)
+anthropic==2.8.0
 # optional, nur für catalog_tool.py --xlsx
 openpyxl

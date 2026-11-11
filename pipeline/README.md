@@ -1,8 +1,13 @@
 # pipeline/
 
-Code für die Durchführung der Läufe: Zielanwendung auschecken (nach `work/`),
-Datei an das Modell übergeben, Antwort archivieren, Kompilierung und Tests
-ausführen, Ergebnis als Datensatz nach `runs/` schreiben.
+Code für die Durchführung der Läufe: Datei an das Modell übergeben, Antwort
+archivieren, Kompilierung und Tests ausführen, Ergebnis als Datensatz nach
+`runs/` schreiben.
+
+Die Läufe arbeiten nicht in einem Checkout im Repository, sondern in einem
+eigenen git worktree neben dem Messbaum (ext4):
+`~/repos/Teedy_LogSecBench-runs`, detached auf 59597e96 (v1.11). Der Messbaum
+`~/repos/Teedy_LogSecBench` (D10) wird von den Läufen nicht berührt.
 
 Inhalt:
 
@@ -10,3 +15,7 @@ Inhalt:
   Taxonomie von Yuan et al., noch nicht gegen die Quelle geprüft
 - `poc_notes.md`: Bau- und Testdauer Teedy für den PoC (Befehl, Zeiten je
   Lauf, Auffälligkeiten)
+- `runner.py`: ein Lauf je Aufruf (`--dry-run` ohne Modellaufruf). Ablage
+  unter `runs/poc/<lauf-id>/`
+- `tests/`: Tests für das Entnehmen der Datei aus der Antwort
+  (`.venv/bin/python -m pytest pipeline/tests`)

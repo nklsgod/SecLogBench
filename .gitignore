@@ -9,6 +9,10 @@ work/
 
 # unveränderte LLM-Rohantworten (enthalten vollständige GPL-Dateien), nur lokal archiviert
 runs/raw/
+# PoC-Läufe: Anfrage, Rohantwort und entnommene Datei enthalten die vollständige Quelldatei
+runs/poc/*/request.json
+runs/poc/*/response.json
+runs/poc/*/output.java
 
 # Python
 .venv/
