@@ -51,6 +51,8 @@ python3 -m venv .venv
    ```
    Abgleich in beide Richtungen: jede `derived_from`-Zeile ist „aufnehmen“, jede
    aufgenommene Zeile hat ein Ereignis, die Ereignis-IDs stimmen überein.
+   Ausnahme: L17 und L20 sind aufgenommen, haben aber kein Ereignis
+   („aufgenommen, nicht messbar“, D13 (7)).
 4. **Einfrieren**:
    ```
    .venv/bin/python catalog/catalog_tool.py --freeze --xlsx <Pfad>/Thesis_Projekt.xlsx
@@ -60,7 +62,7 @@ python3 -m venv .venv
 5. **Tag**: Commit und `git tag catalog-v1`.
 
 Weitere Aufrufe: `--stats` (Kennzahlen), `--md` (Übersichtstabelle),
-`--latex` (Tabelle für die Arbeit). Tests: `.venv/bin/pytest catalog`.
+`--latex` (Tabelle für die Arbeit). Tests: `.venv/bin/pytest catalog annotations`.
 
 Die Soll-Annotationen werden anschließend je Anwendung in `annotations/` erstellt
 und mit `annotations/annotation_tool.py --check` geprüft.

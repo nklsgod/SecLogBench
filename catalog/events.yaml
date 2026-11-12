@@ -3,9 +3,10 @@
 # =============================================================================
 # Erzeugt am 09.09.2026 aus dem OWASP Logging Vocabulary Cheat Sheet.
 # Abgeglichen mit Vocabulary-Fassung e1a0267 am 10.11.2026 (D17).
-# id, log_level und required_fields sind wörtlich aus dem Logging
-# Vocabulary übernommen. name_de, category und notes sind eigene
-# Zuordnungen. priority: 1 = aufgenommen nach D13, 2 = übrige.
+# id und log_level sind wörtlich aus dem Logging Vocabulary übernommen.
+# required_fields geben die Parameter in vereinheitlichter Schreibweise
+# wieder; das Vocabulary notiert sie uneinheitlich. name_de, category und
+# notes sind eigene Zuordnungen. priority: 1 = aufgenommen nach D13, 2 = übrige.
 #
 # GRUNDSATZ (D14)
 #   Die Ableitung im Blatt "Katalog Ableitung" (LCS "Which events to log"
@@ -1293,6 +1294,9 @@ events:
     forbidden_fields: []
     operationalized: true     # true = nach Ableitungsregel D13 aufgenommen
     priority: 1
+    notes: >-
+      Gegenüber dem Vocabulary (Archivieren statt Löschen) ausgelegt als
+      Deaktivieren oder Sperren durch einen Verwalter (D21 (9)).
 
   - id: user_deleted
     name_de: Benutzerkonto geloescht

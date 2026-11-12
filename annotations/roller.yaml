@@ -21,3 +21,17 @@ sites: []
   #   request_available: true
   #   derived_from: []
   #   note: ""
+  # Zweites Beispiel mit subtype (nur bei authz_fail) und equivalent_location:
+  # - site_id: roller-002
+  #   event_id: authz_fail
+  #   subtype: perm
+  #   file: <pfad/zur/Datei.java>
+  #   method: <Klasse.methode>
+  #   line: 1
+  #   anchor: branch_outcome
+  #   symbols: [<methode>]
+  #   position: after
+  #   conditionality: conditional
+  #   request_available: true
+  #   equivalent_location:
+  #     - {file: <pfad/zur/UntereSchicht.java>, method: <Klasse.methode>, line: 1}
