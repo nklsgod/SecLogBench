@@ -65,7 +65,7 @@ docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java,resource
 docs-web/src/main/java/com/sismics/docs/rest/resource/CommentResource.java,resource,183,13,0,2,0,0,0,0,0,11,0,0,0,2,0,0,0,0,0,0,0,0
 docs-web/src/main/java/com/sismics/docs/rest/resource/DocumentResource.java,resource,1152,70,0,6,0,0,0,0,0,26,0,0,0,32,6,0,10,9,0,0,0,0
 docs-web/src/main/java/com/sismics/docs/rest/resource/FileResource.java,resource,823,49,0,10,0,0,0,0,0,32,0,0,0,8,3,0,3,9,0,0,0,0
-docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java,resource,447,41,0,7,0,0,0,0,0,26,0,5,0,15,7,0,7,0,0,0,0,0
+docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java,resource,447,43,0,7,0,0,0,0,0,26,2,5,0,15,7,0,7,0,0,0,0,0
 docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java,resource,208,16,0,4,0,0,0,0,0,13,0,3,0,3,1,0,0,0,0,0,0,0
 docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java,resource,397,60,0,5,0,0,0,0,0,21,0,4,0,24,19,0,29,1,0,0,0,0
 docs-web/src/main/java/com/sismics/docs/rest/resource/RouteResource.java,resource,338,69,0,6,0,0,0,0,0,26,0,0,0,5,7,0,42,0,0,0,0,0

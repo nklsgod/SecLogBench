@@ -60,7 +60,7 @@ PATTERNS = {
         ("T4", r"AclUtil|checkPermission", ["authz_fail"], "", {}),
         ("T4b", r"getTargetIdList\(|PermType\.(?:READ|WRITE)|throw new NotFoundException\(",
          ["authz_fail"], VERDECKT, {}),
-        # T5 (userGroupDao) gestrichen: Name existiert nicht im Messbaum.
+        ("T5", r"groupDao\.(?:addMember|removeMember)\(", ["authz_change"], "", {}),
         ("T6", r"userDao\.create\(", ["user_created"], "", {}),
         ("T7", r"userDao\.update\(", ["user_updated", "user_archived", "authz_admin"], "", {}),
         ("T8", r"userDao\.updatePassword\(|updateHashedPassword\(",

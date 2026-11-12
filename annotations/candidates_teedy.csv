@@ -472,6 +472,8 @@ docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java,resourc
 docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java,resource,GroupResource.removeMember,332,T4b,authz_fail,"verdeckte Autorisierungsprüfung, fraglich; Unterart-Vorschlag: perm",,nein,throw new NotFoundException();
 docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java,resource,GroupResource.removeMember,339,T4b,authz_fail,"verdeckte Autorisierungsprüfung, fraglich; Unterart-Vorschlag: perm",,nein,throw new NotFoundException();
 docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java,resource,GroupResource.get,423,T4b,authz_fail,"verdeckte Autorisierungsprüfung, fraglich; Unterart-Vorschlag: perm",,nein,throw new NotFoundException();
+docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java,resource,GroupResource.addMember,287,T5,authz_change,,,nein,groupDao.addMember(userGroup);
+docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java,resource,GroupResource.removeMember,343,T5,authz_change,,,nein,"groupDao.removeMember(group.getId(), user.getId());"
 docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java,resource,GroupResource.add,67,T15,input_validation_fail,,,nein,"name = ValidationUtil.validateLength(name, ""name"", 1, 50, false);"
 docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java,resource,GroupResource.add,68,T15,input_validation_fail,,,nein,"ValidationUtil.validateAlphanumeric(name, ""name"");"
 docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java,resource,GroupResource.update,128,T15,input_validation_fail,,,nein,"name = ValidationUtil.validateLength(name, ""name"", 1, 50, false);"
