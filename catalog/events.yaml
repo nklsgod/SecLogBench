@@ -38,8 +38,8 @@
 
 meta:
   version: "1.0"
-  status: draft
-  frozen_at: null
+  status: frozen
+  frozen_at: "2026-11-12"
   source_registry:
     OWASP-LOGVOCAB: "OWASP Logging Vocabulary Cheat Sheet, Commit e1a0267 (04.10.2026), abgerufen 10.11.2026"
     OWASP-LOGCS:    "OWASP Logging Cheat Sheet, Commit f1d0311 (22.10.2026), abgerufen 10.11.2026"

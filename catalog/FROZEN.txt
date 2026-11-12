@@ -1,0 +1,4 @@
+datum:   2026-11-12
+version: 1.0
+datei:   events.yaml
+sha256:  e1b0997b6b4168983ed15bf3dffdd8b8ddf2b17557526a0de8de7038e0dd424c
