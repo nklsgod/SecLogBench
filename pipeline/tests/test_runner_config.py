@@ -92,6 +92,11 @@ def test_modelldatei_im_repo_ist_gueltig():
         "openai/gpt-6.1-sol": ("openrouter", "openai", None),
         "qwen/qwen3.8-27b": ("openrouter", "deepinfra/bf16", "bf16"),
     }
+    for c in aktiv.values():                    # gemeinsame Obergrenze, sonst Standard
+        expected = {"max_tokens": 64000}
+        if c["access"] == "anthropic":
+            expected["output_config"] = {"effort": "medium"}
+        assert c["params"] == expected
     reserve = [c for c in cfgs.values() if c["reserve"]]
     assert [(c["model"], c["provider"]) for c in reserve] == [
         ("deepseek/deepseek-v4-pro-0813", "deepseek")]

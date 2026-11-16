@@ -20,7 +20,9 @@ Inhalt:
   einen Anbieter fest und verbietet Ausweichen (`provider.order` mit einem
   Eintrag, `allow_fallbacks: false`, `require_parameters: true`, bei offenen
   Gewichten zusätzlich `provider.quantizations`). Eine `temperature` wird nur
-  gesendet, wenn die Datei sie vorgibt
+  gesendet, wenn die Datei sie vorgibt. `max_tokens` ist für alle drei
+  Modelle 64000; ein Lauf, der an dieser Obergrenze endet, bleibt als
+  `truncated` markiert und wird nicht mit höherem Wert wiederholt
 - `runner.py`: ein Lauf je Aufruf (`--dry-run` ohne Modellaufruf, `--model`
   wählt den Eintrag in `models.yaml`, `--target` die Anwendung in
   `targets.yaml`). Der Platzhalter `{logging_api}` im Prompt wird aus

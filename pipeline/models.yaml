@@ -3,6 +3,12 @@
 # Grundsatz: Standardeinstellungen des Anbieters, keine temperature, kein
 # seed. Jede Abweichung steht ausdrücklich unter params und ist begründet.
 #
+# Bewusste Festlegung: max_tokens 64000 für alle drei Modelle. Begründung:
+# gleiche Obergrenze für alle Modelle; knapp das Dreifache des Bedarfs der
+# größten Datei im PoC (rund 22.700 Ausgabetokens). Endet ein Lauf an der
+# Obergrenze, bleibt er als truncated markiert und wird nicht mit höherem
+# Wert wiederholt.
+#
 # Je Eintrag:
 #   access        Zugangsweg: anthropic (Claude API) oder openrouter
 #   model         Kennung, wie sie angefragt wird
@@ -28,9 +34,8 @@ models:
     access: anthropic
     model: claude-opus-5-5
     params:
-      # Pflichtparameter der Messages API, kein Standard vorhanden; gesetzt
-      # auf den Höchstwert des Modells (wie im PoC)
-      max_tokens: 128000
+      # gemeinsame Obergrenze, siehe oben (im PoC: 128000)
+      max_tokens: 64000
       # entspricht dem Standard der API für claude-opus-5-5; ausdrücklich
       # gesetzt (wie im PoC)
       output_config:
@@ -53,7 +58,9 @@ models:
     # ohne service_tier keinen dieser Endpunkte. Die Antwort nennt die
     # bedienende Stufe (service_tier), der Runner hält sie fest.
     provider: openai
-    params: {}
+    params:
+      # gemeinsame Obergrenze, siehe oben
+      max_tokens: 64000
     info:
       provider: OpenAI (Endpunkt openai)
       quantization: nicht angegeben (OpenRouter führt "unknown")
@@ -72,16 +79,21 @@ models:
     provider: deepinfra/bf16
     open_weights: true
     quantization: bf16
-    params: {}
+    params:
+      # gemeinsame Obergrenze, siehe oben
+      max_tokens: 64000
     info:
       provider: DeepInfra (Endpunkt deepinfra/bf16)
       quantization: bf16
-      context_length: 262144      # an diesem Endpunkt; andere Anbieter bis 1024000
+      context_length: 262144      # Kontextlänge dieses Endpunkts; andere Anbieter bis 1024000
       max_output_tokens: 235929
       price_usd_per_mtok: {input: 0.15, output: 1.875}
       price_source: OpenRouter, /api/v1/models/qwen/qwen3.8-27b/endpoints
       retrieved: "2026-11-16"
-      reasoning: abschaltbar, als Standard eingeschaltet mit effort xhigh (nicht gesendet)
+      # Standard des Anbieters: Reasoning eingeschaltet (effort xhigh); es
+      # wird nichts dazu gesendet. Im Testaufruf vom 16.11.2026 bestätigt
+      # (35 Reasoning-Tokens ohne gesendete Einstellung).
+      reasoning: Standard eingeschaltet (effort xhigh), abschaltbar; nicht gesendet
       temperature: unterstützt, nicht gesendet; OpenRouter nennt als Standard des Modells temperature 1, top_p 0.95, top_k 20
 
   # Ersatz, nicht verwenden
