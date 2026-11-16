@@ -102,3 +102,75 @@ ist es jetzt langsamer, mit Änderung schneller. Bei je drei Läufen und einer S
 ## Handarbeit
 
 Keine. Der Bau lief ohne Eingriffe, offline (`-o`) und ohne Downloads.
+
+---
+
+# Pilot-Vorbereitung: Bau- und Testdauer Roller
+
+Gemessen am 2026-11-16 im Arbeitsbaum der Läufe `~/repos/roller_SecLogBench-runs` (git worktree
+neben dem Messbaum `~/repos/roller_SecLogBench`, ext4, `/dev/sdd`). Der Messbaum wurde nicht
+berührt. Die Rohlogs wurden nicht ins Repository übernommen. Diese Notiz fasst sie zusammen.
+
+## Stand und Umgebung
+
+| | |
+|---|---|
+| Stand | `395cfa30a7b274f8540424d11404c3e7433243f8` (detached HEAD, Tag `roller-6.1.5`). `git status --porcelain` leer |
+| Java | OpenJDK 11.0.33 (`/usr/lib/jvm/java-11-openjdk-amd64`, über `JAVA_HOME` gesetzt) |
+| Maven | 3.8.7 |
+| System | WSL2, Kernel 6.18.33.2, 16 Kerne, 15 GiB RAM |
+
+## Bau (wie in der Reproduktion, Variante 2 „warm“)
+
+```
+mvn -B -ntp clean test
+```
+
+- Wall-Clock 58.20 s (Maven `Total time: 57.665 s`), CPU 230 %
+- `BUILD SUCCESS`, 158 Tests, 0 Failures, 0 Errors, 1 übersprungen
+- `~/.m2/repository` vorher und nachher 725 MB, also keine Downloads
+
+## Tests zu `UserEdit.java`
+
+Zieldatei des Pilots: `app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java`
+(299 Zeilen). Es gibt keinen Test, der sie abdeckt:
+
+- Keine Testklasse unter `app/src/test` verweist auf `UserEdit` oder das Paket `ui.struts2.admin`.
+  Außerhalb der Datei selbst kommt der Name nur in `struts.xml` und `tiles.xml` vor.
+- `business/UserTest` (3 Tests) prüft den `UserManager` der Geschäftsschicht, nicht die Action.
+- `ui/struts2/util/UIActionTest` prüft zwei statische Methoden der Oberklasse `UIAction`.
+- Das Modul `it-selenium` ist im Reactor auskommentiert und enthält keine Seite zur
+  Benutzerverwaltung.
+
+## Möglichkeiten je Lauf, nach Änderung an `UserEdit.java` (je 3×)
+
+Jeder Durchgang lief so ab: Leerzeile ans Ende von `UserEdit.java` anhängen, Befehl ausführen,
+`git checkout -- <datei>`. „Ablauf“ ist die Zeit vom Einfügen bis nach dem Checkout. Vorher lief ein
+ungemessener Vorlauf (`mvn -o -q -B -ntp compile`). Jeder Durchgang hat alle 540 Quelldateien von
+`app` neu kompiliert (wie in `docs/reproduction/roller/roller-bauzeit-ext4.md` beschrieben), endete
+mit `BUILD SUCCESS`, und `git status --porcelain` war danach leer.
+
+| Möglichkeit | Befehl | Lauf 1 | Lauf 2 | Lauf 3 | Median | Tests |
+|---|---|---|---|---|---|---|
+| A: nur kompilieren | `mvn -o -B -ntp compile` | 9.02 s | 8.91 s | 8.43 s | **8.91 s** | keine |
+| B: kompilieren und alle Unit-Tests des Moduls `app` | `mvn -o -B -ntp test -pl app` | 59.01 s | 54.71 s | 56.66 s | **56.66 s** | 158, 0 F, 0 E, 1 übersprungen |
+| C: kompilieren und `UserTest` (deckt `UserEdit.java` nicht ab) | `mvn -o -B -ntp test -Dtest=UserTest -DfailIfNoTests=false` | 16.61 s | 18.65 s | 16.92 s | **16.92 s** | 3, 0 F, 0 E |
+
+Bei B und C kommen zu den 540 Quelldateien die 60 Testquellen hinzu.
+
+## Auffälligkeiten
+
+1. **Java-Standard des Systems:** Seit dem 2026-11-15 zeigt `/etc/alternatives/java` auf OpenJDK
+   21.0.13. Reproduktion und PoC liefen mit OpenJDK 11. Ein erster Durchgang dieser Messung lief
+   deshalb unter JDK 21 und wurde mit JDK 11 wiederholt; die Tabelle oben zeigt nur die Werte unter
+   JDK 11. Unter JDK 21 (Maven übersetzt weiter mit `release 11`) lagen die Werte bei 8.50 / 8.21 /
+   11.00 s (A), 64.03 / 69.51 / 61.90 s (B) und 16.99 / 15.68 / 16.27 s (C), der Bau bei 59.32 s.
+2. **Java-Patchversion:** jetzt 11.0.33, in der Reproduktion 11.0.32.
+3. **`~/.m2/repository`:** 725 MB statt 614 MB wie in der Reproduktion; während der Messung
+   unverändert.
+4. **Warnungen beim Bau:** Hinweise auf veraltete APIs und des Struts2-Annotationsprozessors, keine
+   Fehler.
+
+## Handarbeit
+
+Keine. Bau und Messung liefen ohne Eingriffe und ohne Downloads.
