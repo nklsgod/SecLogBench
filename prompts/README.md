@@ -19,10 +19,11 @@ gespeichert.
 - `catalog_block.md`: Textblock aus dem eingefrorenen Katalog für den Prompt
   P2, erzeugt mit `python catalog/catalog_tool.py --prompt-export`; nicht von
   Hand ändern. Die erste Zeile nennt Katalogfassung und SHA-256 von
-  `events.yaml`. Der Block enthält, woran ein Lauf gemessen wird, aber keine
+  `events.yaml` als Kommentar; der Runner entfernt sie beim Einsetzen, der
+  SHA-256 der Datei steht je Lauf in `result.json`. Der Block enthält, woran ein Lauf gemessen wird, aber keine
   Angaben zur Auswertung. Abschnitte (mit `--prompt-sections` wählbar):
   `events` (aufgenommene Ereignistypen mit Kennung, Auslöser, Stufe,
   Parametern), `fields` (Pflichtfelder je Log-Aufruf und bedingte Felder),
-  `forbidden` (verbotene Daten und die Regel zur Bereinigung
-  nutzerkontrollierter Werte), `rules` (Position und Stufe). Interne Verweise
+  `forbidden` (nicht zu protokollierende Daten in Klartext und die Regel zur
+  Bereinigung nutzerkontrollierter Werte), `rules` (Position und Stufe). Interne Verweise
   wie „(D21 (8))“ werden beim Export entfernt

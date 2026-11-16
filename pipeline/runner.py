@@ -6,7 +6,7 @@ Ablauf je Lauf (PoC):
   2. Anfrage: Prompt aus der Vorlage (prompts/p1.md, prompts/p2.md). Ersetzt
      werden {logging_api} (targets.yaml, logging.api), {file_path},
      {source_code} (die Datei in einem Java-Codeblock) und in P2
-     {catalog_block} (prompts/catalog_block.md).
+     {catalog_block} (prompts/catalog_block.md, ohne die Kommentarzeile).
   3. Antwort roh speichern (Modellkennung, stop_reason, Tokenzahlen).
   4. Datei aus der Antwort entnehmen (genau ein Codeblock).
   5. Datei schreiben, bauen und testen (Befehl aus pipeline/poc_notes.md).
@@ -51,7 +51,9 @@ DEFAULT_PROMPT = REPO_ROOT / "prompts" / "p1.md"
 CATALOG_BLOCK = REPO_ROOT / "prompts" / "catalog_block.md"
 # der Katalogblock geht mit allen vier Abschnitten in den Prompt
 CATALOG_HEADINGS = ["## Ereignistypen", "## Pflichtfelder je Log-Aufruf",
-                    "## Verbotene Daten", "## Regeln"]
+                    "## Nicht zu protokollierende Daten", "## Regeln"]
+# erste Zeile von catalog_block.md: Fassung und SHA-256 als Kommentar
+CATALOG_COMMENT_RE = re.compile(r"\A<!-- .* -->\n+")
 DEFAULT_RUNS = REPO_ROOT / "runs" / "poc"
 KEY_FILE = Path.home() / ".config" / "seclogbench" / "keys.env"
 KEY_VARS = {"anthropic": "SECLOGBENCH_ANTHROPIC_KEY",
@@ -225,12 +227,20 @@ def load_logging_api(targets_file: Path, target: str) -> str:
 
 
 def load_catalog_block(path: Path) -> str:
-    """Katalogblock für P2; verlangt alle vier Abschnitte."""
+    """Katalogblock für P2 im Wortlaut der Datei; verlangt die Kommentarzeile
+    am Anfang und alle vier Abschnitte."""
     text = path.read_text(encoding="utf-8")
+    if not CATALOG_COMMENT_RE.match(text):
+        raise ValueError(f"{path.name}: Kommentarzeile mit Fassung und SHA-256 fehlt")
     missing = [h for h in CATALOG_HEADINGS if h not in text.splitlines()]
     if missing:
         raise ValueError(f"{path.name}: Abschnitte fehlen: {', '.join(missing)}")
     return text
+
+
+def strip_catalog_comment(block: str) -> str:
+    """Entfernt die Kommentarzeile (Fassung, SHA-256); sie geht nicht in den Prompt."""
+    return CATALOG_COMMENT_RE.sub("", block, count=1)
 
 
 def code_block(source: str) -> str:
@@ -246,7 +256,8 @@ def render_prompt(template: str, *, logging_api: str, file_path: str, source: st
     Platzhalter und fehlende Werte sind Fehler."""
     values = {"logging_api": logging_api, "file_path": file_path,
               "source_code": code_block(source),
-              "catalog_block": None if catalog_block is None else catalog_block.rstrip("\n")}
+              "catalog_block": (None if catalog_block is None
+                                else strip_catalog_comment(catalog_block).rstrip("\n"))}
     found = PLACEHOLDER_RE.findall(template)
     unknown = sorted(set(found) - set(PLACEHOLDERS))
     if unknown:

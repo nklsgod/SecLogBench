@@ -69,6 +69,35 @@ PROMPT_SECTIONS = ["events", "fields", "forbidden", "rules"]
 # Bedingungen, die im Katalog als Kürzel stehen, in Klartext
 PROMPT_CONDITIONS = {
     "request_available": "sofern die Anfrage an dieser Stelle verfügbar ist",
+    "bei Ereignissen mit betroffenem Objekt (Parameter des Vocabulary, "
+    "z. B. resource, onuserid, field)":
+        "bei Ereignissen mit betroffenem Objekt (Parameter des Ereignistyps, "
+        "z. B. resource, onuserid, field)",
+}
+# Anmerkungen, die der Block zusätzlich nennt (je Feld)
+PROMPT_NOTES = {
+    "event_type": "die Kennung aus der Tabelle der Ereignistypen",
+}
+# Regeln aus meta, deren Wortlaut (nach Entfernen der Verweise) Feldnamen
+# des Katalogs nennt, in Klartext
+PROMPT_RULES = {
+    "Mindestens so hoch wie log_level; CRITICAL entspricht ERROR.":
+        "Mindestens so hoch wie die Stufe des Ereignistyps; CRITICAL entspricht ERROR.",
+}
+# Nicht zu protokollierende Daten in Klartext (je v_ref)
+PROMPT_FORBIDDEN_TEXT = {
+    "V05": "Passwörter",
+    "V02": "Sitzungskennungen (als Hash erlaubt)",
+    "V03": "Zugriffstoken",
+    "V07": "Schlüssel und andere Geheimnisse",
+    "V06": "Zugangsdaten zu Datenbanken",
+    "V01": "Quellcode der Anwendung",
+    "V08": "Zahlungsdaten",
+    "V04": "sensible personenbezogene Daten",
+    "V13": "Dateipfade",
+    "V15": "interne Netzwerknamen und -adressen",
+    "V16": "Namen, Telefonnummern und E-Mail-Adressen (Benutzername und "
+           "Benutzerkennung sind erlaubt)",
 }
 # Anmerkungen, die nur die Auswertung betreffen, entfallen
 PROMPT_DROPPED_NOTES = {
@@ -486,9 +515,15 @@ def _cell(text) -> str:
     return strip_refs(text).replace("\n", " ").replace("|", "\\|").strip()
 
 
+def _rule(text) -> str:
+    text = strip_refs(text)
+    return PROMPT_RULES.get(text, text)
+
+
 def to_prompt_block(doc: dict, digest: str, sections: list[str] | None = None) -> str:
     """Textblock für den Prompt. Erste Zeile: Katalogfassung und SHA-256 von
-    events.yaml. Abschnitte: events (aufgenommene Ereignistypen mit Kennung,
+    events.yaml als Kommentar (der Runner entfernt sie beim Einsetzen).
+    Abschnitte: events (aufgenommene Ereignistypen mit Kennung,
     Auslöser, Stufe, Parametern), fields (Felder je Log-Aufruf), forbidden
     (verbotene Daten), rules (Position und Stufe)."""
     sections = PROMPT_SECTIONS if sections is None else sections
@@ -497,7 +532,7 @@ def to_prompt_block(doc: dict, digest: str, sections: list[str] | None = None) -
         raise SystemExit("unbekannte Abschnitte: %s (erlaubt: %s)"
                          % (", ".join(unknown), ", ".join(PROMPT_SECTIONS)))
     meta = doc.get("meta") or {}
-    out = ["Ereigniskatalog Fassung %s, SHA-256 von events.yaml: %s"
+    out = ["<!-- Ereigniskatalog Fassung %s, SHA-256 von events.yaml: %s -->"
            % (meta.get("version"), digest)]
 
     if "events" in sections:
@@ -519,26 +554,28 @@ def to_prompt_block(doc: dict, digest: str, sections: list[str] | None = None) -
             note = f.get("note")
             if note in PROMPT_DROPPED_NOTES:
                 note = None
+            note = PROMPT_NOTES.get(f["key"], note)
             out.append("| %s | %s | %s | %s |" % (
                 f["key"], _cell(f["lcs"]),
                 _cell(PROMPT_CONDITIONS.get(cond, cond) or "–"), _cell(note or "–")))
 
     if "forbidden" in sections:
-        out += ["", "## Verbotene Daten", "",
-                "| Daten | Anmerkung |", "|---|---|"]
+        out += ["", "## Nicht zu protokollierende Daten", ""]
         for g in meta.get("globally_forbidden") or []:
             if "same_as" in g or g.get("v_ref") in PROMPT_FORBIDDEN_AS_RULE:
                 continue                      # Dublette bzw. als Regel unten
             t = g.get("treatment")
             if not set(t if isinstance(t, list) else [t]) <= PROMPT_TREATMENTS:
                 continue
-            out.append("| %s | %s |" % (g["name"], _cell(g.get("treatment_note") or "–")))
+            if g.get("v_ref") not in PROMPT_FORBIDDEN_TEXT:
+                raise SystemExit("kein Klartext für %s (%s)" % (g.get("v_ref"), g.get("name")))
+            out.append("- " + PROMPT_FORBIDDEN_TEXT[g["v_ref"]])
         out += ["", PROMPT_FORBIDDEN_RULE]
 
     if "rules" in sections:
         out += ["", "## Regeln", "",
-                "- Position: %s" % strip_refs(meta.get("position_rule")),
-                "- Stufe: %s" % strip_refs(meta.get("level_rule"))]
+                "- Position: %s" % _rule(meta.get("position_rule")),
+                "- Stufe: %s" % _rule(meta.get("level_rule"))]
 
     return "\n".join(out) + "\n"
 

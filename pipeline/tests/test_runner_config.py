@@ -267,8 +267,12 @@ def test_quellcode_im_java_codeblock_und_nicht_erneut_ersetzt():
 
 def test_p2_enthaelt_katalogblock_mit_vier_abschnitten():
     text = _render("p2.md")
-    block = runner.CATALOG_BLOCK.read_text(encoding="utf-8")
+    datei = runner.CATALOG_BLOCK.read_text(encoding="utf-8")
+    block = runner.strip_catalog_comment(datei)
+    assert datei.startswith("<!-- Ereigniskatalog Fassung") and block.startswith("## Ereignistypen\n")
+    assert datei.split("\n", 2)[2] == block
     assert "Daten:\n\n" + block + "\nVerwende für das Logging" in text
+    assert "<!--" not in text and "SHA-256" not in text and "Ereigniskatalog Fassung" not in text
     for head in runner.CATALOG_HEADINGS:
         assert text.count("\n" + head + "\n") == 1
     kopf = text.split("```java")[0]
@@ -284,8 +288,11 @@ def test_fehlerfaelle_beim_ersetzen(tmp_path):
     with pytest.raises(ValueError, match="source_code"):
         render_prompt(_p("poc_p1.md"), logging_api="x", file_path="f", source="s")
     f = tmp_path / "block.md"
-    f.write_text("Kopf\n\n## Ereignistypen\n\n## Regeln\n", encoding="utf-8")
+    f.write_text("<!-- Kopf -->\n\n## Ereignistypen\n\n## Regeln\n", encoding="utf-8")
     with pytest.raises(ValueError, match="Abschnitte fehlen"):
+        runner.load_catalog_block(f)
+    f.write_text("Kopf\n\n" + "\n\n".join(runner.CATALOG_HEADINGS) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Kommentarzeile"):
         runner.load_catalog_block(f)
 
 

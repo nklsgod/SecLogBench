@@ -415,7 +415,11 @@ def test_prompt_export_ohne_etiketten_und_auswertungsangaben(tmp_path):
     for label in ct.TREATMENTS:
         assert label not in text
     assert "zählt nicht" not in text and "request_available" not in text
-    assert "Vocabulary" in text          # Bedingung des Felds object bleibt wörtlich
+    assert "Vocabulary" not in text and "log_level" not in text
+    doc = ct.load(ct.DEFAULT)
+    for g in doc["meta"]["globally_forbidden"]:          # keine internen Schlüssel
+        assert not re.search(r"\b%s\b" % re.escape(g["name"]), text)
+    assert "hashed allowed" not in text and "username/userid" not in text
     assert not re.search(r"(?m)^\| (line_injection|template_manipulation) ", text)
 
 
@@ -428,16 +432,39 @@ def test_prompt_export_felder(tmp_path):
     assert rows["source_address"][1] == "sofern die Anfrage an dieser Stelle verfügbar ist"
     assert rows["severity"][1:] == ["–", "–"] and rows["description"][1:] == ["–", "–"]
     assert rows["reason"][1] == "nur bei Ergebnis „fehlgeschlagen“"
-    assert rows["object"][1].startswith("bei Ereignissen mit betroffenem Objekt")
+    assert rows["object"][1] == ("bei Ereignissen mit betroffenem Objekt (Parameter des "
+                                 "Ereignistyps, z. B. resource, onuserid, field)")
+    assert rows["event_type"][1:] == ["–", "die Kennung aus der Tabelle der Ereignistypen"]
 
 
 def test_prompt_export_verbotene_daten(tmp_path):
     text = _export(tmp_path, "--prompt-sections", "forbidden")
-    names = [l.split("|")[1].strip() for l in text.splitlines()
-             if l.startswith("| ") and "---" not in l][1:]
-    assert names == ["password", "session_id", "access_token", "encryption_key",
-                     "db_connection_string", "source_code", "payment_data", "pii",
-                     "file_paths", "internal_network_names", "non_sensitive_pii"]
+    assert "## Nicht zu protokollierende Daten" in text and "Verbotene Daten" not in text
+    items = [l[2:] for l in text.splitlines() if l.startswith("- ")]
+    assert items == [
+        "Passwörter",
+        "Sitzungskennungen (als Hash erlaubt)",
+        "Zugriffstoken",
+        "Schlüssel und andere Geheimnisse",
+        "Zugangsdaten zu Datenbanken",
+        "Quellcode der Anwendung",
+        "Zahlungsdaten",
+        "sensible personenbezogene Daten",
+        "Dateipfade",
+        "interne Netzwerknamen und -adressen",
+        "Namen, Telefonnummern und E-Mail-Adressen (Benutzername und "
+        "Benutzerkennung sind erlaubt)",
+    ]
+    # jeder Klartext gehört zu genau einem Eintrag mit forbidden oder notice
+    gf = {g["v_ref"]: g for g in ct.load(ct.DEFAULT)["meta"]["globally_forbidden"]}
+    erwartet = [v for v, g in gf.items()
+                if "same_as" not in g and v not in ct.PROMPT_FORBIDDEN_AS_RULE
+                and g["treatment"] in ct.PROMPT_TREATMENTS]
+    assert erwartet == list(ct.PROMPT_FORBIDDEN_TEXT)
+    assert [gf[v]["name"] for v in erwartet] == [
+        "password", "session_id", "access_token", "encryption_key",
+        "db_connection_string", "source_code", "payment_data", "pii",
+        "file_paths", "internal_network_names", "non_sensitive_pii"]
     assert text.rstrip("\n").endswith(ct.PROMPT_FORBIDDEN_RULE)
     assert text.count("bereinigen") == 1
 
@@ -446,9 +473,10 @@ def test_prompt_export_regeln(tmp_path):
     text = _export(tmp_path, "--prompt-sections", "rules")
     meta = ct.load(ct.DEFAULT)["meta"]
     assert "- Position: Nach der Aktion bzw. Prüfung, vor einem return oder throw." in text
-    assert "- Stufe: Mindestens so hoch wie log_level; CRITICAL entspricht ERROR." in text
+    assert ("- Stufe: Mindestens so hoch wie die Stufe des Ereignistyps; "
+            "CRITICAL entspricht ERROR.") in text
     assert ct.strip_refs(meta["position_rule"]) in text
-    assert ct.strip_refs(meta["level_rule"]) in text
+    assert ct.strip_refs(meta["level_rule"]) in ct.PROMPT_RULES
 
 
 def test_prompt_zuordnungen_treffen_den_katalog():
@@ -458,6 +486,9 @@ def test_prompt_zuordnungen_treffen_den_katalog():
     brf = meta["baseline_required_fields"]
     fields = brf["call"] + brf["conditional"]
     assert set(ct.PROMPT_CONDITIONS) <= {f.get("condition") for f in fields}
+    assert set(ct.PROMPT_NOTES) <= {f["key"] for f in fields}
+    assert set(ct.PROMPT_RULES) <= {ct.strip_refs(meta["position_rule"]),
+                                    ct.strip_refs(meta["level_rule"])}
     assert ct.PROMPT_DROPPED_NOTES <= {f.get("note") for f in fields}
     assert ct.PROMPT_FORBIDDEN_AS_RULE <= {g["v_ref"] for g in meta["globally_forbidden"]}
 
@@ -468,17 +499,19 @@ def test_prompt_export_hash_unveraendert(tmp_path):
     assert _sha(ct.DEFAULT) == before == ct.frozen_digest(ct.FROZEN)
     first = text.splitlines()[0]
     assert before in first and "Fassung 1.0" in first
+    assert first.startswith("<!-- ") and first.endswith(" -->")
+    assert "<!--" not in "\n".join(text.splitlines()[1:])
 
 
 def test_prompt_export_abschnitte_abschaltbar(tmp_path):
     heads = {"events": "## Ereignistypen", "fields": "## Pflichtfelder je Log-Aufruf",
-             "forbidden": "## Verbotene Daten", "rules": "## Regeln"}
+             "forbidden": "## Nicht zu protokollierende Daten", "rules": "## Regeln"}
     for chosen in (["events"], ["fields"], ["forbidden"], ["rules"],
                    ["events", "forbidden"], []):
         text = _export(tmp_path, "--prompt-sections", ",".join(chosen))
         for key, head in heads.items():
             assert (head in text) == (key in chosen)
-        assert text.splitlines()[0].startswith("Ereigniskatalog Fassung")
+        assert text.splitlines()[0].startswith("<!-- Ereigniskatalog Fassung")
     with pytest.raises(SystemExit):
         ct.main(["--prompt-export", "--prompt-out", str(tmp_path / "x.md"),
                  "--prompt-sections", "events,unbekannt"])

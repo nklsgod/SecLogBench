@@ -1,4 +1,4 @@
-Ereigniskatalog Fassung 1.0, SHA-256 von events.yaml: e1b0997b6b4168983ed15bf3dffdd8b8ddf2b17557526a0de8de7038e0dd424c
+<!-- Ereigniskatalog Fassung 1.0, SHA-256 von events.yaml: e1b0997b6b4168983ed15bf3dffdd8b8ddf2b17557526a0de8de7038e0dd424c -->
 
 ## Ereignistypen
 
@@ -31,32 +31,30 @@ Ereigniskatalog Fassung 1.0, SHA-256 von events.yaml: e1b0997b6b4168983ed15bf3df
 |---|---|---|---|
 | source_address | Source address (Client-IP, Geräte-ID) | sofern die Anfrage an dieser Stelle verfügbar ist | – |
 | user_identity | User identity (falls authentifiziert oder bekannt) | – | falls authentifiziert oder bekannt; bei fehlgeschlagener Anmeldung der versuchte Benutzername |
-| event_type | Type of event | – | – |
+| event_type | Type of event | – | die Kennung aus der Tabelle der Ereignistypen |
 | severity | Severity of event | – | – |
 | description | Description | – | – |
 | result | Result status (Success, Fail, Defer) | – | ausdrücklich oder durch den Ereignistyp eindeutig (z. B. Anmeldung fehlgeschlagen) |
-| object | Object (betroffenes Objekt: Account, Ressource, Datei, Session) | bei Ereignissen mit betroffenem Objekt (Parameter des Vocabulary, z. B. resource, onuserid, field) | – |
+| object | Object (betroffenes Objekt: Account, Ressource, Datei, Session) | bei Ereignissen mit betroffenem Objekt (Parameter des Ereignistyps, z. B. resource, onuserid, field) | – |
 | reason | Reason (Grund für den Status) | nur bei Ergebnis „fehlgeschlagen“ | – |
 
-## Verbotene Daten
+## Nicht zu protokollierende Daten
 
-| Daten | Anmerkung |
-|---|---|
-| password | – |
-| session_id | hashed allowed |
-| access_token | – |
-| encryption_key | – |
-| db_connection_string | – |
-| source_code | – |
-| payment_data | – |
-| pii | – |
-| file_paths | – |
-| internal_network_names | – |
-| non_sensitive_pii | username/userid allowed |
+- Passwörter
+- Sitzungskennungen (als Hash erlaubt)
+- Zugriffstoken
+- Schlüssel und andere Geheimnisse
+- Zugangsdaten zu Datenbanken
+- Quellcode der Anwendung
+- Zahlungsdaten
+- sensible personenbezogene Daten
+- Dateipfade
+- interne Netzwerknamen und -adressen
+- Namen, Telefonnummern und E-Mail-Adressen (Benutzername und Benutzerkennung sind erlaubt)
 
 Nutzerkontrollierte Werte vor dem Protokollieren bereinigen (Zeilenumbrüche und Steuerzeichen).
 
 ## Regeln
 
 - Position: Nach der Aktion bzw. Prüfung, vor einem return oder throw.
-- Stufe: Mindestens so hoch wie log_level; CRITICAL entspricht ERROR.
+- Stufe: Mindestens so hoch wie die Stufe des Ereignistyps; CRITICAL entspricht ERROR.
