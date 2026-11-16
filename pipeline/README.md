@@ -33,6 +33,14 @@ Inhalt:
   Anbieter und Stufe des Endpunkts (`service_tier`) laut Antwort zu
   bestätigen; `--ping-max-tokens` begrenzt die Ausgabe nur für diesen Aufruf.
   Einträge mit `reserve: true` verwendet der Runner nicht. Ablage unter `runs/poc/<lauf-id>/`
+- Abgebrochene Läufe: Scheitert ein Lauf an der Infrastruktur
+  (Verbindungsabbruch, Standby, HTTP 5xx, Zeitüberschreitung beim Anbieter),
+  wiederholt ihn der Runner einmal; der Abbruch bleibt mit eigenem Eintrag in
+  der Ablage (`run_status: infrastructure_error`, die Wiederholung nennt ihn
+  in `retry_of`). Scheitert er am Modell (abgeschnitten, kein Codeblock,
+  kompiliert nicht, Tests rot), zählt er als Ergebnis und wird nicht
+  wiederholt. Übrige HTTP-Fehler (4xx) werden als `request_error` abgelegt
+  und nicht wiederholt
 - `tests/`: Tests für das Entnehmen der Datei aus der Antwort, die Auswahl
   des Zugangswegs und das Ersetzen des Platzhalters
   (`~/.venvs/seclogbench/bin/python -m pytest pipeline/tests`)

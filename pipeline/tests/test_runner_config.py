@@ -203,6 +203,65 @@ def test_antwort_ohne_anbieter_und_abgeschnitten():
     assert a["truncated"] and a["input_tokens"] is None
 
 
+@pytest.mark.parametrize("status, kind", [
+    (500, "infrastructure"), (502, "infrastructure"), (529, "infrastructure"),
+    (408, "infrastructure"), (None, "infrastructure"), ("503", "infrastructure"),
+    (400, "request"), (402, "request"), (404, "request"), (429, "request"),
+])
+def test_einordnung_von_fehlern(status, kind):
+    assert runner.failure_kind(status) == kind
+
+
+def test_datenstrom_ohne_abschluss():
+    resp = assemble_stream(_sse({"id": "g", "choices": [{"delta": {"content": "x"}}]})[:-1])
+    assert resp["done"] is False and resp["finish_reason"] is None
+    assert assemble_stream(_sse({"id": "g", "choices": [{"delta": {}}]}))["done"] is True
+
+
+def _args(tmp_path, *extra):
+    return ["runner.py", "a/A.java", "--runs-dir", str(tmp_path), *extra]
+
+
+def _fake_attempts(monkeypatch, statuses):
+    calls = []
+
+    def fake(args, cfg, logging_api, retry_of):
+        status = statuses[len(calls)]
+        run_id = f"lauf-{len(calls) + 1}"
+        calls.append(retry_of)
+        return {"run_id": run_id, "run_status": status, "error": "x", "tree_clean_after": True}
+    monkeypatch.setattr(runner, "run_attempt", fake)
+    monkeypatch.setattr(runner.time, "sleep", lambda s: None)
+    return calls
+
+
+def test_infrastrukturfehler_wird_einmal_wiederholt(monkeypatch, tmp_path):
+    calls = _fake_attempts(monkeypatch, ["infrastructure_error", "ok"])
+    monkeypatch.setattr(sys, "argv", _args(tmp_path))
+    assert runner.main() == 0
+    assert calls == [None, "lauf-1"]            # die Wiederholung nennt den Abbruch
+
+
+def test_hoechstens_eine_wiederholung(monkeypatch, tmp_path):
+    calls = _fake_attempts(monkeypatch, ["infrastructure_error"] * 3)
+    monkeypatch.setattr(sys, "argv", _args(tmp_path))
+    assert runner.main() == 2
+    assert len(calls) == 2
+
+
+def test_ergebnis_und_anfragefehler_werden_nicht_wiederholt(monkeypatch, tmp_path):
+    for status, rc in (("ok", 0), ("request_error", 2)):
+        calls = _fake_attempts(monkeypatch, [status, "ok"])
+        monkeypatch.setattr(sys, "argv", _args(tmp_path))
+        assert runner.main() == rc and len(calls) == 1
+
+
+def test_nachgeholter_lauf_wird_nicht_erneut_wiederholt(monkeypatch, tmp_path):
+    calls = _fake_attempts(monkeypatch, ["infrastructure_error", "ok"])
+    monkeypatch.setattr(sys, "argv", _args(tmp_path, "--retry-of", "alt"))
+    assert runner.main() == 2 and calls == ["alt"]
+
+
 def test_fehler_im_datenstrom():
     a = normalize_openrouter(assemble_stream(_sse(
         {"id": "gen-3", "error": {"code": 502, "message": "kaputt"},

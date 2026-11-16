@@ -21,6 +21,13 @@ Modell, Zugangsweg, Anbieter und Parameter stehen in pipeline/models.yaml.
 Zugangswege: "anthropic" (Claude API) und "openrouter". Eine temperature wird
 nur gesendet, wenn models.yaml eine vorgibt.
 
+Abgebrochene Läufe: Scheitert ein Lauf an der Infrastruktur
+(Verbindungsabbruch, Standby, HTTP 5xx, Zeitüberschreitung beim Anbieter),
+wird er einmal wiederholt; der Abbruch bleibt mit eigenem Eintrag in der
+Ablage (run_status infrastructure_error, die Wiederholung nennt ihn in
+retry_of). Scheitert er am Modell (abgeschnitten, kein Codeblock, kompiliert
+nicht, Tests rot), zählt er als Ergebnis und wird nicht wiederholt.
+
 Die Schlüssel kommen ausschließlich aus SECLOGBENCH_ANTHROPIC_KEY bzw.
 SECLOGBENCH_OPENROUTER_KEY in ~/.config/seclogbench/keys.env und werden
 nirgends gespeichert.
@@ -30,6 +37,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -343,17 +351,53 @@ def build_request(cfg: dict, user_text: str) -> dict:
 # Modellaufruf
 # --------------------------------------------------------------------------
 
+EMPTY_ANSWER = {"text": "", "model_returned": None, "served_provider": None,
+                "served_service_tier": None, "cost": None,
+                "request_id": None, "stop_reason": None, "truncated": False,
+                "api_error": None, "input_tokens": None, "output_tokens": None,
+                "reasoning_tokens": None, "cache_read_input_tokens": None,
+                "cache_creation_input_tokens": None}
+
+
+class CallFailed(Exception):
+    """Der Aufruf lieferte keine Antwort des Modells. kind: "infrastructure"
+    (Verbindungsabbruch, HTTP 5xx, Zeitüberschreitung; wird einmal
+    wiederholt) oder "request" (übrige HTTP-Fehler; keine Wiederholung)."""
+
+    def __init__(self, kind: str, detail: str, seconds: float | None = None):
+        super().__init__(detail)
+        self.kind, self.detail, self.seconds = kind, detail, seconds
+
+
+def failure_kind(status) -> str:
+    """Einordnung eines HTTP-Status oder Fehlercodes aus dem Datenstrom."""
+    try:
+        code = int(status)
+    except (TypeError, ValueError):
+        return "infrastructure"          # ohne Status: Verbindung oder Zeitüberschreitung
+    return "infrastructure" if code >= 500 or code == 408 else "request"
+
+
 def call_anthropic(params: dict) -> tuple[dict, float, str | None]:
     import anthropic  # nur im echten Lauf nötig
 
     if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
         sys.exit("ANTHROPIC_API_KEY/ANTHROPIC_AUTH_TOKEN ist gesetzt; abgebrochen, um nur "
                  f"{KEY_VARS['anthropic']} zu verwenden")
-    client = anthropic.Anthropic(api_key=load_key("anthropic"), max_retries=0)
+    key = load_key("anthropic")
+    client = anthropic.Anthropic(api_key=key, max_retries=0)
     t0 = time.monotonic()
-    with client.messages.stream(**params) as stream:
-        message = stream.get_final_message()
-        request_id = getattr(stream, "request_id", None) or getattr(message, "_request_id", None)
+    try:
+        with client.messages.stream(**params) as stream:
+            message = stream.get_final_message()
+            request_id = getattr(stream, "request_id", None) or getattr(message, "_request_id", None)
+    except anthropic.APIStatusError as e:
+        raise CallFailed(failure_kind(e.status_code),
+                         f"HTTP {e.status_code}: {e}".replace(key, "***")[:1000],
+                         time.monotonic() - t0)
+    except Exception as e:               # Verbindungsabbruch, Zeitüberschreitung
+        raise CallFailed("infrastructure", f"{type(e).__name__}: {e}".replace(key, "***")[:1000],
+                         time.monotonic() - t0)
     return message.to_dict(), time.monotonic() - t0, request_id
 
 
@@ -362,13 +406,15 @@ def assemble_stream(lines: Iterable[str]) -> dict:
     Kommentarzeilen (": ...") und Leerzeilen werden übergangen."""
     out: dict = {"id": None, "model": None, "provider": None, "content": "",
                  "reasoning": "", "finish_reason": None, "native_finish_reason": None,
-                 "service_tier": None, "usage": None, "error": None, "chunks": 0}
+                 "service_tier": None, "usage": None, "error": None, "chunks": 0,
+                 "done": False}
     for raw in lines:
         line = raw.rstrip("\r\n")
         if not line.startswith("data:"):
             continue
         data = line[len("data:"):].strip()
         if data == "[DONE]":
+            out["done"] = True
             break
         chunk = json.loads(data)
         out["chunks"] += 1
@@ -404,9 +450,19 @@ def call_openrouter(body: dict) -> tuple[dict, float, str]:
             for raw in resp:
                 raw_lines.append(raw.decode("utf-8"))
     except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", errors="replace").replace(key, "***")[:2000]
-        sys.exit(f"OpenRouter antwortet mit HTTP {e.code}: {detail}")
-    return assemble_stream(raw_lines), time.monotonic() - t0, "".join(raw_lines)
+        detail = e.read().decode("utf-8", errors="replace").replace(key, "***")[:1000]
+        raise CallFailed(failure_kind(e.code), f"HTTP {e.code}: {detail}", time.monotonic() - t0)
+    except (OSError, http.client.HTTPException) as e:   # Verbindungsabbruch, Zeitüberschreitung
+        raise CallFailed("infrastructure", f"{type(e).__name__}: {e}".replace(key, "***")[:1000],
+                         time.monotonic() - t0)
+    resp = assemble_stream(raw_lines)
+    seconds = time.monotonic() - t0
+    if resp["error"] is not None:
+        code = resp["error"].get("code") if isinstance(resp["error"], dict) else None
+        raise CallFailed(failure_kind(code), f"Fehler im Datenstrom: {json.dumps(resp['error'], ensure_ascii=False)}"[:1000], seconds)
+    if not resp["done"] and resp["finish_reason"] is None:
+        raise CallFailed("infrastructure", "Datenstrom endet ohne Abschluss", seconds)
+    return resp, seconds, "".join(raw_lines)
 
 
 def normalize_anthropic(message: dict, request_id: str | None) -> dict:
@@ -491,7 +547,10 @@ def ping(cfg: dict, max_tokens: int | None = None) -> int:
     request = build_request(cfg, PING_TEXT)
     if max_tokens is not None:
         request["max_tokens"] = max_tokens
-    answer, seconds = call_model(cfg, request, None)
+    try:
+        answer, seconds = call_model(cfg, request, None)
+    except CallFailed as e:
+        sys.exit(f"Aufruf gescheitert ({e.kind}): {e.detail}")
     generation = None
     if cfg["access"] == "openrouter" and answer["request_id"]:
         generation = fetch_generation(answer["request_id"])
@@ -508,14 +567,13 @@ def ping(cfg: dict, max_tokens: int | None = None) -> int:
         "generation": generation,
         "request_id": answer["request_id"],
         "stop_reason": answer["stop_reason"],
-        "api_error": answer["api_error"],
         "input_tokens": answer["input_tokens"],
         "output_tokens": answer["output_tokens"],
         "reasoning_tokens": answer["reasoning_tokens"],
         "api_seconds": round(seconds, 2),
         "text": answer["text"][:200],
     }, indent=2, ensure_ascii=False))
-    return 0 if answer["api_error"] is None else 1
+    return 0
 
 
 # --------------------------------------------------------------------------
@@ -539,6 +597,9 @@ def main() -> int:
     ap.add_argument("--catalog-block", type=Path, default=CATALOG_BLOCK,
                     help="Katalogblock für Vorlagen mit {catalog_block}")
     ap.add_argument("--runs-dir", type=Path, default=DEFAULT_RUNS)
+    ap.add_argument("--retry-of", metavar="LAUF-ID",
+                    help="dieser Lauf ist die einmalige Wiederholung eines an der "
+                         "Infrastruktur gescheiterten Laufs")
     args = ap.parse_args()
 
     try:
@@ -555,9 +616,27 @@ def main() -> int:
     if not args.file:
         ap.error("file fehlt")
 
+    # Scheitert der Aufruf an der Infrastruktur, wird der Lauf einmal
+    # wiederholt; der Abbruch bleibt mit eigenem Eintrag in der Ablage.
+    retry_of = args.retry_of
+    attempts = 1 if (retry_of or args.dry_run) else 2
+    for attempt in range(1, attempts + 1):
+        result = run_attempt(args, cfg, logging_api, retry_of)
+        if result["run_status"] != "infrastructure_error":
+            break
+        if attempt < attempts:
+            print(f"Lauf {result['run_id']} an der Infrastruktur gescheitert "
+                  f"({result['error']}); einmalige Wiederholung", file=sys.stderr)
+            retry_of = result["run_id"]
+            time.sleep(5)
+    if not result["tree_clean_after"]:
+        return 1
+    return 0 if result["run_status"] == "ok" else 2
+
+
+def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict:
     tree: Path = args.worktree.resolve()
     t_start = time.monotonic()
-    started = dt.datetime.now(dt.timezone.utc)
 
     # 1. Arbeitsbaum prüfen, Originaldatei lesen
     head = git(tree, "rev-parse", "HEAD").strip()
@@ -582,8 +661,13 @@ def main() -> int:
     user_text = prompt_rendered
 
     mode = "dry" if args.dry_run else "live"
-    run_id = started.strftime("%Y%m%dT%H%M%SZ") + f"-{mode}"
-    out_dir = args.runs_dir / run_id
+    while True:
+        started = dt.datetime.now(dt.timezone.utc)
+        run_id = started.strftime("%Y%m%dT%H%M%SZ") + f"-{mode}"
+        out_dir = args.runs_dir / run_id
+        if not out_dir.exists():
+            break
+        time.sleep(1)
     out_dir.mkdir(parents=True, exist_ok=False)
     (out_dir / "prompt_rendered.md").write_text(prompt_rendered, encoding="utf-8", newline="")
 
@@ -609,32 +693,32 @@ def main() -> int:
                                  if catalog_block is not None else None),
         "user_text_sha256": sha256_bytes(user_text.encode("utf-8")),
         "dry_run": args.dry_run,
+        "retry_of": retry_of,
     }
     write_json(out_dir / "request.json", request_record)
 
     # 3. Antwort
     api_seconds = None
+    failure: CallFailed | None = None
     if args.dry_run:
         text = "```java\n" + original + "```\n"
         write_json(out_dir / "response.json", {"dry_run": True, "content": [{"type": "text", "text": text}],
                                                "model": None, "stop_reason": None, "usage": None})
-        answer = {"text": text, "model_returned": None, "served_provider": None,
-                  "served_service_tier": None, "cost": None,
-                  "request_id": None, "stop_reason": None, "truncated": False,
-                  "api_error": None, "input_tokens": None, "output_tokens": None,
-                  "reasoning_tokens": None, "cache_read_input_tokens": None,
-                  "cache_creation_input_tokens": None}
+        answer = {**EMPTY_ANSWER, "text": text}
     else:
-        answer, api_seconds = call_model(cfg, request, out_dir)
+        try:
+            answer, api_seconds = call_model(cfg, request, out_dir)
+        except CallFailed as e:
+            failure, answer, api_seconds = e, dict(EMPTY_ANSWER), e.seconds
 
     text = answer["text"]
     truncated = answer["truncated"]
 
     # 4. Entnehmen
     ex = extract_code(text)
-    extract_ok = ex.ok and not truncated and answer["api_error"] is None
-    if answer["api_error"] is not None:
-        extract_reason = "api_error"
+    extract_ok = ex.ok and not truncated and failure is None
+    if failure is not None:
+        extract_reason = "not_run"
     elif truncated and ex.ok:
         extract_reason = "truncated"
     else:
@@ -644,6 +728,10 @@ def main() -> int:
         "run_id": run_id,
         "timestamp_utc": started.isoformat(timespec="seconds"),
         "mode": mode,
+        # ok | infrastructure_error (wird einmal wiederholt) | request_error
+        "run_status": "ok" if failure is None else f"{failure.kind}_error",
+        "error": None if failure is None else failure.detail,
+        "retry_of": retry_of,
         "runner_commit": subprocess.run(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
                                         capture_output=True, text=True).stdout.strip(),
         "target": args.target,
@@ -671,7 +759,6 @@ def main() -> int:
         "params": {**cfg["params"], "temperature": cfg["params"].get("temperature")},
         "stop_reason": answer["stop_reason"],
         "truncated": truncated,
-        "api_error": answer["api_error"],
         "input_tokens": answer["input_tokens"],
         "output_tokens": answer["output_tokens"],
         "reasoning_tokens": answer["reasoning_tokens"],
@@ -711,7 +798,10 @@ def main() -> int:
             result["tests_ok"] = (rc == 0 and not timed_out and (result["tests_run"] or 0) > 0
                                   and result["tests_failures"] == 0 and result["tests_errors"] == 0)
         else:
-            (out_dir / "build.log").write_text("[runner] nicht gebaut: extract_ok=false\n", encoding="utf-8")
+            (out_dir / "build.log").write_text(
+                "[runner] nicht gebaut: " + ("extract_ok=false" if failure is None
+                                             else f"run_status={result['run_status']}") + "\n",
+                encoding="utf-8")
         # 6. Diff, zurücksetzen
         patch = git(tree, "diff", "--", args.file)
     finally:
@@ -731,13 +821,13 @@ def main() -> int:
                 sys.exit(f"Schlüssel in {p.name} gefunden, Datei gelöscht")
 
     print(json.dumps({k: result[k] for k in (
-        "run_id", "access", "model_requested", "model_returned", "served_provider",
+        "run_id", "run_status", "error", "retry_of", "access", "model_requested", "model_returned", "served_provider",
         "stop_reason", "truncated", "input_tokens", "output_tokens",
         "extract_ok", "compile_ok", "tests_ok", "tests_run", "diff_lines_added",
         "diff_lines_removed", "added_log_call_lines", "api_seconds", "build_seconds",
         "total_seconds", "tree_clean_after")}, indent=2, ensure_ascii=False))
     print(f"Ablage: {out_dir}")
-    return 0 if result["tree_clean_after"] else 1
+    return result
 
 
 if __name__ == "__main__":

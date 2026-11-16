@@ -9,6 +9,12 @@
 # Obergrenze, bleibt er als truncated markiert und wird nicht mit höherem
 # Wert wiederholt.
 #
+# Abgebrochene Läufe: Scheitert ein Lauf an der Infrastruktur
+# (Verbindungsabbruch, Standby, HTTP 5xx, Zeitüberschreitung beim Anbieter),
+# wird er einmal wiederholt; der Abbruch bleibt mit eigenem Eintrag in der
+# Ablage. Scheitert er am Modell (abgeschnitten, kein Codeblock, kompiliert
+# nicht, Tests rot), zählt er als Ergebnis und wird nicht wiederholt.
+#
 # Je Eintrag:
 #   access        Zugangsweg: anthropic (Claude API) oder openrouter
 #   model         Kennung, wie sie angefragt wird
