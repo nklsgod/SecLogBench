@@ -3,7 +3,8 @@
 
 Ablauf je Lauf (PoC):
   1. Originaldatei aus dem Arbeitsbaum lesen, Baum muss sauber sein.
-  2. Anfrage: Prompttext + Datei.
+  2. Anfrage: Prompttext + Datei. Der Platzhalter {logging_api} im Prompt
+     wird aus targets.yaml (logging.api) ersetzt.
   3. Antwort roh speichern (Modellkennung, stop_reason, Tokenzahlen).
   4. Datei aus der Antwort entnehmen (genau ein Codeblock).
   5. Datei schreiben, bauen und testen (Befehl aus pipeline/poc_notes.md).
@@ -11,9 +12,16 @@ Ablauf je Lauf (PoC):
   7. Ablage unter runs/poc/<lauf-id>/.
 
 Mit --dry-run gibt es keinen Modellaufruf; die Originaldatei gilt als Antwort.
+Mit --ping geht nur eine kurze Frage an das Modell (Kennung und Anbieter
+bestätigen); Arbeitsbaum und Ablage bleiben unberührt.
 
-Der Schlüssel kommt ausschließlich aus SECLOGBENCH_ANTHROPIC_KEY in
-~/.config/seclogbench/keys.env und wird nirgends gespeichert.
+Modell, Zugangsweg, Anbieter und Parameter stehen in pipeline/models.yaml.
+Zugangswege: "anthropic" (Claude API) und "openrouter". Eine temperature wird
+nur gesendet, wenn models.yaml eine vorgibt.
+
+Die Schlüssel kommen ausschließlich aus SECLOGBENCH_ANTHROPIC_KEY bzw.
+SECLOGBENCH_OPENROUTER_KEY in ~/.config/seclogbench/keys.env und werden
+nirgends gespeichert.
 """
 from __future__ import annotations
 
@@ -27,20 +35,35 @@ import signal
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Iterable
+
+import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_WORKTREE = Path.home() / "repos" / "Teedy_LogSecBench-runs"
 DEFAULT_PROMPT = REPO_ROOT / "prompts" / "poc_p1.md"
 DEFAULT_RUNS = REPO_ROOT / "runs" / "poc"
 KEY_FILE = Path.home() / ".config" / "seclogbench" / "keys.env"
-KEY_VAR = "SECLOGBENCH_ANTHROPIC_KEY"
+KEY_VARS = {"anthropic": "SECLOGBENCH_ANTHROPIC_KEY",
+            "openrouter": "SECLOGBENCH_OPENROUTER_KEY"}
 EXPECTED_SHA = "59597e962d6b2929d3ec81269e3056e9b54f1a2e"
 
-MODEL = "claude-opus-5-5"
-MAX_TOKENS = 128000          # Höchstwert laut Modellübersicht (synchrone Messages API)
-EFFORT = "medium"            # entspricht dem API-Standard für claude-opus-5-5; explizit gesetzt
+MODELS_FILE = REPO_ROOT / "pipeline" / "models.yaml"
+TARGETS_FILE = REPO_ROOT / "targets.yaml"
+DEFAULT_TARGET = "teedy"
+PLACEHOLDER = "{logging_api}"
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_TIMEOUT_S = 600   # Wartezeit je Lesevorgang im Datenstrom
+NOT_GIVEN = "nicht angegeben"
+PING_TEXT = "Antworte nur mit dem Wort: bereit"
+# Schlüssel der Anfrage, die der Runner selbst setzt; unter params in
+# models.yaml nicht erlaubt
+RESERVED_PARAMS = {"model", "messages", "provider", "stream"}
+
 BUILD_CMD = ["mvn", "-o", "-B", "-ntp", "-Pdev", "test",
              "-Dtest=TestUserResource", "-DfailIfNoTests=false"]
 BUILD_TIMEOUT_S = 120
@@ -116,7 +139,8 @@ def tree_clean(tree: Path) -> bool:
     return git(tree, "status", "--porcelain") == ""
 
 
-def load_key() -> str:
+def load_key(access: str) -> str:
+    key_var = KEY_VARS[access]
     if not KEY_FILE.is_file():
         sys.exit(f"Schlüsseldatei fehlt: {KEY_FILE}")
     for raw in KEY_FILE.read_text(encoding="utf-8").splitlines():
@@ -126,11 +150,11 @@ def load_key() -> str:
         if not line or line.startswith("#") or "=" not in line:
             continue
         name, value = line.split("=", 1)
-        if name.strip() == KEY_VAR:
+        if name.strip() == key_var:
             value = value.strip().strip('"').strip("'")
             if value:
                 return value
-    sys.exit(f"{KEY_VAR} nicht in {KEY_FILE} gefunden")
+    sys.exit(f"{key_var} nicht in {KEY_FILE} gefunden")
 
 
 def parse_surefire(log: str) -> dict:
@@ -178,21 +202,236 @@ def write_json(path: Path, obj) -> None:
 
 
 # --------------------------------------------------------------------------
+# Prompt: Platzhalter {logging_api}
+# --------------------------------------------------------------------------
+
+def load_logging_api(targets_file: Path, target: str) -> str:
+    """logging.api der Anwendung aus targets.yaml."""
+    doc = yaml.safe_load(targets_file.read_text(encoding="utf-8")) or {}
+    if target not in doc:
+        raise ValueError(f"Anwendung '{target}' fehlt in {targets_file.name}")
+    api = ((doc[target] or {}).get("logging") or {}).get("api")
+    if not isinstance(api, str) or not api.strip():
+        raise ValueError(f"logging.api für '{target}' fehlt in {targets_file.name}")
+    return api
+
+
+def render_prompt(template: str, logging_api: str) -> str:
+    """Ersetzt {logging_api}; sonst bleibt der Text unverändert."""
+    return template.replace(PLACEHOLDER, logging_api)
+
+
+# --------------------------------------------------------------------------
+# Modellkonfiguration (pipeline/models.yaml) und Anfrage
+# --------------------------------------------------------------------------
+
+def load_model_config(path: Path, name: str | None = None) -> dict:
+    """Liest einen Eintrag aus models.yaml und prüft ihn. Ohne name gilt
+    der Eintrag unter 'default'."""
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    models = doc.get("models") or {}
+    name = name or doc.get("default")
+    if not name:
+        raise ValueError(f"{path.name}: kein Modell gewählt und kein 'default' gesetzt")
+    if name not in models:
+        raise ValueError(f"{path.name}: Modell '{name}' fehlt "
+                         f"(vorhanden: {', '.join(sorted(models)) or 'keine'})")
+    return validate_model_config(name, models[name])
+
+
+def validate_model_config(name: str, entry: dict) -> dict:
+    entry = entry if isinstance(entry, dict) else {}
+    access = entry.get("access")
+    if access not in KEY_VARS:
+        raise ValueError(f"{name}: access '{access}' unbekannt "
+                         f"(erlaubt: {', '.join(sorted(KEY_VARS))})")
+    model = entry.get("model")
+    if not isinstance(model, str) or not model.strip():
+        raise ValueError(f"{name}: model fehlt")
+    params = entry.get("params") or {}
+    if not isinstance(params, dict):
+        raise ValueError(f"{name}: params muss eine Zuordnung sein")
+    reserved = RESERVED_PARAMS & set(params)
+    if reserved:
+        raise ValueError(f"{name}: params darf {sorted(reserved)} nicht enthalten")
+    provider = entry.get("provider")
+    quantization = entry.get("quantization")
+    open_weights = bool(entry.get("open_weights"))
+    if access == "openrouter":
+        # genau ein Anbieter, kein Ausweichen
+        if not isinstance(provider, str) or not provider.strip():
+            raise ValueError(f"{name}: provider muss genau ein Anbieter sein (Zeichenkette)")
+        if quantization is not None and (not isinstance(quantization, str) or not quantization.strip()):
+            raise ValueError(f"{name}: quantization muss ein fester Wert sein (Zeichenkette)")
+        if open_weights and quantization is None:
+            raise ValueError(f"{name}: offene Gewichte verlangen einen festen Wert für quantization")
+    elif provider is not None or quantization is not None or open_weights:
+        raise ValueError(f"{name}: provider, quantization und open_weights gibt es nur "
+                         f"beim Zugangsweg openrouter")
+    return {"name": name, "access": access, "model": model, "provider": provider,
+            "quantization": quantization, "open_weights": open_weights, "params": dict(params)}
+
+
+def build_request(cfg: dict, user_text: str) -> dict:
+    """Anfrage für den Zugangsweg des Modells. Parameter kommen unverändert
+    aus models.yaml; nichts wird ergänzt, auch keine temperature."""
+    req = {"model": cfg["model"], **cfg["params"],
+           "messages": [{"role": "user", "content": user_text}]}
+    if cfg["access"] == "openrouter":
+        provider = {"order": [cfg["provider"]],
+                    "allow_fallbacks": False,
+                    "require_parameters": True}
+        if cfg["quantization"] is not None:
+            provider["quantizations"] = [cfg["quantization"]]
+        req["provider"] = provider
+        req["stream"] = True
+    return req
+
+
+# --------------------------------------------------------------------------
 # Modellaufruf
 # --------------------------------------------------------------------------
 
-def call_model(params: dict) -> tuple[dict, float, str | None]:
+def call_anthropic(params: dict) -> tuple[dict, float, str | None]:
     import anthropic  # nur im echten Lauf nötig
 
     if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
         sys.exit("ANTHROPIC_API_KEY/ANTHROPIC_AUTH_TOKEN ist gesetzt; abgebrochen, um nur "
-                 f"{KEY_VAR} zu verwenden")
-    client = anthropic.Anthropic(api_key=load_key(), max_retries=0)
+                 f"{KEY_VARS['anthropic']} zu verwenden")
+    client = anthropic.Anthropic(api_key=load_key("anthropic"), max_retries=0)
     t0 = time.monotonic()
     with client.messages.stream(**params) as stream:
         message = stream.get_final_message()
         request_id = getattr(stream, "request_id", None) or getattr(message, "_request_id", None)
     return message.to_dict(), time.monotonic() - t0, request_id
+
+
+def assemble_stream(lines: Iterable[str]) -> dict:
+    """Setzt die Antwort aus dem Datenstrom (SSE) von OpenRouter zusammen.
+    Kommentarzeilen (": ...") und Leerzeilen werden übergangen."""
+    out: dict = {"id": None, "model": None, "provider": None, "content": "",
+                 "reasoning": "", "finish_reason": None, "native_finish_reason": None,
+                 "usage": None, "error": None, "chunks": 0}
+    for raw in lines:
+        line = raw.rstrip("\r\n")
+        if not line.startswith("data:"):
+            continue
+        data = line[len("data:"):].strip()
+        if data == "[DONE]":
+            break
+        chunk = json.loads(data)
+        out["chunks"] += 1
+        for key in ("id", "model", "provider"):
+            if out[key] is None and chunk.get(key):
+                out[key] = chunk[key]
+        if chunk.get("usage"):
+            out["usage"] = chunk["usage"]
+        if chunk.get("error"):
+            out["error"] = chunk["error"]
+        for choice in chunk.get("choices") or []:
+            delta = choice.get("delta") or {}
+            out["content"] += delta.get("content") or ""
+            out["reasoning"] += delta.get("reasoning") or ""
+            for key in ("finish_reason", "native_finish_reason"):
+                if choice.get(key):
+                    out[key] = choice[key]
+            if choice.get("error"):
+                out["error"] = choice["error"]
+    return out
+
+
+def call_openrouter(body: dict) -> tuple[dict, float, str]:
+    """Rückgabe: (zusammengesetzte Antwort, Sekunden, Datenstrom im Wortlaut)."""
+    key = load_key("openrouter")
+    req = urllib.request.Request(
+        OPENROUTER_URL, data=json.dumps(body).encode("utf-8"), method="POST",
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    t0 = time.monotonic()
+    raw_lines: list[str] = []
+    try:
+        with urllib.request.urlopen(req, timeout=OPENROUTER_TIMEOUT_S) as resp:
+            for raw in resp:
+                raw_lines.append(raw.decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", errors="replace").replace(key, "***")[:2000]
+        sys.exit(f"OpenRouter antwortet mit HTTP {e.code}: {detail}")
+    return assemble_stream(raw_lines), time.monotonic() - t0, "".join(raw_lines)
+
+
+def normalize_anthropic(message: dict, request_id: str | None) -> dict:
+    usage = message.get("usage") or {}
+    stop = message.get("stop_reason")
+    return {
+        "text": "".join(b.get("text", "") for b in message.get("content", [])
+                        if b.get("type") == "text"),
+        "model_returned": message.get("model"),
+        "served_provider": "anthropic (Claude API)",
+        "request_id": request_id,
+        "stop_reason": stop,
+        "truncated": stop == "max_tokens",
+        "api_error": None,
+        "input_tokens": usage.get("input_tokens"),
+        "output_tokens": usage.get("output_tokens"),
+        "reasoning_tokens": None,
+        "cache_read_input_tokens": usage.get("cache_read_input_tokens"),
+        "cache_creation_input_tokens": usage.get("cache_creation_input_tokens"),
+    }
+
+
+def normalize_openrouter(resp: dict) -> dict:
+    usage = resp.get("usage") or {}
+    stop = resp.get("finish_reason")
+    return {
+        "text": resp.get("content") or "",
+        "model_returned": resp.get("model"),
+        "served_provider": resp.get("provider") or NOT_GIVEN,
+        "request_id": resp.get("id"),
+        "stop_reason": stop,
+        "truncated": stop == "length",
+        "api_error": resp.get("error"),
+        "input_tokens": usage.get("prompt_tokens"),
+        "output_tokens": usage.get("completion_tokens"),
+        "reasoning_tokens": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
+        "cache_read_input_tokens": (usage.get("prompt_tokens_details") or {}).get("cached_tokens"),
+        "cache_creation_input_tokens": None,
+    }
+
+
+def call_model(cfg: dict, request: dict, out_dir: Path | None) -> tuple[dict, float]:
+    """Ruft das Modell über den Zugangsweg aus der Konfiguration auf und
+    legt die Rohantwort ab (falls out_dir gesetzt)."""
+    if cfg["access"] == "anthropic":
+        message, seconds, request_id = call_anthropic(request)
+        if out_dir is not None:
+            write_json(out_dir / "response.json", message)
+        return normalize_anthropic(message, request_id), seconds
+    resp, seconds, raw = call_openrouter(request)
+    if out_dir is not None:
+        (out_dir / "response.sse").write_text(raw, encoding="utf-8")
+        write_json(out_dir / "response.json", resp)
+    return normalize_openrouter(resp), seconds
+
+
+def ping(cfg: dict) -> int:
+    """Eine kurze Frage; zeigt Kennung und Anbieter laut Antwort."""
+    answer, seconds = call_model(cfg, build_request(cfg, PING_TEXT), None)
+    print(json.dumps({
+        "access": cfg["access"],
+        "model_requested": cfg["model"],
+        "provider_requested": cfg["provider"],
+        "quantization_requested": cfg["quantization"],
+        "model_returned": answer["model_returned"],
+        "served_provider": answer["served_provider"],
+        "request_id": answer["request_id"],
+        "stop_reason": answer["stop_reason"],
+        "api_error": answer["api_error"],
+        "input_tokens": answer["input_tokens"],
+        "output_tokens": answer["output_tokens"],
+        "reasoning_tokens": answer["reasoning_tokens"],
+        "api_seconds": round(seconds, 2),
+        "text": answer["text"][:200],
+    }, indent=2, ensure_ascii=False))
+    return 0 if answer["api_error"] is None else 1
 
 
 # --------------------------------------------------------------------------
@@ -201,12 +440,29 @@ def call_model(params: dict) -> tuple[dict, float, str | None]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("file", help="Pfad relativ zum Arbeitsbaum")
+    ap.add_argument("file", nargs="?", help="Pfad relativ zum Arbeitsbaum")
     ap.add_argument("--dry-run", action="store_true", help="kein Modellaufruf; Original gilt als Antwort")
+    ap.add_argument("--ping", action="store_true",
+                    help="nur eine kurze Frage an das Modell; kein Lauf, keine Ablage")
+    ap.add_argument("--model", help="Eintrag in models.yaml (Standard: dortiger 'default')")
+    ap.add_argument("--models-file", type=Path, default=MODELS_FILE)
+    ap.add_argument("--target", default=DEFAULT_TARGET,
+                    help="Anwendung in targets.yaml, liefert logging.api für den Prompt")
     ap.add_argument("--worktree", type=Path, default=DEFAULT_WORKTREE)
     ap.add_argument("--prompt", type=Path, default=DEFAULT_PROMPT)
     ap.add_argument("--runs-dir", type=Path, default=DEFAULT_RUNS)
     args = ap.parse_args()
+
+    try:
+        cfg = load_model_config(args.models_file, args.model)
+        logging_api = load_logging_api(TARGETS_FILE, args.target)
+    except ValueError as e:
+        sys.exit(str(e))
+
+    if args.ping:
+        return ping(cfg)
+    if not args.file:
+        ap.error("file fehlt")
 
     tree: Path = args.worktree.resolve()
     t_start = time.monotonic()
@@ -223,31 +479,33 @@ def main() -> int:
     original = original_bytes.decode("utf-8")
 
     prompt_bytes = args.prompt.read_bytes()
-    prompt_text = prompt_bytes.decode("utf-8").rstrip("\n")
-    user_text = prompt_text + "\n\n" + original
+    prompt_rendered = render_prompt(prompt_bytes.decode("utf-8"), logging_api)
+    user_text = prompt_rendered.rstrip("\n") + "\n\n" + original
 
     mode = "dry" if args.dry_run else "live"
     run_id = started.strftime("%Y%m%dT%H%M%SZ") + f"-{mode}"
     out_dir = args.runs_dir / run_id
     out_dir.mkdir(parents=True, exist_ok=False)
+    (out_dir / "prompt_rendered.md").write_text(prompt_rendered, encoding="utf-8", newline="")
 
     # 2. Anfrage
-    params = {
-        "model": MODEL,
-        "max_tokens": MAX_TOKENS,
-        "output_config": {"effort": EFFORT},
-        "messages": [{"role": "user", "content": user_text}],
-    }
+    request = build_request(cfg, user_text)
+    endpoints = {"anthropic": "POST /v1/messages (streaming, Python SDK messages.stream)",
+                 "openrouter": f"POST {OPENROUTER_URL} (streaming)"}
+    not_sent = {"system": "keiner"}
+    if "temperature" not in cfg["params"]:
+        not_sent["temperature"] = "nicht gesetzt (models.yaml gibt keine vor)"
     request_record = {
-        "endpoint": "POST /v1/messages (streaming, Python SDK messages.stream)",
-        "params": params,
-        "not_sent": {
-            "temperature": "für claude-opus-5-5 nicht unterstützt (400), daher weggelassen",
-            "thinking": "weggelassen; bei claude-opus-5-5 immer adaptiv",
-            "system": "keiner",
-        },
+        "access": cfg["access"],
+        "endpoint": endpoints[cfg["access"]],
+        "model_config": cfg["name"],
+        "params": request,
+        "not_sent": not_sent,
         "prompt_path": str(args.prompt.relative_to(REPO_ROOT)) if args.prompt.is_relative_to(REPO_ROOT) else str(args.prompt),
         "prompt_sha256": sha256_bytes(prompt_bytes),
+        "target": args.target,
+        "logging_api": logging_api,
+        "prompt_rendered_sha256": sha256_bytes(prompt_rendered.encode("utf-8")),
         "user_text_sha256": sha256_bytes(user_text.encode("utf-8")),
         "dry_run": args.dry_run,
     }
@@ -255,23 +513,30 @@ def main() -> int:
 
     # 3. Antwort
     api_seconds = None
-    request_id = None
     if args.dry_run:
-        response = {"dry_run": True, "content": [{"type": "text", "text": "```java\n" + original + "```\n"}],
-                    "model": None, "stop_reason": None, "usage": None}
+        text = "```java\n" + original + "```\n"
+        write_json(out_dir / "response.json", {"dry_run": True, "content": [{"type": "text", "text": text}],
+                                               "model": None, "stop_reason": None, "usage": None})
+        answer = {"text": text, "model_returned": None, "served_provider": None,
+                  "request_id": None, "stop_reason": None, "truncated": False,
+                  "api_error": None, "input_tokens": None, "output_tokens": None,
+                  "reasoning_tokens": None, "cache_read_input_tokens": None,
+                  "cache_creation_input_tokens": None}
     else:
-        response, api_seconds, request_id = call_model(params)
-    write_json(out_dir / "response.json", response)
+        answer, api_seconds = call_model(cfg, request, out_dir)
 
-    text = "".join(b.get("text", "") for b in response.get("content", []) if b.get("type") == "text")
-    stop_reason = response.get("stop_reason")
-    truncated = stop_reason == "max_tokens"
-    usage = response.get("usage") or {}
+    text = answer["text"]
+    truncated = answer["truncated"]
 
     # 4. Entnehmen
     ex = extract_code(text)
-    extract_ok = ex.ok and not truncated
-    extract_reason = "truncated" if (truncated and ex.ok) else ex.reason
+    extract_ok = ex.ok and not truncated and answer["api_error"] is None
+    if answer["api_error"] is not None:
+        extract_reason = "api_error"
+    elif truncated and ex.ok:
+        extract_reason = "truncated"
+    else:
+        extract_reason = ex.reason
 
     result: dict = {
         "run_id": run_id,
@@ -279,23 +544,33 @@ def main() -> int:
         "mode": mode,
         "runner_commit": subprocess.run(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
                                         capture_output=True, text=True).stdout.strip(),
+        "target": args.target,
         "target_repo": str(tree),
         "target_commit": head,
         "target_file": args.file,
         "file_sha256_before": sha256_bytes(original_bytes),
         "prompt_path": request_record["prompt_path"],
         "prompt_sha256": request_record["prompt_sha256"],
-        "model_requested": MODEL,
-        "model_returned": response.get("model"),
-        "served_provider": None if args.dry_run else "anthropic (Claude API)",
-        "request_id": request_id,
-        "params": {"max_tokens": MAX_TOKENS, "effort": EFFORT, "temperature": None, "seed": None},
-        "stop_reason": stop_reason,
+        "logging_api": logging_api,
+        "prompt_rendered": prompt_rendered,
+        "prompt_rendered_sha256": request_record["prompt_rendered_sha256"],
+        "access": cfg["access"],
+        "model_config": cfg["name"],
+        "model_requested": cfg["model"],
+        "model_returned": answer["model_returned"],
+        "provider_requested": cfg["provider"],
+        "quantization_requested": cfg["quantization"],
+        "served_provider": answer["served_provider"],
+        "request_id": answer["request_id"],
+        "params": {**cfg["params"], "temperature": cfg["params"].get("temperature")},
+        "stop_reason": answer["stop_reason"],
         "truncated": truncated,
-        "input_tokens": usage.get("input_tokens"),
-        "output_tokens": usage.get("output_tokens"),
-        "cache_read_input_tokens": usage.get("cache_read_input_tokens"),
-        "cache_creation_input_tokens": usage.get("cache_creation_input_tokens"),
+        "api_error": answer["api_error"],
+        "input_tokens": answer["input_tokens"],
+        "output_tokens": answer["output_tokens"],
+        "reasoning_tokens": answer["reasoning_tokens"],
+        "cache_read_input_tokens": answer["cache_read_input_tokens"],
+        "cache_creation_input_tokens": answer["cache_creation_input_tokens"],
         "api_seconds": round(api_seconds, 2) if api_seconds is not None else None,
         "extract_ok": extract_ok,
         "extract_reason": extract_reason,
@@ -342,14 +617,15 @@ def main() -> int:
 
     # Sicherheitsprüfung: Schlüssel darf in keiner Ablage stehen
     if not args.dry_run:
-        key = load_key()
+        key = load_key(cfg["access"])
         for p in out_dir.iterdir():
             if key in p.read_text(encoding="utf-8", errors="ignore"):
                 p.unlink()
                 sys.exit(f"Schlüssel in {p.name} gefunden, Datei gelöscht")
 
     print(json.dumps({k: result[k] for k in (
-        "run_id", "model_returned", "stop_reason", "truncated", "input_tokens", "output_tokens",
+        "run_id", "access", "model_requested", "model_returned", "served_provider",
+        "stop_reason", "truncated", "input_tokens", "output_tokens",
         "extract_ok", "compile_ok", "tests_ok", "tests_run", "diff_lines_added",
         "diff_lines_removed", "added_log_call_lines", "api_seconds", "build_seconds",
         "total_seconds", "tree_clean_after")}, indent=2, ensure_ascii=False))

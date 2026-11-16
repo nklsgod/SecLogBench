@@ -15,9 +15,20 @@ Inhalt:
   Taxonomie von Yuan et al., noch nicht gegen die Quelle geprüft
 - `poc_notes.md`: Bau- und Testdauer Teedy für den PoC (Befehl, Zeiten je
   Lauf, Auffälligkeiten)
-- `runner.py`: ein Lauf je Aufruf (`--dry-run` ohne Modellaufruf). Ablage
-  unter `runs/poc/<lauf-id>/`
-- `tests/`: Tests für das Entnehmen der Datei aus der Antwort
+- `models.yaml`: Modelle mit Zugangsweg (`anthropic` oder `openrouter`),
+  Kennung, Anbieter und Parametern. Über OpenRouter legt jede Anfrage genau
+  einen Anbieter fest und verbietet Ausweichen (`provider.order` mit einem
+  Eintrag, `allow_fallbacks: false`, `require_parameters: true`, bei offenen
+  Gewichten zusätzlich `provider.quantizations`). Eine `temperature` wird nur
+  gesendet, wenn die Datei sie vorgibt
+- `runner.py`: ein Lauf je Aufruf (`--dry-run` ohne Modellaufruf, `--model`
+  wählt den Eintrag in `models.yaml`, `--target` die Anwendung in
+  `targets.yaml`). Der Platzhalter `{logging_api}` im Prompt wird aus
+  `targets.yaml` (`logging.api`) ersetzt; der ersetzte Prompt und sein SHA-256
+  stehen in `result.json`. `--ping` stellt nur eine kurze Frage, um Kennung
+  und Anbieter laut Antwort zu bestätigen. Ablage unter `runs/poc/<lauf-id>/`
+- `tests/`: Tests für das Entnehmen der Datei aus der Antwort, die Auswahl
+  des Zugangswegs und das Ersetzen des Platzhalters
   (`~/.venvs/seclogbench/bin/python -m pytest pipeline/tests`)
 
 Python-Umgebung: venv auf ext4 unter `~/.venvs/seclogbench`

@@ -1,0 +1,42 @@
+# Modelle für die Läufe (pipeline/runner.py --model <name>).
+#
+# Je Eintrag:
+#   access        Zugangsweg: anthropic (Claude API) oder openrouter
+#   model         Kennung, wie sie angefragt wird
+#   params        Parameter der Anfrage, unverändert übernommen. Eine
+#                 temperature wird nur gesendet, wenn sie hier steht.
+# Nur bei access: openrouter
+#   provider      genau ein Anbieter (Slug laut OpenRouter, ggf. mit Zusatz
+#                 wie "deepinfra/fp8"). Der Runner sendet provider.order mit
+#                 diesem einen Eintrag, allow_fallbacks false und
+#                 require_parameters true.
+#   open_weights  true bei offenen Gewichten; verlangt quantization
+#   quantization  fester Wert für provider.quantizations (z. B. fp8, bf16)
+#
+# Schlüssel stehen nicht hier, sondern in ~/.config/seclogbench/keys.env
+# (SECLOGBENCH_ANTHROPIC_KEY, SECLOGBENCH_OPENROUTER_KEY).
+
+default: claude-opus-5-5
+
+models:
+  claude-opus-5-5:
+    access: anthropic
+    model: claude-opus-5-5
+    params:
+      max_tokens: 128000          # Höchstwert laut Modellübersicht (synchrone Messages API)
+      output_config:
+        effort: medium            # entspricht dem API-Standard für claude-opus-5-5; explizit gesetzt
+    # temperature: für claude-opus-5-5 nicht unterstützt (400), daher nicht gesetzt
+    # thinking: nicht gesetzt; bei claude-opus-5-5 immer adaptiv
+
+  # Die beiden OpenRouter-Modelle werden nach der Modellwahl eingetragen.
+  # Muster:
+  #
+  # <name>:
+  #   access: openrouter
+  #   model: <hersteller/kennung>
+  #   provider: <anbieter>
+  #   open_weights: true          # nur bei offenen Gewichten
+  #   quantization: <wert>        # nur bei offenen Gewichten
+  #   params:
+  #     max_tokens: <zahl>

@@ -9,6 +9,7 @@ runs/raw/
 # PoC-Läufe: Anfrage, Rohantwort und entnommene Datei enthalten die vollständige Quelldatei
 runs/poc/*/request.json
 runs/poc/*/response.json
+runs/poc/*/response.sse
 runs/poc/*/output.java
 
 # Python
