@@ -11,6 +11,12 @@ runs/poc/*/request.json
 runs/poc/*/response.json
 runs/poc/*/response.sse
 runs/poc/*/prompt_rendered.md
+# Pilot: wie PoC
+runs/pilot/*/request.json
+runs/pilot/*/response.json
+runs/pilot/*/response.sse
+runs/pilot/*/output.java
+runs/pilot/*/prompt_rendered.md
 runs/poc/*/output.java
 
 # Python

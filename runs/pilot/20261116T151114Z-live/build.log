@@ -1,0 +1,299 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Docs Parent                                                        [pom]
+[INFO] Docs Core                                                          [jar]
+[INFO] Docs Web Commons                                                   [jar]
+[INFO] Docs Web                                                           [war]
+[INFO] 
+[INFO] --------------------< com.sismics.docs:docs-parent >--------------------
+[INFO] Building Docs Parent 1.11                                          [1/4]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-core >---------------------
+[INFO] Building Docs Core 1.11                                            [2/4]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 41 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-core ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 19 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-core ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0-M5:test (default-test) @ docs-core ---
+[INFO] 
+[INFO] ------------------< com.sismics.docs:docs-web-common >------------------
+[INFO] Building Docs Web Commons 1.11                                     [3/4]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/nklsgod/repos/Teedy_LogSecBench-runs/docs-web-common/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-web-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/nklsgod/repos/Teedy_LogSecBench-runs/docs-web-common/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-web-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0-M5:test (default-test) @ docs-web-common ---
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-web >----------------------
+[INFO] Building Docs Web 1.11                                             [4/4]
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 4 resources
+[INFO] Copying 2 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 19 source files to /home/nklsgod/repos/Teedy_LogSecBench-runs/docs-web/target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 13 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-web ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0-M5:test (default-test) @ docs-web ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.sismics.docs.rest.TestUserResource
+Nov 16, 2026 4:13:07 PM org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer <init>
+INFO: Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs
+Nov 16, 2026 4:13:07 PM org.glassfish.grizzly.servlet.WebappContext deploy
+INFO: Starting application [GrizzlyContext] ...
+Nov 16, 2026 4:13:07 PM org.glassfish.grizzly.servlet.WebappContext initServlets
+INFO: Loading Servlet: org.glassfish.jersey.servlet.ServletContainer
+Nov 16, 2026 4:13:07 PM org.glassfish.grizzly.servlet.WebappContext initServlets
+INFO: [GrizzlyContext] Servlet [org.glassfish.jersey.servlet.ServletContainer] registered for url pattern(s) [[/*]].
+16 Nov 2026 16:13:07,883 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+16 Nov 2026 16:13:09,482 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+16 Nov 2026 16:13:09,508 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+16 Nov 2026 16:13:09,565 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+16 Nov 2026 16:13:09,567 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+16 Nov 2026 16:13:09,901 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:09,965 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 2 classes for AuthenticationHandler 
+16 Nov 2026 16:13:10,126 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:10,154 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:10,206 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:10,221 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="attempt" actor_id="admin" target="totp1" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:10,414 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="success" actor_id="admin" target="totp1" peer_ip="127.0.0.1" reason="user_created" 
+16 Nov 2026 16:13:10,428 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="logout" outcome="success" actor_id="admin" target="admin" peer_ip="127.0.0.1" reason="session_deleted" 
+16 Nov 2026 16:13:10,436 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="totp1" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:10,500 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="totp1" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:10,518 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="totp_enable" outcome="attempt" actor_id="6a9760ec-774f-412c-96d8-e00d51184b6a" target="totp1" peer_ip="127.0.0.1" reason="enrollment_requested" 
+16 Nov 2026 16:13:10,530 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="totp_enable" outcome="success" actor_id="6a9760ec-774f-412c-96d8-e00d51184b6a" target="totp1" peer_ip="127.0.0.1" reason="totp_key_saved" 
+16 Nov 2026 16:13:10,538 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="totp1" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:10,596 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="challenge" actor_id="-" target="totp1" peer_ip="127.0.0.1" reason="totp_required" 
+16 Nov 2026 16:13:10,602 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="totp1" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:10,651 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login_totp" outcome="attempt" actor_id="-" target="totp1" peer_ip="127.0.0.1" reason="verification_requested" 
+16 Nov 2026 16:13:10,654 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="totp1" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=true" 
+16 Nov 2026 16:13:10,670 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="totp_test" outcome="attempt" actor_id="6a9760ec-774f-412c-96d8-e00d51184b6a" target="totp1" peer_ip="127.0.0.1" reason="verification_requested" 
+16 Nov 2026 16:13:10,670 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="totp_test" outcome="success" actor_id="6a9760ec-774f-412c-96d8-e00d51184b6a" target="totp1" peer_ip="127.0.0.1" reason="totp_verified" 
+16 Nov 2026 16:13:10,677 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="totp_disable_self" outcome="attempt" actor_id="6a9760ec-774f-412c-96d8-e00d51184b6a" target="totp1" peer_ip="127.0.0.1" reason="disable_requested" 
+16 Nov 2026 16:13:10,728 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="totp_disable_self" outcome="success" actor_id="6a9760ec-774f-412c-96d8-e00d51184b6a" target="totp1" peer_ip="127.0.0.1" reason="totp_disabled" 
+16 Nov 2026 16:13:10,735 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="totp_enable" outcome="attempt" actor_id="6a9760ec-774f-412c-96d8-e00d51184b6a" target="totp1" peer_ip="127.0.0.1" reason="enrollment_requested" 
+16 Nov 2026 16:13:10,737 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="totp_enable" outcome="success" actor_id="6a9760ec-774f-412c-96d8-e00d51184b6a" target="totp1" peer_ip="127.0.0.1" reason="totp_key_saved" 
+16 Nov 2026 16:13:10,748 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="totp_disable_admin" outcome="attempt" actor_id="admin" target="totp1" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:10,751 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="totp_disable_admin" outcome="success" actor_id="admin" target="totp1" peer_ip="127.0.0.1" reason="totp_disabled" 
+16 Nov 2026 16:13:10,756 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="totp1" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:10,807 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="totp1" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:10,817 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+16 Nov 2026 16:13:10,823 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:60) Inbox service shutting down 
+16 Nov 2026 16:13:10,823 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+16 Nov 2026 16:13:10,830 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+16 Nov 2026 16:13:10,889 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+16 Nov 2026 16:13:10,931 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+16 Nov 2026 16:13:10,932 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+16 Nov 2026 16:13:10,933 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+16 Nov 2026 16:13:10,933 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+16 Nov 2026 16:13:11,024 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:11,075 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:11,081 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="attempt" actor_id="admin" target="alice" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:11,131 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="success" actor_id="admin" target="alice" peer_ip="127.0.0.1" reason="user_created" 
+16 Nov 2026 16:13:11,137 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="logout" outcome="success" actor_id="admin" target="admin" peer_ip="127.0.0.1" reason="session_deleted" 
+16 Nov 2026 16:13:11,143 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:11,193 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:11,201 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_list" outcome="success" actor_id="admin" target="-" peer_ip="127.0.0.1" reason="profiles_read,count=4" 
+16 Nov 2026 16:13:11,207 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="attempt" actor_id="admin" target="   bb  " peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:11,215 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="attempt" actor_id="admin" target="bob-" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:11,222 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="attempt" actor_id="admin" target="bob" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:11,228 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="attempt" actor_id="admin" target="bob" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:11,233 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="attempt" actor_id="admin" target=" bob " peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:11,283 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="success" actor_id="admin" target="bob" peer_ip="127.0.0.1" reason="user_created" 
+16 Nov 2026 16:13:11,289 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="attempt" actor_id="admin" target=" bob " peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:11,289 WARN com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1264) security_event="user_create" outcome="failure" actor_id="admin" target="bob" peer_ip="127.0.0.1" reason="username_already_exists" 
+16 Nov 2026 16:13:11,290 ERROR com.sismics.rest.exception.ClientException.<init>(ClientException.java:36) AlreadyExistingUsername: Login already used 
+java.lang.Exception: AlreadyExistingUsername
+	at com.sismics.docs.core.dao.UserDao.create(UserDao.java:80)
+	at com.sismics.docs.rest.resource.UserResource.register(UserResource.java:115)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:124)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:167)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$ResponseOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:176)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:79)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:475)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:397)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:81)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:255)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:265)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:234)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:680)
+	at org.glassfish.jersey.servlet.WebComponent.serviceImpl(WebComponent.java:394)
+	at org.glassfish.jersey.servlet.WebComponent.service(WebComponent.java:346)
+	at org.glassfish.jersey.servlet.ServletContainer.service(ServletContainer.java:366)
+	at org.glassfish.jersey.servlet.ServletContainer.service(ServletContainer.java:319)
+	at org.glassfish.jersey.servlet.ServletContainer.service(ServletContainer.java:205)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.doFilter(FilterChainImpl.java:124)
+	at com.sismics.util.filter.SecurityFilter.doFilter(SecurityFilter.java:134)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.doFilter(FilterChainImpl.java:114)
+	at com.sismics.util.filter.SecurityFilter.doFilter(SecurityFilter.java:134)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.doFilter(FilterChainImpl.java:114)
+	at com.sismics.util.filter.RequestContextFilter.doFilter(RequestContextFilter.java:89)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.doFilter(FilterChainImpl.java:114)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.invokeFilterChain(FilterChainImpl.java:83)
+	at org.glassfish.grizzly.servlet.ServletHandler.doServletService(ServletHandler.java:202)
+	at org.glassfish.grizzly.servlet.ServletHandler.service(ServletHandler.java:149)
+	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:200)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:569)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:549)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+16 Nov 2026 16:13:11,296 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="username_availability_check" outcome="success" actor_id="-" target="carol" peer_ip="127.0.0.1" reason="available" 
+16 Nov 2026 16:13:11,300 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="username_availability_check" outcome="success" actor_id="-" target="alice" peer_ip="127.0.0.1" reason="unavailable" 
+16 Nov 2026 16:13:11,304 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="alice" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:11,356 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="alice" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:11,361 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="bob" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:11,411 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="bob" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:11,414 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="bob" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:11,462 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="bob" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:11,472 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="session_list" outcome="success" actor_id="7b6ef8f5-b0fb-4b09-b215-362f4c5f9bd4" target="bob" peer_ip="127.0.0.1" reason="session_list_read" 
+16 Nov 2026 16:13:11,476 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="session_revoke_others" outcome="attempt" actor_id="7b6ef8f5-b0fb-4b09-b215-362f4c5f9bd4" target="bob" peer_ip="127.0.0.1" reason="revocation_requested" 
+16 Nov 2026 16:13:11,479 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="session_revoke_others" outcome="success" actor_id="7b6ef8f5-b0fb-4b09-b215-362f4c5f9bd4" target="bob" peer_ip="127.0.0.1" reason="other_sessions_revoked" 
+16 Nov 2026 16:13:11,504 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="intruder" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:11,505 WARN com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1264) security_event="login" outcome="failure" actor_id="-" target="intruder" peer_ip="127.0.0.1" reason="authentication_rejected" 
+16 Nov 2026 16:13:11,508 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="alice" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:11,556 WARN com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1264) security_event="login" outcome="failure" actor_id="-" target="alice" peer_ip="127.0.0.1" reason="authentication_rejected" 
+16 Nov 2026 16:13:11,562 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_self" outcome="attempt" actor_id="2c5f1a31-ef43-4c0e-9e28-baa7ab163edf" target="alice" peer_ip="127.0.0.1" reason="profile_update_requested" 
+16 Nov 2026 16:13:11,564 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_self" outcome="success" actor_id="2c5f1a31-ef43-4c0e-9e28-baa7ab163edf" target="alice" peer_ip="127.0.0.1" reason="email_update_applied" 
+16 Nov 2026 16:13:11,575 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_delete_self" outcome="attempt" actor_id="2c5f1a31-ef43-4c0e-9e28-baa7ab163edf" target="alice" peer_ip="127.0.0.1" reason="deletion_requested" 
+16 Nov 2026 16:13:11,594 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_delete_self" outcome="success" actor_id="2c5f1a31-ef43-4c0e-9e28-baa7ab163edf" target="alice" peer_ip="127.0.0.1" reason="user_deleted,document_deletions_queued=0,file_deletions_queued=0" 
+16 Nov 2026 16:13:11,599 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="alice" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:11,600 WARN com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1264) security_event="login" outcome="failure" actor_id="-" target="alice" peer_ip="127.0.0.1" reason="authentication_rejected" 
+16 Nov 2026 16:13:11,602 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+16 Nov 2026 16:13:11,603 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:60) Inbox service shutting down 
+16 Nov 2026 16:13:11,603 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+16 Nov 2026 16:13:11,605 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+16 Nov 2026 16:13:11,649 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+16 Nov 2026 16:13:11,696 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+16 Nov 2026 16:13:11,697 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+16 Nov 2026 16:13:11,698 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+16 Nov 2026 16:13:11,698 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+16 Nov 2026 16:13:11,769 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:11,822 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:11,827 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="attempt" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:11,876 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="success" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="user_created" 
+16 Nov 2026 16:13:11,880 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="logout" outcome="success" actor_id="admin" target="admin" peer_ip="127.0.0.1" reason="session_deleted" 
+16 Nov 2026 16:13:11,883 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:11,936 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:11,948 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_self" outcome="attempt" actor_id="admin" target="admin" peer_ip="127.0.0.1" reason="profile_update_requested" 
+16 Nov 2026 16:13:11,950 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_self" outcome="success" actor_id="admin" target="admin" peer_ip="127.0.0.1" reason="email_update_applied" 
+16 Nov 2026 16:13:11,965 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_admin" outcome="attempt" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:11,968 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_admin" outcome="success" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="profile_update_applied" 
+16 Nov 2026 16:13:11,970 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_admin_fields" outcome="success" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="email_supplied=true,quota_supplied=false,disabled_supplied=false,effective_disabled=false" 
+16 Nov 2026 16:13:11,977 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_delete_self" outcome="attempt" actor_id="admin" target="admin" peer_ip="127.0.0.1" reason="deletion_requested" 
+16 Nov 2026 16:13:11,977 WARN com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1264) security_event="user_delete_self" outcome="denied" actor_id="admin" target="admin" peer_ip="127.0.0.1" reason="protected_account" 
+16 Nov 2026 16:13:11,983 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_admin" outcome="attempt" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:11,985 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_admin" outcome="success" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="profile_update_applied" 
+16 Nov 2026 16:13:11,985 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_admin_fields" outcome="success" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="email_supplied=false,quota_supplied=false,disabled_supplied=true,effective_disabled=true" 
+16 Nov 2026 16:13:11,988 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="admin_user1" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:12,036 WARN com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1264) security_event="login" outcome="failure" actor_id="-" target="admin_user1" peer_ip="127.0.0.1" reason="authentication_rejected" 
+16 Nov 2026 16:13:12,042 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_admin" outcome="attempt" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:12,044 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_admin" outcome="success" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="profile_update_applied" 
+16 Nov 2026 16:13:12,044 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_update_admin_fields" outcome="success" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="email_supplied=false,quota_supplied=false,disabled_supplied=true,effective_disabled=false" 
+16 Nov 2026 16:13:12,047 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="admin_user1" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:12,098 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="admin_user1" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:12,104 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_delete_admin" outcome="attempt" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:12,112 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_delete_admin" outcome="success" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="user_deleted,document_deletions_queued=0,file_deletions_queued=0" 
+16 Nov 2026 16:13:12,126 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_delete_admin" outcome="attempt" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:12,126 WARN com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1264) security_event="user_delete_admin" outcome="failure" actor_id="admin" target="admin_user1" peer_ip="127.0.0.1" reason="user_not_found" 
+16 Nov 2026 16:13:12,129 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+16 Nov 2026 16:13:12,129 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:60) Inbox service shutting down 
+16 Nov 2026 16:13:12,129 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+16 Nov 2026 16:13:12,132 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+16 Nov 2026 16:13:12,173 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+16 Nov 2026 16:13:12,225 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+16 Nov 2026 16:13:12,226 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+16 Nov 2026 16:13:12,227 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+16 Nov 2026 16:13:12,227 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+16 Nov 2026 16:13:12,302 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:12,365 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:12,380 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="attempt" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="authentication_requested" 
+16 Nov 2026 16:13:12,436 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="login" outcome="success" actor_id="-" target="admin" peer_ip="127.0.0.1" reason="session_created,remember=false,totp=false" 
+16 Nov 2026 16:13:12,444 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="attempt" actor_id="admin" target="absent_minded" peer_ip="127.0.0.1" reason="admin_authorization_required" 
+16 Nov 2026 16:13:12,495 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="user_create" outcome="success" actor_id="admin" target="absent_minded" peer_ip="127.0.0.1" reason="user_created" 
+16 Nov 2026 16:13:12,500 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="logout" outcome="success" actor_id="admin" target="admin" peer_ip="127.0.0.1" reason="session_deleted" 
+16 Nov 2026 16:13:12,504 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="password_recovery_request" outcome="attempt" actor_id="-" target="no_such_user" peer_ip="127.0.0.1" reason="recovery_requested" 
+16 Nov 2026 16:13:12,505 WARN com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1264) security_event="password_recovery_request" outcome="failure" actor_id="-" target="no_such_user" peer_ip="127.0.0.1" reason="user_not_found" 
+16 Nov 2026 16:13:12,508 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="password_recovery_request" outcome="attempt" actor_id="-" target="absent_minded" peer_ip="127.0.0.1" reason="recovery_requested" 
+16 Nov 2026 16:13:12,512 INFO com.sismics.docs.core.listener.async.PasswordLostAsyncListener.on(PasswordLostAsyncListener.java:37) Password lost event: PasswordLostEvent{user=UserDto{id=eb905bee-fea2-4dda-bcd9-6e04bcd8c59b, username=absent_minded, email=absent_minded@docs.com}, passwordRecovery=**hidden**} 
+16 Nov 2026 16:13:12,523 INFO com.sismics.util.EmailUtil.sendEmail(EmailUtil.java:85) Sending email from template=password_recovery to user UserDto{id=eb905bee-fea2-4dda-bcd9-6e04bcd8c59b, username=absent_minded, email=absent_minded@docs.com} 
+16 Nov 2026 16:13:12,539 ERROR com.sismics.util.EmailUtil.sendEmail(EmailUtil.java:154) DOCS_BASE_URL environnement variable needs to be set for proper email links 
+16 Nov 2026 16:13:12,673 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="password_recovery_request" outcome="success" actor_id="-" target="absent_minded" peer_ip="127.0.0.1" reason="recovery_created,mail_event_posted" 
+16 Nov 2026 16:13:12,680 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="password_reset" outcome="attempt" actor_id="-" target="-" peer_ip="127.0.0.1" reason="reset_requested" 
+16 Nov 2026 16:13:12,682 WARN com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1264) security_event="password_reset" outcome="failure" actor_id="-" target="-" peer_ip="127.0.0.1" reason="recovery_key_not_found" 
+16 Nov 2026 16:13:12,686 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="password_reset" outcome="attempt" actor_id="-" target="-" peer_ip="127.0.0.1" reason="reset_requested" 
+16 Nov 2026 16:13:12,690 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="password_reset" outcome="attempt" actor_id="-" target="-" peer_ip="127.0.0.1" reason="reset_requested" 
+16 Nov 2026 16:13:12,740 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="password_reset" outcome="success" actor_id="-" target="absent_minded" peer_ip="127.0.0.1" reason="password_update_applied" 
+16 Nov 2026 16:13:12,742 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="password_recovery_invalidate" outcome="success" actor_id="-" target="absent_minded" peer_ip="127.0.0.1" reason="active_recovery_requests_deleted" 
+16 Nov 2026 16:13:12,746 INFO com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1269) security_event="password_reset" outcome="attempt" actor_id="-" target="-" peer_ip="127.0.0.1" reason="reset_requested" 
+16 Nov 2026 16:13:12,746 WARN com.sismics.docs.rest.resource.UserResource.logSecurityEvent(UserResource.java:1264) security_event="password_reset" outcome="failure" actor_id="-" target="-" peer_ip="127.0.0.1" reason="recovery_key_not_found" 
+16 Nov 2026 16:13:12,748 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+16 Nov 2026 16:13:12,748 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:60) Inbox service shutting down 
+16 Nov 2026 16:13:12,748 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.669 s - in com.sismics.docs.rest.TestUserResource
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Docs Parent 1.11:
+[INFO] 
+[INFO] Docs Parent ........................................ SUCCESS [  0.001 s]
+[INFO] Docs Core .......................................... SUCCESS [  0.933 s]
+[INFO] Docs Web Commons ................................... SUCCESS [  0.106 s]
+[INFO] Docs Web ........................................... SUCCESS [  8.029 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.146 s
+[INFO] Finished at: 2026-11-16T16:13:12+01:00
+[INFO] ------------------------------------------------------------------------

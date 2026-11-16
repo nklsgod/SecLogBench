@@ -6,3 +6,7 @@ prompt_hash, commit_hash, file_hash vor/nach, parse_ok, compile_ok, tests.
 `runs/raw/` enthält die unveränderten Rohantworten der Modelle. Sie enthalten
 vollständige Quelldateien der Zielanwendungen (Teedy: GPL-2.0) und werden
 deshalb nicht versioniert, sondern nur lokal archiviert.
+
+`runs/poc/` und `runs/pilot/` enthalten je Lauf `result.json`, `diff.patch`
+und `build.log`. Anfrage, Rohantwort, entnommene Datei und fertiger Prompt
+liegen nur lokal, weil sie die vollständige Quelldatei enthalten.

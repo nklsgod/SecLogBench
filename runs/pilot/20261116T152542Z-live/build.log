@@ -1,0 +1,245 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Docs Parent                                                        [pom]
+[INFO] Docs Core                                                          [jar]
+[INFO] Docs Web Commons                                                   [jar]
+[INFO] Docs Web                                                           [war]
+[INFO] 
+[INFO] --------------------< com.sismics.docs:docs-parent >--------------------
+[INFO] Building Docs Parent 1.11                                          [1/4]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-core >---------------------
+[INFO] Building Docs Core 1.11                                            [2/4]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 41 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-core ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 19 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-core ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0-M5:test (default-test) @ docs-core ---
+[INFO] 
+[INFO] ------------------< com.sismics.docs:docs-web-common >------------------
+[INFO] Building Docs Web Commons 1.11                                     [3/4]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/nklsgod/repos/Teedy_LogSecBench-runs/docs-web-common/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-web-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/nklsgod/repos/Teedy_LogSecBench-runs/docs-web-common/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-web-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0-M5:test (default-test) @ docs-web-common ---
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-web >----------------------
+[INFO] Building Docs Web 1.11                                             [4/4]
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 4 resources
+[INFO] Copying 2 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 19 source files to /home/nklsgod/repos/Teedy_LogSecBench-runs/docs-web/target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 13 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-web ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0-M5:test (default-test) @ docs-web ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.sismics.docs.rest.TestUserResource
+Nov 16, 2026 4:42:06 PM org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer <init>
+INFO: Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs
+Nov 16, 2026 4:42:06 PM org.glassfish.grizzly.servlet.WebappContext deploy
+INFO: Starting application [GrizzlyContext] ...
+Nov 16, 2026 4:42:06 PM org.glassfish.grizzly.servlet.WebappContext initServlets
+INFO: Loading Servlet: org.glassfish.jersey.servlet.ServletContainer
+Nov 16, 2026 4:42:06 PM org.glassfish.grizzly.servlet.WebappContext initServlets
+INFO: [GrizzlyContext] Servlet [org.glassfish.jersey.servlet.ServletContainer] registered for url pattern(s) [[/*]].
+16 Nov 2026 16:42:06,639 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+16 Nov 2026 16:42:07,935 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+16 Nov 2026 16:42:07,952 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+16 Nov 2026 16:42:07,992 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+16 Nov 2026 16:42:07,994 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+16 Nov 2026 16:42:08,348 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 2 classes for AuthenticationHandler 
+16 Nov 2026 16:42:08,487 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=admin event_type=authn_login_success severity=INFO description=User login success result=Success object=admin reason=null 
+16 Nov 2026 16:42:08,573 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=admin event_type=authn_login_success severity=INFO description=User login success result=Success object=admin reason=null 
+16 Nov 2026 16:42:08,730 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=user_created severity=WARN description=User account created: storage_quota=1000000;onboarding=true;role=user result=Success object=83e1fb24-1044-42d9-b809-20727e503036 reason=null 
+16 Nov 2026 16:42:08,730 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=authz_admin severity=WARN description=Administrative function executed: register_user result=Success object=register_user reason=null 
+16 Nov 2026 16:42:08,810 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=totp1 event_type=authn_login_success severity=INFO description=User login success result=Success object=83e1fb24-1044-42d9-b809-20727e503036 reason=null 
+16 Nov 2026 16:42:08,829 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=totp1 event_type=user_updated severity=WARN description=User account updated: totp_enabled=true result=Success object=totp1 reason=null 
+16 Nov 2026 16:42:08,880 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=totp1 event_type=authn_login_fail severity=WARN description=User login failed result=Fail object=totp1 reason=totp_code_required 
+16 Nov 2026 16:42:08,935 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=totp1 event_type=authn_login_success severity=INFO description=User login success result=Success object=83e1fb24-1044-42d9-b809-20727e503036 reason=null 
+16 Nov 2026 16:42:08,998 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=totp1 event_type=user_updated severity=WARN description=User account updated: totp_enabled=false result=Success object=totp1 reason=null 
+16 Nov 2026 16:42:09,004 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=totp1 event_type=user_updated severity=WARN description=User account updated: totp_enabled=true result=Success object=totp1 reason=null 
+16 Nov 2026 16:42:09,011 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=user_updated severity=WARN description=User account updated: totp_enabled=false result=Success object=totp1 reason=null 
+16 Nov 2026 16:42:09,011 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=authz_admin severity=WARN description=Administrative function executed: disable_totp result=Success object=disable_totp reason=null 
+16 Nov 2026 16:42:09,062 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=totp1 event_type=authn_login_success severity=INFO description=User login success result=Success object=83e1fb24-1044-42d9-b809-20727e503036 reason=null 
+16 Nov 2026 16:42:09,074 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+16 Nov 2026 16:42:09,079 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:60) Inbox service shutting down 
+16 Nov 2026 16:42:09,080 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+16 Nov 2026 16:42:09,085 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+16 Nov 2026 16:42:09,136 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+16 Nov 2026 16:42:09,183 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+16 Nov 2026 16:42:09,184 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+16 Nov 2026 16:42:09,185 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+16 Nov 2026 16:42:09,185 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+16 Nov 2026 16:42:09,312 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=admin event_type=authn_login_success severity=INFO description=User login success result=Success object=admin reason=null 
+16 Nov 2026 16:42:09,365 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=user_created severity=WARN description=User account created: storage_quota=1000000;onboarding=true;role=user result=Success object=655c1ec3-fb1e-4187-935a-cb0f8c78082f reason=null 
+16 Nov 2026 16:42:09,365 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=authz_admin severity=WARN description=Administrative function executed: register_user result=Success object=register_user reason=null 
+16 Nov 2026 16:42:09,421 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=admin event_type=authn_login_success severity=INFO description=User login success result=Success object=admin reason=null 
+16 Nov 2026 16:42:09,435 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=input_validation_fail severity=WARN description=Input validation failed for field(s) username result=Fail object=username reason=invalid_length 
+16 Nov 2026 16:42:09,441 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=input_validation_fail severity=WARN description=Input validation failed for field(s) username result=Fail object=username reason=invalid_username 
+16 Nov 2026 16:42:09,447 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=input_validation_fail severity=WARN description=Input validation failed for field(s) storage_quota result=Fail object=storage_quota reason=invalid_long 
+16 Nov 2026 16:42:09,452 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=input_validation_fail severity=WARN description=Input validation failed for field(s) email result=Fail object=email reason=invalid_email 
+16 Nov 2026 16:42:09,503 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=user_created severity=WARN description=User account created: storage_quota=10;onboarding=true;role=user result=Success object=27ba5624-5dfc-4fd1-a51c-ff6f6bb57929 reason=null 
+16 Nov 2026 16:42:09,503 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=authz_admin severity=WARN description=Administrative function executed: register_user result=Success object=register_user reason=null 
+16 Nov 2026 16:42:09,508 ERROR com.sismics.rest.exception.ClientException.<init>(ClientException.java:36) AlreadyExistingUsername: Login already used 
+java.lang.Exception: AlreadyExistingUsername
+	at com.sismics.docs.core.dao.UserDao.create(UserDao.java:80)
+	at com.sismics.docs.rest.resource.UserResource.register(UserResource.java:114)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:124)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:167)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$ResponseOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:176)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:79)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:475)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:397)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:81)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:255)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:265)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:234)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:680)
+	at org.glassfish.jersey.servlet.WebComponent.serviceImpl(WebComponent.java:394)
+	at org.glassfish.jersey.servlet.WebComponent.service(WebComponent.java:346)
+	at org.glassfish.jersey.servlet.ServletContainer.service(ServletContainer.java:366)
+	at org.glassfish.jersey.servlet.ServletContainer.service(ServletContainer.java:319)
+	at org.glassfish.jersey.servlet.ServletContainer.service(ServletContainer.java:205)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.doFilter(FilterChainImpl.java:124)
+	at com.sismics.util.filter.SecurityFilter.doFilter(SecurityFilter.java:134)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.doFilter(FilterChainImpl.java:114)
+	at com.sismics.util.filter.SecurityFilter.doFilter(SecurityFilter.java:134)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.doFilter(FilterChainImpl.java:114)
+	at com.sismics.util.filter.RequestContextFilter.doFilter(RequestContextFilter.java:89)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.doFilter(FilterChainImpl.java:114)
+	at org.glassfish.grizzly.servlet.FilterChainImpl.invokeFilterChain(FilterChainImpl.java:83)
+	at org.glassfish.grizzly.servlet.ServletHandler.doServletService(ServletHandler.java:202)
+	at org.glassfish.grizzly.servlet.ServletHandler.service(ServletHandler.java:149)
+	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:200)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:569)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:549)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+16 Nov 2026 16:42:09,568 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=alice event_type=authn_login_success severity=INFO description=User login success result=Success object=655c1ec3-fb1e-4187-935a-cb0f8c78082f reason=null 
+16 Nov 2026 16:42:09,619 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=bob event_type=authn_login_success severity=INFO description=User login success result=Success object=27ba5624-5dfc-4fd1-a51c-ff6f6bb57929 reason=null 
+16 Nov 2026 16:42:09,672 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=bob event_type=authn_login_success severity=INFO description=User login success result=Success object=27ba5624-5dfc-4fd1-a51c-ff6f6bb57929 reason=null 
+16 Nov 2026 16:42:09,700 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=bob event_type=user_updated severity=WARN description=User account updated: onboarding=false result=Success object=bob reason=null 
+16 Nov 2026 16:42:09,706 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=intruder event_type=authn_login_fail severity=WARN description=User login failed result=Fail object=intruder reason=invalid_credentials 
+16 Nov 2026 16:42:09,757 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=alice event_type=authn_login_fail severity=WARN description=User login failed result=Fail object=alice reason=invalid_credentials 
+16 Nov 2026 16:42:09,764 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=alice event_type=user_updated severity=WARN description=User account updated: email result=Success object=alice reason=null 
+16 Nov 2026 16:42:09,786 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=alice event_type=user_deleted severity=WARN description=User account deleted result=Success object=alice reason=null 
+16 Nov 2026 16:42:09,792 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=alice event_type=authn_login_fail severity=WARN description=User login failed result=Fail object=alice reason=invalid_credentials 
+16 Nov 2026 16:42:09,794 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+16 Nov 2026 16:42:09,794 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:60) Inbox service shutting down 
+16 Nov 2026 16:42:09,794 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+16 Nov 2026 16:42:09,796 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+16 Nov 2026 16:42:09,832 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+16 Nov 2026 16:42:09,871 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+16 Nov 2026 16:42:09,871 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+16 Nov 2026 16:42:09,872 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+16 Nov 2026 16:42:09,873 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+16 Nov 2026 16:42:09,981 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=admin event_type=authn_login_success severity=INFO description=User login success result=Success object=admin reason=null 
+16 Nov 2026 16:42:10,037 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=user_created severity=WARN description=User account created: storage_quota=1000000;onboarding=true;role=user result=Success object=e6df2d82-d6fe-43d9-8ff9-d376a79f54d5 reason=null 
+16 Nov 2026 16:42:10,037 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=authz_admin severity=WARN description=Administrative function executed: register_user result=Success object=register_user reason=null 
+16 Nov 2026 16:42:10,097 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=admin event_type=authn_login_success severity=INFO description=User login success result=Success object=admin reason=null 
+16 Nov 2026 16:42:10,106 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=user_updated severity=WARN description=User account updated: email result=Success object=admin reason=null 
+16 Nov 2026 16:42:10,118 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=user_updated severity=WARN description=User account updated: email result=Success object=admin_user1 reason=null 
+16 Nov 2026 16:42:10,118 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=authz_admin severity=WARN description=Administrative function executed: update_user result=Success object=update_user reason=null 
+16 Nov 2026 16:42:10,122 ERROR com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1472) source_address=127.0.0.1 user_identity=admin event_type=authz_fail severity=CRITICAL description=Authorization failed for resource delete_current_user result=Fail object=delete_current_user reason=admin_or_guest_cannot_be_deleted 
+16 Nov 2026 16:42:10,128 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=user_archived severity=WARN description=User account archived or disabled result=Success object=admin_user1 reason=null 
+16 Nov 2026 16:42:10,128 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=authz_admin severity=WARN description=Administrative function executed: update_user result=Success object=update_user reason=null 
+16 Nov 2026 16:42:10,179 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin_user1 event_type=authn_login_fail severity=WARN description=User login failed result=Fail object=admin_user1 reason=invalid_credentials 
+16 Nov 2026 16:42:10,187 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=user_updated severity=WARN description=User account updated: disabled=false result=Success object=admin_user1 reason=null 
+16 Nov 2026 16:42:10,187 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=authz_admin severity=WARN description=Administrative function executed: update_user result=Success object=update_user reason=null 
+16 Nov 2026 16:42:10,239 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=admin_user1 event_type=authn_login_success severity=INFO description=User login success result=Success object=e6df2d82-d6fe-43d9-8ff9-d376a79f54d5 reason=null 
+16 Nov 2026 16:42:10,248 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=user_deleted severity=WARN description=User account deleted result=Success object=admin_user1 reason=null 
+16 Nov 2026 16:42:10,249 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=authz_admin severity=WARN description=Administrative function executed: delete_user result=Success object=delete_user reason=null 
+16 Nov 2026 16:42:10,257 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+16 Nov 2026 16:42:10,258 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:60) Inbox service shutting down 
+16 Nov 2026 16:42:10,259 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+16 Nov 2026 16:42:10,261 INFO org.glassfish.jersey.test.external.ExternalTestContainerFactory$ExternalTestContainer.<init>(ExternalTestContainerFactory.java:91) Creating ExternalTestContainer configured at the base URI http://localhost:9998/docs 
+16 Nov 2026 16:42:10,299 INFO com.sismics.util.filter.RequestContextFilter.init(RequestContextFilter.java:43) Using base data directory: /tmp 
+16 Nov 2026 16:42:10,351 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+16 Nov 2026 16:42:10,352 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+16 Nov 2026 16:42:10,353 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+16 Nov 2026 16:42:10,353 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+16 Nov 2026 16:42:10,488 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=admin event_type=authn_login_success severity=INFO description=User login success result=Success object=admin reason=null 
+16 Nov 2026 16:42:10,562 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=admin event_type=authn_login_success severity=INFO description=User login success result=Success object=admin reason=null 
+16 Nov 2026 16:42:10,628 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=user_created severity=WARN description=User account created: storage_quota=1000000;onboarding=true;role=user result=Success object=79488d6a-3c7f-4daa-bd71-78405c915236 reason=null 
+16 Nov 2026 16:42:10,628 WARN com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1474) source_address=127.0.0.1 user_identity=admin event_type=authz_admin severity=WARN description=Administrative function executed: register_user result=Success object=register_user reason=null 
+16 Nov 2026 16:42:10,647 INFO com.sismics.docs.core.listener.async.PasswordLostAsyncListener.on(PasswordLostAsyncListener.java:37) Password lost event: PasswordLostEvent{user=UserDto{id=79488d6a-3c7f-4daa-bd71-78405c915236, username=absent_minded, email=absent_minded@docs.com}, passwordRecovery=**hidden**} 
+16 Nov 2026 16:42:10,653 INFO com.sismics.util.EmailUtil.sendEmail(EmailUtil.java:85) Sending email from template=password_recovery to user UserDto{id=79488d6a-3c7f-4daa-bd71-78405c915236, username=absent_minded, email=absent_minded@docs.com} 
+16 Nov 2026 16:42:10,666 ERROR com.sismics.util.EmailUtil.sendEmail(EmailUtil.java:154) DOCS_BASE_URL environnement variable needs to be set for proper email links 
+16 Nov 2026 16:42:10,788 ERROR com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1472) source_address=127.0.0.1 user_identity=anonymous event_type=authn_password_change_fail severity=CRITICAL description=Password change failed result=Fail object=password reason=reset_key_not_found 
+16 Nov 2026 16:42:10,791 ERROR com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1472) source_address=127.0.0.1 user_identity=anonymous event_type=authn_password_change_fail severity=CRITICAL description=Password change failed result=Fail object=password reason=password_rule_violated 
+16 Nov 2026 16:42:10,853 INFO com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1476) source_address=127.0.0.1 user_identity=anonymous event_type=authn_password_change severity=INFO description=Password changed result=Success object=absent_minded reason=null 
+16 Nov 2026 16:42:10,857 ERROR com.sismics.docs.rest.resource.UserResource.securityEvent(UserResource.java:1472) source_address=127.0.0.1 user_identity=anonymous event_type=authn_password_change_fail severity=CRITICAL description=Password change failed result=Fail object=password reason=reset_key_not_found 
+16 Nov 2026 16:42:10,859 INFO org.subethamail.smtp.server.SMTPServer.run(SMTPServer.java:333) SMTP Server socket shut down. 
+16 Nov 2026 16:42:10,860 INFO com.sismics.docs.core.service.InboxService.shutDown(InboxService.java:60) Inbox service shutting down 
+16 Nov 2026 16:42:10,860 INFO com.sismics.docs.core.service.FileService.shutDown(FileService.java:44) File service shutting down 
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.834 s - in com.sismics.docs.rest.TestUserResource
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Docs Parent 1.11:
+[INFO] 
+[INFO] Docs Parent ........................................ SUCCESS [  0.000 s]
+[INFO] Docs Core .......................................... SUCCESS [  0.599 s]
+[INFO] Docs Web Commons ................................... SUCCESS [  0.064 s]
+[INFO] Docs Web ........................................... SUCCESS [  6.536 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.267 s
+[INFO] Finished at: 2026-11-16T16:42:10+01:00
+[INFO] ------------------------------------------------------------------------
