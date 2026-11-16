@@ -1,17 +1,22 @@
 # Modelle für die Läufe (pipeline/runner.py --model <name>).
 #
+# Grundsatz: Standardeinstellungen des Anbieters, keine temperature, kein
+# seed. Jede Abweichung steht ausdrücklich unter params und ist begründet.
+#
 # Je Eintrag:
 #   access        Zugangsweg: anthropic (Claude API) oder openrouter
 #   model         Kennung, wie sie angefragt wird
-#   params        Parameter der Anfrage, unverändert übernommen. Eine
-#                 temperature wird nur gesendet, wenn sie hier steht.
+#   params        Parameter der Anfrage, unverändert übernommen. Was hier
+#                 nicht steht, wird nicht gesendet.
+#   reserve       true = Ersatzmodell; der Runner verwendet es nicht
+#   info          Angaben zum Nachlesen (Stand: retrieved); der Runner
+#                 wertet sie nicht aus
 # Nur bei access: openrouter
-#   provider      genau ein Anbieter (Slug laut OpenRouter, ggf. mit Zusatz
-#                 wie "deepinfra/fp8"). Der Runner sendet provider.order mit
-#                 diesem einen Eintrag, allow_fallbacks false und
-#                 require_parameters true.
+#   provider      genau ein Anbieter (Slug des Endpunkts laut OpenRouter).
+#                 Der Runner sendet provider.order mit diesem einen Eintrag,
+#                 allow_fallbacks false und require_parameters true.
 #   open_weights  true bei offenen Gewichten; verlangt quantization
-#   quantization  fester Wert für provider.quantizations (z. B. fp8, bf16)
+#   quantization  fester Wert für provider.quantizations
 #
 # Schlüssel stehen nicht hier, sondern in ~/.config/seclogbench/keys.env
 # (SECLOGBENCH_ANTHROPIC_KEY, SECLOGBENCH_OPENROUTER_KEY).
@@ -23,20 +28,80 @@ models:
     access: anthropic
     model: claude-opus-5-5
     params:
-      max_tokens: 128000          # Höchstwert laut Modellübersicht (synchrone Messages API)
+      # Pflichtparameter der Messages API, kein Standard vorhanden; gesetzt
+      # auf den Höchstwert des Modells (wie im PoC)
+      max_tokens: 128000
+      # entspricht dem Standard der API für claude-opus-5-5; ausdrücklich
+      # gesetzt (wie im PoC)
       output_config:
-        effort: medium            # entspricht dem API-Standard für claude-opus-5-5; explizit gesetzt
-    # temperature: für claude-opus-5-5 nicht unterstützt (400), daher nicht gesetzt
-    # thinking: nicht gesetzt; bei claude-opus-5-5 immer adaptiv
+        effort: medium
+    info:
+      provider: Anthropic (Claude API)
+      quantization: nicht angegeben
+      max_output_tokens: 128000
+      price_usd_per_mtok: {input: 4.00, output: 20.00}
+      price_source: Anthropic, platform.claude.com/docs/en/about-claude/pricing
+      retrieved: "2026-11-16"
+      reasoning: adaptiv, nicht abschaltbar; effort medium
+      temperature: vom Modell nicht unterstützt (400)
 
-  # Die beiden OpenRouter-Modelle werden nach der Modellwahl eingetragen.
-  # Muster:
-  #
-  # <name>:
-  #   access: openrouter
-  #   model: <hersteller/kennung>
-  #   provider: <anbieter>
-  #   open_weights: true          # nur bei offenen Gewichten
-  #   quantization: <wert>        # nur bei offenen Gewichten
-  #   params:
-  #     max_tokens: <zahl>
+  gpt-6.1-sol:
+    access: openrouter
+    model: openai/gpt-6.1-sol
+    # Standard-Endpunkt von OpenAI. OpenRouter führt daneben openai/flex,
+    # openai/fast und openai/ultrafast; laut Doku wählt der Slug "openai"
+    # ohne service_tier keinen dieser Endpunkte. Die Antwort nennt die
+    # bedienende Stufe (service_tier), der Runner hält sie fest.
+    provider: openai
+    params: {}
+    info:
+      provider: OpenAI (Endpunkt openai)
+      quantization: nicht angegeben (OpenRouter führt "unknown")
+      context_length: 1050000
+      max_output_tokens: 128000
+      price_usd_per_mtok: {input: 2.00, output: 10.00}
+      price_source: OpenRouter, /api/v1/models/openai/gpt-6.1-sol/endpoints
+      retrieved: "2026-11-16"
+      reasoning: Pflicht, Standard effort medium (nicht gesendet)
+      temperature: vom Endpunkt nicht unterstützt
+
+  qwen3.8-27b:
+    access: openrouter
+    model: qwen/qwen3.8-27b
+    # einziger Endpunkt von DeepInfra für dieses Modell
+    provider: deepinfra/bf16
+    open_weights: true
+    quantization: bf16
+    params: {}
+    info:
+      provider: DeepInfra (Endpunkt deepinfra/bf16)
+      quantization: bf16
+      context_length: 262144      # an diesem Endpunkt; andere Anbieter bis 1024000
+      max_output_tokens: 235929
+      price_usd_per_mtok: {input: 0.15, output: 1.875}
+      price_source: OpenRouter, /api/v1/models/qwen/qwen3.8-27b/endpoints
+      retrieved: "2026-11-16"
+      reasoning: abschaltbar, als Standard eingeschaltet mit effort xhigh (nicht gesendet)
+      temperature: unterstützt, nicht gesendet; OpenRouter nennt als Standard des Modells temperature 1, top_p 0.95, top_k 20
+
+  # Ersatz, nicht verwenden
+  deepseek-v4-pro-0813:
+    reserve: true
+    access: openrouter
+    model: deepseek/deepseek-v4-pro-0813
+    provider: deepseek
+    open_weights: true
+    # der Endpunkt von DeepSeek nennt keine Quantisierung; "unknown" ist der
+    # Wert, unter dem OpenRouter ihn führt
+    quantization: unknown
+    params: {}
+    info:
+      provider: DeepSeek (Endpunkt deepseek)
+      quantization: nicht angegeben (OpenRouter führt "unknown")
+      context_length: 1048576
+      max_output_tokens: 393216
+      price_usd_per_mtok: {input: 0.66, output: 1.98}
+      price_source: OpenRouter, /api/v1/models/deepseek/deepseek-v4-pro-0813/endpoints
+      retrieved: "2026-11-16"
+      reasoning: abschaltbar, Standard effort high (nicht gesendet)
+      temperature: unterstützt, nicht gesendet; laut DeepSeek im Thinking-Modus ohne Wirkung

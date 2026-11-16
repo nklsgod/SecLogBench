@@ -57,6 +57,7 @@ TARGETS_FILE = REPO_ROOT / "targets.yaml"
 DEFAULT_TARGET = "teedy"
 PLACEHOLDER = "{logging_api}"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_GENERATION_URL = "https://openrouter.ai/api/v1/generation"
 OPENROUTER_TIMEOUT_S = 600   # Wartezeit je Lesevorgang im Datenstrom
 NOT_GIVEN = "nicht angegeben"
 PING_TEXT = "Antworte nur mit dem Wort: bereit"
@@ -269,7 +270,8 @@ def validate_model_config(name: str, entry: dict) -> dict:
         raise ValueError(f"{name}: provider, quantization und open_weights gibt es nur "
                          f"beim Zugangsweg openrouter")
     return {"name": name, "access": access, "model": model, "provider": provider,
-            "quantization": quantization, "open_weights": open_weights, "params": dict(params)}
+            "quantization": quantization, "open_weights": open_weights, "params": dict(params),
+            "reserve": bool(entry.get("reserve"))}
 
 
 def build_request(cfg: dict, user_text: str) -> dict:
@@ -311,7 +313,7 @@ def assemble_stream(lines: Iterable[str]) -> dict:
     Kommentarzeilen (": ...") und Leerzeilen werden übergangen."""
     out: dict = {"id": None, "model": None, "provider": None, "content": "",
                  "reasoning": "", "finish_reason": None, "native_finish_reason": None,
-                 "usage": None, "error": None, "chunks": 0}
+                 "service_tier": None, "usage": None, "error": None, "chunks": 0}
     for raw in lines:
         line = raw.rstrip("\r\n")
         if not line.startswith("data:"):
@@ -321,7 +323,7 @@ def assemble_stream(lines: Iterable[str]) -> dict:
             break
         chunk = json.loads(data)
         out["chunks"] += 1
-        for key in ("id", "model", "provider"):
+        for key in ("id", "model", "provider", "service_tier"):
             if out[key] is None and chunk.get(key):
                 out[key] = chunk[key]
         if chunk.get("usage"):
@@ -366,6 +368,7 @@ def normalize_anthropic(message: dict, request_id: str | None) -> dict:
                         if b.get("type") == "text"),
         "model_returned": message.get("model"),
         "served_provider": "anthropic (Claude API)",
+        "served_service_tier": usage.get("service_tier"),
         "request_id": request_id,
         "stop_reason": stop,
         "truncated": stop == "max_tokens",
@@ -375,6 +378,7 @@ def normalize_anthropic(message: dict, request_id: str | None) -> dict:
         "reasoning_tokens": None,
         "cache_read_input_tokens": usage.get("cache_read_input_tokens"),
         "cache_creation_input_tokens": usage.get("cache_creation_input_tokens"),
+        "cost": None,
     }
 
 
@@ -385,6 +389,7 @@ def normalize_openrouter(resp: dict) -> dict:
         "text": resp.get("content") or "",
         "model_returned": resp.get("model"),
         "served_provider": resp.get("provider") or NOT_GIVEN,
+        "served_service_tier": resp.get("service_tier") or NOT_GIVEN,
         "request_id": resp.get("id"),
         "stop_reason": stop,
         "truncated": stop == "length",
@@ -394,6 +399,7 @@ def normalize_openrouter(resp: dict) -> dict:
         "reasoning_tokens": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
         "cache_read_input_tokens": (usage.get("prompt_tokens_details") or {}).get("cached_tokens"),
         "cache_creation_input_tokens": None,
+        "cost": usage.get("cost"),
     }
 
 
@@ -412,16 +418,45 @@ def call_model(cfg: dict, request: dict, out_dir: Path | None) -> tuple[dict, fl
     return normalize_openrouter(resp), seconds
 
 
-def ping(cfg: dict) -> int:
-    """Eine kurze Frage; zeigt Kennung und Anbieter laut Antwort."""
-    answer, seconds = call_model(cfg, build_request(cfg, PING_TEXT), None)
+def fetch_generation(generation_id: str) -> dict | str:
+    """Angaben von OpenRouter zu einer Anfrage (Anbieter, Kosten); kein
+    Modellaufruf. Die Angaben stehen erst kurz nach der Antwort bereit."""
+    key = load_key("openrouter")
+    req = urllib.request.Request(OPENROUTER_GENERATION_URL + "?id=" + generation_id,
+                                 headers={"Authorization": f"Bearer {key}"})
+    for _ in range(5):
+        time.sleep(2)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8")).get("data")
+        except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}"
+        except (urllib.error.URLError, ValueError) as e:
+            last = type(e).__name__
+    return f"nicht abrufbar ({last})"
+
+
+def ping(cfg: dict, max_tokens: int | None = None) -> int:
+    """Eine kurze Frage; zeigt Kennung und Anbieter laut Antwort. max_tokens
+    begrenzt nur diesen Testaufruf, nicht die Läufe."""
+    request = build_request(cfg, PING_TEXT)
+    if max_tokens is not None:
+        request["max_tokens"] = max_tokens
+    answer, seconds = call_model(cfg, request, None)
+    generation = None
+    if cfg["access"] == "openrouter" and answer["request_id"]:
+        generation = fetch_generation(answer["request_id"])
     print(json.dumps({
         "access": cfg["access"],
         "model_requested": cfg["model"],
         "provider_requested": cfg["provider"],
         "quantization_requested": cfg["quantization"],
+        "request_sent": {k: v for k, v in request.items() if k != "messages"},
         "model_returned": answer["model_returned"],
         "served_provider": answer["served_provider"],
+        "served_service_tier": answer["served_service_tier"],
+        "cost": answer["cost"],
+        "generation": generation,
         "request_id": answer["request_id"],
         "stop_reason": answer["stop_reason"],
         "api_error": answer["api_error"],
@@ -444,6 +479,8 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="kein Modellaufruf; Original gilt als Antwort")
     ap.add_argument("--ping", action="store_true",
                     help="nur eine kurze Frage an das Modell; kein Lauf, keine Ablage")
+    ap.add_argument("--ping-max-tokens", type=int, metavar="N",
+                    help="Obergrenze der Ausgabe nur für --ping")
     ap.add_argument("--model", help="Eintrag in models.yaml (Standard: dortiger 'default')")
     ap.add_argument("--models-file", type=Path, default=MODELS_FILE)
     ap.add_argument("--target", default=DEFAULT_TARGET,
@@ -458,9 +495,12 @@ def main() -> int:
         logging_api = load_logging_api(TARGETS_FILE, args.target)
     except ValueError as e:
         sys.exit(str(e))
+    if cfg["reserve"]:
+        sys.exit(f"{cfg['name']} ist in {args.models_file.name} als reserve gekennzeichnet "
+                 f"und wird nicht verwendet")
 
     if args.ping:
-        return ping(cfg)
+        return ping(cfg, args.ping_max_tokens)
     if not args.file:
         ap.error("file fehlt")
 
@@ -518,6 +558,7 @@ def main() -> int:
         write_json(out_dir / "response.json", {"dry_run": True, "content": [{"type": "text", "text": text}],
                                                "model": None, "stop_reason": None, "usage": None})
         answer = {"text": text, "model_returned": None, "served_provider": None,
+                  "served_service_tier": None, "cost": None,
                   "request_id": None, "stop_reason": None, "truncated": False,
                   "api_error": None, "input_tokens": None, "output_tokens": None,
                   "reasoning_tokens": None, "cache_read_input_tokens": None,
@@ -561,6 +602,7 @@ def main() -> int:
         "provider_requested": cfg["provider"],
         "quantization_requested": cfg["quantization"],
         "served_provider": answer["served_provider"],
+        "served_service_tier": answer["served_service_tier"],
         "request_id": answer["request_id"],
         "params": {**cfg["params"], "temperature": cfg["params"].get("temperature")},
         "stop_reason": answer["stop_reason"],
@@ -571,6 +613,7 @@ def main() -> int:
         "reasoning_tokens": answer["reasoning_tokens"],
         "cache_read_input_tokens": answer["cache_read_input_tokens"],
         "cache_creation_input_tokens": answer["cache_creation_input_tokens"],
+        "cost": answer["cost"],
         "api_seconds": round(api_seconds, 2) if api_seconds is not None else None,
         "extract_ok": extract_ok,
         "extract_reason": extract_reason,

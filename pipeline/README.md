@@ -25,8 +25,10 @@ Inhalt:
   wählt den Eintrag in `models.yaml`, `--target` die Anwendung in
   `targets.yaml`). Der Platzhalter `{logging_api}` im Prompt wird aus
   `targets.yaml` (`logging.api`) ersetzt; der ersetzte Prompt und sein SHA-256
-  stehen in `result.json`. `--ping` stellt nur eine kurze Frage, um Kennung
-  und Anbieter laut Antwort zu bestätigen. Ablage unter `runs/poc/<lauf-id>/`
+  stehen in `result.json`. `--ping` stellt nur eine kurze Frage, um Kennung,
+  Anbieter und Stufe des Endpunkts (`service_tier`) laut Antwort zu
+  bestätigen; `--ping-max-tokens` begrenzt die Ausgabe nur für diesen Aufruf.
+  Einträge mit `reserve: true` verwendet der Runner nicht. Ablage unter `runs/poc/<lauf-id>/`
 - `tests/`: Tests für das Entnehmen der Datei aus der Antwort, die Auswahl
   des Zugangswegs und das Ersetzen des Platzhalters
   (`~/.venvs/seclogbench/bin/python -m pytest pipeline/tests`)

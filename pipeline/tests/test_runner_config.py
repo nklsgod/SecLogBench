@@ -82,8 +82,40 @@ def test_call_model_waehlt_zugangsweg(models_file, monkeypatch):
 
 
 def test_modelldatei_im_repo_ist_gueltig():
-    cfg = load_model_config(runner.MODELS_FILE)
-    assert cfg["access"] in runner.KEY_VARS
+    import yaml
+    doc = yaml.safe_load(runner.MODELS_FILE.read_text(encoding="utf-8"))
+    cfgs = {n: load_model_config(runner.MODELS_FILE, n) for n in doc["models"]}
+    assert load_model_config(runner.MODELS_FILE)["name"] == "claude-opus-5-5"
+    aktiv = {n: c for n, c in cfgs.items() if not c["reserve"]}
+    assert {c["model"]: (c["access"], c["provider"], c["quantization"]) for c in aktiv.values()} == {
+        "claude-opus-5-5": ("anthropic", None, None),
+        "openai/gpt-6.1-sol": ("openrouter", "openai", None),
+        "qwen/qwen3.8-27b": ("openrouter", "deepinfra/bf16", "bf16"),
+    }
+    reserve = [c for c in cfgs.values() if c["reserve"]]
+    assert [(c["model"], c["provider"]) for c in reserve] == [
+        ("deepseek/deepseek-v4-pro-0813", "deepseek")]
+    for c in cfgs.values():                     # Standard des Anbieters
+        assert "temperature" not in c["params"] and "seed" not in c["params"]
+        req = build_request(c, "x")
+        if c["access"] == "openrouter":
+            assert len(req["provider"]["order"]) == 1
+            assert req["provider"]["allow_fallbacks"] is False
+            assert req["provider"]["require_parameters"] is True
+        for key in ("price_usd_per_mtok", "max_output_tokens", "retrieved"):
+            assert key in doc["models"][c["name"]]["info"]
+
+
+def test_reserve_wird_nicht_verwendet(monkeypatch, tmp_path):
+    f = tmp_path / "models.yaml"
+    f.write_text("models:\n  r:\n    access: openrouter\n    model: a/b\n"
+                 "    provider: a\n    reserve: true\n", encoding="utf-8")
+    assert load_model_config(f, "r")["reserve"] is True
+    monkeypatch.setattr(sys, "argv", ["runner.py", "--ping", "--model", "r",
+                                      "--models-file", str(f)])
+    monkeypatch.setattr(runner, "call_model", lambda *a: pytest.fail("Modell aufgerufen"))
+    with pytest.raises(SystemExit, match="reserve"):
+        runner.main()
 
 
 # ---- Anfrage ---------------------------------------------------------------
@@ -142,7 +174,7 @@ def _sse(*chunks):
 
 def test_antwort_mit_anbieter():
     resp = assemble_stream(_sse(
-        {"id": "gen-1", "model": "a/b-2026", "provider": "Anbieter",
+        {"id": "gen-1", "model": "a/b-2026", "provider": "Anbieter", "service_tier": "default",
          "choices": [{"delta": {"content": "Hal"}}]},
         {"id": "gen-1", "choices": [{"delta": {"content": "lo", "reasoning": "r"}}]},
         {"id": "gen-1", "choices": [{"delta": {}, "finish_reason": "stop",
@@ -152,6 +184,7 @@ def test_antwort_mit_anbieter():
     a = normalize_openrouter(resp)
     assert a["text"] == "Hallo" and resp["reasoning"] == "r" and resp["chunks"] == 3
     assert a["model_returned"] == "a/b-2026" and a["served_provider"] == "Anbieter"
+    assert a["served_service_tier"] == "default"
     assert a["request_id"] == "gen-1" and a["stop_reason"] == "stop" and not a["truncated"]
     assert (a["input_tokens"], a["output_tokens"], a["reasoning_tokens"]) == (7, 5, 3)
 
@@ -161,6 +194,7 @@ def test_antwort_ohne_anbieter_und_abgeschnitten():
         {"id": "gen-2", "model": "a/b", "choices": [{"delta": {"content": "x"},
                                                      "finish_reason": "length"}]})))
     assert a["served_provider"] == "nicht angegeben"
+    assert a["served_service_tier"] == "nicht angegeben"
     assert a["truncated"] and a["input_tokens"] is None
 
 
