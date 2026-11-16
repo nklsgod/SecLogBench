@@ -359,3 +359,83 @@ def test_treatment_supplement_erlaubt():
     d["meta"]["globally_forbidden"][-1]["treatment"] = "zusatz"
     errors, _ = ct.check(d)
     assert any("unbekannt" in e for e in errors)
+
+
+# ---- Export für den Prompt -------------------------------------------------
+
+def _sha(path):
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _export(tmp_path, *extra):
+    out = tmp_path / "catalog_block.md"
+    assert ct.main(["--prompt-export", "--prompt-out", str(out), *extra]) == 0
+    return out.read_text(encoding="utf-8")
+
+
+def test_prompt_export_20_ereignisse(tmp_path):
+    import re
+    text = _export(tmp_path, "--prompt-sections", "events")
+    rows = [l for l in text.splitlines() if re.match(r"^\| [a-z_]+ \|", l)]
+    assert len(rows) == 20
+    doc = ct.load(ct.DEFAULT)
+    ids = [e["id"] for e in doc["events"] if e["operationalized"]]
+    assert [r.split("|")[1].strip() for r in rows] == ids
+    for e in doc["events"]:
+        if e["operationalized"]:
+            row = next(r for r in rows if r.startswith("| %s |" % e["id"]))
+            assert row.endswith("| %s |" % e["log_level"])
+            assert ct.strip_refs(e["trigger"]["description"]) in row
+
+
+def test_prompt_export_ohne_interne_verweise(tmp_path):
+    import re
+    text = _export(tmp_path, "--prompt-forbidden-check")
+    assert not re.search(r"\bD\d{1,2}\b", text)
+    assert "nicht seinen Wert." in text and "ist input_validation_fail." in text
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("nicht seinen Wert (D21 (8)).", "nicht seinen Wert."),
+    ("festgestellt (D13 (8)).", "festgestellt."),
+    ("zählt nicht in die Vollständigkeit (D20)", "zählt nicht in die Vollständigkeit"),
+    ("nach D13 (2b) nicht", "nach D13 (2b) nicht"),
+    ("Wert (z. B. 16.3.1) bleibt (L03).", "Wert (z. B. 16.3.1) bleibt (L03)."),
+])
+def test_strip_refs(text, expected):
+    assert ct.strip_refs(text) == expected
+
+
+def test_prompt_export_hash_unveraendert(tmp_path):
+    before = _sha(ct.DEFAULT)
+    text = _export(tmp_path)
+    assert _sha(ct.DEFAULT) == before == ct.frozen_digest(ct.FROZEN)
+    first = text.splitlines()[0]
+    assert before in first and "Fassung 1.0" in first
+
+
+def test_prompt_export_abschnitte_abschaltbar(tmp_path):
+    heads = {"events": "## Ereignistypen", "fields": "## Pflichtfelder je Log-Aufruf",
+             "forbidden": "## Verbotene Daten"}
+    for chosen in (["events"], ["fields"], ["forbidden"], ["events", "forbidden"], []):
+        text = _export(tmp_path, "--prompt-sections", ",".join(chosen))
+        for key, head in heads.items():
+            assert (head in text) == (key in chosen)
+        assert text.splitlines()[0].startswith("Ereigniskatalog Fassung")
+    with pytest.raises(SystemExit):
+        ct.main(["--prompt-export", "--prompt-out", str(tmp_path / "x.md"),
+                 "--prompt-sections", "events,unbekannt"])
+
+
+def test_prompt_export_lehnt_abweichenden_hash_ab(tmp_path):
+    frozen = tmp_path / "FROZEN.txt"
+    frozen.write_text("sha256:  %s\n" % ("0" * 64), encoding="utf-8")
+    out = tmp_path / "catalog_block.md"
+    assert ct.main(["--prompt-export", "--prompt-out", str(out),
+                    "--frozen-file", str(frozen)]) == 1
+    assert not out.exists()
+
+
+def test_prompt_block_im_repo_ist_aktuell(tmp_path):
+    assert _export(tmp_path) == ct.PROMPT_OUT.read_text(encoding="utf-8")

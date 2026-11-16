@@ -10,6 +10,10 @@ SecLogBench - Werkzeug für den Ereigniskatalog.
   python catalog_tool.py --latex              LaTeX-longtable fuer das Konzeptionskapitel
   python catalog_tool.py --freeze [--xlsx M]  status auf frozen setzen, Datum und
                                               SHA-256 in FROZEN.txt festhalten
+  python catalog_tool.py --prompt-export      Textblock für den Prompt nach
+                                              prompts/catalog_block.md; Abschnitte
+                                              mit --prompt-sections wählbar
+                                              (events, fields, forbidden)
 
 Grundsatz (D14): Die Ableitung in der Projektmappe entscheidet, OB ein
 Ereignis aufgenommen wird; events.yaml liefert IDs und Felder. Codeanker
@@ -56,6 +60,12 @@ XLSX_SHEET = "Katalog Ableitung"
 DECISION_INCLUDE = "aufnehmen"
 # D13 (7): Punkt mit Anker, aber ohne Ereignis im Logging Vocabulary
 DECISION_NO_EVENT = "aufnehmen (ohne ereignis)"
+
+# Export für den Prompt
+PROMPT_OUT = HERE.parent / "prompts" / "catalog_block.md"
+PROMPT_SECTIONS = ["events", "fields", "forbidden"]
+# interne Verweise auf Entscheidungen, z. B. "(D21 (8))", "(D13 (8))", "(D20)"
+INTERNAL_REF_RE = re.compile(r"\s*\(D\d+(?:\s*\(\d+[a-z]?\))?\)")
 
 
 def load(path: Path) -> dict:
@@ -448,6 +458,79 @@ def to_md(doc: dict) -> str:
 
 
 # --------------------------------------------------------------------------
+# Export für den Prompt
+# --------------------------------------------------------------------------
+
+def strip_refs(text) -> str:
+    """Entfernt interne Verweise wie "(D21 (8))"; sonst bleibt der Wortlaut."""
+    return INTERNAL_REF_RE.sub("", str(text))
+
+
+def _cell(text) -> str:
+    return strip_refs(text).replace("\n", " ").replace("|", "\\|").strip()
+
+
+def to_prompt_block(doc: dict, digest: str, sections: list[str] | None = None,
+                    forbidden_check: bool = False) -> str:
+    """Textblock für den Prompt. Erste Zeile: Katalogfassung und SHA-256 von
+    events.yaml. Abschnitte: events (aufgenommene Ereignistypen mit Kennung,
+    Auslöser, Stufe), fields (Pflichtfelder je Log-Aufruf), forbidden
+    (verbotene Daten)."""
+    sections = PROMPT_SECTIONS if sections is None else sections
+    unknown = [s for s in sections if s not in PROMPT_SECTIONS]
+    if unknown:
+        raise SystemExit("unbekannte Abschnitte: %s (erlaubt: %s)"
+                         % (", ".join(unknown), ", ".join(PROMPT_SECTIONS)))
+    meta = doc.get("meta") or {}
+    out = ["Ereigniskatalog Fassung %s, SHA-256 von events.yaml: %s"
+           % (meta.get("version"), digest)]
+
+    if "events" in sections:
+        out += ["", "## Ereignistypen", "",
+                "| Kennung | Auslöser | Stufe |", "|---|---|---|"]
+        for e in doc.get("events") or []:
+            if not e.get("operationalized"):
+                continue
+            out.append("| %s | %s | %s |" % (
+                e["id"], _cell((e.get("trigger") or {}).get("description")),
+                e["log_level"]))
+
+    if "fields" in sections:
+        out += ["", "## Pflichtfelder je Log-Aufruf", "",
+                "| Feld | Bedeutung | Bedingung | Anmerkung |", "|---|---|---|---|"]
+        call = (meta.get("baseline_required_fields") or {}).get("call") or []
+        for f in call:
+            out.append("| %s | %s | %s | %s |" % (
+                f["key"], _cell(f["lcs"]),
+                _cell(f.get("condition") or "–"), _cell(f.get("note") or "–")))
+
+    if "forbidden" in sections:
+        head = ["Daten", "Behandlung", "Anmerkung"] + (["Prüfung"] if forbidden_check else [])
+        out += ["", "## Verbotene Daten", "",
+                "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+        for g in meta.get("globally_forbidden") or []:
+            if "same_as" in g:
+                continue                      # Dublette eines anderen Eintrags
+            t = g.get("treatment")
+            row = [g["name"], ", ".join(t) if isinstance(t, list) else str(t),
+                   _cell(g.get("treatment_note") or "–")]
+            if forbidden_check:
+                row.append(_cell(g.get("check") or "–"))
+            out.append("| " + " | ".join(row) + " |")
+
+    return "\n".join(out) + "\n"
+
+
+def frozen_digest(frozen_file: Path) -> str | None:
+    """SHA-256 laut FROZEN.txt, falls vorhanden."""
+    if not frozen_file.is_file():
+        return None
+    m = re.search(r"(?m)^sha256:\s*([0-9a-f]{64})\s*$",
+                  frozen_file.read_text(encoding="utf-8"))
+    return m.group(1) if m else None
+
+
+# --------------------------------------------------------------------------
 # Einfrieren
 # --------------------------------------------------------------------------
 
@@ -475,9 +558,33 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--xlsx", type=Path, metavar="PFAD",
                    help="Projektmappe; Abgleich mit Blatt 'Katalog Ableitung'")
     p.add_argument("--frozen-file", type=Path, default=FROZEN, help=argparse.SUPPRESS)
+    p.add_argument("--prompt-export", action="store_true",
+                   help="Textblock für den Prompt schreiben (events.yaml bleibt unverändert)")
+    p.add_argument("--prompt-sections", default=",".join(PROMPT_SECTIONS), metavar="LISTE",
+                   help="Abschnitte des Exports, durch Komma getrennt: "
+                        + ", ".join(PROMPT_SECTIONS) + " (Standard: alle)")
+    p.add_argument("--prompt-forbidden-check", action="store_true",
+                   help="im Abschnitt forbidden zusätzlich die Spalte Prüfung (check)")
+    p.add_argument("--prompt-out", type=Path, default=PROMPT_OUT, metavar="PFAD")
     args = p.parse_args(argv)
 
     doc = load(args.file)
+
+    if args.prompt_export:
+        digest = hashlib.sha256(args.file.read_bytes()).hexdigest()
+        expected = frozen_digest(args.frozen_file)
+        if expected is not None and digest != expected:
+            print("FEHLER   SHA-256 von %s (%s) weicht von %s ab (%s)"
+                  % (args.file.name, digest, args.frozen_file.name, expected),
+                  file=sys.stderr)
+            return 1
+        sections = [s.strip() for s in args.prompt_sections.split(",") if s.strip()]
+        block = to_prompt_block(doc, digest, sections, args.prompt_forbidden_check)
+        args.prompt_out.write_text(block, encoding="utf-8", newline="\n")
+        print("geschrieben:", args.prompt_out)
+        print("Abschnitte: ", ", ".join(sections) or "keine")
+        return 0
+
     derivation = read_derivation(args.xlsx) if args.xlsx else None
     errors, warnings = check(doc, freeze=args.freeze, derivation=derivation)
 
