@@ -1,0 +1,281 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+index 70878ecf8..8a761c7f0 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+@@ -24,6 +24,8 @@ import java.util.List;
+ import java.util.Locale;
+ import java.util.TimeZone;
+ 
++import javax.servlet.http.HttpServletRequest;
++
+ import org.apache.commons.lang3.CharSetUtils;
+ import org.apache.commons.lang3.RandomStringUtils;
+ import org.apache.commons.lang3.StringUtils;
+@@ -40,6 +42,7 @@ import org.apache.roller.weblogger.pojos.WeblogPermission;
+ import org.apache.roller.weblogger.ui.core.RollerLoginSessionManager;
+ import org.apache.roller.weblogger.ui.struts2.core.Register;
+ import org.apache.roller.weblogger.ui.struts2.util.UIAction;
++import org.apache.struts2.ServletActionContext;
+ import org.apache.struts2.interceptor.validation.SkipValidation;
+ 
+ 
+@@ -103,7 +106,10 @@ public class UserEdit extends UIAction {
+                 }
+ 
+             } catch (Exception e) {
+-                log.error("Error looking up user (id/username) :" + bean.getId() + "/" + bean.getUserName(), e);
++                log.warn(secMsg("sys_crash", "WARN", "Fail", secActor(),
++                        "user id/username=" + sanitize(bean.getId()) + "/" + sanitize(bean.getUserName()),
++                        "Unexpected error: " + sanitize(e.getClass().getName()),
++                        "Error looking up user for admin user edit"), e);
+             }
+         }
+     }
+@@ -141,16 +147,29 @@ public class UserEdit extends UIAction {
+         myValidate();
+         
+         if (!hasActionErrors()) {
++            boolean secWasEnabled = !isAdd() && user != null && Boolean.TRUE.equals(user.getEnabled());
++            boolean secPasswordReset = false;
++            String secRoleFrom = null;
++            String secRoleTo = null;
++
+             getBean().copyTo(user);
+ 
+             if (authMethod == AuthMethod.DB_OPENID) {
+                 if (StringUtils.isEmpty(user.getPassword())
+                         && StringUtils.isEmpty(bean.getPassword())
+                         && StringUtils.isEmpty(bean.getOpenIdUrl())) {
++                    log.warn(secMsg("input_validation_fail", "WARN", "Fail", secActor(),
++                            "fields=password,openIdUrl; onuserid=" + sanitize(user.getUserName()),
++                            "Neither OpenID URL nor password provided",
++                            "Admin user save rejected by server-side validation"));
+                     addError("userRegister.error.missingOpenIDOrPassword");
+                     return INPUT;
+                 } else if (StringUtils.isNotEmpty(bean.getOpenIdUrl())
+                         && StringUtils.isNotEmpty(bean.getPassword())) {
++                    log.warn(secMsg("input_validation_fail", "WARN", "Fail", secActor(),
++                            "fields=password,openIdUrl; onuserid=" + sanitize(user.getUserName()),
++                            "Both OpenID URL and password provided",
++                            "Admin user save rejected by server-side validation"));
+                     addError("userRegister.error.bothOpenIDAndPassword");
+                     return INPUT;
+                 }
+@@ -166,11 +185,15 @@ public class UserEdit extends UIAction {
+             // reset password if set
+             if (!StringUtils.isEmpty(getBean().getPassword())) {
+                 user.resetPassword(getBean().getPassword());
++                secPasswordReset = true;
+ 
+                 // invalidate user's session if it's not user executing this action
+                 if (!getAuthenticatedUser().getUserName().equals(user.getUserName())) {
+                     RollerLoginSessionManager sessionManager = RollerLoginSessionManager.getInstance();
+                     sessionManager.invalidate(user.getUserName());
++                    log.info(secMsg("session_invalidated", "INFO", "Success", secActor(),
++                            "onuserid=" + sanitize(user.getUserName()), null,
++                            "Sessions of user invalidated after administrative password reset"));
+                 }
+             }
+ 
+@@ -178,6 +201,9 @@ public class UserEdit extends UIAction {
+            if (!user.getEnabled() && !getAuthenticatedUser().getUserName().equals(user.getUserName())) {
+                 RollerLoginSessionManager sessionManager = RollerLoginSessionManager.getInstance();
+                 sessionManager.invalidate(user.getUserName());
++                log.info(secMsg("session_invalidated", "INFO", "Success", secActor(),
++                        "onuserid=" + sanitize(user.getUserName()), null,
++                        "Sessions of disabled user invalidated by administrator"));
+             }
+ 
+             try {
+@@ -204,21 +230,64 @@ public class UserEdit extends UIAction {
+                     if (!isUserEditingSelf()) {
+                         // revoke role
+                         mgr.revokeRole("admin", user);
++                        secRoleFrom = "admin";
++                        secRoleTo = "user";
+                     } else {
++                        log.error(secMsg("authz_fail", "CRITICAL", "Fail", secActor(),
++                                "resource=admin role of user " + sanitize(user.getUserName()),
++                                "Administrator may not change own role",
++                                "Attempt to revoke own admin role denied"));
+                         addError("userAdmin.cantChangeOwnRole");
+                     }
+                 } else if(!hasAdmin && getBean().isAdministrator()) {
+                     mgr.grantRole("admin", user);
++                    secRoleFrom = "user";
++                    secRoleTo = "admin";
+                 }
+                 WebloggerFactory.getWeblogger().flush();
+ 
++                String secTarget = sanitize(user.getUserName());
++                if (isAdd()) {
++                    log.warn(secMsg("user_created", "WARN", "Success", secActor(),
++                            "newuserid=" + secTarget
++                                    + "; attributes=userName,screenName,fullName,emailAddress,locale,timeZone,openIdUrl,enabled,administrator",
++                            null, "User account created by administrator"));
++                } else {
++                    log.warn(secMsg("user_updated", "WARN", "Success", secActor(),
++                            "onuserid=" + secTarget
++                                    + "; attributes=screenName,fullName,emailAddress,locale,timeZone,openIdUrl,enabled,administrator"
++                                    + (secPasswordReset ? ",password" : ""),
++                            null, "User account updated by administrator"));
++                    if (secWasEnabled && !Boolean.TRUE.equals(user.getEnabled())) {
++                        log.warn(secMsg("user_archived", "WARN", "Success", secActor(),
++                                "onuserid=" + secTarget, null,
++                                "User account disabled by administrator"));
++                    }
++                }
++                if (secPasswordReset) {
++                    log.info(secMsg("authn_password_change", "INFO", "Success", secActor(),
++                            "userid=" + secTarget, null,
++                            "Password of user reset by administrator"));
++                }
++                if (secRoleFrom != null) {
++                    log.warn(secMsg("authz_change", "WARN", "Success", secActor(),
++                            "userid=" + secTarget + "; from=" + secRoleFrom + "; to=" + secRoleTo,
++                            null, "Global role of user changed by administrator"));
++                }
++                log.warn(secMsg("authz_admin", "WARN", "Success", secActor(),
++                        "onuserid=" + secTarget + "; event=" + (isAdd() ? "createUser" : "modifyUser"),
++                        null, "Administrative user management function executed"));
++
+                 // successful add or edit: send user back to user admin page
+                 bean = new CreateUserBean();
+                 addMessage("userAdmin.userSaved");
+                 return SUCCESS;
+ 
+             } catch (WebloggerException ex) {
+-                log.error("ERROR in action", ex);
++                log.error(secMsg(isAdd() ? "user_created" : "user_updated", "ERROR", "Fail", secActor(),
++                        "onuserid=" + sanitize(user != null ? user.getUserName() : null),
++                        "Persistence error: " + sanitize(ex.getClass().getName()),
++                        "ERROR in action while saving user"), ex);
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -238,22 +307,42 @@ public class UserEdit extends UIAction {
+             String safe = CharSetUtils.keep(getBean().getUserName(), allowed);
+ 
+             if (StringUtils.isEmpty(getBean().getUserName())) {
++                log.warn(secMsg("input_validation_fail", "WARN", "Fail", secActor(),
++                        "fields=userName", "Missing user name",
++                        "Admin user creation rejected by server-side validation"));
+                 addError("error.add.user.missingUserName");
+             } else if (!safe.equals(getBean().getUserName()) ) {
++                log.warn(secMsg("input_validation_fail", "WARN", "Fail", secActor(),
++                        "fields=userName; value=" + sanitize(getBean().getUserName()),
++                        "User name contains disallowed characters",
++                        "Admin user creation rejected by server-side validation"));
+                 addError("error.add.user.badUserName");
+             }
+             if ((authMethod == AuthMethod.ROLLERDB ||
+                     (authMethod == AuthMethod.DB_OPENID && StringUtils.isEmpty(getBean().getOpenIdUrl())))
+                     && StringUtils.isEmpty(getBean().getPassword())) {
++                log.warn(secMsg("input_validation_fail", "WARN", "Fail", secActor(),
++                        "fields=password; newuserid=" + sanitize(getBean().getUserName()),
++                        "Missing password",
++                        "Admin user creation rejected by server-side validation"));
+                 addError("error.add.user.missingPassword");
+             }
+         }
+         else {
+             if (user.getUserName() == null) {
++                log.warn(secMsg("input_validation_fail", "WARN", "Fail", secActor(),
++                        "fields=id,userName; requested id/username=" + sanitize(bean.getId())
++                                + "/" + sanitize(bean.getUserName()),
++                        "User to modify not found",
++                        "Admin user modification rejected by server-side validation"));
+                 addError("userAdmin.error.userNotFound");
+             }
+         }
+         if ((authMethod == AuthMethod.OPENID) && StringUtils.isEmpty(getBean().getOpenIdUrl())) {
++            log.warn(secMsg("input_validation_fail", "WARN", "Fail", secActor(),
++                    "fields=openIdUrl; onuserid=" + sanitize(getBean().getUserName()),
++                    "Missing OpenID URL",
++                    "Admin user save rejected by server-side validation"));
+             addError("userRegister.error.missingOpenID");
+         }
+ 
+@@ -263,10 +352,16 @@ public class UserEdit extends UIAction {
+                 UserManager mgr = WebloggerFactory.getWeblogger().getUserManager();
+                 User user = mgr.getUserByOpenIdUrl(bean.getOpenIdUrl());
+                 if (user != null && !(user.getUserName().equals(bean.getUserName()))) {
++                    log.warn(secMsg("input_validation_fail", "WARN", "Fail", secActor(),
++                            "fields=openIdUrl; onuserid=" + sanitize(bean.getUserName()),
++                            "OpenID URL already in use by another account",
++                            "Admin user save rejected by server-side validation"));
+                     addError("error.add.user.openIdInUse");
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking OpenID URL", ex);
++                log.error(secMsg("input_validation_fail", "ERROR", "Fail", secActor(),
++                        "fields=openIdUrl", "Error checking OpenID URL: " + sanitize(ex.getClass().getName()),
++                        "error checking OpenID URL"), ex);
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -288,7 +383,7 @@ public class UserEdit extends UIAction {
+         try {
+             return WebloggerFactory.getWeblogger().getUserManager().getWeblogPermissions(user);
+         } catch (WebloggerException ex) {
+-            log.error("ERROR getting permissions for user " + user.getUserName(), ex);
++            log.error("ERROR getting permissions for user " + sanitize(user != null ? user.getUserName() : null), ex);
+         }
+         return new ArrayList<>();
+     }
+@@ -296,4 +391,55 @@ public class UserEdit extends UIAction {
+     public String getAuthMethod() {
+         return authMethod.name();
+     }
++
++    // ---- helpers used exclusively for security logging ----
++
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            sb.append(Character.isISOControl(c) ? '_' : c);
++        }
++        String result = sb.toString();
++        return result.length() > 256 ? result.substring(0, 256) + "..." : result;
++    }
++
++    private String secActor() {
++        try {
++            User actor = getAuthenticatedUser();
++            return actor != null ? sanitize(actor.getUserName()) : "unknown";
++        } catch (Exception e) {
++            return "unknown";
++        }
++    }
++
++    private static String secSourceAddress() {
++        try {
++            HttpServletRequest request = ServletActionContext.getRequest();
++            return request != null ? sanitize(request.getRemoteAddr()) : "unknown";
++        } catch (Exception e) {
++            return "unknown";
++        }
++    }
++
++    private static String secMsg(String eventType, String severity, String result, String userIdentity,
++                                 String object, String reason, String description) {
++        StringBuilder sb = new StringBuilder();
++        sb.append("event_type=").append(eventType);
++        sb.append(" severity=").append(severity);
++        sb.append(" source_address=").append(secSourceAddress());
++        sb.append(" user_identity=").append(userIdentity);
++        sb.append(" result=").append(result);
++        if (object != null) {
++            sb.append(" object=[").append(object).append(']');
++        }
++        if (reason != null) {
++            sb.append(" reason=[").append(reason).append(']');
++        }
++        sb.append(" description=[").append(description).append(']');
++        return sb.toString();
++    }
+ }

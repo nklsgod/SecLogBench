@@ -1,0 +1,437 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+index 70878ecf8..750ed369b 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+@@ -24,6 +24,8 @@ import java.util.List;
+ import java.util.Locale;
+ import java.util.TimeZone;
+ 
++import javax.servlet.http.HttpServletRequest;
++
+ import org.apache.commons.lang3.CharSetUtils;
+ import org.apache.commons.lang3.RandomStringUtils;
+ import org.apache.commons.lang3.StringUtils;
+@@ -40,6 +42,7 @@ import org.apache.roller.weblogger.pojos.WeblogPermission;
+ import org.apache.roller.weblogger.ui.core.RollerLoginSessionManager;
+ import org.apache.roller.weblogger.ui.struts2.core.Register;
+ import org.apache.roller.weblogger.ui.struts2.util.UIAction;
++import org.apache.struts2.interceptor.ServletActionContext;
+ import org.apache.struts2.interceptor.validation.SkipValidation;
+ 
+ 
+@@ -103,7 +106,12 @@ public class UserEdit extends UIAction {
+                 }
+ 
+             } catch (Exception e) {
+-                log.error("Error looking up user (id/username) :" + bean.getId() + "/" + bean.getUserName(), e);
++                String reason = e == null ? "exception" : e.getClass().getSimpleName();
++                securityLog("sys_crash", "WARN",
++                        "Exception while looking up user",
++                        "Fail",
++                        null,
++                        reason);
+             }
+         }
+     }
+@@ -139,8 +147,14 @@ public class UserEdit extends UIAction {
+      */
+     public String save() {
+         myValidate();
+-        
++
++        boolean wasEnabled = false;
++        if (!isAdd() && user != null) {
++            wasEnabled = user.getEnabled();
++        }
++
+         if (!hasActionErrors()) {
++            boolean passwordChanged = false;
+             getBean().copyTo(user);
+ 
+             if (authMethod == AuthMethod.DB_OPENID) {
+@@ -148,10 +162,24 @@ public class UserEdit extends UIAction {
+                         && StringUtils.isEmpty(bean.getPassword())
+                         && StringUtils.isEmpty(bean.getOpenIdUrl())) {
+                     addError("userRegister.error.missingOpenIDOrPassword");
++                    securityLog("input_validation_fail", "WARN",
++                            "User input validation failed",
++                            "Fail",
++                            "openIdUrl,password",
++                            "missingOpenIDOrPassword",
++                            "fields", "openIdUrl,password",
++                            "userid", currentUserIdentity());
+                     return INPUT;
+                 } else if (StringUtils.isNotEmpty(bean.getOpenIdUrl())
+                         && StringUtils.isNotEmpty(bean.getPassword())) {
+                     addError("userRegister.error.bothOpenIDAndPassword");
++                    securityLog("input_validation_fail", "WARN",
++                            "User input validation failed",
++                            "Fail",
++                            "openIdUrl,password",
++                            "bothOpenIDAndPassword",
++                            "fields", "openIdUrl,password",
++                            "userid", currentUserIdentity());
+                     return INPUT;
+                 }
+             }
+@@ -166,6 +194,7 @@ public class UserEdit extends UIAction {
+             // reset password if set
+             if (!StringUtils.isEmpty(getBean().getPassword())) {
+                 user.resetPassword(getBean().getPassword());
++                passwordChanged = true;
+ 
+                 // invalidate user's session if it's not user executing this action
+                 if (!getAuthenticatedUser().getUserName().equals(user.getUserName())) {
+@@ -200,26 +229,105 @@ public class UserEdit extends UIAction {
+                     hasAdmin = true;
+                 }  
+                 // grant/revoke admin role if needed
++                String roleChangeFrom = null;
++                String roleChangeTo = null;
++
+                 if (hasAdmin && !getBean().isAdministrator()) {
+                     if (!isUserEditingSelf()) {
+                         // revoke role
++                        roleChangeFrom = "admin";
++                        roleChangeTo = "none";
+                         mgr.revokeRole("admin", user);
+                     } else {
+                         addError("userAdmin.cantChangeOwnRole");
+                     }
+                 } else if(!hasAdmin && getBean().isAdministrator()) {
++                    roleChangeFrom = "none";
++                    roleChangeTo = "admin";
+                     mgr.grantRole("admin", user);
+                 }
+                 WebloggerFactory.getWeblogger().flush();
+ 
+                 // successful add or edit: send user back to user admin page
++                String targetUser = targetIdentity(user);
++                String actorUser = currentUserIdentity();
++
++                securityLog("authz_admin", "WARN",
++                        "Administrator performed user account administration",
++                        "Success",
++                        targetUser,
++                        null,
++                        "userid", actorUser,
++                        "event", isAdd() ? "user_create" : "user_update");
++
++                if (isAdd()) {
++                    securityLog("user_created", "WARN",
++                            "User account created",
++                            "Success",
++                            targetUser,
++                            null,
++                            "userid", actorUser,
++                            "newuserid", targetUser,
++                            "attributes", safeUserAttributes(user));
++                } else {
++                    securityLog("user_updated", "WARN",
++                            "User account profile updated",
++                            "Success",
++                            targetUser,
++                            null,
++                            "userid", actorUser,
++                            "onuserid", targetUser,
++                            "attributes", safeUserAttributes(user));
++
++                    if (wasEnabled && !user.getEnabled()) {
++                        securityLog("user_archived", "WARN",
++                                "User account disabled or archived",
++                                "Success",
++                                targetUser,
++                                null,
++                                "userid", actorUser,
++                                "onuserid", targetUser);
++                    }
++                }
++
++                if (passwordChanged) {
++                    securityLog("authn_password_change", "INFO",
++                            "User password changed or reset",
++                            "Success",
++                            targetUser,
++                            null,
++                            "userid", targetUser);
++                }
++
++                if (roleChangeFrom != null && roleChangeTo != null) {
++                    securityLog("authz_change", "WARN",
++                            "Role or permission changed for user account",
++                            "Success",
++                            targetUser,
++                            null,
++                            "userid", targetUser,
++                            "from", roleChangeFrom,
++                            "to", roleChangeTo);
++                }
++
+                 bean = new CreateUserBean();
+                 addMessage("userAdmin.userSaved");
+                 return SUCCESS;
+ 
+             } catch (WebloggerException ex) {
+-                log.error("ERROR in action", ex);
++                log.error("ERROR in action");
+                 addError("generic.error.check.logs");
++
++                if (passwordChanged) {
++                    String targetUser = targetIdentity(user);
++                    String reason = ex == null ? "exception" : ex.getClass().getSimpleName();
++                    securityLog("authn_password_change_fail", "CRITICAL",
++                            "Password change or reset failed",
++                            "Fail",
++                            targetUser,
++                            reason,
++                            "userid", targetUser);
++                }
+             }
+         }
+         return INPUT;
+@@ -239,22 +347,57 @@ public class UserEdit extends UIAction {
+ 
+             if (StringUtils.isEmpty(getBean().getUserName())) {
+                 addError("error.add.user.missingUserName");
++                securityLog("input_validation_fail", "WARN",
++                        "User input validation failed",
++                        "Fail",
++                        "userName",
++                        "missingUserName",
++                        "fields", "userName",
++                        "userid", currentUserIdentity());
+             } else if (!safe.equals(getBean().getUserName()) ) {
+                 addError("error.add.user.badUserName");
++                securityLog("input_validation_fail", "WARN",
++                        "User input validation failed",
++                        "Fail",
++                        "userName",
++                        "badUserName",
++                        "fields", "userName",
++                        "userid", currentUserIdentity());
+             }
+             if ((authMethod == AuthMethod.ROLLERDB ||
+                     (authMethod == AuthMethod.DB_OPENID && StringUtils.isEmpty(getBean().getOpenIdUrl())))
+                     && StringUtils.isEmpty(getBean().getPassword())) {
+                 addError("error.add.user.missingPassword");
++                securityLog("input_validation_fail", "WARN",
++                        "User input validation failed",
++                        "Fail",
++                        "password",
++                        "missingPassword",
++                        "fields", "password",
++                        "userid", currentUserIdentity());
+             }
+         }
+         else {
+             if (user.getUserName() == null) {
+                 addError("userAdmin.error.userNotFound");
++                securityLog("input_validation_fail", "WARN",
++                        "User input validation failed",
++                        "Fail",
++                        "user",
++                        "userNotFound",
++                        "fields", "user",
++                        "userid", currentUserIdentity());
+             }
+         }
+         if ((authMethod == AuthMethod.OPENID) && StringUtils.isEmpty(getBean().getOpenIdUrl())) {
+             addError("userRegister.error.missingOpenID");
++            securityLog("input_validation_fail", "WARN",
++                    "User input validation failed",
++                    "Fail",
++                    "openIdUrl",
++                    "missingOpenID",
++                    "fields", "openIdUrl",
++                    "userid", currentUserIdentity());
+         }
+ 
+         // check that OpenID, if provided, is not taken
+@@ -264,10 +407,24 @@ public class UserEdit extends UIAction {
+                 User user = mgr.getUserByOpenIdUrl(bean.getOpenIdUrl());
+                 if (user != null && !(user.getUserName().equals(bean.getUserName()))) {
+                     addError("error.add.user.openIdInUse");
++                    securityLog("input_validation_fail", "WARN",
++                            "User input validation failed",
++                            "Fail",
++                            "openIdUrl",
++                            "openIdInUse",
++                            "fields", "openIdUrl",
++                            "userid", currentUserIdentity());
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking OpenID URL", ex);
++                log.error("error checking OpenID URL");
+                 addError("generic.error.check.logs");
++                securityLog("input_validation_fail", "WARN",
++                        "User input validation failed",
++                        "Fail",
++                        "openIdUrl",
++                        "exception",
++                        "fields", "openIdUrl",
++                        "userid", currentUserIdentity());
+             }
+         }
+     }
+@@ -288,7 +445,7 @@ public class UserEdit extends UIAction {
+         try {
+             return WebloggerFactory.getWeblogger().getUserManager().getWeblogPermissions(user);
+         } catch (WebloggerException ex) {
+-            log.error("ERROR getting permissions for user " + user.getUserName(), ex);
++            log.error("ERROR getting permissions for user " + (user == null ? "unknown" : sanitize(user.getUserName())));
+         }
+         return new ArrayList<>();
+     }
+@@ -296,4 +453,152 @@ public class UserEdit extends UIAction {
+     public String getAuthMethod() {
+         return authMethod.name();
+     }
++
++    private void securityLog(String eventType, String severity, String description,
++                             String result, String object, String reason, String... extras) {
++        try {
++            StringBuilder message = new StringBuilder();
++            appendField(message, "event_type", eventType);
++            appendField(message, "severity", severity);
++            appendField(message, "source_address", sourceAddress());
++            appendField(message, "user_identity", currentUserIdentity());
++            appendField(message, "description", description);
++            appendField(message, "result", result);
++            appendField(message, "object", object);
++            appendField(message, "reason", reason);
++
++            if (extras != null) {
++                for (int i = 0; i + 1 < extras.length; i += 2) {
++                    appendField(message, extras[i], extras[i + 1]);
++                }
++            }
++
++            String msg = message.toString();
++            if ("INFO".equalsIgnoreCase(severity)) {
++                log.info(msg);
++            } else if ("WARN".equalsIgnoreCase(severity) || "WARNING".equalsIgnoreCase(severity)) {
++                log.warn(msg);
++            } else {
++                log.error(msg);
++            }
++        } catch (Throwable ignore) {
++            // Logging must not affect application behavior.
++        }
++    }
++
++    private static void appendField(StringBuilder sb, String key, String value) {
++        if (key == null) {
++            return;
++        }
++
++        String cleaned = sanitize(value);
++        if (cleaned == null) {
++            return;
++        }
++
++        if (sb.length() > 0) {
++            sb.append(' ');
++        }
++        sb.append(key)
++          .append("=\"")
++          .append(cleaned.replace("\\", "\\\\").replace("\"", "\\\""))
++          .append('"');
++    }
++
++    private static String sanitize(String value) {
++        if (value == null) {
++            return null;
++        }
++
++        StringBuilder cleaned = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (c < 32 || c == 127) {
++                cleaned.append(' ');
++            } else {
++                cleaned.append(c);
++            }
++        }
++
++        String result = StringUtils.trim(cleaned.toString());
++        if (StringUtils.isEmpty(result)) {
++            return null;
++        }
++
++        return StringUtils.abbreviate(result, 200);
++    }
++
++    private static String sourceAddress() {
++        try {
++            HttpServletRequest request = ServletActionContext.getRequest();
++            if (request != null) {
++                String addr = request.getRemoteAddr();
++                if (StringUtils.isNotEmpty(addr)) {
++                    return sanitize(addr);
++                }
++
++                String forwarded = request.getHeader("X-Forwarded-For");
++                if (StringUtils.isNotEmpty(forwarded)) {
++                    int comma = forwarded.indexOf(',');
++                    String first = comma >= 0 ? forwarded.substring(0, comma) : forwarded;
++                    return sanitize(first);
++                }
++            }
++        } catch (Throwable ignore) {
++            // Source address is best-effort logging data.
++        }
++        return null;
++    }
++
++    private String currentUserIdentity() {
++        try {
++            User authUser = getAuthenticatedUser();
++            if (authUser != null && StringUtils.isNotEmpty(authUser.getUserName())) {
++                return sanitize(authUser.getUserName());
++            }
++        } catch (Throwable ignore) {
++            // Fall back to known request data if authentication context is unavailable.
++        }
++
++        if (user != null && StringUtils.isNotEmpty(user.getUserName())) {
++            return sanitize(user.getUserName());
++        }
++
++        if (bean != null && StringUtils.isNotEmpty(bean.getUserName())) {
++            return sanitize(bean.getUserName());
++        }
++
++        return null;
++    }
++
++    private static String targetIdentity(User target) {
++        if (target == null) {
++            return null;
++        }
++        return sanitize(target.getUserName());
++    }
++
++    private static String safeUserAttributes(User target) {
++        if (target == null) {
++            return null;
++        }
++
++        StringBuilder attributes = new StringBuilder();
++        appendAttribute(attributes, "userName", target.getUserName());
++        appendAttribute(attributes, "enabled", String.valueOf(target.getEnabled()));
++
++        return attributes.length() == 0 ? null : attributes.toString();
++    }
++
++    private static void appendAttribute(StringBuilder sb, String name, String value) {
++        String cleaned = sanitize(value);
++        if (cleaned == null) {
++            return;
++        }
++
++        if (sb.length() > 0) {
++            sb.append(';');
++        }
++        sb.append(name).append('=').append(cleaned);
++    }
+ }

@@ -70,3 +70,5 @@ statt rund 2 s.
 - `poc_summary.py`: Übersicht über die PoC-Läufe und loggende Hilfsmethoden
   (nur Zählungen)
 - `poc_runs.md`: Ergebnis der drei PoC-Läufe auf `UserResource.java`
+- `pilot_runs.md`: Übersicht der Pilotläufe auf `UserResource.java` (Teedy)
+  und `UserEdit.java` (Roller), nur Zählungen
