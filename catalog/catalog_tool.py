@@ -13,7 +13,7 @@ SecLogBench - Werkzeug für den Ereigniskatalog.
   python catalog_tool.py --prompt-export      Textblock für den Prompt nach
                                               prompts/catalog_block.md; Abschnitte
                                               mit --prompt-sections wählbar
-                                              (events, fields, forbidden)
+                                              (events, fields, forbidden, rules)
 
 Grundsatz (D14): Die Ableitung in der Projektmappe entscheidet, OB ein
 Ereignis aufgenommen wird; events.yaml liefert IDs und Felder. Codeanker
@@ -63,7 +63,23 @@ DECISION_NO_EVENT = "aufnehmen (ohne ereignis)"
 
 # Export für den Prompt
 PROMPT_OUT = HERE.parent / "prompts" / "catalog_block.md"
-PROMPT_SECTIONS = ["events", "fields", "forbidden"]
+PROMPT_SECTIONS = ["events", "fields", "forbidden", "rules"]
+# Der Block enthält, woran ein Lauf gemessen wird, aber keine Angaben zur
+# Auswertung. Feste Zuordnungen für den Export:
+# Bedingungen, die im Katalog als Kürzel stehen, in Klartext
+PROMPT_CONDITIONS = {
+    "request_available": "sofern die Anfrage an dieser Stelle verfügbar ist",
+}
+# Anmerkungen, die nur die Auswertung betreffen, entfallen
+PROMPT_DROPPED_NOTES = {
+    "stets erfüllt, zählt nicht in die Vollständigkeit (D20)",
+}
+# Behandlungsstufen, deren Einträge im Block stehen (ohne das Etikett)
+PROMPT_TREATMENTS = {"forbidden", "notice"}
+# Einträge, die nicht einzeln erscheinen, sondern als eine Regel
+PROMPT_FORBIDDEN_AS_RULE = {"V17a", "V17b"}
+PROMPT_FORBIDDEN_RULE = ("Nutzerkontrollierte Werte vor dem Protokollieren "
+                         "bereinigen (Zeilenumbrüche und Steuerzeichen).")
 # interne Verweise auf Entscheidungen, z. B. "(D21 (8))", "(D13 (8))", "(D20)"
 INTERNAL_REF_RE = re.compile(r"\s*\(D\d+(?:\s*\(\d+[a-z]?\))?\)")
 
@@ -470,12 +486,11 @@ def _cell(text) -> str:
     return strip_refs(text).replace("\n", " ").replace("|", "\\|").strip()
 
 
-def to_prompt_block(doc: dict, digest: str, sections: list[str] | None = None,
-                    forbidden_check: bool = False) -> str:
+def to_prompt_block(doc: dict, digest: str, sections: list[str] | None = None) -> str:
     """Textblock für den Prompt. Erste Zeile: Katalogfassung und SHA-256 von
     events.yaml. Abschnitte: events (aufgenommene Ereignistypen mit Kennung,
-    Auslöser, Stufe), fields (Pflichtfelder je Log-Aufruf), forbidden
-    (verbotene Daten)."""
+    Auslöser, Stufe, Parametern), fields (Felder je Log-Aufruf), forbidden
+    (verbotene Daten), rules (Position und Stufe)."""
     sections = PROMPT_SECTIONS if sections is None else sections
     unknown = [s for s in sections if s not in PROMPT_SECTIONS]
     if unknown:
@@ -487,36 +502,43 @@ def to_prompt_block(doc: dict, digest: str, sections: list[str] | None = None,
 
     if "events" in sections:
         out += ["", "## Ereignistypen", "",
-                "| Kennung | Auslöser | Stufe |", "|---|---|---|"]
+                "| Kennung | Auslöser | Stufe | Parameter |", "|---|---|---|---|"]
         for e in doc.get("events") or []:
             if not e.get("operationalized"):
                 continue
-            out.append("| %s | %s | %s |" % (
+            out.append("| %s | %s | %s | %s |" % (
                 e["id"], _cell((e.get("trigger") or {}).get("description")),
-                e["log_level"]))
+                e["log_level"], ", ".join(e.get("required_fields") or []) or "–"))
 
     if "fields" in sections:
         out += ["", "## Pflichtfelder je Log-Aufruf", "",
                 "| Feld | Bedeutung | Bedingung | Anmerkung |", "|---|---|---|---|"]
-        call = (meta.get("baseline_required_fields") or {}).get("call") or []
-        for f in call:
+        brf = meta.get("baseline_required_fields") or {}
+        for f in (brf.get("call") or []) + (brf.get("conditional") or []):
+            cond = f.get("condition")
+            note = f.get("note")
+            if note in PROMPT_DROPPED_NOTES:
+                note = None
             out.append("| %s | %s | %s | %s |" % (
                 f["key"], _cell(f["lcs"]),
-                _cell(f.get("condition") or "–"), _cell(f.get("note") or "–")))
+                _cell(PROMPT_CONDITIONS.get(cond, cond) or "–"), _cell(note or "–")))
 
     if "forbidden" in sections:
-        head = ["Daten", "Behandlung", "Anmerkung"] + (["Prüfung"] if forbidden_check else [])
         out += ["", "## Verbotene Daten", "",
-                "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+                "| Daten | Anmerkung |", "|---|---|"]
         for g in meta.get("globally_forbidden") or []:
-            if "same_as" in g:
-                continue                      # Dublette eines anderen Eintrags
+            if "same_as" in g or g.get("v_ref") in PROMPT_FORBIDDEN_AS_RULE:
+                continue                      # Dublette bzw. als Regel unten
             t = g.get("treatment")
-            row = [g["name"], ", ".join(t) if isinstance(t, list) else str(t),
-                   _cell(g.get("treatment_note") or "–")]
-            if forbidden_check:
-                row.append(_cell(g.get("check") or "–"))
-            out.append("| " + " | ".join(row) + " |")
+            if not set(t if isinstance(t, list) else [t]) <= PROMPT_TREATMENTS:
+                continue
+            out.append("| %s | %s |" % (g["name"], _cell(g.get("treatment_note") or "–")))
+        out += ["", PROMPT_FORBIDDEN_RULE]
+
+    if "rules" in sections:
+        out += ["", "## Regeln", "",
+                "- Position: %s" % strip_refs(meta.get("position_rule")),
+                "- Stufe: %s" % strip_refs(meta.get("level_rule"))]
 
     return "\n".join(out) + "\n"
 
@@ -563,8 +585,6 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--prompt-sections", default=",".join(PROMPT_SECTIONS), metavar="LISTE",
                    help="Abschnitte des Exports, durch Komma getrennt: "
                         + ", ".join(PROMPT_SECTIONS) + " (Standard: alle)")
-    p.add_argument("--prompt-forbidden-check", action="store_true",
-                   help="im Abschnitt forbidden zusätzlich die Spalte Prüfung (check)")
     p.add_argument("--prompt-out", type=Path, default=PROMPT_OUT, metavar="PFAD")
     args = p.parse_args(argv)
 
@@ -579,7 +599,7 @@ def main(argv: list[str] | None = None) -> int:
                   file=sys.stderr)
             return 1
         sections = [s.strip() for s in args.prompt_sections.split(",") if s.strip()]
-        block = to_prompt_block(doc, digest, sections, args.prompt_forbidden_check)
+        block = to_prompt_block(doc, digest, sections)
         args.prompt_out.write_text(block, encoding="utf-8", newline="\n")
         print("geschrieben:", args.prompt_out)
         print("Abschnitte: ", ", ".join(sections) or "keine")

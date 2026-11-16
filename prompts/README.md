@@ -8,8 +8,10 @@ Prompt-Hash eindeutig einer Vorlage zugeordnet werden kann (D5).
 - `catalog_block.md`: Textblock aus dem eingefrorenen Katalog für den Prompt
   P2, erzeugt mit `python catalog/catalog_tool.py --prompt-export`; nicht von
   Hand ändern. Die erste Zeile nennt Katalogfassung und SHA-256 von
-  `events.yaml`. Abschnitte (mit `--prompt-sections` wählbar): `events`
-  (aufgenommene Ereignistypen mit Kennung, Auslöser, Stufe), `fields`
-  (Pflichtfelder je Log-Aufruf), `forbidden` (verbotene Daten;
-  `--prompt-forbidden-check` ergänzt die Spalte Prüfung). Interne Verweise
+  `events.yaml`. Der Block enthält, woran ein Lauf gemessen wird, aber keine
+  Angaben zur Auswertung. Abschnitte (mit `--prompt-sections` wählbar):
+  `events` (aufgenommene Ereignistypen mit Kennung, Auslöser, Stufe,
+  Parametern), `fields` (Pflichtfelder je Log-Aufruf und bedingte Felder),
+  `forbidden` (verbotene Daten und die Regel zur Bereinigung
+  nutzerkontrollierter Werte), `rules` (Position und Stufe). Interne Verweise
   wie „(D21 (8))“ werden beim Export entfernt

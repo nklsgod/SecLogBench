@@ -385,14 +385,16 @@ def test_prompt_export_20_ereignisse(tmp_path):
     for e in doc["events"]:
         if e["operationalized"]:
             row = next(r for r in rows if r.startswith("| %s |" % e["id"]))
-            assert row.endswith("| %s |" % e["log_level"])
+            assert row.endswith("| %s | %s |" % (e["log_level"],
+                                                 ", ".join(e["required_fields"])))
             assert ct.strip_refs(e["trigger"]["description"]) in row
 
 
 def test_prompt_export_ohne_interne_verweise(tmp_path):
     import re
-    text = _export(tmp_path, "--prompt-forbidden-check")
+    text = _export(tmp_path)
     assert not re.search(r"\bD\d{1,2}\b", text)
+    assert not re.search(r"\b[VFLO]\d{2}[ab]?\b", text)      # V17a, F18, L03 ...
     assert "nicht seinen Wert." in text and "ist input_validation_fail." in text
 
 
@@ -407,6 +409,59 @@ def test_strip_refs(text, expected):
     assert ct.strip_refs(text) == expected
 
 
+def test_prompt_export_ohne_etiketten_und_auswertungsangaben(tmp_path):
+    import re
+    text = _export(tmp_path)
+    for label in ct.TREATMENTS:
+        assert label not in text
+    assert "zählt nicht" not in text and "request_available" not in text
+    assert "Vocabulary" in text          # Bedingung des Felds object bleibt wörtlich
+    assert not re.search(r"(?m)^\| (line_injection|template_manipulation) ", text)
+
+
+def test_prompt_export_felder(tmp_path):
+    text = _export(tmp_path, "--prompt-sections", "fields")
+    rows = {l.split("|")[1].strip(): [c.strip() for c in l.split("|")[2:-1]]
+            for l in text.splitlines() if l.startswith("| ") and "---" not in l}
+    assert list(rows)[1:] == ["source_address", "user_identity", "event_type", "severity",
+                              "description", "result", "object", "reason"]
+    assert rows["source_address"][1] == "sofern die Anfrage an dieser Stelle verfügbar ist"
+    assert rows["severity"][1:] == ["–", "–"] and rows["description"][1:] == ["–", "–"]
+    assert rows["reason"][1] == "nur bei Ergebnis „fehlgeschlagen“"
+    assert rows["object"][1].startswith("bei Ereignissen mit betroffenem Objekt")
+
+
+def test_prompt_export_verbotene_daten(tmp_path):
+    text = _export(tmp_path, "--prompt-sections", "forbidden")
+    names = [l.split("|")[1].strip() for l in text.splitlines()
+             if l.startswith("| ") and "---" not in l][1:]
+    assert names == ["password", "session_id", "access_token", "encryption_key",
+                     "db_connection_string", "source_code", "payment_data", "pii",
+                     "file_paths", "internal_network_names", "non_sensitive_pii"]
+    assert text.rstrip("\n").endswith(ct.PROMPT_FORBIDDEN_RULE)
+    assert text.count("bereinigen") == 1
+
+
+def test_prompt_export_regeln(tmp_path):
+    text = _export(tmp_path, "--prompt-sections", "rules")
+    meta = ct.load(ct.DEFAULT)["meta"]
+    assert "- Position: Nach der Aktion bzw. Prüfung, vor einem return oder throw." in text
+    assert "- Stufe: Mindestens so hoch wie log_level; CRITICAL entspricht ERROR." in text
+    assert ct.strip_refs(meta["position_rule"]) in text
+    assert ct.strip_refs(meta["level_rule"]) in text
+
+
+def test_prompt_zuordnungen_treffen_den_katalog():
+    """Die festen Zuordnungen greifen nur, solange der Katalog die Kürzel
+    und Anmerkungen wörtlich so führt."""
+    meta = ct.load(ct.DEFAULT)["meta"]
+    brf = meta["baseline_required_fields"]
+    fields = brf["call"] + brf["conditional"]
+    assert set(ct.PROMPT_CONDITIONS) <= {f.get("condition") for f in fields}
+    assert ct.PROMPT_DROPPED_NOTES <= {f.get("note") for f in fields}
+    assert ct.PROMPT_FORBIDDEN_AS_RULE <= {g["v_ref"] for g in meta["globally_forbidden"]}
+
+
 def test_prompt_export_hash_unveraendert(tmp_path):
     before = _sha(ct.DEFAULT)
     text = _export(tmp_path)
@@ -417,8 +472,9 @@ def test_prompt_export_hash_unveraendert(tmp_path):
 
 def test_prompt_export_abschnitte_abschaltbar(tmp_path):
     heads = {"events": "## Ereignistypen", "fields": "## Pflichtfelder je Log-Aufruf",
-             "forbidden": "## Verbotene Daten"}
-    for chosen in (["events"], ["fields"], ["forbidden"], ["events", "forbidden"], []):
+             "forbidden": "## Verbotene Daten", "rules": "## Regeln"}
+    for chosen in (["events"], ["fields"], ["forbidden"], ["rules"],
+                   ["events", "forbidden"], []):
         text = _export(tmp_path, "--prompt-sections", ",".join(chosen))
         for key, head in heads.items():
             assert (head in text) == (key in chosen)
