@@ -1,0 +1,10 @@
+# Bauen und Testen je Lauf (pipeline/runner.py).
+#
+# Der Runner baut ausschließlich mit dem hier genannten JDK: JAVA_HOME wird
+# ausdrücklich gesetzt, der Systemstandard zählt nicht. Vor dem Modellaufruf
+# prüft er die Hauptversion laut `java -version` und `mvn -version` und
+# bricht ab, wenn sie nicht stimmt. Beide Ausgaben stehen in result.json.
+
+java:
+  home: /usr/lib/jvm/java-11-openjdk-amd64
+  major: 11

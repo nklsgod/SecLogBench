@@ -33,6 +33,11 @@ Inhalt:
   Anbieter und Stufe des Endpunkts (`service_tier`) laut Antwort zu
   bestätigen; `--ping-max-tokens` begrenzt die Ausgabe nur für diesen Aufruf.
   Einträge mit `reserve: true` verwendet der Runner nicht. Ablage unter `runs/poc/<lauf-id>/`
+- `builds.yaml`: JDK für Bau und Test. Der Runner baut ausschließlich mit
+  OpenJDK 11 (`JAVA_HOME` ausdrücklich gesetzt, nicht der Systemstandard),
+  prüft vor dem Modellaufruf die Hauptversion laut `java -version` und
+  `mvn -version` und bricht ab, wenn sie nicht stimmt. Beide Ausgaben stehen
+  in `result.json`
 - Abgebrochene Läufe: Scheitert ein Lauf an der Infrastruktur
   (Verbindungsabbruch, Standby, HTTP 5xx, Zeitüberschreitung beim Anbieter),
   wiederholt ihn der Runner einmal; der Abbruch bleibt mit eigenem Eintrag in

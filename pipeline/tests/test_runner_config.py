@@ -218,6 +218,43 @@ def test_datenstrom_ohne_abschluss():
     assert assemble_stream(_sse({"id": "g", "choices": [{"delta": {}}]}))["done"] is True
 
 
+# ---- JDK -------------------------------------------------------------------
+
+JAVA11 = 'openjdk version "11.0.33" 2026-10-20\nOpenJDK Runtime Environment (build 11.0.33+9)'
+JAVA21 = 'openjdk version "21.0.13.0.3" 2026-10-24'
+MVN11 = "Apache Maven 3.8.7\nMaven home: /usr/share/maven\nJava version: 11.0.33, vendor: Ubuntu"
+MVN21 = "Apache Maven 3.8.7\nJava version: 21.0.13.0.3, vendor: Ubuntu"
+
+
+def test_java_hauptversion():
+    assert runner.java_major(JAVA11) == 11 and runner.java_major(MVN11) == 11
+    assert runner.java_major(JAVA21) == 21 and runner.java_major(MVN21) == 21
+    assert runner.java_major("command not found") is None
+
+
+def test_falsche_java_version_bricht_ab():
+    runner.check_java_major(JAVA11, MVN11, 11)
+    for java_out, mvn_out in ((JAVA21, MVN21), (JAVA11, MVN21), (JAVA21, MVN11), ("", MVN11)):
+        with pytest.raises(ValueError, match="kein Modellaufruf"):
+            runner.check_java_major(java_out, mvn_out, 11)
+
+
+def test_falsches_jdk_vor_dem_modellaufruf(monkeypatch, tmp_path):
+    def falsch(path):
+        raise ValueError("java -version meldet Java 21, verlangt ist 11; kein Modellaufruf")
+    monkeypatch.setattr(runner, "java_environment", falsch)
+    monkeypatch.setattr(runner, "run_attempt", lambda *a: pytest.fail("Lauf gestartet"))
+    monkeypatch.setattr(sys, "argv", _args(tmp_path))
+    with pytest.raises(SystemExit, match="kein Modellaufruf"):
+        runner.main()
+
+
+def test_builds_yaml_verlangt_jdk_11():
+    import yaml
+    java = yaml.safe_load(runner.BUILDS_FILE.read_text(encoding="utf-8"))["java"]
+    assert java["major"] == 11 and "java-11" in java["home"]
+
+
 def _args(tmp_path, *extra):
     return ["runner.py", "a/A.java", "--runs-dir", str(tmp_path), *extra]
 
@@ -231,6 +268,7 @@ def _fake_attempts(monkeypatch, statuses):
         calls.append(retry_of)
         return {"run_id": run_id, "run_status": status, "error": "x", "tree_clean_after": True}
     monkeypatch.setattr(runner, "run_attempt", fake)
+    monkeypatch.setattr(runner, "java_environment", lambda path: ({}, {}))
     monkeypatch.setattr(runner.time, "sleep", lambda s: None)
     return calls
 

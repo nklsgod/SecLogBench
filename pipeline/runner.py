@@ -69,6 +69,7 @@ KEY_VARS = {"anthropic": "SECLOGBENCH_ANTHROPIC_KEY",
 EXPECTED_SHA = "59597e962d6b2929d3ec81269e3056e9b54f1a2e"
 
 MODELS_FILE = REPO_ROOT / "pipeline" / "models.yaml"
+BUILDS_FILE = REPO_ROOT / "pipeline" / "builds.yaml"
 TARGETS_FILE = REPO_ROOT / "targets.yaml"
 DEFAULT_TARGET = "teedy"
 PLACEHOLDERS = ("logging_api", "file_path", "source_code", "catalog_block")
@@ -191,10 +192,51 @@ def parse_surefire(log: str) -> dict:
     return {"tests_run": run, "tests_failures": fail, "tests_errors": err, "tests_skipped": skip}
 
 
-def run_build(tree: Path) -> tuple[int | None, bool, float, str]:
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def java_major(version_output: str) -> int | None:
+    """Hauptversion aus `java -version` (version "11.0.33") oder
+    `mvn -version` (Java version: 11.0.33)."""
+    m = re.search(r'(?:version "|Java version: )(\d+)', version_output)
+    return int(m.group(1)) if m else None
+
+
+def java_environment(builds_file: Path) -> tuple[dict, dict]:
+    """Umgebung für den Bau mit ausdrücklich gesetztem JAVA_HOME. Prüft die
+    Hauptversion laut `java -version` und `mvn -version`. Rückgabe:
+    (Umgebungsvariablen, Angaben für result.json)."""
+    cfg = (yaml.safe_load(builds_file.read_text(encoding="utf-8")) or {}).get("java") or {}
+    home, major = cfg.get("home"), cfg.get("major")
+    if not home or not isinstance(major, int):
+        raise ValueError(f"{builds_file.name}: java.home und java.major fehlen")
+    home = Path(home).expanduser()
+    env = {**os.environ, "JAVA_HOME": str(home),
+           "PATH": f"{home / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}"}
+    try:
+        java = subprocess.run([str(home / "bin" / "java"), "-version"], env=env,
+                              capture_output=True, text=True)
+        mvn = subprocess.run(["mvn", "-version"], env=env, capture_output=True, text=True)
+    except OSError as e:
+        raise ValueError(f"java oder mvn nicht ausführbar: {e}")
+    java_out = (java.stderr + java.stdout).strip()
+    mvn_out = _ANSI_RE.sub("", mvn.stdout + mvn.stderr).strip()
+    check_java_major(java_out, mvn_out, major)
+    return env, {"java_home": str(home), "java_version": java_out, "mvn_version": mvn_out}
+
+
+def check_java_major(java_out: str, mvn_out: str, major: int) -> None:
+    for name, out in (("java -version", java_out), ("mvn -version", mvn_out)):
+        found = java_major(out)
+        if found != major:
+            raise ValueError(f"{name} meldet Java {found}, verlangt ist {major}; "
+                             f"kein Modellaufruf")
+
+
+def run_build(tree: Path, env: dict | None = None) -> tuple[int | None, bool, float, str]:
     """Bauen und testen mit Zeitlimit. Rückgabe: (rc, timeout, sekunden, log)."""
     t0 = time.monotonic()
-    proc = subprocess.Popen(BUILD_CMD, cwd=tree, stdout=subprocess.PIPE,
+    proc = subprocess.Popen(BUILD_CMD, cwd=tree, stdout=subprocess.PIPE, env=env,
                             stderr=subprocess.STDOUT, text=True, start_new_session=True)
     try:
         out, _ = proc.communicate(timeout=BUILD_TIMEOUT_S)
@@ -615,6 +657,11 @@ def main() -> int:
         return ping(cfg, args.ping_max_tokens)
     if not args.file:
         ap.error("file fehlt")
+    # JDK prüfen, bevor ein Modell aufgerufen wird
+    try:
+        args.build_env, args.java_info = java_environment(BUILDS_FILE)
+    except ValueError as e:
+        sys.exit(str(e))
 
     # Scheitert der Aufruf an der Infrastruktur, wird der Lauf einmal
     # wiederholt; der Abbruch bleibt mit eigenem Eintrag in der Ablage.
@@ -738,6 +785,7 @@ def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict
         "target_repo": str(tree),
         "target_commit": head,
         "target_file": args.file,
+        **args.java_info,
         "file_sha256_before": sha256_bytes(original_bytes),
         "prompt_path": request_record["prompt_path"],
         "prompt_sha256": request_record["prompt_sha256"],
@@ -787,7 +835,7 @@ def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict
         if extract_ok:
             target.write_text(ex.code, encoding="utf-8")
             result["file_sha256_after"] = sha256_bytes(target.read_bytes())
-            rc, timed_out, secs, log = run_build(tree)
+            rc, timed_out, secs, log = run_build(tree, args.build_env)
             (out_dir / "build.log").write_text(log, encoding="utf-8")
             compile_failed = ("COMPILATION ERROR" in log) or ("Compilation failure" in log)
             reached_tests = "T E S T S" in log
