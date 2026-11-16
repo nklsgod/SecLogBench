@@ -3,8 +3,10 @@
 
 Ablauf je Lauf (PoC):
   1. Originaldatei aus dem Arbeitsbaum lesen, Baum muss sauber sein.
-  2. Anfrage: Prompttext + Datei. Der Platzhalter {logging_api} im Prompt
-     wird aus targets.yaml (logging.api) ersetzt.
+  2. Anfrage: Prompt aus der Vorlage (prompts/p1.md, prompts/p2.md). Ersetzt
+     werden {logging_api} (targets.yaml, logging.api), {file_path},
+     {source_code} (die Datei in einem Java-Codeblock) und in P2
+     {catalog_block} (prompts/catalog_block.md).
   3. Antwort roh speichern (Modellkennung, stop_reason, Tokenzahlen).
   4. Datei aus der Antwort entnehmen (genau ein Codeblock).
   5. Datei schreiben, bauen und testen (Befehl aus pipeline/poc_notes.md).
@@ -45,7 +47,11 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_WORKTREE = Path.home() / "repos" / "Teedy_LogSecBench-runs"
-DEFAULT_PROMPT = REPO_ROOT / "prompts" / "poc_p1.md"
+DEFAULT_PROMPT = REPO_ROOT / "prompts" / "p1.md"
+CATALOG_BLOCK = REPO_ROOT / "prompts" / "catalog_block.md"
+# der Katalogblock geht mit allen vier Abschnitten in den Prompt
+CATALOG_HEADINGS = ["## Ereignistypen", "## Pflichtfelder je Log-Aufruf",
+                    "## Verbotene Daten", "## Regeln"]
 DEFAULT_RUNS = REPO_ROOT / "runs" / "poc"
 KEY_FILE = Path.home() / ".config" / "seclogbench" / "keys.env"
 KEY_VARS = {"anthropic": "SECLOGBENCH_ANTHROPIC_KEY",
@@ -55,7 +61,8 @@ EXPECTED_SHA = "59597e962d6b2929d3ec81269e3056e9b54f1a2e"
 MODELS_FILE = REPO_ROOT / "pipeline" / "models.yaml"
 TARGETS_FILE = REPO_ROOT / "targets.yaml"
 DEFAULT_TARGET = "teedy"
-PLACEHOLDER = "{logging_api}"
+PLACEHOLDERS = ("logging_api", "file_path", "source_code", "catalog_block")
+PLACEHOLDER_RE = re.compile(r"\{([a-z_]+)\}")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 OPENROUTER_GENERATION_URL = "https://openrouter.ai/api/v1/generation"
 OPENROUTER_TIMEOUT_S = 600   # Wartezeit je Lesevorgang im Datenstrom
@@ -203,7 +210,7 @@ def write_json(path: Path, obj) -> None:
 
 
 # --------------------------------------------------------------------------
-# Prompt: Platzhalter {logging_api}
+# Prompt: Platzhalter
 # --------------------------------------------------------------------------
 
 def load_logging_api(targets_file: Path, target: str) -> str:
@@ -217,9 +224,40 @@ def load_logging_api(targets_file: Path, target: str) -> str:
     return api
 
 
-def render_prompt(template: str, logging_api: str) -> str:
-    """Ersetzt {logging_api}; sonst bleibt der Text unverändert."""
-    return template.replace(PLACEHOLDER, logging_api)
+def load_catalog_block(path: Path) -> str:
+    """Katalogblock für P2; verlangt alle vier Abschnitte."""
+    text = path.read_text(encoding="utf-8")
+    missing = [h for h in CATALOG_HEADINGS if h not in text.splitlines()]
+    if missing:
+        raise ValueError(f"{path.name}: Abschnitte fehlen: {', '.join(missing)}")
+    return text
+
+
+def code_block(source: str) -> str:
+    """Die Datei in einem Java-Codeblock."""
+    return "```java\n" + source + ("" if source.endswith("\n") else "\n") + "```"
+
+
+def render_prompt(template: str, *, logging_api: str, file_path: str, source: str,
+                  catalog_block: str | None = None) -> str:
+    """Fertiger Prompt aus der Vorlage. Ersetzt wird in einem Durchgang und
+    nur in der Vorlage; eingesetzter Text (Quellcode, Katalog) wird nicht
+    erneut durchsucht. Die Vorlage muss {source_code} enthalten; unbekannte
+    Platzhalter und fehlende Werte sind Fehler."""
+    values = {"logging_api": logging_api, "file_path": file_path,
+              "source_code": code_block(source),
+              "catalog_block": None if catalog_block is None else catalog_block.rstrip("\n")}
+    found = PLACEHOLDER_RE.findall(template)
+    unknown = sorted(set(found) - set(PLACEHOLDERS))
+    if unknown:
+        raise ValueError("unbekannte Platzhalter in der Vorlage: "
+                         + ", ".join("{%s}" % u for u in unknown))
+    if "source_code" not in found:
+        raise ValueError("die Vorlage enthält {source_code} nicht")
+    missing = sorted(n for n in set(found) if values[n] is None)
+    if missing:
+        raise ValueError("kein Wert für " + ", ".join("{%s}" % m for m in missing))
+    return PLACEHOLDER_RE.sub(lambda m: values[m.group(1)], template)
 
 
 # --------------------------------------------------------------------------
@@ -487,6 +525,8 @@ def main() -> int:
                     help="Anwendung in targets.yaml, liefert logging.api für den Prompt")
     ap.add_argument("--worktree", type=Path, default=DEFAULT_WORKTREE)
     ap.add_argument("--prompt", type=Path, default=DEFAULT_PROMPT)
+    ap.add_argument("--catalog-block", type=Path, default=CATALOG_BLOCK,
+                    help="Katalogblock für Vorlagen mit {catalog_block}")
     ap.add_argument("--runs-dir", type=Path, default=DEFAULT_RUNS)
     args = ap.parse_args()
 
@@ -519,8 +559,16 @@ def main() -> int:
     original = original_bytes.decode("utf-8")
 
     prompt_bytes = args.prompt.read_bytes()
-    prompt_rendered = render_prompt(prompt_bytes.decode("utf-8"), logging_api)
-    user_text = prompt_rendered.rstrip("\n") + "\n\n" + original
+    template = prompt_bytes.decode("utf-8")
+    catalog_block = None
+    try:
+        if "{catalog_block}" in template:
+            catalog_block = load_catalog_block(args.catalog_block)
+        prompt_rendered = render_prompt(template, logging_api=logging_api, file_path=args.file,
+                                        source=original, catalog_block=catalog_block)
+    except ValueError as e:
+        sys.exit(str(e))
+    user_text = prompt_rendered
 
     mode = "dry" if args.dry_run else "live"
     run_id = started.strftime("%Y%m%dT%H%M%SZ") + f"-{mode}"
@@ -546,6 +594,8 @@ def main() -> int:
         "target": args.target,
         "logging_api": logging_api,
         "prompt_rendered_sha256": sha256_bytes(prompt_rendered.encode("utf-8")),
+        "catalog_block_sha256": (sha256_bytes(catalog_block.encode("utf-8"))
+                                 if catalog_block is not None else None),
         "user_text_sha256": sha256_bytes(user_text.encode("utf-8")),
         "dry_run": args.dry_run,
     }
@@ -593,8 +643,11 @@ def main() -> int:
         "prompt_path": request_record["prompt_path"],
         "prompt_sha256": request_record["prompt_sha256"],
         "logging_api": logging_api,
-        "prompt_rendered": prompt_rendered,
+        # der fertige Prompt selbst liegt in prompt_rendered.md (enthält die
+        # vollständige Quelldatei, daher nicht im Repository)
+        "prompt_rendered_file": "prompt_rendered.md",
         "prompt_rendered_sha256": request_record["prompt_rendered_sha256"],
+        "catalog_block_sha256": request_record["catalog_block_sha256"],
         "access": cfg["access"],
         "model_config": cfg["name"],
         "model_requested": cfg["model"],

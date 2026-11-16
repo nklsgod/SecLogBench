@@ -25,9 +25,11 @@ Inhalt:
   `truncated` markiert und wird nicht mit höherem Wert wiederholt
 - `runner.py`: ein Lauf je Aufruf (`--dry-run` ohne Modellaufruf, `--model`
   wählt den Eintrag in `models.yaml`, `--target` die Anwendung in
-  `targets.yaml`). Der Platzhalter `{logging_api}` im Prompt wird aus
-  `targets.yaml` (`logging.api`) ersetzt; der ersetzte Prompt und sein SHA-256
-  stehen in `result.json`. `--ping` stellt nur eine kurze Frage, um Kennung,
+  `targets.yaml`, `--prompt` die Vorlage, Standard `prompts/p1.md`). Die
+  Platzhalter der Vorlage werden ersetzt (siehe `prompts/README.md`); der
+  fertige Prompt liegt als `prompt_rendered.md` in der Ablage (nicht im
+  Repository, er enthält die vollständige Quelldatei), sein SHA-256 steht in
+  `result.json`. `--ping` stellt nur eine kurze Frage, um Kennung,
   Anbieter und Stufe des Endpunkts (`service_tier`) laut Antwort zu
   bestätigen; `--ping-max-tokens` begrenzt die Ausgabe nur für diesen Aufruf.
   Einträge mit `reserve: true` verwendet der Runner nicht. Ablage unter `runs/poc/<lauf-id>/`

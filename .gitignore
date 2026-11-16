@@ -10,6 +10,7 @@ runs/raw/
 runs/poc/*/request.json
 runs/poc/*/response.json
 runs/poc/*/response.sse
+runs/poc/*/prompt_rendered.md
 runs/poc/*/output.java
 
 # Python

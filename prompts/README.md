@@ -4,7 +4,18 @@ Versionierte Prompt-Vorlagen für die Läufe. Jede Vorlage wird unverändert
 abgelegt; Änderungen erfolgen als neue Version, damit jeder Lauf über den
 Prompt-Hash eindeutig einer Vorlage zugeordnet werden kann (D5).
 
-- `poc_p1.md`: vorläufiger Prompt, nur für den PoC
+Platzhalter, die der Runner ersetzt: `{logging_api}` (aus `targets.yaml`,
+`logging.api`), `{file_path}`, `{source_code}` (die Datei in einem
+Java-Codeblock) und in P2 `{catalog_block}` (aus `catalog_block.md`, alle
+vier Abschnitte). Der fertige Prompt und sein SHA-256 werden je Lauf
+gespeichert.
+
+- `p1.md`: Prompt P1 der Studie (ohne Katalog)
+- `p2.md`: Prompt P2 der Studie; wortgleich mit P1, mit einem Einschub nach
+  dem zweiten Absatz, der den Katalogblock einsetzt
+- `poc_p1.md`: nur PoC. Vorläufiger Prompt der PoC-Läufe, nicht für die
+  Studie; bleibt unverändert, damit der Prompt-Hash der PoC-Läufe weiter
+  passt. Der Runner verarbeitet ihn nicht mehr (kein `{source_code}`)
 - `catalog_block.md`: Textblock aus dem eingefrorenen Katalog für den Prompt
   P2, erzeugt mit `python catalog/catalog_tool.py --prompt-export`; nicht von
   Hand ändern. Die erste Zeile nennt Katalogfassung und SHA-256 von

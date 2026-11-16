@@ -210,17 +210,89 @@ def test_fehler_im_datenstrom():
     assert a["api_error"] == {"code": 502, "message": "kaputt"}
 
 
-# ---- Platzhalter {logging_api} -------------------------------------------
+# ---- Prompts P1 und P2, Platzhalter ---------------------------------------
 
-def test_platzhalter_wird_ersetzt():
-    assert render_prompt("Nutze {logging_api}.\nNur {logging_api}.\n", "SLF4J") == \
-        "Nutze SLF4J.\nNur SLF4J.\n"
+PROMPTS = runner.REPO_ROOT / "prompts"
+EINSCHUB = """\
+Protokolliere dabei mindestens die Ereignisse des folgenden Katalogs, sofern sie
+im Code vorkommen, und halte dich an seine Vorgaben zu Ereignistyp, Stufe,
+Feldern und nicht zu protokollierenden Daten:
+
+{catalog_block}
+
+"""
+SOURCE = 'package a;\n\npublic class A {\n    String s = "{file_path} {x} {}";\n}\n'
 
 
-def test_prompt_ohne_platzhalter_bleibt_unveraendert():
-    text = runner.DEFAULT_PROMPT.read_text(encoding="utf-8")
-    assert render_prompt(text, "SLF4J") == text
-    assert render_prompt("Code: {x} und {}", "SLF4J") == "Code: {x} und {}"
+def _p(name):
+    return (PROMPTS / name).read_text(encoding="utf-8")
+
+
+def _render(name, **kw):
+    args = dict(logging_api="SLF4J", file_path="a/A.java", source=SOURCE,
+                catalog_block=runner.load_catalog_block(runner.CATALOG_BLOCK))
+    args.update(kw)
+    return render_prompt(_p(name), **args)
+
+
+def test_p2_ohne_einschub_ist_p1():
+    p1, p2 = _p("p1.md"), _p("p2.md")
+    assert p2.count(EINSCHUB) == 1
+    assert p2.replace(EINSCHUB, "") == p1
+    absaetze = p2.split("\n\n")
+    assert absaetze[2].startswith("Protokolliere dabei") and absaetze[3] == "{catalog_block}"
+
+
+def test_platzhalter_der_vorlagen():
+    assert sorted(set(runner.PLACEHOLDER_RE.findall(_p("p1.md")))) == \
+        ["file_path", "logging_api", "source_code"]
+    assert sorted(set(runner.PLACEHOLDER_RE.findall(_p("p2.md")))) == \
+        ["catalog_block", "file_path", "logging_api", "source_code"]
+
+
+@pytest.mark.parametrize("name", ["p1.md", "p2.md"])
+def test_kein_platzhalter_bleibt_stehen(name):
+    text = _render(name, source="package a;\n\npublic class A {\n}\n")
+    assert not runner.PLACEHOLDER_RE.search(text)
+    for ph in runner.PLACEHOLDERS:
+        assert "{%s}" % ph not in text
+    assert "ausschließlich SLF4J." in text and "\nDatei: a/A.java\n```java\n" in text
+
+
+def test_quellcode_im_java_codeblock_und_nicht_erneut_ersetzt():
+    text = _render("p1.md")
+    assert text.endswith("Datei: a/A.java\n```java\n" + SOURCE + "```\n")
+    assert _render("p1.md", source=SOURCE.rstrip("\n")) == text      # fehlender Zeilenumbruch
+
+
+def test_p2_enthaelt_katalogblock_mit_vier_abschnitten():
+    text = _render("p2.md")
+    block = runner.CATALOG_BLOCK.read_text(encoding="utf-8")
+    assert "Daten:\n\n" + block + "\nVerwende für das Logging" in text
+    for head in runner.CATALOG_HEADINGS:
+        assert text.count("\n" + head + "\n") == 1
+    kopf = text.split("```java")[0]
+    assert _render("p1.md").split("```java")[0] == kopf.replace(
+        EINSCHUB.replace("{catalog_block}", block.rstrip("\n")), "")
+
+
+def test_fehlerfaelle_beim_ersetzen(tmp_path):
+    with pytest.raises(ValueError, match="catalog_block"):
+        _render("p2.md", catalog_block=None)
+    with pytest.raises(ValueError, match="unbekannte Platzhalter"):
+        render_prompt("{source_code} {anderes}", logging_api="x", file_path="f", source="s")
+    with pytest.raises(ValueError, match="source_code"):
+        render_prompt(_p("poc_p1.md"), logging_api="x", file_path="f", source="s")
+    f = tmp_path / "block.md"
+    f.write_text("Kopf\n\n## Ereignistypen\n\n## Regeln\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Abschnitte fehlen"):
+        runner.load_catalog_block(f)
+
+
+def test_poc_prompt_unveraendert():
+    import hashlib
+    assert hashlib.sha256((PROMPTS / "poc_p1.md").read_bytes()).hexdigest() == \
+        "5a23208511a3a254e61a1fe635af8a73b7a3101423cbd8b550eb8f66e002c682"
 
 
 def test_logging_api_aus_targets_yaml():
