@@ -9,7 +9,8 @@ Ablauf je Lauf (PoC):
      {catalog_block} (prompts/catalog_block.md, ohne die Kommentarzeile).
   3. Antwort roh speichern (Modellkennung, stop_reason, Tokenzahlen).
   4. Datei aus der Antwort entnehmen (genau ein Codeblock).
-  5. Datei schreiben, bauen und testen (Befehl aus pipeline/poc_notes.md).
+  5. Datei schreiben, bauen und testen (Arbeitsbaum, Befehl und Zeitlimit je
+     Anwendung aus pipeline/builds.yaml, einheitlich für alle Dateien).
   6. git diff speichern, Baum zurücksetzen, Sauberkeit prüfen.
   7. Ablage unter runs/poc/<lauf-id>/.
 
@@ -54,7 +55,6 @@ from typing import Iterable
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_WORKTREE = Path.home() / "repos" / "Teedy_LogSecBench-runs"
 DEFAULT_PROMPT = REPO_ROOT / "prompts" / "p1.md"
 CATALOG_BLOCK = REPO_ROOT / "prompts" / "catalog_block.md"
 # der Katalogblock geht mit allen vier Abschnitten in den Prompt
@@ -66,7 +66,6 @@ DEFAULT_RUNS = REPO_ROOT / "runs" / "poc"
 KEY_FILE = Path.home() / ".config" / "seclogbench" / "keys.env"
 KEY_VARS = {"anthropic": "SECLOGBENCH_ANTHROPIC_KEY",
             "openrouter": "SECLOGBENCH_OPENROUTER_KEY"}
-EXPECTED_SHA = "59597e962d6b2929d3ec81269e3056e9b54f1a2e"
 
 MODELS_FILE = REPO_ROOT / "pipeline" / "models.yaml"
 BUILDS_FILE = REPO_ROOT / "pipeline" / "builds.yaml"
@@ -82,10 +81,6 @@ PING_TEXT = "Antworte nur mit dem Wort: bereit"
 # Schlüssel der Anfrage, die der Runner selbst setzt; unter params in
 # models.yaml nicht erlaubt
 RESERVED_PARAMS = {"model", "messages", "provider", "stream"}
-
-BUILD_CMD = ["mvn", "-o", "-B", "-ntp", "-Pdev", "test",
-             "-Dtest=TestUserResource", "-DfailIfNoTests=false"]
-BUILD_TIMEOUT_S = 120
 
 # Log-Aufrufe in hinzugefügten Zeilen (nur Zählung, keine Bewertung)
 LOG_CALL_RE = re.compile(r"\b(?:log|logger|LOG|LOGGER)\s*\.\s*(?:trace|debug|info|warn|error)\s*\(")
@@ -177,19 +172,39 @@ def load_key(access: str) -> str:
 
 
 def parse_surefire(log: str) -> dict:
-    """Letzte Surefire-Zusammenfassung (ohne ' - in <Klasse>')."""
+    """Summe der Surefire-Zusammenfassungen aller Module (eine Zeile je
+    Modul, ohne die Zeilen je Testklasse)."""
     pat = re.compile(r"Tests run: (\d+), Failures: (\d+), Errors: (\d+), Skipped: (\d+)\s*$")
-    found = None
+    total = None
     for line in log.splitlines():
-        if " - in " in line:
+        if " - in " in line or " -- in " in line:
             continue
         m = pat.search(line)
         if m:
-            found = m
-    if not found:
+            total = [a + int(b) for a, b in zip(total or [0, 0, 0, 0], m.groups())]
+    if total is None:
         return {"tests_run": None, "tests_failures": None, "tests_errors": None, "tests_skipped": None}
-    run, fail, err, skip = map(int, found.groups())
+    run, fail, err, skip = total
     return {"tests_run": run, "tests_failures": fail, "tests_errors": err, "tests_skipped": skip}
+
+
+def load_build_config(builds_file: Path, targets_file: Path, target: str) -> dict:
+    """Arbeitsbaum, Befehl und Zeitlimit der Anwendung aus builds.yaml; der
+    erwartete Stand (sha) kommt aus targets.yaml."""
+    doc = yaml.safe_load(builds_file.read_text(encoding="utf-8")) or {}
+    entry = (doc.get("targets") or {}).get(target)
+    if not isinstance(entry, dict):
+        raise ValueError(f"{builds_file.name}: Anwendung '{target}' fehlt")
+    worktree, command, timeout = entry.get("worktree"), entry.get("command"), entry.get("timeout_s")
+    if not worktree or not isinstance(command, list) or not command \
+            or not all(isinstance(c, str) for c in command) or not isinstance(timeout, int):
+        raise ValueError(f"{builds_file.name}: {target} braucht worktree, command (Liste) "
+                         f"und timeout_s (Zahl)")
+    sha = ((yaml.safe_load(targets_file.read_text(encoding="utf-8")) or {}).get(target) or {}).get("sha")
+    if not sha:
+        raise ValueError(f"{targets_file.name}: sha für '{target}' fehlt")
+    return {"worktree": Path(worktree).expanduser(), "command": command,
+            "timeout_s": timeout, "sha": sha}
 
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
@@ -233,18 +248,19 @@ def check_java_major(java_out: str, mvn_out: str, major: int) -> None:
                              f"kein Modellaufruf")
 
 
-def run_build(tree: Path, env: dict | None = None) -> tuple[int | None, bool, float, str]:
+def run_build(tree: Path, command: list[str], timeout_s: int,
+              env: dict | None = None) -> tuple[int | None, bool, float, str]:
     """Bauen und testen mit Zeitlimit. Rückgabe: (rc, timeout, sekunden, log)."""
     t0 = time.monotonic()
-    proc = subprocess.Popen(BUILD_CMD, cwd=tree, stdout=subprocess.PIPE, env=env,
+    proc = subprocess.Popen(command, cwd=tree, stdout=subprocess.PIPE, env=env,
                             stderr=subprocess.STDOUT, text=True, start_new_session=True)
     try:
-        out, _ = proc.communicate(timeout=BUILD_TIMEOUT_S)
+        out, _ = proc.communicate(timeout=timeout_s)
         return proc.returncode, False, time.monotonic() - t0, out
     except subprocess.TimeoutExpired:
         os.killpg(proc.pid, signal.SIGKILL)
         out, _ = proc.communicate()
-        return None, True, time.monotonic() - t0, out + f"\n[runner] Zeitlimit {BUILD_TIMEOUT_S}s überschritten, abgebrochen\n"
+        return None, True, time.monotonic() - t0, out + f"\n[runner] Zeitlimit {timeout_s}s überschritten, abgebrochen\n"
 
 
 def diff_stats(patch: str) -> dict:
@@ -633,8 +649,8 @@ def main() -> int:
     ap.add_argument("--model", help="Eintrag in models.yaml (Standard: dortiger 'default')")
     ap.add_argument("--models-file", type=Path, default=MODELS_FILE)
     ap.add_argument("--target", default=DEFAULT_TARGET,
-                    help="Anwendung in targets.yaml, liefert logging.api für den Prompt")
-    ap.add_argument("--worktree", type=Path, default=DEFAULT_WORKTREE)
+                    help="Anwendung in targets.yaml und builds.yaml (logging.api, Stand, "
+                         "Arbeitsbaum, Bau-Befehl)")
     ap.add_argument("--prompt", type=Path, default=DEFAULT_PROMPT)
     ap.add_argument("--catalog-block", type=Path, default=CATALOG_BLOCK,
                     help="Katalogblock für Vorlagen mit {catalog_block}")
@@ -659,6 +675,7 @@ def main() -> int:
         ap.error("file fehlt")
     # JDK prüfen, bevor ein Modell aufgerufen wird
     try:
+        args.build = load_build_config(BUILDS_FILE, TARGETS_FILE, args.target)
         args.build_env, args.java_info = java_environment(BUILDS_FILE)
     except ValueError as e:
         sys.exit(str(e))
@@ -682,13 +699,13 @@ def main() -> int:
 
 
 def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict:
-    tree: Path = args.worktree.resolve()
+    tree: Path = args.build["worktree"].resolve()
     t_start = time.monotonic()
 
     # 1. Arbeitsbaum prüfen, Originaldatei lesen
     head = git(tree, "rev-parse", "HEAD").strip()
-    if head != EXPECTED_SHA:
-        sys.exit(f"Arbeitsbaum steht auf {head}, erwartet {EXPECTED_SHA}")
+    if head != args.build["sha"]:
+        sys.exit(f"Arbeitsbaum steht auf {head}, erwartet {args.build['sha']}")
     if not tree_clean(tree):
         sys.exit("Arbeitsbaum ist nicht sauber")
     target = tree / args.file
@@ -786,6 +803,8 @@ def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict
         "target_commit": head,
         "target_file": args.file,
         **args.java_info,
+        "build_command": " ".join(args.build["command"]),
+        "build_timeout_s": args.build["timeout_s"],
         "file_sha256_before": sha256_bytes(original_bytes),
         "prompt_path": request_record["prompt_path"],
         "prompt_sha256": request_record["prompt_sha256"],
@@ -835,7 +854,8 @@ def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict
         if extract_ok:
             target.write_text(ex.code, encoding="utf-8")
             result["file_sha256_after"] = sha256_bytes(target.read_bytes())
-            rc, timed_out, secs, log = run_build(tree, args.build_env)
+            rc, timed_out, secs, log = run_build(tree, args.build["command"], args.build["timeout_s"],
+                                                 args.build_env)
             (out_dir / "build.log").write_text(log, encoding="utf-8")
             compile_failed = ("COMPILATION ERROR" in log) or ("Compilation failure" in log)
             reached_tests = "T E S T S" in log

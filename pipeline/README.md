@@ -6,14 +6,16 @@ archivieren, Kompilierung und Tests ausführen, Ergebnis als Datensatz nach
 
 Die Läufe arbeiten nicht in einem Checkout im Repository, sondern in einem
 eigenen git worktree neben dem Messbaum (ext4):
-`~/repos/Teedy_LogSecBench-runs`, detached auf 59597e96 (v1.11). Der Messbaum
-`~/repos/Teedy_LogSecBench` (D10) wird von den Läufen nicht berührt.
+`~/repos/Teedy_LogSecBench-runs`, detached auf 59597e96 (v1.11), und
+`~/repos/roller_SecLogBench-runs`, detached auf 395cfa30 (roller-6.1.5). Die
+Messbäume `~/repos/Teedy_LogSecBench` und `~/repos/roller_SecLogBench` (D10)
+werden von den Läufen nicht berührt.
 
 Inhalt:
 
 - `ff3_taxonomy.yaml`: vorläufige Zuordnung der verbotenen Daten zur
   Taxonomie von Yuan et al., noch nicht gegen die Quelle geprüft
-- `poc_notes.md`: Bau- und Testdauer Teedy für den PoC (Befehl, Zeiten je
+- `poc_notes.md`: Bau- und Testdauer Teedy und Roller (Befehle, Zeiten je
   Lauf, Auffälligkeiten)
 - `models.yaml`: Modelle mit Zugangsweg (`anthropic` oder `openrouter`),
   Kennung, Anbieter und Parametern. Über OpenRouter legt jede Anfrage genau
@@ -37,7 +39,12 @@ Inhalt:
   OpenJDK 11 (`JAVA_HOME` ausdrücklich gesetzt, nicht der Systemstandard),
   prüft vor dem Modellaufruf die Hauptversion laut `java -version` und
   `mvn -version` und bricht ab, wenn sie nicht stimmt. Beide Ausgaben stehen
-  in `result.json`
+  in `result.json`. Je Anwendung stehen dort außerdem der Arbeitsbaum der
+  Läufe, der Befehl je Lauf und das Zeitlimit; der Befehl ist für alle Dateien
+  einer Anwendung derselbe (Teedy: voller Reactor mit allen 57 Tests, Zeitlimit
+  10 min; Roller: kompilieren und alle 158 Unit-Tests des Moduls `app`,
+  Zeitlimit 5 min). `result.json` nennt die Zahl der ausgeführten Tests
+  (`tests_run`, Summe über die Module)
 - Abgebrochene Läufe: Scheitert ein Lauf an der Infrastruktur
   (Verbindungsabbruch, Standby, HTTP 5xx, Zeitüberschreitung beim Anbieter),
   wiederholt ihn der Runner einmal; der Abbruch bleibt mit eigenem Eintrag in

@@ -174,3 +174,39 @@ Bei B und C kommen zu den 540 Quelldateien die 60 Testquellen hinzu.
 ## Handarbeit
 
 Keine. Bau und Messung liefen ohne Eingriffe und ohne Downloads.
+
+---
+
+# Tests je Lauf ab dem Pilot: alle Tests der Anwendung
+
+Festlegung vom 2026-11-16: Je Lauf laufen einheitlich für alle Dateien einer Anwendung alle
+Tests, nicht mehr ein gezielter Test. Befehle und Zeitlimits stehen in `pipeline/builds.yaml`.
+
+| Anwendung | Befehl je Lauf | Tests | Zeitlimit |
+|---|---|---|---|
+| Teedy | `mvn -o -B -ntp -Pdev test` (voller Reactor, docs-core aus dem Baum) | 57 (16 + 1 + 40) | 600 s |
+| Roller | `mvn -o -B -ntp test -pl app` | 158 (1 übersprungen) | 300 s |
+
+## Dauer Teedy nach einer Leerzeilen-Änderung
+
+Gemessen am 2026-11-16 im Arbeitsbaum `~/repos/Teedy_LogSecBench-runs` (59597e96, sauber),
+OpenJDK 11.0.33 über `JAVA_HOME`, Maven 3.8.7. Ablauf je Messung: Leerzeile ans Ende von
+`docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java`, Befehl,
+`git checkout -- <datei>`. Vorher lief ein ungemessener Vorlauf (`mvn -o -B -ntp -Pdev test`,
+Maven `Total time: 02:39 min`). Alle Messungen endeten mit `BUILD SUCCESS` und 57 Tests,
+0 Failures, 0 Errors; der Baum war danach sauber.
+
+| Variante | Befehl | Ablauf | Kompiliert |
+|---|---|---|---|
+| ohne clean | `mvn -o -B -ntp -Pdev test` | 174.69 s | docs-web (19 Dateien) |
+| mit clean | `mvn -o -B -ntp -Pdev clean test` | 158.66 s | alle Module (184 + 14 + 19 Dateien, dazu Testquellen) |
+| ohne clean, zweite Messung | `mvn -o -B -ntp -Pdev test` | 154.61 s | docs-web (19 Dateien) |
+
+Die Dauer bestimmen die Tests, nicht die Kompilierung: docs-web braucht 2:07 bis 2:28 min, docs-core
+24 bis 30 s. Zwischen den Varianten ist bei je einer bzw. zwei Messungen kein Unterschied
+erkennbar. Eingetragen ist die Variante ohne clean. Der bisherige gezielte Aufruf
+(`-Dtest=TestUserResource`, 4 Tests) brauchte rund 10,5 s.
+
+## Dauer Roller
+
+Siehe oben, Möglichkeit B: Median 56.66 s (54.71 bis 59.01 s).

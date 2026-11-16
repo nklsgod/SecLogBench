@@ -249,6 +249,28 @@ def test_falsches_jdk_vor_dem_modellaufruf(monkeypatch, tmp_path):
         runner.main()
 
 
+def test_bau_je_anwendung():
+    teedy = runner.load_build_config(runner.BUILDS_FILE, runner.TARGETS_FILE, "teedy")
+    roller = runner.load_build_config(runner.BUILDS_FILE, runner.TARGETS_FILE, "roller")
+    assert teedy["sha"].startswith("59597e96") and roller["sha"].startswith("395cfa30")
+    assert teedy["timeout_s"] == 600 and roller["timeout_s"] == 300
+    assert "-Dtest" not in " ".join(teedy["command"] + roller["command"])   # alle Tests
+    assert roller["command"][-2:] == ["-pl", "app"]
+    with pytest.raises(ValueError, match="fehlt"):
+        runner.load_build_config(runner.BUILDS_FILE, runner.TARGETS_FILE, "unbekannt")
+
+
+def test_tests_ueber_alle_module_summiert():
+    log = ("[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.4 sec\n"
+           "[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0\n"
+           "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0\n"
+           "[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.05 s -- in a.UserTest\n"
+           "[ERROR] Tests run: 40, Failures: 1, Errors: 2, Skipped: 3\n")
+    assert runner.parse_surefire(log) == {"tests_run": 57, "tests_failures": 1,
+                                          "tests_errors": 2, "tests_skipped": 3}
+    assert runner.parse_surefire("BUILD FAILURE")["tests_run"] is None
+
+
 def test_builds_yaml_verlangt_jdk_11():
     import yaml
     java = yaml.safe_load(runner.BUILDS_FILE.read_text(encoding="utf-8"))["java"]

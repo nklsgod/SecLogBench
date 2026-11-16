@@ -8,3 +8,21 @@
 java:
   home: /usr/lib/jvm/java-11-openjdk-amd64
   major: 11
+
+# Je Anwendung: Arbeitsbaum der Läufe (git worktree neben dem Messbaum), der
+# Befehl je Lauf und das Zeitlimit. Der Befehl ist für alle Dateien einer
+# Anwendung derselbe. Der erwartete Stand (sha) steht in targets.yaml.
+# result.json nennt die Zahl der ausgeführten Tests (Summe über die Module).
+targets:
+  teedy:
+    worktree: ~/repos/Teedy_LogSecBench-runs
+    # voller Reactor mit allen Tests (57: docs-core 16, docs-web-common 1,
+    # docs-web 40); docs-core kommt aus dem Baum. Ohne clean, siehe
+    # pipeline/poc_notes.md
+    command: [mvn, -o, -B, -ntp, -Pdev, test]
+    timeout_s: 600
+  roller:
+    worktree: ~/repos/roller_SecLogBench-runs
+    # kompilieren und alle Unit-Tests des Moduls app (158)
+    command: [mvn, -o, -B, -ntp, test, -pl, app]
+    timeout_s: 300
