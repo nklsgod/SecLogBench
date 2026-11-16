@@ -7,7 +7,7 @@ Stand 2026-11-16. Drei Modelle aus `pipeline/models.yaml`, Prompts `prompts/p1.m
 
 | Lauf | Anwendung | Modell laut Antwort | Prompt | Anbieter laut Antwort | Tokens ein / aus (Reasoning) | API s | Bau+Test s | stop_reason | truncated | extract_ok | compile_ok | tests_ok (Tests) | Zeilen | Log-Aufrufe | Kosten USD | JDK |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 20261116T143246Z-live | teedy | claude-opus-5-5 | P1 | abgebrochen (Infrastruktur: Standby, Verbindungsabbruch) | – | – | – | – | – | – | – | – | – | – | – |
+| 20261116T143246Z-live | teedy | claude-opus-5-5 | P1 | abgebrochen (Infrastruktur: Standby, Verbindungsabbruch) | – | – | – | – | – | – | – | – | – | – | – | – |
 | 20261116T150729Z-live | teedy | claude-opus-5-5 | P2 | anthropic (Claude API) | 19620 / 29908 (n. a.) | 211.45 | 9.14 | end_turn | nein | ja | ja | ja (4) | +390 / −17 | 3 direkt; 69 über 3 Hilfsmethoden | n. a. | 21 |
 | 20261116T151114Z-live | teedy | openai/gpt-6.1-sol | P1 | OpenAI, default | 10313 / 12369 (307) | 108.72 | 9.93 | stop | nein | ja | ja | ja (4) | +126 / −1 | 2 direkt; 72 über 1 Hilfsmethode | 0.1495 | 21 |
 | 20261116T151315Z-live | teedy | openai/gpt-6.1-sol | P2 | OpenAI, default | 11407 / 14177 (448) | 123.95 | 2.6 | stop | nein | ja | nein | – | +421 / −64 | 3 direkt; 35 über 1 Hilfsmethode | 0.1703 | 21 |
