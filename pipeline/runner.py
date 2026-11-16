@@ -23,11 +23,13 @@ Zugangswege: "anthropic" (Claude API) und "openrouter". Eine temperature wird
 nur gesendet, wenn models.yaml eine vorgibt.
 
 Abgebrochene Läufe: Scheitert ein Lauf an der Infrastruktur
-(Verbindungsabbruch, Standby, HTTP 5xx, Zeitüberschreitung beim Anbieter),
-wird er einmal wiederholt; der Abbruch bleibt mit eigenem Eintrag in der
-Ablage (run_status infrastructure_error, die Wiederholung nennt ihn in
-retry_of). Scheitert er am Modell (abgeschnitten, kein Codeblock, kompiliert
-nicht, Tests rot), zählt er als Ergebnis und wird nicht wiederholt.
+(Verbindungsabbruch, Standby, Zeitüberschreitung, HTTP 5xx, 408, 429), gibt
+es bis zu drei Versuche je Lauf; jeder Abbruch bleibt mit eigenem Eintrag in
+der Ablage (run_status infrastructure_error, der nächste Versuch nennt ihn in
+retry_of). Bei HTTP 401, 402 und 403 wird angehalten, ohne einen Lauf als
+gescheitert zu markieren. Scheitert ein Lauf am Modell (abgeschnitten, kein
+Codeblock, kompiliert nicht, Tests rot), zählt er als Ergebnis und wird
+nicht wiederholt. Die Studie arbeitet pipeline/study.py ab.
 
 Die Schlüssel kommen ausschließlich aus SECLOGBENCH_ANTHROPIC_KEY bzw.
 SECLOGBENCH_OPENROUTER_KEY in ~/.config/seclogbench/keys.env und werden
@@ -36,6 +38,7 @@ nirgends gespeichert.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
 import hashlib
 import http.client
@@ -206,7 +209,7 @@ def load_build_config(builds_file: Path, targets_file: Path, target: str) -> dic
     if not sha:
         raise ValueError(f"{targets_file.name}: sha für '{target}' fehlt")
     return {"worktree": Path(worktree).expanduser(), "command": command,
-            "timeout_s": timeout, "sha": sha}
+            "timeout_s": timeout, "sha": sha, "study_worktree": entry.get("study_worktree")}
 
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
@@ -419,23 +422,38 @@ EMPTY_ANSWER = {"text": "", "model_returned": None, "served_provider": None,
                 "cache_creation_input_tokens": None}
 
 
-class CallFailed(Exception):
-    """Der Aufruf lieferte keine Antwort des Modells. kind: "infrastructure"
-    (Verbindungsabbruch, HTTP 5xx, Zeitüberschreitung; wird einmal
-    wiederholt) oder "request" (übrige HTTP-Fehler; keine Wiederholung)."""
+MAX_ATTEMPTS = 3                 # Versuche je Lauf bei Infrastrukturfehlern
+HALT_STATUS = {401, 402, 403}    # Zugang oder Guthaben: anhalten
 
-    def __init__(self, kind: str, detail: str, seconds: float | None = None):
+
+class CallFailed(Exception):
+    """Der Aufruf lieferte keine Antwort des Modells. kind:
+    "infrastructure" (Verbindungsabbruch, Zeitüberschreitung, HTTP 5xx, 408,
+    429; bis zu drei Versuche je Lauf), "halt" (HTTP 401, 402, 403: anhalten,
+    kein Lauf gilt als gescheitert) oder "request" (übrige HTTP-Fehler,
+    unerwartet: anhalten und melden)."""
+
+    def __init__(self, kind: str, detail: str, seconds: float | None = None,
+                 status: int | None = None):
         super().__init__(detail)
-        self.kind, self.detail, self.seconds = kind, detail, seconds
+        self.kind, self.detail, self.seconds, self.status = kind, detail, seconds, status
+
+
+def _status_code(status) -> int | None:
+    try:
+        return int(status)
+    except (TypeError, ValueError):
+        return None
 
 
 def failure_kind(status) -> str:
     """Einordnung eines HTTP-Status oder Fehlercodes aus dem Datenstrom."""
-    try:
-        code = int(status)
-    except (TypeError, ValueError):
+    code = _status_code(status)
+    if code is None:
         return "infrastructure"          # ohne Status: Verbindung oder Zeitüberschreitung
-    return "infrastructure" if code >= 500 or code == 408 else "request"
+    if code in HALT_STATUS:
+        return "halt"
+    return "infrastructure" if code >= 500 or code in (408, 429) else "request"
 
 
 def call_anthropic(params: dict) -> tuple[dict, float, str | None]:
@@ -454,7 +472,7 @@ def call_anthropic(params: dict) -> tuple[dict, float, str | None]:
     except anthropic.APIStatusError as e:
         raise CallFailed(failure_kind(e.status_code),
                          f"HTTP {e.status_code}: {e}".replace(key, "***")[:1000],
-                         time.monotonic() - t0)
+                         time.monotonic() - t0, _status_code(e.status_code))
     except Exception as e:               # Verbindungsabbruch, Zeitüberschreitung
         raise CallFailed("infrastructure", f"{type(e).__name__}: {e}".replace(key, "***")[:1000],
                          time.monotonic() - t0)
@@ -511,7 +529,8 @@ def call_openrouter(body: dict) -> tuple[dict, float, str]:
                 raw_lines.append(raw.decode("utf-8"))
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", errors="replace").replace(key, "***")[:1000]
-        raise CallFailed(failure_kind(e.code), f"HTTP {e.code}: {detail}", time.monotonic() - t0)
+        raise CallFailed(failure_kind(e.code), f"HTTP {e.code}: {detail}", time.monotonic() - t0,
+                         e.code)
     except (OSError, http.client.HTTPException) as e:   # Verbindungsabbruch, Zeitüberschreitung
         raise CallFailed("infrastructure", f"{type(e).__name__}: {e}".replace(key, "***")[:1000],
                          time.monotonic() - t0)
@@ -519,7 +538,8 @@ def call_openrouter(body: dict) -> tuple[dict, float, str]:
     seconds = time.monotonic() - t0
     if resp["error"] is not None:
         code = resp["error"].get("code") if isinstance(resp["error"], dict) else None
-        raise CallFailed(failure_kind(code), f"Fehler im Datenstrom: {json.dumps(resp['error'], ensure_ascii=False)}"[:1000], seconds)
+        raise CallFailed(failure_kind(code), f"Fehler im Datenstrom: {json.dumps(resp['error'], ensure_ascii=False)}"[:1000],
+                         seconds, _status_code(code))
     if not resp["done"] and resp["finish_reason"] is None:
         raise CallFailed("infrastructure", "Datenstrom endet ohne Abschluss", seconds)
     return resp, seconds, "".join(raw_lines)
@@ -682,25 +702,37 @@ def main() -> int:
     except ValueError as e:
         sys.exit(str(e))
 
-    # Scheitert der Aufruf an der Infrastruktur, wird der Lauf einmal
-    # wiederholt; der Abbruch bleibt mit eigenem Eintrag in der Ablage.
+    # Scheitert der Aufruf an der Infrastruktur, gibt es bis zu drei
+    # Versuche; jeder Abbruch bleibt mit eigenem Eintrag in der Ablage.
     retry_of = args.retry_of
-    attempts = 1 if (retry_of or args.dry_run) else 2
+    attempts = 1 if (retry_of or args.dry_run) else MAX_ATTEMPTS
     for attempt in range(1, attempts + 1):
         result = run_attempt(args, cfg, logging_api, retry_of)
         if result["run_status"] != "infrastructure_error":
             break
         if attempt < attempts:
             print(f"Lauf {result['run_id']} an der Infrastruktur gescheitert "
-                  f"({result['error']}); einmalige Wiederholung", file=sys.stderr)
+                  f"({result['error']}); neuer Versuch", file=sys.stderr)
             retry_of = result["run_id"]
-            time.sleep(5)
+            time.sleep(retry_wait(attempt, result.get("error_status")))
     if not result["tree_clean_after"]:
         return 1
+    if result["run_status"] in ("halt_error", "request_error"):
+        print(f"Angehalten: {result['error']}", file=sys.stderr)
     return 0 if result["run_status"] == "ok" else 2
 
 
+def retry_wait(attempt: int, status: int | None) -> int:
+    """Wartezeit in Sekunden vor dem nächsten Versuch; bei HTTP 429 wachsend."""
+    return (60, 180, 300)[min(attempt, 3) - 1] if status == 429 else 10 * attempt
+
+
 def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict:
+    """Ein Versuch eines Laufs. args braucht: file, prompt, catalog_block,
+    runs_dir, dry_run, target, build, build_env, java_info. Wahlweise:
+    out_dir und run_id (feste Ablage statt Zeitstempel), build_lock
+    (Kontextmanager um Bauen und Testen), extra (weitere Felder für
+    result.json)."""
     tree: Path = args.build["worktree"].resolve()
     t_start = time.monotonic()
 
@@ -727,14 +759,19 @@ def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict
     user_text = prompt_rendered
 
     mode = "dry" if args.dry_run else "live"
-    while True:
+    if getattr(args, "out_dir", None) is not None:
         started = dt.datetime.now(dt.timezone.utc)
-        run_id = started.strftime("%Y%m%dT%H%M%SZ") + f"-{mode}"
-        out_dir = args.runs_dir / run_id
-        if not out_dir.exists():
-            break
-        time.sleep(1)
+        run_id, out_dir = args.run_id, args.out_dir
+    else:
+        while True:
+            started = dt.datetime.now(dt.timezone.utc)
+            run_id = started.strftime("%Y%m%dT%H%M%SZ") + f"-{mode}"
+            out_dir = args.runs_dir / run_id
+            if not out_dir.exists():
+                break
+            time.sleep(1)
     out_dir.mkdir(parents=True, exist_ok=False)
+    build_lock = getattr(args, "build_lock", None) or contextlib.nullcontext
     (out_dir / "prompt_rendered.md").write_text(prompt_rendered, encoding="utf-8", newline="")
 
     # 2. Anfrage
@@ -797,7 +834,9 @@ def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict
         # ok | infrastructure_error (wird einmal wiederholt) | request_error
         "run_status": "ok" if failure is None else f"{failure.kind}_error",
         "error": None if failure is None else failure.detail,
+        "error_status": None if failure is None else failure.status,
         "retry_of": retry_of,
+        **(getattr(args, "extra", None) or {}),
         "runner_commit": subprocess.run(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
                                         capture_output=True, text=True).stdout.strip(),
         "target": args.target,
@@ -841,6 +880,7 @@ def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict
         "compile_ok": None,
         "tests_ok": None,
         "build_timeout": None,
+        "build_wait_seconds": None,
         "build_seconds": None,
         "file_sha256_after": None,
         "tests_run": None, "tests_failures": None, "tests_errors": None, "tests_skipped": None,
@@ -856,8 +896,11 @@ def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict
         if extract_ok:
             target.write_text(ex.code, encoding="utf-8")
             result["file_sha256_after"] = sha256_bytes(target.read_bytes())
-            rc, timed_out, secs, log = run_build(tree, args.build["command"], args.build["timeout_s"],
-                                                 args.build_env)
+            t_wait = time.monotonic()
+            with build_lock():
+                result["build_wait_seconds"] = round(time.monotonic() - t_wait, 2)
+                rc, timed_out, secs, log = run_build(tree, args.build["command"],
+                                                     args.build["timeout_s"], args.build_env)
             (out_dir / "build.log").write_text(log, encoding="utf-8")
             compile_failed = ("COMPILATION ERROR" in log) or ("Compilation failure" in log)
             reached_tests = "T E S T S" in log

@@ -10,3 +10,7 @@ deshalb nicht versioniert, sondern nur lokal archiviert.
 `runs/poc/` und `runs/pilot/` enthalten je Lauf `result.json`, `diff.patch`
 und `build.log`. Anfrage, Rohantwort, entnommene Datei und fertiger Prompt
 liegen nur lokal, weil sie die vollständige Quelldatei enthalten.
+
+`runs/study/` enthält den Laufplan `plan.csv`, den Fortschritt `progress.md`
+und je Lauf einen Ordner mit der festen Lauf-ID. Abgebrochene Versuche liegen
+darin unter `abbruch-<n>/`.

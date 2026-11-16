@@ -52,15 +52,32 @@ Inhalt:
   Läufen bis einschließlich Pilot auf Teedy heißt das Feld noch
   `added_log_call_lines`
 - Abgebrochene Läufe: Scheitert ein Lauf an der Infrastruktur
-  (Verbindungsabbruch, Standby, HTTP 5xx, Zeitüberschreitung beim Anbieter),
-  wiederholt ihn der Runner einmal; der Abbruch bleibt mit eigenem Eintrag in
-  der Ablage (`run_status: infrastructure_error`, die Wiederholung nennt ihn
-  in `retry_of`). Scheitert er am Modell (abgeschnitten, kein Codeblock,
-  kompiliert nicht, Tests rot), zählt er als Ergebnis und wird nicht
-  wiederholt. Übrige HTTP-Fehler (4xx) werden als `request_error` abgelegt
-  und nicht wiederholt
+  (Verbindungsabbruch, Standby, Zeitüberschreitung, HTTP 5xx, 408, 429), gibt
+  es bis zu drei Versuche je Lauf, bei 429 mit wachsender Wartezeit (60, 180,
+  300 s). Jeder Abbruch bleibt mit eigenem Eintrag in der Ablage
+  (`run_status: infrastructure_error`, der nächste Versuch nennt ihn in
+  `retry_of`). Bei HTTP 401, 402 und 403 hält die Kampagne des Modells sofort
+  an, ohne einen Lauf als gescheitert zu markieren; ebenso bei unerwarteten
+  Fehlern (übrige HTTP 4xx, Fehler im Runner). Scheitert ein Lauf am Modell
+  (abgeschnitten, kein Codeblock, kompiliert nicht, Tests rot), zählt er als
+  Ergebnis und wird nicht wiederholt
+- `study.py`: Studie. `plan` schreibt den Laufplan `runs/study/plan.csv`
+  (252 Läufe: 14 Dateien × 3 Modelle × 2 Prompts × 3 Wiederholungen, feste
+  Lauf-ID; je Modell erst Wiederholung 1 für alle Dateien und beide Prompts,
+  dann 2, dann 3). `worktrees` legt je Modell und Anwendung einen eigenen
+  Arbeitsbaum an (`~/repos/<…>-study-<modell>`, detached auf dem festgelegten
+  Stand) und baut ihn einmal warm. `check --model M` ist der Trockenlauf des
+  Plans ohne Aufrufe. `weiter` startet alle Modelle als getrennte Prozesse
+  bzw. setzt sie fort: Läufe mit gültigem `result.json` werden übersprungen,
+  ein unterbrochener Lauf wird als `infrastructure_error` abgelegt und neu
+  gestartet. Bauen und Testen laufen über eine Sperre nacheinander, weil die
+  Tests feste Ports nutzen. `progress` schreibt `runs/study/progress.md`
+  (während der Läufe alle zehn Minuten). Vor dem Start prüft `run`, dass
+  Prompts, `models.yaml`, `builds.yaml`, Plan und Runner dem Tag `design-v1`
+  entsprechen
 - `tests/`: Tests für das Entnehmen der Datei aus der Antwort, die Auswahl
-  des Zugangswegs und das Ersetzen des Platzhalters
+  des Zugangswegs, das Ersetzen der Platzhalter, Laufplan, Wiederaufnahme und
+  Fehlerbehandlung
   (`~/.venvs/seclogbench/bin/python -m pytest pipeline/tests`)
 
 Python-Umgebung: venv auf ext4 unter `~/.venvs/seclogbench`

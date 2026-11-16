@@ -206,7 +206,8 @@ def test_antwort_ohne_anbieter_und_abgeschnitten():
 @pytest.mark.parametrize("status, kind", [
     (500, "infrastructure"), (502, "infrastructure"), (529, "infrastructure"),
     (408, "infrastructure"), (None, "infrastructure"), ("503", "infrastructure"),
-    (400, "request"), (402, "request"), (404, "request"), (429, "request"),
+    (429, "infrastructure"), (401, "halt"), (402, "halt"), (403, "halt"),
+    (400, "request"), (404, "request"), (422, "request"),
 ])
 def test_einordnung_von_fehlern(status, kind):
     assert runner.failure_kind(status) == kind
@@ -302,15 +303,20 @@ def test_infrastrukturfehler_wird_einmal_wiederholt(monkeypatch, tmp_path):
     assert calls == [None, "lauf-1"]            # die Wiederholung nennt den Abbruch
 
 
-def test_hoechstens_eine_wiederholung(monkeypatch, tmp_path):
-    calls = _fake_attempts(monkeypatch, ["infrastructure_error"] * 3)
+def test_hoechstens_drei_versuche(monkeypatch, tmp_path):
+    calls = _fake_attempts(monkeypatch, ["infrastructure_error"] * 5)
     monkeypatch.setattr(sys, "argv", _args(tmp_path))
     assert runner.main() == 2
-    assert len(calls) == 2
+    assert calls == [None, "lauf-1", "lauf-2"]
+
+
+def test_wartezeit_waechst_bei_429():
+    assert [runner.retry_wait(a, 429) for a in (1, 2, 3)] == [60, 180, 300]
+    assert [runner.retry_wait(a, 503) for a in (1, 2)] == [10, 20]
 
 
 def test_ergebnis_und_anfragefehler_werden_nicht_wiederholt(monkeypatch, tmp_path):
-    for status, rc in (("ok", 0), ("request_error", 2)):
+    for status, rc in (("ok", 0), ("request_error", 2), ("halt_error", 2)):
         calls = _fake_attempts(monkeypatch, [status, "ok"])
         monkeypatch.setattr(sys, "argv", _args(tmp_path))
         assert runner.main() == rc and len(calls) == 1

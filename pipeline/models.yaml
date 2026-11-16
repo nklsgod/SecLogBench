@@ -10,10 +10,13 @@
 # Wert wiederholt.
 #
 # Abgebrochene Läufe: Scheitert ein Lauf an der Infrastruktur
-# (Verbindungsabbruch, Standby, HTTP 5xx, Zeitüberschreitung beim Anbieter),
-# wird er einmal wiederholt; der Abbruch bleibt mit eigenem Eintrag in der
-# Ablage. Scheitert er am Modell (abgeschnitten, kein Codeblock, kompiliert
-# nicht, Tests rot), zählt er als Ergebnis und wird nicht wiederholt.
+# (Verbindungsabbruch, Standby, Zeitüberschreitung, HTTP 5xx, 408, 429), gibt
+# es bis zu drei Versuche je Lauf, bei 429 mit wachsender Wartezeit; jeder
+# Abbruch bleibt mit eigenem Eintrag in der Ablage. Bei HTTP 401, 402 und 403
+# hält die Kampagne des Modells sofort an; kein Lauf wird als gescheitert
+# markiert. Scheitert ein Lauf am Modell (abgeschnitten, kein Codeblock,
+# kompiliert nicht, Tests rot), zählt er als Ergebnis und wird nicht
+# wiederholt.
 #
 # Je Eintrag:
 #   access        Zugangsweg: anthropic (Claude API) oder openrouter

@@ -13,9 +13,14 @@ java:
 # Befehl je Lauf und das Zeitlimit. Der Befehl ist für alle Dateien einer
 # Anwendung derselbe. Der erwartete Stand (sha) steht in targets.yaml.
 # result.json nennt die Zahl der ausgeführten Tests (Summe über die Module).
+# study_worktree: Arbeitsbaum je Modell für die Studie ({model} = Name des
+# Eintrags in models.yaml). Die Modelle laufen nebeneinander, jeder in seinen
+# Bäumen; Bauen und Testen laufen über eine Sperre nacheinander, weil die
+# Tests feste Ports nutzen (Roller: Derby 4224, Teedy: Jersey-Testserver).
 targets:
   teedy:
     worktree: ~/repos/Teedy_LogSecBench-runs
+    study_worktree: ~/repos/Teedy_LogSecBench-study-{model}
     # voller Reactor mit allen Tests (57: docs-core 16, docs-web-common 1,
     # docs-web 40); docs-core kommt aus dem Baum. Ohne clean, siehe
     # pipeline/poc_notes.md
@@ -23,6 +28,7 @@ targets:
     timeout_s: 600
   roller:
     worktree: ~/repos/roller_SecLogBench-runs
+    study_worktree: ~/repos/roller_SecLogBench-study-{model}
     # kompilieren und alle Unit-Tests des Moduls app (158)
     command: [mvn, -o, -B, -ntp, test, -pl, app]
     timeout_s: 300

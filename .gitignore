@@ -11,6 +11,13 @@ runs/poc/*/request.json
 runs/poc/*/response.json
 runs/poc/*/response.sse
 runs/poc/*/prompt_rendered.md
+# Studie: wie PoC; dazu Protokolle der Prozesse
+runs/study/**/request.json
+runs/study/**/response.json
+runs/study/**/response.sse
+runs/study/**/output.java
+runs/study/**/prompt_rendered.md
+runs/study/logs/
 # Pilot: wie PoC
 runs/pilot/*/request.json
 runs/pilot/*/response.json
