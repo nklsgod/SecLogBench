@@ -82,7 +82,9 @@ PING_TEXT = "Antworte nur mit dem Wort: bereit"
 # models.yaml nicht erlaubt
 RESERVED_PARAMS = {"model", "messages", "provider", "stream"}
 
-# Log-Aufrufe in hinzugefügten Zeilen (nur Zählung, keine Bewertung)
+# Log-Aufrufe in hinzugefügten Zeilen (nur Zählung, keine Bewertung). Nicht
+# verlässlich: erkennt nur Logger mit den Namen log, logger, LOG, LOGGER und
+# keine Aufrufe über Hilfsmethoden. In result.json: added_log_call_lines_naive.
 LOG_CALL_RE = re.compile(r"\b(?:log|logger|LOG|LOGGER)\s*\.\s*(?:trace|debug|info|warn|error)\s*\(")
 
 
@@ -269,7 +271,7 @@ def diff_stats(patch: str) -> dict:
     return {
         "diff_lines_added": len(added),
         "diff_lines_removed": len(removed),
-        "added_log_call_lines": sum(1 for l in added if LOG_CALL_RE.search(l)),
+        "added_log_call_lines_naive": sum(1 for l in added if LOG_CALL_RE.search(l)),
     }
 
 
@@ -842,7 +844,7 @@ def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict
         "build_seconds": None,
         "file_sha256_after": None,
         "tests_run": None, "tests_failures": None, "tests_errors": None, "tests_skipped": None,
-        "diff_lines_added": None, "diff_lines_removed": None, "added_log_call_lines": None,
+        "diff_lines_added": None, "diff_lines_removed": None, "added_log_call_lines_naive": None,
         "tree_clean_after": None,
     }
 
@@ -892,7 +894,7 @@ def run_attempt(args, cfg: dict, logging_api: str, retry_of: str | None) -> dict
         "run_id", "run_status", "error", "retry_of", "access", "model_requested", "model_returned", "served_provider",
         "stop_reason", "truncated", "input_tokens", "output_tokens",
         "extract_ok", "compile_ok", "tests_ok", "tests_run", "diff_lines_added",
-        "diff_lines_removed", "added_log_call_lines", "api_seconds", "build_seconds",
+        "diff_lines_removed", "added_log_call_lines_naive", "api_seconds", "build_seconds",
         "total_seconds", "tree_clean_after")}, indent=2, ensure_ascii=False))
     print(f"Ablage: {out_dir}")
     return result

@@ -46,4 +46,4 @@ def test_backticks_im_code_sind_kein_ende():
 def test_diff_zaehlt_log_aufrufe():
     patch = "--- a/X.java\n+++ b/X.java\n@@\n+    log.info(\"x\");\n+    int y;\n-    int z;\n"
     s = diff_stats(patch)
-    assert s == {"diff_lines_added": 2, "diff_lines_removed": 1, "added_log_call_lines": 1}
+    assert s == {"diff_lines_added": 2, "diff_lines_removed": 1, "added_log_call_lines_naive": 1}

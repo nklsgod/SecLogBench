@@ -45,6 +45,12 @@ Inhalt:
   10 min; Roller: kompilieren und alle 158 Unit-Tests des Moduls `app`,
   Zeitlimit 5 min). `result.json` nennt die Zahl der ausgeführten Tests
   (`tests_run`, Summe über die Module)
+- `added_log_call_lines_naive` in `result.json` ist nicht verlässlich: Der
+  Zähler erkennt nur hinzugefügte Zeilen mit Aufrufen an Logger namens `log`,
+  `logger`, `LOG` oder `LOGGER`, keine anders benannten Logger und keine
+  Aufrufe über Hilfsmethoden. Die Bewertung macht später der Bewerter. In den
+  Läufen bis einschließlich Pilot auf Teedy heißt das Feld noch
+  `added_log_call_lines`
 - Abgebrochene Läufe: Scheitert ein Lauf an der Infrastruktur
   (Verbindungsabbruch, Standby, HTTP 5xx, Zeitüberschreitung beim Anbieter),
   wiederholt ihn der Runner einmal; der Abbruch bleibt mit eigenem Eintrag in
