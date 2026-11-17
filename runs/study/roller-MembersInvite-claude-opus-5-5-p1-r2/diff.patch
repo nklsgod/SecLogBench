@@ -1,0 +1,156 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+index 6d589f969..b642d9e9a 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+@@ -61,6 +61,8 @@ public class MembersInvite extends UIAction {
+         
+         // if group blogging is disabled then you can't change permissions
+         if (!WebloggerConfig.getBooleanProperty("groupblogging.enabled")) {
++            log.warn("SECURITY: Access to weblog invitation form denied because group blogging is disabled"
++                    + " - actor=" + logActor() + ", weblog=" + logWeblogHandle());
+             addError("inviteMember.disabled");
+             return SUCCESS;
+         }
+@@ -78,11 +80,19 @@ public class MembersInvite extends UIAction {
+         
+         // if group blogging is disabled then you can't change permissions
+         if (!WebloggerConfig.getBooleanProperty("groupblogging.enabled")) {
++            log.warn("SECURITY: Weblog invitation rejected because group blogging is disabled"
++                    + " - actor=" + logActor() + ", weblog=" + logWeblogHandle()
++                    + ", invitee=" + sanitizeForLog(getUserName())
++                    + ", requestedPermission=" + sanitizeForLog(getPermissionString()));
+             addError("inviteMember.disabled");
+             return SUCCESS;
+         }
+         
+         log.debug("Attempting to process weblog invitation");
++        log.info("SECURITY: Weblog invitation attempt - actor=" + logActor()
++                + ", weblog=" + logWeblogHandle()
++                + ", invitee=" + sanitizeForLog(getUserName())
++                + ", requestedPermission=" + sanitizeForLog(getPermissionString()));
+         
+         UserManager umgr = WebloggerFactory.getWeblogger().getUserManager();
+         
+@@ -91,10 +101,14 @@ public class MembersInvite extends UIAction {
+         try {
+             user = umgr.getUserByUserName(getUserName());
+             if (user == null) {
++                log.warn("SECURITY: Weblog invitation failed - invitee not found"
++                        + " - actor=" + logActor() + ", weblog=" + logWeblogHandle()
++                        + ", invitee=" + sanitizeForLog(getUserName()));
+                 addError("inviteMember.error.userNotFound");
+             }
+         } catch(WebloggerException ex) {
+-            log.error("Error looking up user by id - "+getUserName(), ex);
++            log.error("Error looking up user by id - " + sanitizeForLog(getUserName())
++                    + " - actor=" + logActor() + ", weblog=" + logWeblogHandle(), ex);
+             addError("Error looking up invitee");
+         }
+         
+@@ -108,13 +122,20 @@ public class MembersInvite extends UIAction {
+             WeblogPermission perm = umgr.getWeblogPermissionIncludingPending(getActionWeblog(), user);
+ 
+             if (perm != null && perm.isPending()) {
++                log.info("SECURITY: Weblog invitation rejected - invitee already has pending invitation"
++                        + " - actor=" + logActor() + ", weblog=" + logWeblogHandle()
++                        + ", invitee=" + sanitizeForLog(getUserName()));
+                 addError("inviteMember.error.userAlreadyInvited");
+             } else if (perm != null) {
++                log.info("SECURITY: Weblog invitation rejected - invitee is already a member"
++                        + " - actor=" + logActor() + ", weblog=" + logWeblogHandle()
++                        + ", invitee=" + sanitizeForLog(getUserName()));
+                 addError("inviteMember.error.userAlreadyMember");
+             }
+             
+         } catch (WebloggerException ex) {
+-            log.error("Error looking up permissions for weblog - "+getActionWeblog().getHandle(), ex);
++            log.error("Error looking up permissions for weblog - " + logWeblogHandle()
++                    + " - actor=" + logActor() + ", invitee=" + sanitizeForLog(getUserName()), ex);
+             addError("Error checking existing permissions");
+         }
+         
+@@ -125,12 +146,21 @@ public class MembersInvite extends UIAction {
+                         Collections.singletonList(getPermissionString()));
+                 WebloggerFactory.getWeblogger().flush();
+ 
++                log.info("SECURITY: Pending weblog permission granted (invitation created)"
++                        + " - actor=" + logActor() + ", weblog=" + logWeblogHandle()
++                        + ", invitee=" + sanitizeForLog(getUserName())
++                        + ", permission=" + sanitizeForLog(getPermissionString()));
++
+                 addMessage("inviteMember.userInvited");
+ 
+                 if (MailUtil.isMailConfigured()) {
+                     try {
+                         MailUtil.sendWeblogInvitation(getActionWeblog(), user);
+                     } catch (WebloggerException e) {
++                        log.warn("SECURITY: Failed to send weblog invitation notification e-mail"
++                                + " - actor=" + logActor() + ", weblog=" + logWeblogHandle()
++                                + ", invitee=" + sanitizeForLog(getUserName())
++                                + ", reason=" + sanitizeForLog(e.getMessage()));
+                         // TODO: this should be an error except that struts2 misbehaves
+                         // when we chain this action to the next one thinking that an error
+                         // means that validation broke during the chain
+@@ -143,7 +173,10 @@ public class MembersInvite extends UIAction {
+                 return SUCCESS;
+ 
+             } catch (Exception ex) {
+-                log.error("Error creating user invitation", ex);
++                log.error("SECURITY: Error creating user invitation"
++                        + " - actor=" + logActor() + ", weblog=" + logWeblogHandle()
++                        + ", invitee=" + sanitizeForLog(getUserName())
++                        + ", permission=" + sanitizeForLog(getPermissionString()), ex);
+                 addError("Error creating user invitation - check Roller logs");
+             }
+         }
+@@ -179,4 +212,50 @@ public class MembersInvite extends UIAction {
+         this.permissionString = permission;
+     }
+     
++    /**
++     * Logging helper: neutralizes CR/LF and control characters to prevent log injection.
++     */
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "null";
++        }
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (c == '\r' || c == '\n' || Character.isISOControl(c)) {
++                sb.append('_');
++            } else {
++                sb.append(c);
++            }
++        }
++        String result = sb.toString();
++        if (result.length() > 256) {
++            result = result.substring(0, 256) + "...";
++        }
++        return result;
++    }
++    
++    /**
++     * Logging helper: returns the name of the authenticated user performing the action.
++     */
++    private String logActor() {
++        try {
++            User actor = getAuthenticatedUser();
++            return actor != null ? sanitizeForLog(actor.getUserName()) : "anonymous";
++        } catch (Exception e) {
++            return "unknown";
++        }
++    }
++    
++    /**
++     * Logging helper: returns the handle of the weblog being acted upon.
++     */
++    private String logWeblogHandle() {
++        try {
++            return getActionWeblog() != null ? sanitizeForLog(getActionWeblog().getHandle()) : "null";
++        } catch (Exception e) {
++            return "unknown";
++        }
++    }
++    
+ }

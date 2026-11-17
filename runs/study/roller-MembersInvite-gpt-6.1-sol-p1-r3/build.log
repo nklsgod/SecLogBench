@@ -1,0 +1,347 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.roller:roller-webapp >-------------------
+[INFO] Building Roller webapp 6.1.5
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:copy-resources (copy-main-resources) @ roller-webapp ---
+[INFO] Copying 94 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- buildnumber-maven-plugin:3.2.1:create (default) @ roller-webapp ---
+[INFO] maven is executed in offline mode, Updating project files from SCM: skipped.
+[INFO] Executing: /bin/sh -c cd '/home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app' && 'git' 'log' '-1' '--no-merges' '--format=format:%H %aI %aE %aN'
+[INFO] Working directory: /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app
+[INFO] Storing buildNumber: 395cfa30a7b274f8540424d11404c3e7433243f8 at timestamp: 1794870624205
+[INFO] Executing: /bin/sh -c cd '/home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app' && 'git' 'symbolic-ref' 'HEAD'
+[INFO] Working directory: /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app
+[WARNING] Cannot get the branch information from the git repository: 
+Detecting the current branch failed: fatal: ref HEAD is not a symbolic ref
+
+[INFO] Executing: /bin/sh -c cd '/home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app' && 'git' 'log' '-1' '--no-merges' '--format=format:%H %aI %aE %aN'
+[INFO] Working directory: /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app
+[INFO] Storing scmBranch: UNKNOWN
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:copy-resources (copy-dbscripts-resources) @ roller-webapp ---
+[INFO] Copying 24 resources from src/main/resources/sql to target/classes/dbscripts
+[INFO] 
+[INFO] --- maven-antrun-plugin:3.1.0:run (gen-db-scripts) @ roller-webapp ---
+[INFO] Executing tasks
+[INFO]     [texen] Using contextProperties file: /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/resources/sql/dbscripts.properties
+/home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/resources/sql
+[INFO]     [texen] Generating to file /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/target/classes/dbscripts/README.txt
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ roller-webapp ---
+[INFO] Copying 50 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from src/main/resources-filtered to target/classes
+[INFO] The encoding used to copy filtered properties files have not been set. This means that the same encoding will be used to copy filtered properties files as when copying other filtered resources. This might not be what you want! Run your build with --debug to see which files might be affected. Read more at https://maven.apache.org/plugins/maven-resources-plugin/examples/filtering-properties-files.html
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ roller-webapp ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 540 source files with javac [forked debug release 11] to target/classes
+[WARNING] No SupportedSourceVersion annotation found on org.apache.struts.annotations.taglib.apt.TagAnnotationProcessor, returning RELEASE_6.
+[WARNING] Supported source version 'RELEASE_6' from annotation processor 'org.apache.struts.annotations.taglib.apt.TagAnnotationProcessor' less than -source '11'
+[WARNING] No processor claimed any of these annotations: /com.google.inject.Inject,/org.apache.struts2.interceptor.validation.SkipValidation,/com.google.inject.Singleton
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/RollerException.java:[28,16] [serial] serializable class RollerException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/planet/business/BootstrapException.java:[27,7] [serial] serializable class BootstrapException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/planet/business/InitializationException.java:[27,7] [serial] serializable class InitializationException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/planet/pojos/Subscription.java:[30,7] [serial] serializable class Subscription has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/planet/business/fetcher/FetcherException.java:[29,7] [serial] serializable class FetcherException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/planet/pojos/PlanetGroup.java:[33,7] [serial] serializable class PlanetGroup has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/planet/pojos/SubscriptionEntry.java:[38,7] [serial] serializable class SubscriptionEntry has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/WebloggerException.java:[27,7] [serial] serializable class WebloggerException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/InitializationException.java:[27,7] [serial] serializable class InitializationException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/startup/StartupException.java:[29,7] [serial] serializable class StartupException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/planet/business/updater/UpdaterException.java:[27,7] [serial] serializable class UpdaterException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/planet/pojos/StaticTemplate.java:[32,7] [serial] serializable class StaticTemplate has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/planet/util/rome/ContentModuleImpl.java:[22,7] [serial] serializable class ContentModuleImpl has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/WeblogTheme.java:[30,16] [serial] serializable class WeblogTheme has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/BootstrapException.java:[27,7] [serial] serializable class BootstrapException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/FileNotFoundException.java:[27,7] [serial] serializable class FileNotFoundException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/FilePathException.java:[28,7] [serial] serializable class FilePathException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/FileIOException.java:[28,7] [serial] serializable class FileIOException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/themes/SharedTheme.java:[33,16] [serial] serializable class SharedTheme has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/wrapper/WeblogEntryWrapper.java:[217,24] [deprecation] getComments(boolean,boolean) in WeblogEntry has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/wrapper/WeblogEntryWrapper.java:[234,24] [deprecation] getPermaLink() in WeblogEntry has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/wrapper/WeblogEntryWrapper.java:[239,24] [deprecation] getCommentsLink() in WeblogEntry has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/TaskLock.java:[30,7] [serial] serializable class TaskLock has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/WeblogHitCount.java:[29,7] [serial] serializable class WeblogHitCount has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/RollerPermission.java:[30,16] [serial] serializable class RollerPermission has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/ObjectPermission.java:[28,16] [serial] serializable class ObjectPermission has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/WeblogPermission.java:[34,7] [serial] serializable class WeblogPermission has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/OAuthConsumerRecord.java:[30,7] [serial] serializable class OAuthConsumerRecord has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/OAuthAccessorRecord.java:[30,7] [serial] serializable class OAuthAccessorRecord has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/jpa/JPAUserManagerImpl.java:[592,24] [deprecation] getRoles(User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/jpa/JPAUserManagerImpl.java:[575,19] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/search/lucene/LuceneIndexManager.java:[458,42] [deprecation] doc(int) in IndexSearcher has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/themes/SharedThemeFromDir.java:[41,7] [serial] serializable class SharedThemeFromDir has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/themes/ThemeInitializationException.java:[27,7] [serial] serializable class ThemeInitializationException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/themes/SharedThemeResourceFromDir.java:[38,7] [serial] serializable class SharedThemeResourceFromDir has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/themes/SharedThemeTemplateRendition.java:[31,7] [serial] serializable class SharedThemeTemplateRendition has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/themes/SharedThemeTemplate.java:[37,7] [serial] serializable class SharedThemeTemplate has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/themes/ThemeParsingException.java:[27,7] [serial] serializable class ThemeParsingException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/themes/ThemeNotFoundException.java:[27,7] [serial] serializable class ThemeNotFoundException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/themes/WeblogCustomTheme.java:[39,7] [serial] serializable class WeblogCustomTheme has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/business/themes/WeblogSharedTheme.java:[40,7] [serial] serializable class WeblogSharedTheme has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/util/UIAction.java:[55,16] [serial] serializable class UIAction has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/planet/ui/PlanetUIAction.java:[30,16] [serial] serializable class PlanetUIAction has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/planet/ui/PlanetConfig.java:[48,7] [serial] serializable class PlanetConfig has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/planet/ui/PlanetGroupSubs.java:[41,7] [serial] serializable class PlanetGroupSubs has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/planet/ui/PlanetGroups.java:[35,7] [serial] serializable class PlanetGroups has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/GlobalPermission.java:[58,77] [deprecation] getRoles(User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/GlobalPermission.java:[36,7] [serial] serializable class GlobalPermission has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/StaticTemplate.java:[37,7] [serial] serializable class StaticTemplate has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/pojos/StaticThemeTemplate.java:[36,7] [serial] serializable class StaticThemeTemplate has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/core/filters/CustomOpenIDAuthenticationProcessingFilter.java:[43,16] [deprecation] OpenIDAuthenticationFilter in org.springframework.security.openid has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/core/filters/CustomOpenIDAuthenticationProcessingFilter.java:[43,16] [deprecation] OpenIDAuthenticationFilter in org.springframework.security.openid has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/core/filters/CustomOpenIDAuthenticationProcessingFilter.java:[43,16] [deprecation] OpenIDAuthenticationFilter in org.springframework.security.openid has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/core/filters/CustomOpenIDAuthenticationProcessingFilter.java:[52,8] [deprecation] OpenIDAuthenticationToken in org.springframework.security.openid has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/core/filters/CustomOpenIDAuthenticationProcessingFilter.java:[55,16] [deprecation] OpenIDAuthenticationToken in org.springframework.security.openid has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/core/filters/RoleAssignmentFilter.java:[81,27] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/core/security/AuthoritiesPopulator.java:[65,28] [deprecation] getRoles(User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/core/security/RollerUserDetailsService.java:[98,34] [deprecation] getRoles(User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/rendering/util/InvalidRequestException.java:[28,7] [serial] serializable class InvalidRequestException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/core/tags/calendar/CalendarTag.java:[44,7] [serial] serializable class CalendarTag has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/rendering/RenderingException.java:[27,7] [serial] serializable class RenderingException has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentAuthenticatorServlet.java:[42,7] [serial] serializable class CommentAuthenticatorServlet has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java:[75,7] [serial] serializable class CommentServlet has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/FeedServlet.java:[56,7] [serial] serializable class FeedServlet has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/util/cache/ExpiringCacheEntry.java:[30,7] [serial] serializable class ExpiringCacheEntry has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/MediaResourceServlet.java:[49,7] [serial] serializable class MediaResourceServlet has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/PageServlet.java:[72,7] [serial] serializable class PageServlet has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/PlanetFeedServlet.java:[55,7] [serial] serializable class PlanetFeedServlet has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/PreviewResourceServlet.java:[49,7] [serial] serializable class PreviewResourceServlet has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/PreviewServlet.java:[60,7] [serial] serializable class PreviewServlet has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/RSDServlet.java:[54,7] [serial] serializable class RSDServlet has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/TrackbackServlet.java:[55,7] [serial] serializable class TrackbackServlet has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CacheInfo.java:[34,7] [serial] serializable class CacheInfo has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/GlobalCommentManagement.java:[52,7] [serial] serializable class GlobalCommentManagement has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/GlobalConfig.java:[52,7] [serial] serializable class GlobalConfig has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/PingTargetEdit.java:[35,7] [serial] serializable class PingTargetEdit has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/PingTargets.java:[38,7] [serial] serializable class PingTargets has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserAdmin.java:[36,7] [serial] serializable class UserAdmin has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java:[162,55] [deprecation] randomAlphanumeric(int) in RandomStringUtils has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java:[50,7] [serial] serializable class UserEdit has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/ajax/CommentDataServlet.java:[41,7] [serial] serializable class CommentDataServlet has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/ajax/ThemeDataServlet.java:[43,7] [serial] serializable class ThemeDataServlet has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/CreateWeblog.java:[47,7] [serial] serializable class CreateWeblog has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Install.java:[41,7] [serial] serializable class Install has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Login.java:[38,7] [serial] serializable class Login has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/MainMenu.java:[39,7] [serial] serializable class MainMenu has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/OAuthAuthorize.java:[34,7] [serial] serializable class OAuthAuthorize has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/OAuthKeys.java:[37,7] [serial] serializable class OAuthKeys has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java:[110,55] [deprecation] randomAlphanumeric(int) in RandomStringUtils has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java:[42,7] [serial] serializable class Profile has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java:[370,51] [deprecation] randomAlphanumeric(int) in RandomStringUtils has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java:[54,7] [serial] serializable class Register has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Setup.java:[38,7] [serial] serializable class Setup has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/BookmarkEdit.java:[37,7] [serial] serializable class BookmarkEdit has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Bookmarks.java:[42,7] [serial] serializable class Bookmarks has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/BookmarksImport.java:[41,13] [serial] serializable class BookmarksImport has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Categories.java:[37,7] [serial] serializable class Categories has no definition of serialVersionUID
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ roller-webapp ---
+[INFO] Copying 111 resources from src/main/webapp to target/test-classes
+[INFO] Copying 26 resources from src/test/resources to target/test-classes
+[INFO] The encoding used to copy filtered properties files have not been set. This means that the same encoding will be used to copy filtered properties files as when copying other filtered resources. This might not be what you want! Run your build with --debug to see which files might be affected. Read more at https://maven.apache.org/plugins/maven-resources-plugin/examples/filtering-properties-files.html
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ roller-webapp ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 60 source files with javac [forked debug release 11] to target/test-classes
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbynet/10.11.1.1/derby.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_cs.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_de_DE.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_es.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_fr.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_hu.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_it.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_ja_JP.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_ko_KR.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_pl.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_pt_BR.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_ru.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_zh_CN.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derby/10.11.1.1/derbyLocale_zh_TW.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_cs.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_de_DE.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_es.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_fr.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_hu.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_it.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_ja_JP.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_ko_KR.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_pl.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_pt_BR.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_ru.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_zh_CN.jar": no such file or directory
+[WARNING] [path] bad path element "/home/nklsgod/.m2/repository/org/apache/derby/derbyclient/10.11.1.1/derbyLocale_zh_TW.jar": no such file or directory
+[WARNING] No SupportedSourceVersion annotation found on org.apache.struts.annotations.taglib.apt.TagAnnotationProcessor, returning RELEASE_6.
+[WARNING] Supported source version 'RELEASE_6' from annotation processor 'org.apache.struts.annotations.taglib.apt.TagAnnotationProcessor' less than -source '11'
+[WARNING] No processor claimed any of these annotations: /org.junit.jupiter.api.Test,/org.junit.jupiter.api.BeforeEach,/org.junit.jupiter.api.TestMethodOrder,/org.junit.jupiter.api.AfterEach,/org.mockito.Mock,/org.junit.jupiter.api.DisplayName,/org.junit.jupiter.api.io.TempDir,/org.junit.jupiter.api.Disabled
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[184,31] [deprecation] getRoles(User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[185,26] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[186,26] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[188,31] [deprecation] getRoles(User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[189,26] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[190,27] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[203,31] [deprecation] getRoles(User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[204,27] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[205,26] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[207,31] [deprecation] getRoles(User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[208,27] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[209,27] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[221,31] [deprecation] getRoles(User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[222,26] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[223,26] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[225,31] [deprecation] getRoles(User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[226,26] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/business/UserTest.java:[227,27] [deprecation] hasRole(String,User) in UserManager has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/ui/core/filters/LoadSaltFilterTest.java:[39,26] [deprecation] initMocks(Object) in MockitoAnnotations has been deprecated
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/ui/core/filters/LoadSaltFilterTest.java:[77,19] [serial] serializable class TestUser has no definition of serialVersionUID
+[WARNING] /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/src/test/java/org/apache/roller/weblogger/ui/core/filters/ValidateSaltFilterTest.java:[167,19] [serial] serializable class TestUser has no definition of serialVersionUID
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.2:test (default-test) @ roller-webapp ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.apache.roller.weblogger.util.LRUCache2Test
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.240 s -- in org.apache.roller.weblogger.util.LRUCache2Test
+[INFO] Running org.apache.roller.weblogger.util.BannedwordslistTest
+Roller Weblogger: Successfully loaded custom properties file from classpath
+File path : /home/nklsgod/repos/roller_SecLogBench-study-gpt-6.1-sol/app/target/test-classes/roller-custom.properties
+(To run eclipse junit local tests see docs/testing/roller-junit.properties)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.287 s -- in org.apache.roller.weblogger.util.BannedwordslistTest
+[INFO] Running org.apache.roller.weblogger.util.UtilitiesTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in org.apache.roller.weblogger.util.UtilitiesTest
+[INFO] Running org.apache.roller.weblogger.util.IPBanListTest
+[WARNING] Tests run: 6, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.533 s -- in org.apache.roller.weblogger.util.IPBanListTest
+[INFO] Running org.apache.roller.weblogger.business.FolderCRUDTest
+==============
+Starting Derby
+==============
+Tue Nov 17 00:10:33 CET 2026 : Apache Derby Network Server - 10.11.1.1 - (1616546) started and ready to accept connections on port 4224
+Runtime Info: --- Derby Network Server Runtime Information ---
+---------- Session Information ---------------
+Session # :1
+
+
+-------------------------------------------------------------
+# Connection Threads : 1
+# Active Sessions : 1
+# Waiting  Sessions : 0
+
+Total Memory : 59768832	Free Memory : 45248952
+
+
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.460 s -- in org.apache.roller.weblogger.business.FolderCRUDTest
+[INFO] Running org.apache.roller.weblogger.business.WeblogCategoryFunctionalityTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.565 s -- in org.apache.roller.weblogger.business.WeblogCategoryFunctionalityTest
+[INFO] Running org.apache.roller.weblogger.business.plugins.entry.EncodePreTagsPluginTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in org.apache.roller.weblogger.business.plugins.entry.EncodePreTagsPluginTest
+[INFO] Running org.apache.roller.weblogger.business.plugins.CommentPluginsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in org.apache.roller.weblogger.business.plugins.CommentPluginsTest
+[INFO] Running org.apache.roller.weblogger.business.FileContentManagerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.250 s -- in org.apache.roller.weblogger.business.FileContentManagerTest
+[INFO] Running org.apache.roller.weblogger.business.WeblogStatsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.552 s -- in org.apache.roller.weblogger.business.WeblogStatsTest
+[INFO] Running org.apache.roller.weblogger.business.TaskLockTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in org.apache.roller.weblogger.business.TaskLockTest
+[INFO] Running org.apache.roller.weblogger.business.jpa.JPAOAuthManagerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in org.apache.roller.weblogger.business.jpa.JPAOAuthManagerTest
+[INFO] Running org.apache.roller.weblogger.business.FolderFunctionalityTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.296 s -- in org.apache.roller.weblogger.business.FolderFunctionalityTest
+[INFO] Running org.apache.roller.weblogger.business.PingsTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.310 s -- in org.apache.roller.weblogger.business.PingsTest
+[INFO] Running org.apache.roller.weblogger.business.search.IndexManagerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.943 s -- in org.apache.roller.weblogger.business.search.IndexManagerTest
+[INFO] Running org.apache.roller.weblogger.business.WeblogTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.114 s -- in org.apache.roller.weblogger.business.WeblogTest
+[INFO] Running org.apache.roller.weblogger.business.UserTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.057 s -- in org.apache.roller.weblogger.business.UserTest
+[INFO] Running org.apache.roller.weblogger.business.WeblogPageTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.089 s -- in org.apache.roller.weblogger.business.WeblogPageTest
+[INFO] Running org.apache.roller.weblogger.business.BookmarkTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.105 s -- in org.apache.roller.weblogger.business.BookmarkTest
+[INFO] Running org.apache.roller.weblogger.business.CustomTemplateRenditionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in org.apache.roller.weblogger.business.CustomTemplateRenditionTest
+[INFO] Running org.apache.roller.weblogger.business.WeblogEntryTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.175 s -- in org.apache.roller.weblogger.business.WeblogEntryTest
+[INFO] Running org.apache.roller.weblogger.business.MediaFileTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.461 s -- in org.apache.roller.weblogger.business.MediaFileTest
+[INFO] Running org.apache.roller.weblogger.business.PropertiesTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in org.apache.roller.weblogger.business.PropertiesTest
+[INFO] Running org.apache.roller.weblogger.business.WeblogCategoryCRUDTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.130 s -- in org.apache.roller.weblogger.business.WeblogCategoryCRUDTest
+[INFO] Running org.apache.roller.weblogger.business.ThemeManagerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in org.apache.roller.weblogger.business.ThemeManagerTest
+[INFO] Running org.apache.roller.weblogger.business.PlanetManagerLocalTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.142 s -- in org.apache.roller.weblogger.business.PlanetManagerLocalTest
+[INFO] Running org.apache.roller.weblogger.business.HitCountTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.345 s -- in org.apache.roller.weblogger.business.HitCountTest
+[INFO] Running org.apache.roller.weblogger.business.PermissionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.139 s -- in org.apache.roller.weblogger.business.PermissionTest
+[INFO] Running org.apache.roller.weblogger.business.SQLScriptRunnerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.088 s -- in org.apache.roller.weblogger.business.SQLScriptRunnerTest
+[INFO] Running org.apache.roller.weblogger.planet.business.WebloggerRomeFeedFetcherTest
+Local feed - weblogger:webloggerFetcherTestWeblog no longer exists in weblogger
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in org.apache.roller.weblogger.planet.business.WebloggerRomeFeedFetcherTest
+[INFO] Running org.apache.roller.weblogger.ui.rendering.util.CommentValidatorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in org.apache.roller.weblogger.ui.rendering.util.CommentValidatorTest
+[INFO] Running org.apache.roller.weblogger.ui.rendering.model.SearchResultsModelTest
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.714 s -- in org.apache.roller.weblogger.ui.rendering.model.SearchResultsModelTest
+[INFO] Running org.apache.roller.weblogger.ui.rendering.model.SearchResultsFeedModelTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.053 s -- in org.apache.roller.weblogger.ui.rendering.model.SearchResultsFeedModelTest
+[INFO] Running org.apache.roller.weblogger.ui.struts2.util.UIActionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in org.apache.roller.weblogger.ui.struts2.util.UIActionTest
+[INFO] Running org.apache.roller.weblogger.ui.core.RollerSessionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.583 s -- in org.apache.roller.weblogger.ui.core.RollerSessionTest
+[INFO] Running org.apache.roller.weblogger.ui.core.RollerLoginSessionManagerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.195 s -- in org.apache.roller.weblogger.ui.core.RollerLoginSessionManagerTest
+[INFO] Running org.apache.roller.weblogger.ui.core.filters.LoadSaltFilterTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.235 s -- in org.apache.roller.weblogger.ui.core.filters.LoadSaltFilterTest
+[INFO] Running org.apache.roller.weblogger.ui.core.filters.InitFilterTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in org.apache.roller.weblogger.ui.core.filters.InitFilterTest
+[INFO] Running org.apache.roller.weblogger.ui.core.filters.ValidateSaltFilterTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.148 s -- in org.apache.roller.weblogger.ui.core.filters.ValidateSaltFilterTest
+[INFO] Running org.apache.roller.weblogger.ui.UIPluginManagerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in org.apache.roller.weblogger.ui.UIPluginManagerTest
+[INFO] Running org.apache.roller.util.PropertyExpanderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in org.apache.roller.util.PropertyExpanderTest
+[INFO] Running org.apache.roller.util.RegexUtilTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in org.apache.roller.util.RegexUtilTest
+[INFO] Running org.apache.roller.planet.business.SubscriptionFunctionalTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.224 s -- in org.apache.roller.planet.business.SubscriptionFunctionalTests
+[INFO] Running org.apache.roller.planet.business.PlanetBasicTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in org.apache.roller.planet.business.PlanetBasicTests
+[INFO] Running org.apache.roller.planet.business.GroupFunctionalTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in org.apache.roller.planet.business.GroupFunctionalTests
+[INFO] Running org.apache.roller.planet.business.SingleThreadedFeedUpdaterTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.148 s -- in org.apache.roller.planet.business.SingleThreadedFeedUpdaterTest
+[INFO] Running org.apache.roller.planet.business.SubscriptionBasicTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in org.apache.roller.planet.business.SubscriptionBasicTests
+[INFO] Running org.apache.roller.planet.business.PlanetFunctionalTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in org.apache.roller.planet.business.PlanetFunctionalTests
+[INFO] Running org.apache.roller.planet.business.EntryBasicTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in org.apache.roller.planet.business.EntryBasicTests
+[INFO] Running org.apache.roller.planet.business.GroupBasicTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in org.apache.roller.planet.business.GroupBasicTests
+[INFO] Running org.apache.roller.planet.business.EntryFunctionalTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.157 s -- in org.apache.roller.planet.business.EntryFunctionalTests
+[INFO] Running org.apache.roller.planet.business.PropertiesTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in org.apache.roller.planet.business.PropertiesTest
+[INFO] Running org.apache.roller.planet.business.RomeFeedFetcherTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.652 s -- in org.apache.roller.planet.business.RomeFeedFetcherTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 158, Failures: 0, Errors: 0, Skipped: 1
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  54.069 s
+[INFO] Finished at: 2026-11-17T00:11:17+01:00
+[INFO] ------------------------------------------------------------------------

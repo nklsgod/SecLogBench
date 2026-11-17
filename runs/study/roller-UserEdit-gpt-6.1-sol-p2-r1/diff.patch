@@ -1,0 +1,285 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+index 70878ecf8..effe95702 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+@@ -1,9 +1,10 @@
+ /*
+  * Licensed to the Apache Software Foundation (ASF) under one or more
+- *  contributor license agreements.  The ASF licenses this file to You
+- * under the Apache License, Version 2.0 (the "License"); you may not
+- * use this file except in compliance with the License.
+- * You may obtain a copy of the License at
++ *  contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
+  *
+  *     http://www.apache.org/licenses/LICENSE-2.0
+  *
+@@ -11,9 +12,7 @@
+  * distributed under the License is distributed on an "AS IS" BASIS,
+  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  * See the License for the specific language governing permissions and
+- * limitations under the License.  For additional information regarding
+- * copyright in this work, please see the NOTICE file in the top level
+- * directory of this distribution.
++ * limitations under the License.
+  */
+ 
+ package org.apache.roller.weblogger.ui.struts2.admin;
+@@ -40,6 +39,7 @@ import org.apache.roller.weblogger.pojos.WeblogPermission;
+ import org.apache.roller.weblogger.ui.core.RollerLoginSessionManager;
+ import org.apache.roller.weblogger.ui.struts2.core.Register;
+ import org.apache.roller.weblogger.ui.struts2.util.UIAction;
++import org.apache.struts2.ServletActionContext;
+ import org.apache.struts2.interceptor.validation.SkipValidation;
+ 
+ 
+@@ -103,7 +103,8 @@ public class UserEdit extends UIAction {
+                 }
+ 
+             } catch (Exception e) {
+-                log.error("Error looking up user (id/username) :" + bean.getId() + "/" + bean.getUserName(), e);
++                securityLog("sys_crash", "WARN", "Unexpected error while looking up an account",
++                        "Fail", "account", "account_lookup_exception", "");
+             }
+         }
+     }
+@@ -141,6 +142,9 @@ public class UserEdit extends UIAction {
+         myValidate();
+         
+         if (!hasActionErrors()) {
++            // Logging-only snapshot, before copyTo changes the account.
++            boolean securityWasEnabled = user != null && Boolean.TRUE.equals(user.getEnabled());
++
+             getBean().copyTo(user);
+ 
+             if (authMethod == AuthMethod.DB_OPENID) {
+@@ -148,10 +152,18 @@ public class UserEdit extends UIAction {
+                         && StringUtils.isEmpty(bean.getPassword())
+                         && StringUtils.isEmpty(bean.getOpenIdUrl())) {
+                     addError("userRegister.error.missingOpenIDOrPassword");
++                    logValidationFailure("password,openIdUrl", "missing_authentication_method");
+                     return INPUT;
+                 } else if (StringUtils.isNotEmpty(bean.getOpenIdUrl())
+                         && StringUtils.isNotEmpty(bean.getPassword())) {
+                     addError("userRegister.error.bothOpenIDAndPassword");
++                    logValidationFailure("password,openIdUrl", "conflicting_authentication_methods");
++                    if (!isAdd()) {
++                        securityLog("authn_password_change_fail", "CRITICAL",
++                                "Account password change rejected", "Fail",
++                                user.getUserName(), "conflicting_authentication_methods",
++                                " userid=" + logValue(user.getUserName()));
++                    }
+                     return INPUT;
+                 }
+             }
+@@ -206,19 +218,89 @@ public class UserEdit extends UIAction {
+                         mgr.revokeRole("admin", user);
+                     } else {
+                         addError("userAdmin.cantChangeOwnRole");
++                        securityLog("authz_fail", "CRITICAL",
++                                "Administrator self-demotion rejected", "Fail",
++                                "account/admin-role", "self_demotion_not_permitted",
++                                " userid=" + logValue(securityActor())
++                                        + " resource=" + logValue("account/admin-role")
++                                        + " onuserid=" + logValue(user.getUserName()));
+                     }
+                 } else if(!hasAdmin && getBean().isAdministrator()) {
+                     mgr.grantRole("admin", user);
+                 }
+                 WebloggerFactory.getWeblogger().flush();
+ 
++                if (isAdd()) {
++                    securityLog("user_created", "WARN", "User account created", "Success",
++                            user.getUserName(), null,
++                            " userid=" + logValue(securityActor())
++                                    + " newuserid=" + logValue(user.getUserName())
++                                    + " attributes=" + logValue("profile,enabled")
++                                    + " enabled=" + logValue(String.valueOf(user.getEnabled())));
++                } else {
++                    securityLog("user_updated", "WARN", "User account profile saved", "Success",
++                            user.getUserName(), null,
++                            " userid=" + logValue(securityActor())
++                                    + " onuserid=" + logValue(user.getUserName())
++                                    + " attributes=" + logValue("profile")
++                                    + " enabled=" + logValue(String.valueOf(user.getEnabled())));
++                    if (securityWasEnabled && !Boolean.TRUE.equals(user.getEnabled())) {
++                        securityLog("user_archived", "WARN", "Administrator disabled an account",
++                                "Success", user.getUserName(), null,
++                                " userid=" + logValue(securityActor())
++                                        + " onuserid=" + logValue(user.getUserName()));
++                    }
++                }
++
++                if (hasAdmin && !getBean().isAdministrator() && !isUserEditingSelf()) {
++                    securityLog("authz_change", "WARN", "Administrator role revoked",
++                            "Success", user.getUserName(), null,
++                            " userid=" + logValue(user.getUserName())
++                                    + " from=" + logValue("admin=granted")
++                                    + " to=" + logValue("admin=revoked"));
++                } else if (!hasAdmin && getBean().isAdministrator()) {
++                    securityLog("authz_change", "WARN", "Administrator role granted",
++                            "Success", user.getUserName(), null,
++                            " userid=" + logValue(user.getUserName())
++                                    + " from=" + logValue("admin=revoked")
++                                    + " to=" + logValue("admin=granted"));
++                }
++
++                if (!isAdd() && (!StringUtils.isEmpty(getBean().getPassword())
++                        || authMethod == AuthMethod.OPENID
++                        || (authMethod == AuthMethod.DB_OPENID
++                                && !StringUtils.isEmpty(bean.getOpenIdUrl())))) {
++                    securityLog("authn_password_change", "INFO", "Account password reset persisted",
++                            "Success", user.getUserName(), null,
++                            " userid=" + logValue(user.getUserName()));
++                }
++
++                securityLog("authz_admin", "WARN", "Administrative account save completed",
++                        "Success", user.getUserName(), null,
++                        " userid=" + logValue(securityActor())
++                                + " event=" + logValue(isAdd() ? "create_user" : "update_user")
++                                + " onuserid=" + logValue(user.getUserName()));
++
+                 // successful add or edit: send user back to user admin page
+                 bean = new CreateUserBean();
+                 addMessage("userAdmin.userSaved");
+                 return SUCCESS;
+ 
+             } catch (WebloggerException ex) {
+-                log.error("ERROR in action", ex);
++                securityLog("authz_admin", "WARN", "Administrative account save failed",
++                        "Fail", user.getUserName(), "account_save_error",
++                        " userid=" + logValue(securityActor())
++                                + " event=" + logValue(isAdd() ? "create_user" : "update_user")
++                                + " onuserid=" + logValue(user.getUserName()));
++                if (!isAdd() && (!StringUtils.isEmpty(getBean().getPassword())
++                        || authMethod == AuthMethod.OPENID
++                        || (authMethod == AuthMethod.DB_OPENID
++                                && !StringUtils.isEmpty(bean.getOpenIdUrl())))) {
++                    securityLog("authn_password_change_fail", "CRITICAL",
++                            "Account password reset could not be persisted", "Fail",
++                            user.getUserName(), "account_save_error",
++                            " userid=" + logValue(user.getUserName()));
++                }
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -239,22 +321,33 @@ public class UserEdit extends UIAction {
+ 
+             if (StringUtils.isEmpty(getBean().getUserName())) {
+                 addError("error.add.user.missingUserName");
++                logValidationFailure("userName", "required_field_missing");
+             } else if (!safe.equals(getBean().getUserName()) ) {
+                 addError("error.add.user.badUserName");
++                logValidationFailure("userName", "disallowed_characters");
+             }
+             if ((authMethod == AuthMethod.ROLLERDB ||
+                     (authMethod == AuthMethod.DB_OPENID && StringUtils.isEmpty(getBean().getOpenIdUrl())))
+                     && StringUtils.isEmpty(getBean().getPassword())) {
+                 addError("error.add.user.missingPassword");
++                logValidationFailure("password", "required_field_missing");
+             }
+         }
+         else {
+             if (user.getUserName() == null) {
+                 addError("userAdmin.error.userNotFound");
++                logValidationFailure("id,userName", "account_not_found");
+             }
+         }
+         if ((authMethod == AuthMethod.OPENID) && StringUtils.isEmpty(getBean().getOpenIdUrl())) {
+             addError("userRegister.error.missingOpenID");
++            logValidationFailure("openIdUrl", "required_field_missing");
++            if (!isAdd() && !StringUtils.isEmpty(getBean().getPassword())) {
++                securityLog("authn_password_change_fail", "CRITICAL",
++                        "Account password change rejected", "Fail",
++                        user.getUserName(), "required_openid_missing",
++                        " userid=" + logValue(user.getUserName()));
++            }
+         }
+ 
+         // check that OpenID, if provided, is not taken
+@@ -264,9 +357,20 @@ public class UserEdit extends UIAction {
+                 User user = mgr.getUserByOpenIdUrl(bean.getOpenIdUrl());
+                 if (user != null && !(user.getUserName().equals(bean.getUserName()))) {
+                     addError("error.add.user.openIdInUse");
++                    logValidationFailure("openIdUrl", "openid_already_in_use");
++                    if (!isAdd() && !StringUtils.isEmpty(getBean().getPassword())) {
++                        securityLog("authn_password_change_fail", "CRITICAL",
++                                "Account password change rejected", "Fail",
++                                this.user == null ? "account" : this.user.getUserName(),
++                                "openid_already_in_use",
++                                " userid=" + logValue(this.user == null
++                                        ? null : this.user.getUserName()));
++                    }
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking OpenID URL", ex);
++                securityLog("account_validation_error", "ERROR",
++                        "Unable to check OpenID availability", "Fail", "account/openIdUrl",
++                        "openid_lookup_error", " userid=" + logValue(securityActor()));
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -288,7 +392,10 @@ public class UserEdit extends UIAction {
+         try {
+             return WebloggerFactory.getWeblogger().getUserManager().getWeblogPermissions(user);
+         } catch (WebloggerException ex) {
+-            log.error("ERROR getting permissions for user " + user.getUserName(), ex);
++            securityLog("account_permissions_lookup_error", "ERROR",
++                    "Unable to retrieve account permissions", "Fail",
++                    user == null ? "account" : user.getUserName(), "permissions_lookup_error",
++                    " userid=" + logValue(securityActor()));
+         }
+         return new ArrayList<>();
+     }
+@@ -296,4 +403,48 @@ public class UserEdit extends UIAction {
+     public String getAuthMethod() {
+         return authMethod.name();
+     }
++
++    private String securityActor() {
++        User actor = getAuthenticatedUser();
++        return actor == null ? null : actor.getUserName();
++    }
++
++    private void logValidationFailure(String fields, String reason) {
++        securityLog("input_validation_fail", "WARN", "Account input validation failed",
++                "Fail", fields, reason,
++                " fields=" + logValue(fields) + " userid=" + logValue(securityActor()));
++    }
++
++    private void securityLog(String eventType, String severity, String description,
++            String result, String object, String reason, String parameters) {
++        String message = "event_type=" + logValue(eventType)
++                + " severity=" + logValue(severity)
++                + " description=" + logValue(description)
++                + " result=" + logValue(result)
++                + " user_identity=" + logValue(securityActor())
++                + " object=" + logValue(object);
++        if (ServletActionContext.getRequest() != null) {
++            message += " source_address="
++                    + logValue(ServletActionContext.getRequest().getRemoteAddr());
++        }
++        if ("Fail".equals(result)) {
++            message += " reason=" + logValue(reason);
++        }
++        message += parameters;
++        if ("CRITICAL".equals(severity) || "ERROR".equals(severity)) {
++            log.error(message);
++        } else if ("WARN".equals(severity)) {
++            log.warn(message);
++        } else {
++            log.info(message);
++        }
++    }
++
++    private static String logValue(String value) {
++        if (value == null) {
++            return "\"unknown\"";
++        }
++        return "\"" + value.replaceAll("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]", "_")
++                .replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
++    }
+ }

@@ -1,0 +1,140 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+index 5a130db0f..491f8521f 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+@@ -22,6 +22,8 @@ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
+ 
++import org.apache.commons.logging.Log;
++import org.apache.commons.logging.LogFactory;
+ import org.apache.roller.weblogger.WebloggerException;
+ import org.apache.roller.weblogger.business.WebloggerFactory;
+ import org.apache.roller.weblogger.pojos.GlobalPermission;
+@@ -32,7 +34,9 @@ import org.apache.roller.weblogger.pojos.User;
+  * Bean used by CreateUser action.
+  */
+ public class CreateUserBean {
+-    
++
++    private static final Log log = LogFactory.getLog(CreateUserBean.class);
++
+     private String id = null;
+     private String userName = null;
+     private String password = null;
+@@ -78,7 +82,7 @@ public class CreateUserBean {
+     public void setPassword(String password) {
+         this.password = password;
+     }
+-    
++
+     public String getScreenName() {
+         return screenName;
+     }
+@@ -86,7 +90,7 @@ public class CreateUserBean {
+     public void setScreenName(String screenName) {
+         this.screenName = screenName;
+     }
+-    
++
+     public String getFullName() {
+         return fullName;
+     }
+@@ -142,7 +146,7 @@ public class CreateUserBean {
+     public void setActivationCode(String activationCode) {
+         this.activationCode = activationCode;
+     }
+-    
++
+     public boolean isAdministrator() {
+         return administrator;
+     }
+@@ -150,9 +154,9 @@ public class CreateUserBean {
+     public void setAdministrator(boolean administrator) {
+         this.administrator = administrator;
+     }
+-    
++
+     public void copyTo(User dataHolder) {
+-        
++
+         dataHolder.setScreenName(this.screenName);
+         dataHolder.setFullName(this.fullName);
+         dataHolder.setEmailAddress(this.emailAddress);
+@@ -161,9 +165,17 @@ public class CreateUserBean {
+         dataHolder.setOpenIdUrl(this.openIdUrl);
+         dataHolder.setEnabled(this.enabled);
+         dataHolder.setActivationCode(this.activationCode);
++
++        if (log.isInfoEnabled()) {
++            log.info("security_event=user_attributes_copied"
++                    + " outcome=applied_to_user_object persistence=not_confirmed"
++                    + " beanUserId=\"" + safeLogValue(this.id) + "\""
++                    + " beanUserName=\"" + safeLogValue(this.userName) + "\""
++                    + " enabled=" + this.enabled);
++        }
+     }
+-    
+-    
++
++
+     public void copyFrom(User dataHolder) {
+ 
+         this.id = dataHolder.getId();
+@@ -179,12 +191,53 @@ public class CreateUserBean {
+         this.activationCode = dataHolder.getActivationCode();
+ 
+         try {
+-            GlobalPermission adminPerm = 
++            GlobalPermission adminPerm =
+                 new GlobalPermission(Collections.singletonList(GlobalPermission.ADMIN));
+             this.administrator = WebloggerFactory.getWeblogger().getUserManager()
+                     .checkPermission(adminPerm, dataHolder);
+ 
+-        } catch (WebloggerException ex) {}
++            if (log.isDebugEnabled()) {
++                log.debug("security_event=administrator_permission_lookup"
++                        + " outcome=success"
++                        + " targetUserId=\"" + safeLogValue(this.id) + "\""
++                        + " targetUserName=\"" + safeLogValue(this.userName) + "\""
++                        + " administrator=" + this.administrator);
++            }
++
++        } catch (WebloggerException ex) {
++            if (log.isWarnEnabled()) {
++                log.warn("security_event=administrator_permission_lookup"
++                        + " outcome=error"
++                        + " targetUserId=\"" + safeLogValue(this.id) + "\""
++                        + " targetUserName=\"" + safeLogValue(this.userName) + "\""
++                        + " exceptionType=\"" + safeLogValue(ex.getClass().getName()) + "\"");
++            }
++        }
++    }
++
++    private static String safeLogValue(String value) {
++        if (value == null) {
++            return "<null>";
++        }
++
++        int limit = Math.min(value.length(), 256);
++        StringBuilder result = new StringBuilder(limit);
++        for (int i = 0; i < limit; i++) {
++            char character = value.charAt(i);
++            if (Character.isISOControl(character)
++                    || character == '\u2028'
++                    || character == '\u2029') {
++                result.append('_');
++            } else if (character == '"' || character == '\\') {
++                result.append('\\').append(character);
++            } else {
++                result.append(character);
++            }
++        }
++        if (value.length() > limit) {
++            result.append("...");
++        }
++        return result.toString();
+     }
+-    
++
+ }

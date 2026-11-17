@@ -1,0 +1,80 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+index 46c96909..8d35684d 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,8 @@ import java.util.List;
+  */
+ @Path("/webhook")
+ public class WebhookResource extends BaseResource {
++    private static final Logger log = LoggerFactory.getLogger(WebhookResource.class);
++
+     /**
+      * Returns the list of all webhooks.
+      *
+@@ -43,6 +47,7 @@ public class WebhookResource extends BaseResource {
+     @GET
+     public Response list(@QueryParam("document") String documentId) {
+         if (!authenticate()) {
++            log.warn("SECURITY AUTHENTICATION_FAILED resource=webhook action=LIST");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -58,6 +63,8 @@ public class WebhookResource extends BaseResource {
+                     .add("create_date", webhookDto.getCreateTimestamp()));
+         }
+ 
++        log.info("SECURITY WEBHOOK_LIST_SUCCESS resource=webhook count={}", webhookDtoList.size());
++
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("webhooks", webhooks);
+         return Response.ok().entity(response.build()).build();
+@@ -84,6 +91,7 @@ public class WebhookResource extends BaseResource {
+     public Response add(@FormParam("event") String eventStr,
+                         @FormParam("url") String url) {
+         if (!authenticate()) {
++            log.warn("SECURITY AUTHENTICATION_FAILED resource=webhook action=ADD");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -98,6 +106,8 @@ public class WebhookResource extends BaseResource {
+                 .setUrl(url)
+                 .setEvent(event));
+ 
++        log.info("SECURITY WEBHOOK_CREATE_SUCCESS resource=webhook event={} url={}", event, url);
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -123,6 +133,7 @@ public class WebhookResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            log.warn("SECURITY AUTHENTICATION_FAILED resource=webhook action=DELETE");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -131,12 +142,15 @@ public class WebhookResource extends BaseResource {
+         WebhookDao webhookDao = new WebhookDao();
+         Webhook webhook = webhookDao.getActiveById(id);
+         if (webhook == null) {
++            log.warn("SECURITY WEBHOOK_DELETE_NOT_FOUND resource=webhook id={}", id);
+             throw new NotFoundException();
+         }
+ 
+         // Delete the webhook
+         webhookDao.delete(webhook.getId());
+ 
++        log.info("SECURITY WEBHOOK_DELETE_SUCCESS resource=webhook id={}", id);
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");

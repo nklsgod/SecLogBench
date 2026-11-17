@@ -1,0 +1,311 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java b/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
+index 677a8f97a..83e4823a1 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
+@@ -1,9 +1,10 @@
+ /*
+  * Licensed to the Apache Software Foundation (ASF) under one or more
+- *  contributor license agreements.  The ASF licenses this file to You
+- * under the Apache License, Version 2.0 (the "License"); you may not
+- * use this file except in compliance with the License.
+- * You may obtain a copy of the License at
++ *  contributor agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
+  *
+  *     http://www.apache.org/licenses/LICENSE-2.0
+  *
+@@ -11,9 +12,7 @@
+  * distributed under the License is distributed on an "AS IS" BASIS,
+  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  * See the License for the specific language governing permissions and
+- * limitations under the License.  For additional information regarding
+- * copyright in this work, please see the NOTICE file in the top level
+- * directory of this distribution.
++ * limitations under the License.
+  */
+ 
+ package org.apache.roller.weblogger.ui.rendering.servlets;
+@@ -95,13 +94,19 @@ public class CommentServlet extends HttpServlet {
+             String name = WebloggerConfig.getProperty("comment.authenticator.classname");
+             this.authenticator = (CommentAuthenticator) Reflection.newInstance(name);
+         } catch (ReflectiveOperationException e) {
+-            log.error(e);
++            log.error("security_event=comment_authenticator_initialization_failed"
++                    + " exception_type=" + logValue(e.getClass().getName()));
+         } finally {
+             if(this.authenticator == null) {
++                log.warn("security_event=comment_authenticator_fallback"
++                        + " authenticator=DefaultCommentAuthenticator");
+                 this.authenticator = new DefaultCommentAuthenticator();
+             }
+         }
+ 
++        log.info("security_event=comment_authenticator_initialized authenticator="
++                + logValue(this.authenticator.getClass().getName()));
++
+         // instantiate a comment validation manager for comment spam checking
+         commentValidationManager = new CommentValidationManager();
+ 
+@@ -112,7 +117,8 @@ public class CommentServlet extends HttpServlet {
+             try {
+                 threshold = Integer.parseInt(WebloggerConfig.getProperty("comment.throttle.threshold"));
+             } catch (NumberFormatException e) {
+-                log.warn("bad input for config property comment.throttle.threshold", e);
++                log.warn("security_event=comment_throttle_configuration_invalid"
++                        + " property=comment.throttle.threshold action=use_default");
+             }
+ 
+             int interval = RollerConstants.MIN_IN_MS;
+@@ -121,20 +127,25 @@ public class CommentServlet extends HttpServlet {
+                 // convert from seconds to milliseconds
+                 interval = interval * RollerConstants.SEC_IN_MS;
+             } catch (NumberFormatException e) {
+-                log.warn("bad input for config property comment.throttle.interval", e);
++                log.warn("security_event=comment_throttle_configuration_invalid"
++                        + " property=comment.throttle.interval action=use_default");
+             }
+ 
+             int maxEntries = 250;
+             try {
+                 maxEntries = Integer.parseInt(WebloggerConfig.getProperty("comment.throttle.maxentries"));
+             } catch (NumberFormatException e) {
+-                log.warn("bad input for config property comment.throttle.maxentries", e);
++                log.warn("security_event=comment_throttle_configuration_invalid"
++                        + " property=comment.throttle.maxentries action=use_default");
+             }
+ 
+             commentThrottle = new GenericThrottle(threshold, interval, maxEntries);
+-            log.info("Comment Throttling ENABLED");
++            log.info("security_event=comment_throttle_initialized enabled=true"
++                    + " threshold=" + threshold
++                    + " interval_ms=" + interval
++                    + " max_entries=" + maxEntries);
+         } else {
+-            log.info("Comment Throttling DISABLED");
++            log.warn("security_event=comment_throttle_initialized enabled=false");
+         }
+     }
+ 
+@@ -146,6 +157,8 @@ public class CommentServlet extends HttpServlet {
+     @Override
+     public void doGet(HttpServletRequest request, HttpServletResponse response)
+             throws IOException, ServletException {
++        log.info("security_event=comment_request_rejected reason=unsupported_get"
++                + " response_status=404" + logRequestContext(request));
+         response.sendError(HttpServletResponse.SC_NOT_FOUND);
+     }
+ 
+@@ -173,18 +186,23 @@ public class CommentServlet extends HttpServlet {
+         if (method != null && method.equals("preview")) {
+             preview = true;
+             messages.addMessage("commentServlet.previewCommentOnly");
+-            log.debug("Handling comment preview post");
++            log.debug("security_event=comment_request_received preview=true"
++                    + logRequestContext(request));
+         } else {
+             preview = false;
+-            log.debug("Handling regular comment post");
++            log.debug("security_event=comment_request_received preview=false"
++                    + logRequestContext(request));
+         }
+ 
+         // throttling protection against spammers
+         if (commentThrottle != null
+                 && commentThrottle.processHit(request.getRemoteAddr())) {
+ 
+-            log.debug("ABUSIVE " + request.getRemoteAddr());
++            log.warn("security_event=comment_throttle_exceeded action=ban_requested"
++                    + " preview=" + preview + logRequestContext(request));
+             IPBanList.getInstance().addBannedIp(request.getRemoteAddr());
++            log.warn("security_event=comment_ip_banned reason=throttle_exceeded"
++                    + " response_status=404" + logRequestContext(request));
+             response.sendError(HttpServletResponse.SC_NOT_FOUND);
+             return;
+         }
+@@ -217,12 +235,19 @@ public class CommentServlet extends HttpServlet {
+ 
+         } catch (Exception e) {
+             // some kind of error parsing the request or looking up weblog
+-            log.debug("error creating page request", e);
++            log.warn("security_event=comment_request_rejected"
++                    + " reason=request_parsing_or_target_lookup_failed"
++                    + " response_status=404"
++                    + " exception_type=" + logValue(e.getClass().getName())
++                    + " preview=" + preview + logRequestContext(request));
+             response.sendError(HttpServletResponse.SC_NOT_FOUND);
+             return;
+         }
+ 
+-        log.debug("Doing comment posting for entry = " + entry.getPermalink());
++        log.debug("security_event=comment_target_resolved"
++                + " weblog_id=" + logValue(weblog.getId())
++                + " entry_id=" + logValue(entry.getId())
++                + " preview=" + preview + logRequestContext(request));
+ 
+         // collect input from request params and construct new comment object
+         // fields: name, email, url, content, notify
+@@ -278,6 +303,10 @@ public class CommentServlet extends HttpServlet {
+         // this checks site-wide settings, weblog settings, and entry settings
+         if (!entry.getCommentsStillAllowed() || !entry.isPublished()) {
+             error = messageUtils.getString("comments.disabled");
++            log.warn("security_event=comment_request_rejected"
++                    + " reason=comments_disabled_or_entry_unpublished"
++                    + " entry_id=" + logValue(entry.getId())
++                    + " preview=" + preview + logRequestContext(request));
+ 
+             // Must have an email and also must be valid
+         } else if (StringUtils.isEmpty(commentRequest.getEmail())
+@@ -285,18 +314,23 @@ public class CommentServlet extends HttpServlet {
+                 && !Utilities.isValidEmailAddress(commentRequest.getEmail())) {
+             error = messageUtils
+                     .getString("error.commentPostFailedEmailAddress");
+-            log.debug("Email Adddress is invalid : "
+-                    + commentRequest.getEmail());
++            log.warn("security_event=comment_request_rejected reason=invalid_email"
++                    + " entry_id=" + logValue(entry.getId())
++                    + " preview=" + preview + logRequestContext(request));
+             // if there is an URL it must be valid
+         } else if (StringUtils.isNotEmpty(comment.getUrl())
+                 && !new UrlValidator(new String[] { "http", "https" })
+                         .isValid(comment.getUrl())) {
+                 error = messageUtils.getString("error.commentPostFailedURL");
+-                log.debug("URL is invalid : " + comment.getUrl());
++                log.warn("security_event=comment_request_rejected reason=invalid_url"
++                        + " entry_id=" + logValue(entry.getId())
++                        + " preview=" + preview + logRequestContext(request));
+             // if this is a real comment post then authenticate request
+         } else if (!preview && !this.authenticator.authenticate(request)) {
+             error = messageUtils.getString("error.commentAuthFailed");
+-            log.debug("Comment failed authentication");
++            log.warn("security_event=comment_authentication_failed"
++                    + " action=reject entry_id=" + logValue(entry.getId())
++                    + logRequestContext(request));
+         }
+ 
+         // bail now if we have already found an error
+@@ -309,9 +343,17 @@ public class CommentServlet extends HttpServlet {
+             return;
+         }
+ 
++        log.info("security_event="
++                + (preview ? "comment_preview_input_validated" : "comment_authentication_succeeded")
++                + " entry_id=" + logValue(entry.getId())
++                + logRequestContext(request));
++
+         int validationScore = commentValidationManager.validateComment(comment,
+                 messages);
+-        log.debug("Comment Validation score: " + validationScore);
++        log.info("security_event=comment_validation_completed"
++                + " score=" + validationScore
++                + " entry_id=" + logValue(entry.getId())
++                + " preview=" + preview + logRequestContext(request));
+ 
+         if (!preview) {
+ 
+@@ -319,16 +361,26 @@ public class CommentServlet extends HttpServlet {
+                     && weblog.getCommentModerationRequired()) {
+                 // Valid comments go into moderation if required
+                 comment.setStatus(ApprovalStatus.PENDING);
++                log.info("security_event=comment_classified status=PENDING"
++                        + " reason=moderation_required"
++                        + " entry_id=" + logValue(entry.getId())
++                        + logRequestContext(request));
+                 message = messageUtils
+                         .getString("commentServlet.submittedToModerator");
+             } else if (validationScore == RollerConstants.PERCENT_100) {
+                 // else they're approved
+                 comment.setStatus(ApprovalStatus.APPROVED);
++                log.info("security_event=comment_classified status=APPROVED"
++                        + " entry_id=" + logValue(entry.getId())
++                        + logRequestContext(request));
+                 message = messageUtils
+                         .getString("commentServlet.commentAccepted");
+             } else {
+                 // Invalid comments are marked as spam
+-                log.debug("Comment marked as spam");
++                log.warn("security_event=comment_classified status=SPAM"
++                        + " score=" + validationScore
++                        + " entry_id=" + logValue(entry.getId())
++                        + logRequestContext(request));
+                 comment.setStatus(ApprovalStatus.SPAM);
+                 error = messageUtils
+                         .getString("commentServlet.commentMarkedAsSpam");
+@@ -369,6 +421,12 @@ public class CommentServlet extends HttpServlet {
+                     mgr.saveComment(comment);
+                     WebloggerFactory.getWeblogger().flush();
+ 
++                    log.info("security_event=comment_persisted"
++                            + " comment_id=" + logValue(comment.getId())
++                            + " entry_id=" + logValue(entry.getId())
++                            + " approval_status=" + comment.getStatus()
++                            + logRequestContext(request));
++
+                     // Send email notifications only to subscribers if comment
+                     // is 100% valid
+                     boolean notifySubscribers = (validationScore == RollerConstants.PERCENT_100);
+@@ -399,7 +457,11 @@ public class CommentServlet extends HttpServlet {
+                 }
+ 
+             } catch (WebloggerException re) {
+-                log.error("Error saving comment", re);
++                log.error("security_event=comment_processing_failed"
++                        + " phase=persistence_or_postprocessing"
++                        + " entry_id=" + logValue(entry.getId())
++                        + " exception_type=" + logValue(re.getClass().getName())
++                        + logRequestContext(request));
+                 error = re.getMessage();
+             }
+         }
+@@ -413,10 +475,48 @@ public class CommentServlet extends HttpServlet {
+         }
+         request.setAttribute("commentForm", cf);
+ 
+-        log.debug("comment processed, forwarding to " + dispatch_url);
++        log.debug("security_event=comment_request_forwarding"
++                + " entry_id=" + logValue(entry.getId())
++                + " preview=" + preview + logRequestContext(request));
+         RequestDispatcher dispatcher = request
+                 .getRequestDispatcher(dispatch_url);
+         dispatcher.forward(request, response);
+     }
+ 
++    /**
++     * Supplies the direct peer address, without trusting forwarded headers or
++     * including comment contents, credentials, session identifiers or contact data.
++     */
++    private static String logRequestContext(HttpServletRequest request) {
++        return " remote_addr=" + logValue(request.getRemoteAddr());
++    }
++
++    /**
++     * Bounds log fields and replaces delimiters and control characters to prevent
++     * untrusted values from introducing additional log records or fields.
++     */
++    private static String logValue(String value) {
++        if (value == null) {
++            return "\"null\"";
++        }
++
++        int length = Math.min(value.length(), 256);
++        StringBuilder result = new StringBuilder(length + 16);
++        result.append('"');
++        for (int i = 0; i < length; i++) {
++            char c = value.charAt(i);
++            if (Character.isISOControl(c) || Character.isWhitespace(c)
++                    || c == '"' || c == '\\' || c == '\u2028' || c == '\u2029') {
++                result.append('_');
++            } else {
++                result.append(c);
++            }
++        }
++        if (value.length() > length) {
++            result.append("[truncated]");
++        }
++        result.append('"');
++        return result.toString();
++    }
++
+ }

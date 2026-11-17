@@ -1,0 +1,285 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java
+index 35a7cf69..c22df45f 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java
+@@ -19,6 +19,8 @@ import com.sismics.rest.exception.ClientException;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.AclUtil;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
+ import javax.ws.rs.*;
+@@ -33,6 +35,12 @@ import java.util.List;
+  */
+ @Path("/routemodel")
+ public class RouteModelResource extends BaseResource {
++    private static final Logger LOG = LoggerFactory.getLogger(RouteModelResource.class);
++
++    private String getCurrentUserId() {
++        return principal != null ? principal.getId() : "unknown";
++    }
++
+     /**
+      * Returns the list of all route models.
+      *
+@@ -56,9 +64,12 @@ public class RouteModelResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            LOG.warn("SECURITY event=AUTH_FAILURE operation=LIST path=/routemodel");
+             throw new ForbiddenClientException();
+         }
+ 
++        LOG.info("SECURITY event=LIST_REQUEST path=/routemodel user={}", getCurrentUserId());
++
+         JsonArrayBuilder routeModels = Json.createArrayBuilder();
+         SortCriteria sortCriteria = new SortCriteria(sortColumn, asc);
+ 
+@@ -73,6 +84,7 @@ public class RouteModelResource extends BaseResource {
+ 
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("routemodels", routeModels);
++        LOG.info("SECURITY event=LIST_SUCCESS path=/routemodel user={} count={}", getCurrentUserId(), routeModelDtoList.size());
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -95,9 +107,12 @@ public class RouteModelResource extends BaseResource {
+     @PUT
+     public Response add(@FormParam("name") String name, @FormParam("steps") String steps) {
+         if (!authenticate()) {
++            LOG.warn("SECURITY event=AUTH_FAILURE operation=ADD path=/routemodel");
+             throw new ForbiddenClientException();
+         }
++        LOG.info("SECURITY event=ADD_REQUEST path=/routemodel user={} name={}", getCurrentUserId(), name);
+         checkBaseFunction(BaseFunction.ADMIN);
++        LOG.info("SECURITY event=ADD_AUTHORIZED path=/routemodel admin={} name={}", getCurrentUserId(), name);
+ 
+         // Validate input
+         name = ValidationUtil.validateLength(name, "name", 1, 50, false);
+@@ -109,6 +124,7 @@ public class RouteModelResource extends BaseResource {
+         String id = routeModelDao.create(new RouteModel()
+                 .setName(name)
+                 .setSteps(steps), principal.getId());
++        LOG.info("SECURITY event=ADD_SUCCESS path=/routemodel admin={} id={} name={}", getCurrentUserId(), id, name);
+ 
+         // Create read ACL
+         AclDao aclDao = new AclDao();
+@@ -118,6 +134,7 @@ public class RouteModelResource extends BaseResource {
+         acl.setSourceId(id);
+         acl.setTargetId(principal.getId());
+         aclDao.create(acl, principal.getId());
++        LOG.info("SECURITY event=ACL_CREATED path=/routemodel admin={} id={} perm=READ aclType=USER target={}", getCurrentUserId(), id, principal.getId());
+ 
+         // Create write ACL
+         acl = new Acl();
+@@ -126,6 +143,7 @@ public class RouteModelResource extends BaseResource {
+         acl.setSourceId(id);
+         acl.setTargetId(principal.getId());
+         aclDao.create(acl, principal.getId());
++        LOG.info("SECURITY event=ACL_CREATED path=/routemodel admin={} id={} perm=WRITE aclType=USER target={}", getCurrentUserId(), id, principal.getId());
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -145,11 +163,13 @@ public class RouteModelResource extends BaseResource {
+         try (JsonReader reader = Json.createReader(new StringReader(steps))) {
+             JsonArray stepsJson = reader.readArray();
+             if (stepsJson.isEmpty()) {
++                LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=EMPTY_STEPS", getCurrentUserId());
+                 throw new ClientException("ValidationError", "At least one step is required");
+             }
+             for (int i = 0; i < stepsJson.size(); i++) {
+                 JsonObject step = stepsJson.getJsonObject(i);
+                 if (step.size() != 4) {
++                    LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=STEP_DATA_NOT_VALID stepIndex={}", getCurrentUserId(), i);
+                     throw new ClientException("ValidationError", "Steps data not valid");
+                 }
+ 
+@@ -162,12 +182,14 @@ public class RouteModelResource extends BaseResource {
+                 try {
+                     type = RouteStepType.valueOf(typeStr);
+                 } catch (IllegalArgumentException e) {
++                    LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=INVALID_STEP_TYPE value={}", getCurrentUserId(), typeStr);
+                     throw new ClientException("ValidationError", typeStr + "is not a valid route step type");
+                 }
+ 
+                 // Target
+                 JsonObject target = step.getJsonObject("target");
+                 if (target.size() != 2) {
++                    LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=STEP_TARGET_NOT_VALID stepIndex={}", getCurrentUserId(), i);
+                     throw new ClientException("ValidationError", "Step target is not valid");
+                 }
+                 AclTargetType targetType;
+@@ -178,18 +200,21 @@ public class RouteModelResource extends BaseResource {
+                 try {
+                     targetType = AclTargetType.valueOf(targetTypeStr);
+                 } catch (IllegalArgumentException e) {
++                    LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=INVALID_TARGET_TYPE value={}", getCurrentUserId(), targetTypeStr);
+                     throw new ClientException("ValidationError", targetTypeStr + " is not a valid ACL target type");
+                 }
+                 switch (targetType) {
+                     case USER:
+                         User user = userDao.getActiveByUsername(targetName);
+                         if (user == null) {
++                            LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=UNKNOWN_USER target={}", getCurrentUserId(), targetName);
+                             throw new ClientException("ValidationError", targetName + " is not a valid user");
+                         }
+                         break;
+                     case GROUP:
+                         Group group = groupDao.getActiveByName(targetName);
+                         if (group == null) {
++                            LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=UNKNOWN_GROUP target={}", getCurrentUserId(), targetName);
+                             throw new ClientException("ValidationError", targetName + " is not a valid group");
+                         }
+                         break;
+@@ -200,11 +225,13 @@ public class RouteModelResource extends BaseResource {
+                 JsonArray transitions = step.getJsonArray("transitions");
+                 if (type == RouteStepType.VALIDATE) {
+                     if (transitions.size() != 1) {
++                        LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=INVALID_TRANSITION_COUNT stepType={}", getCurrentUserId(), type);
+                         throw new ClientException("ValidationError", "VALIDATE steps should have one transition");
+                     }
+                     transitionsNames.add(RouteStepTransition.VALIDATED);
+                 } else if (type == RouteStepType.APPROVE) {
+                     if (transitions.size() != 2) {
++                        LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=INVALID_TRANSITION_COUNT stepType={}", getCurrentUserId(), type);
+                         throw new ClientException("ValidationError", "APPROVE steps should have two transition");
+                     }
+                     transitionsNames.add(RouteStepTransition.APPROVED);
+@@ -215,6 +242,7 @@ public class RouteModelResource extends BaseResource {
+                     // Transition
+                     JsonObject transition = transitions.getJsonObject(j);
+                     if (transition.size() != 2) {
++                        LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=TRANSITION_DATA_NOT_VALID stepIndex={} transitionIndex={}", getCurrentUserId(), i, j);
+                         throw new ClientException("ValidationError", "Transition data is not valid");
+                     }
+ 
+@@ -225,9 +253,11 @@ public class RouteModelResource extends BaseResource {
+                     try {
+                         routeStepTransition = RouteStepTransition.valueOf(routeStepTransitionStr);
+                     } catch (IllegalArgumentException e) {
++                        LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=INVALID_TRANSITION_TYPE value={}", getCurrentUserId(), routeStepTransitionStr);
+                         throw new ClientException("ValidationError", routeStepTransitionStr + " is not a valid route step transition type");
+                     }
+                     if (!transitionsNames.contains(routeStepTransition)) {
++                        LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=TRANSITION_NOT_ALLOWED value={} stepType={}", getCurrentUserId(), routeStepTransitionStr, type);
+                         throw new ClientException("ValidationError", routeStepTransitionStr + " is not allowed for this step type");
+                     }
+ 
+@@ -243,6 +273,7 @@ public class RouteModelResource extends BaseResource {
+                         try {
+                             actionType = ActionType.valueOf(actionTypeStr);
+                         } catch (IllegalArgumentException e) {
++                            LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=INVALID_ACTION_TYPE value={}", getCurrentUserId(), actionTypeStr);
+                             throw new ClientException("ValidationError", actionTypeStr + " is not a valid action type");
+                         }
+ 
+@@ -250,12 +281,14 @@ public class RouteModelResource extends BaseResource {
+                         try {
+                             ActionUtil.validateAction(actionType, action);
+                         } catch (Exception e) {
++                            LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=ACTION_VALIDATION_FAILED actionType={} error={}", getCurrentUserId(), actionType, e.getMessage());
+                             throw new ClientException("ValidationError", e.getMessage());
+                         }
+                     }
+                 }
+             }
+         } catch (JsonException e) {
++            LOG.warn("SECURITY event=ROUTE_MODEL_STEPS_VALIDATION_FAILED user={} reason=INVALID_JSON error={}", getCurrentUserId(), e.getMessage());
+             throw new ClientException("ValidationError", "Steps data not valid");
+         }
+     }
+@@ -283,9 +316,12 @@ public class RouteModelResource extends BaseResource {
+                            @FormParam("name") String name,
+                            @FormParam("steps") String steps) {
+         if (!authenticate()) {
++            LOG.warn("SECURITY event=AUTH_FAILURE operation=UPDATE path=/routemodel/:id");
+             throw new ForbiddenClientException();
+         }
++        LOG.info("SECURITY event=UPDATE_REQUEST path=/routemodel/:id user={} id={} name={}", getCurrentUserId(), id, name);
+         checkBaseFunction(BaseFunction.ADMIN);
++        LOG.info("SECURITY event=UPDATE_AUTHORIZED path=/routemodel/:id admin={} id={}", getCurrentUserId(), id);
+ 
+         // Validate input
+         name = ValidationUtil.validateLength(name, "name", 1, 50, false);
+@@ -296,12 +332,16 @@ public class RouteModelResource extends BaseResource {
+         RouteModelDao routeModelDao = new RouteModelDao();
+         RouteModel routeModel = routeModelDao.getActiveById(id);
+         if (routeModel == null) {
++            LOG.warn("SECURITY event=ROUTE_MODEL_NOT_FOUND operation=UPDATE path=/routemodel/:id admin={} id={}", getCurrentUserId(), id);
+             throw new NotFoundException();
+         }
+ 
++        LOG.info("SECURITY event=UPDATE_START path=/routemodel/:id admin={} id={} oldName={} newName={}", getCurrentUserId(), routeModel.getId(), routeModel.getName(), name);
++
+         // Update the route model
+         routeModelDao.update(routeModel.setName(name)
+                 .setSteps(steps), principal.getId());
++        LOG.info("SECURITY event=UPDATE_SUCCESS path=/routemodel/:id admin={} id={} name={}", getCurrentUserId(), id, name);
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -328,19 +368,26 @@ public class RouteModelResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            LOG.warn("SECURITY event=AUTH_FAILURE operation=DELETE path=/routemodel/:id");
+             throw new ForbiddenClientException();
+         }
++        LOG.info("SECURITY event=DELETE_REQUEST path=/routemodel/:id user={} id={}", getCurrentUserId(), id);
+         checkBaseFunction(BaseFunction.ADMIN);
++        LOG.info("SECURITY event=DELETE_AUTHORIZED path=/routemodel/:id admin={} id={}", getCurrentUserId(), id);
+ 
+         // Get the route model
+         RouteModelDao routeModelDao = new RouteModelDao();
+         RouteModel routeModel = routeModelDao.getActiveById(id);
+         if (routeModel == null) {
++            LOG.warn("SECURITY event=ROUTE_MODEL_NOT_FOUND operation=DELETE path=/routemodel/:id admin={} id={}", getCurrentUserId(), id);
+             throw new NotFoundException();
+         }
+ 
++        LOG.info("SECURITY event=DELETE_START path=/routemodel/:id admin={} id={} name={}", getCurrentUserId(), routeModel.getId(), routeModel.getName());
++
+         // Delete the route model
+         routeModelDao.delete(routeModel.getId(), principal.getId());
++        LOG.info("SECURITY event=DELETE_SUCCESS path=/routemodel/:id admin={} id={} name={}", getCurrentUserId(), routeModel.getId(), routeModel.getName());
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -357,7 +404,7 @@ public class RouteModelResource extends BaseResource {
+      * @apiParam {String} id Route model ID
+      * @apiSuccess {String} id Route model ID
+      * @apiSuccess {String} name Route model name
+-     * @apiSuccess {String} create_date Create date (timestamp)
++     * @apiSuccess {Number} create_date Create date (timestamp)
+      * @apiSuccess {String} steps Steps data in JSON
+      * @apiError (client) ForbiddenError Access denied
+      * @apiError (client) NotFound Route model not found
+@@ -371,14 +418,18 @@ public class RouteModelResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response get(@PathParam("id") String id) {
+         if (!authenticate()) {
++            LOG.warn("SECURITY event=AUTH_FAILURE operation=GET path=/routemodel/:id");
+             throw new ForbiddenClientException();
+         }
++        LOG.info("SECURITY event=GET_REQUEST path=/routemodel/:id user={} id={}", getCurrentUserId(), id);
+         checkBaseFunction(BaseFunction.ADMIN);
++        LOG.info("SECURITY event=GET_AUTHORIZED path=/routemodel/:id admin={} id={}", getCurrentUserId(), id);
+ 
+         // Get the route model
+         RouteModelDao routeModelDao = new RouteModelDao();
+         RouteModel routeModel = routeModelDao.getActiveById(id);
+         if (routeModel == null) {
++            LOG.warn("SECURITY event=ROUTE_MODEL_NOT_FOUND operation=GET path=/routemodel/:id admin={} id={}", getCurrentUserId(), id);
+             throw new NotFoundException();
+         }
+ 
+@@ -391,6 +442,7 @@ public class RouteModelResource extends BaseResource {
+ 
+         // Add ACL
+         AclUtil.addAcls(response, id, getTargetIdList(null));
++        LOG.info("SECURITY event=GET_SUCCESS path=/routemodel/:id admin={} id={} name={}", getCurrentUserId(), routeModel.getId(), routeModel.getName());
+ 
+         return Response.ok().entity(response.build()).build();
+     }

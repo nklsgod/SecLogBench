@@ -1,0 +1,124 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+index 5a130db0f..ba17fad3e 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+@@ -1,9 +1,10 @@
+ /*
+  * Licensed to the Apache Software Foundation (ASF) under one or more
+- *  contributor license agreements.  The ASF licenses this file to You
+- * under the Apache License, Version 2.0 (the "License"); you may not
+- * use this file except in compliance with the License.
+- * You may obtain a copy of the License at
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
+  *
+  *     http://www.apache.org/licenses/LICENSE-2.0
+  *
+@@ -22,6 +23,8 @@ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
+ 
++import org.apache.commons.logging.Log;
++import org.apache.commons.logging.LogFactory;
+ import org.apache.roller.weblogger.WebloggerException;
+ import org.apache.roller.weblogger.business.WebloggerFactory;
+ import org.apache.roller.weblogger.pojos.GlobalPermission;
+@@ -32,7 +35,9 @@ import org.apache.roller.weblogger.pojos.User;
+  * Bean used by CreateUser action.
+  */
+ public class CreateUserBean {
+-    
++
++    private static final Log LOG = LogFactory.getLog(CreateUserBean.class);
++
+     private String id = null;
+     private String userName = null;
+     private String password = null;
+@@ -78,7 +83,7 @@ public class CreateUserBean {
+     public void setPassword(String password) {
+         this.password = password;
+     }
+-    
++
+     public String getScreenName() {
+         return screenName;
+     }
+@@ -86,7 +91,7 @@ public class CreateUserBean {
+     public void setScreenName(String screenName) {
+         this.screenName = screenName;
+     }
+-    
++
+     public String getFullName() {
+         return fullName;
+     }
+@@ -142,7 +147,7 @@ public class CreateUserBean {
+     public void setActivationCode(String activationCode) {
+         this.activationCode = activationCode;
+     }
+-    
++
+     public boolean isAdministrator() {
+         return administrator;
+     }
+@@ -150,9 +155,9 @@ public class CreateUserBean {
+     public void setAdministrator(boolean administrator) {
+         this.administrator = administrator;
+     }
+-    
++
+     public void copyTo(User dataHolder) {
+-        
++
+         dataHolder.setScreenName(this.screenName);
+         dataHolder.setFullName(this.fullName);
+         dataHolder.setEmailAddress(this.emailAddress);
+@@ -162,8 +167,8 @@ public class CreateUserBean {
+         dataHolder.setEnabled(this.enabled);
+         dataHolder.setActivationCode(this.activationCode);
+     }
+-    
+-    
++
++
+     public void copyFrom(User dataHolder) {
+ 
+         this.id = dataHolder.getId();
+@@ -179,12 +184,31 @@ public class CreateUserBean {
+         this.activationCode = dataHolder.getActivationCode();
+ 
+         try {
+-            GlobalPermission adminPerm = 
++            GlobalPermission adminPerm =
+                 new GlobalPermission(Collections.singletonList(GlobalPermission.ADMIN));
+             this.administrator = WebloggerFactory.getWeblogger().getUserManager()
+                     .checkPermission(adminPerm, dataHolder);
+ 
+-        } catch (WebloggerException ex) {}
++        } catch (WebloggerException ex) {
++            // This is a failed role lookup, not an access denial. No account
++            // creation or persisted account change takes place in this bean.
++            LOG.warn("event_type=security_permission_lookup_fail"
++                    + " severity=WARN"
++                    + " user_identity=\"unknown\""
++                    + " object=\"account:" + sanitizeForLog(this.id) + "\""
++                    + " description=\"Unable to determine account administrator status\""
++                    + " result=Fail"
++                    + " reason=\"Permission lookup raised WebloggerException\"");
++        }
+     }
+-    
++
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "unknown";
++        }
++        return value.replaceAll("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]", "_")
++                .replace("\\", "\\\\")
++                .replace("\"", "\\\"");
++    }
++
+ }

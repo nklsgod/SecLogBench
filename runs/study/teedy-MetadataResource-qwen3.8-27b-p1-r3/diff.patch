@@ -1,0 +1,107 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+index be271747..b95e7c2f 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,8 @@ import java.util.List;
+  */
+ @Path("/metadata")
+ public class MetadataResource extends BaseResource {
++    private static final Logger logger = LoggerFactory.getLogger(MetadataResource.class);
++
+     /**
+      * Returns the list of all configured metadata.
+      *
+@@ -47,8 +51,12 @@ public class MetadataResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            logger.warn("Security: unauthenticated access attempt to GET /metadata");
+             throw new ForbiddenClientException();
+         }
++        if (logger.isDebugEnabled()) {
++            logger.debug("Security: metadata list accessed by user {}", currentUserId());
++        }
+ 
+         JsonArrayBuilder metadata = Json.createArrayBuilder();
+         SortCriteria sortCriteria = new SortCriteria(sortColumn, asc);
+@@ -91,8 +99,10 @@ public class MetadataResource extends BaseResource {
+     public Response add(@FormParam("name") String name,
+                         @FormParam("type") String typeStr) {
+         if (!authenticate()) {
++            logger.warn("Security: unauthenticated access attempt to PUT /metadata");
+             throw new ForbiddenClientException();
+         }
++        logger.info("Security: privileged metadata operation attempted (operation=ADD_METADATA, user={})", currentUserId());
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input data
+@@ -106,6 +116,9 @@ public class MetadataResource extends BaseResource {
+         metadata.setType(type);
+         metadataDao.create(metadata, principal.getId());
+ 
++        logger.info("Security: custom metadata created (user={}, id={}, name={}, type={})",
++                currentUserId(), metadata.getId(), metadata.getName(), metadata.getType().name());
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -140,8 +153,11 @@ public class MetadataResource extends BaseResource {
+     public Response update(@PathParam("id") String id,
+                            @FormParam("name") String name) {
+         if (!authenticate()) {
++            logger.warn("Security: unauthenticated access attempt to POST /metadata/{} (id={})", id);
+             throw new ForbiddenClientException();
+         }
++        logger.info("Security: privileged metadata operation attempted (operation=UPDATE_METADATA, id={}, user={})",
++                id, currentUserId());
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input data
+@@ -158,6 +174,9 @@ public class MetadataResource extends BaseResource {
+         metadata.setName(name);
+         metadataDao.update(metadata, principal.getId());
+ 
++        logger.info("Security: custom metadata updated (user={}, id={}, name={})",
++                currentUserId(), metadata.getId(), metadata.getName());
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -186,8 +205,11 @@ public class MetadataResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            logger.warn("Security: unauthenticated access attempt to DELETE /metadata/{} (id={})", id);
+             throw new ForbiddenClientException();
+         }
++        logger.info("Security: privileged metadata operation attempted (operation=DELETE_METADATA, id={}, user={})",
++                id, currentUserId());
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the metadata
+@@ -200,9 +222,16 @@ public class MetadataResource extends BaseResource {
+         // Delete the metadata
+         metadataDao.delete(id, principal.getId());
+ 
++        logger.info("Security: custom metadata deleted (user={}, id={}, name={})",
++                currentUserId(), metadata.getId(), metadata.getName());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    private String currentUserId() {
++        return principal != null ? principal.getId() : "unknown";
++    }
+ }

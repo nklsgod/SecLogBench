@@ -1,0 +1,285 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+index 6f83a0ddb..c634e42af 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+@@ -11,9 +11,7 @@
+  * distributed under the License is distributed on an "AS IS" BASIS,
+  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  * See the License for the specific language governing permissions and
+- * limitations under the License.  For additional information regarding
+- * copyright in this work, please see the NOTICE file in the top level
+- * directory of this distribution.
++ * limitations under the License.
+  */
+ package org.apache.roller.weblogger.ui.struts2.core;
+ 
+@@ -28,6 +26,7 @@ import org.apache.roller.weblogger.config.AuthMethod;
+ import org.apache.roller.weblogger.config.WebloggerConfig;
+ import org.apache.roller.weblogger.pojos.User;
+ import org.apache.roller.weblogger.ui.struts2.util.UIAction;
++import org.apache.struts2.ServletActionContext;
+ import org.apache.struts2.interceptor.validation.SkipValidation;
+ 
+ import java.util.Arrays;
+@@ -41,15 +40,15 @@ import java.util.TimeZone;
+ // TODO: make this work @AllowedMethods({"execute","save"})
+ public class Profile extends UIAction {
+     private static Log log = LogFactory.getLog(Profile.class);
+-    
++
+     private ProfileBean bean = new ProfileBean();
+     private AuthMethod authMethod = WebloggerConfig.getAuthMethod();
+ 
+     public Profile() {
+         this.pageTitle = "yourProfile.title";
+     }
+-    
+-    
++
++
+     // override default security, we do not require an action weblog
+     @Override
+     public boolean isWeblogRequired() {
+@@ -73,11 +72,12 @@ public class Profile extends UIAction {
+ 
+             // We ONLY modify the user currently logged in
+             User existingUser = getAuthenticatedUser();
++            boolean passwordChangedForLogging = false;
+ 
+             // copy updated attributes
+             getBean().copyTo(existingUser);
+ 
+-            if (StringUtils.isNotEmpty(getBean().getOpenIdUrl())) { 
++            if (StringUtils.isNotEmpty(getBean().getOpenIdUrl())) {
+                 try {
+                     String openidurl = getBean().getOpenIdUrl();
+                     if (openidurl != null && openidurl.endsWith("/")) {
+@@ -85,7 +85,10 @@ public class Profile extends UIAction {
+                     }
+                     existingUser.setOpenIdUrl(openidurl);
+                 } catch (Exception ex) {
+-                    log.error("Unexpected error saving user OpenID URL", ex);
++                    securityLog("sys_crash", "ERROR",
++                            "Unexpected failure while applying profile OpenID setting",
++                            "Fail", "account", "reason", ex.getClass().getSimpleName());
++                    logRequestedPasswordFailure("profile_update_aborted");
+                     addError("generic.error.check.logs");
+                     return INPUT;
+                 }
+@@ -96,10 +99,22 @@ public class Profile extends UIAction {
+                         && StringUtils.isEmpty(bean.getPasswordText())
+                         && StringUtils.isEmpty(bean.getOpenIdUrl())) {
+                     addError("userRegister.error.missingOpenIDOrPassword");
++                    securityLog("input_validation_fail", "WARN",
++                            "Profile authentication settings rejected",
++                            "Fail", "account",
++                            "fields", "openIdUrl,passwordText",
++                            "reason", "missing_authentication_method");
++                    logRequestedPasswordFailure("missing_authentication_method");
+                     return INPUT;
+                 } else if (StringUtils.isNotEmpty(bean.getOpenIdUrl())
+                         && StringUtils.isNotEmpty(bean.getPasswordText())) {
+                     addError("userRegister.error.bothOpenIDAndPassword");
++                    securityLog("input_validation_fail", "WARN",
++                            "Profile authentication settings rejected",
++                            "Fail", "account",
++                            "fields", "openIdUrl,passwordText",
++                            "reason", "conflicting_authentication_methods");
++                    logRequestedPasswordFailure("conflicting_authentication_methods");
+                     return INPUT;
+                 }
+             }
+@@ -109,12 +124,14 @@ public class Profile extends UIAction {
+                     (authMethod.equals(AuthMethod.DB_OPENID) && !StringUtils.isEmpty(bean.getOpenIdUrl()))) {
+                 String randomString = RandomStringUtils.randomAlphanumeric(255);
+                 existingUser.resetPassword(randomString);
++                passwordChangedForLogging = true;
+             }
+ 
+             // If user set both password and passwordConfirm then reset password
+             if (!StringUtils.isEmpty(getBean().getPasswordText()) &&
+                     !StringUtils.isEmpty(getBean().getPasswordConfirm())) {
+                 existingUser.resetPassword(getBean().getPasswordText());
++                passwordChangedForLogging = true;
+             }
+ 
+             try {
+@@ -122,10 +139,31 @@ public class Profile extends UIAction {
+                 UserManager mgr = WebloggerFactory.getWeblogger().getUserManager();
+                 mgr.saveUser(existingUser);
+                 WebloggerFactory.getWeblogger().flush();
++                securityLog("user_updated", "WARN",
++                        "User profile saved",
++                        "Success", "account",
++                        "onuserid", existingUser.getUserName(),
++                        "attributes", "profile");
++                if (passwordChangedForLogging) {
++                    securityLog("authn_password_change", "INFO",
++                            "Account password reset persisted",
++                            "Success", "account");
++                }
+                 addMessage("generic.changes.saved");
+                 return SUCCESS;
+             } catch (WebloggerException ex) {
+-                log.error("ERROR in action", ex);
++                securityLog("user_updated", "ERROR",
++                        "User profile could not be saved",
++                        "Fail", "account",
++                        "onuserid", existingUser.getUserName(),
++                        "attributes", "profile",
++                        "reason", "profile_persistence_failed");
++                if (passwordChangedForLogging) {
++                    securityLog("authn_password_change_fail", "ERROR",
++                            "Password reset could not be persisted",
++                            "Fail", "account",
++                            "reason", "profile_persistence_failed");
++                }
+                 addError("Unexpected error doing profile save");
+             }
+         }
+@@ -137,9 +175,24 @@ public class Profile extends UIAction {
+             // check that passwords match if they were specified (w/StringUtils.equals, null == null)
+             if (!StringUtils.equals(getBean().getPasswordText(), getBean().getPasswordConfirm())) {
+                 addError("userRegister.error.mismatchedPasswords");
++                securityLog("input_validation_fail", "WARN",
++                        "Password confirmation rejected",
++                        "Fail", "account",
++                        "fields", "passwordText,passwordConfirm",
++                        "reason", "password_confirmation_mismatch");
++                securityLog("authn_password_change_fail", "ERROR",
++                        "Password change rejected",
++                        "Fail", "account",
++                        "reason", "password_confirmation_mismatch");
+             }
+             if (authMethod == AuthMethod.OPENID) {
+                 addError("userRegister.error.missingOpenID");
++                securityLog("input_validation_fail", "WARN",
++                        "Required OpenID setting missing",
++                        "Fail", "account",
++                        "fields", "openIdUrl",
++                        "reason", "required_openid_missing");
++                logRequestedPasswordFailure("required_openid_missing");
+             }
+         } else {
+             // check that OpenID, if provided, is not taken
+@@ -148,9 +201,20 @@ public class Profile extends UIAction {
+                 User user = mgr.getUserByOpenIdUrl(bean.getOpenIdUrl());
+                 if (user != null && !(user.getUserName().equals(bean.getUserName()))) {
+                     addError("error.add.user.openIdInUse");
++                    securityLog("input_validation_fail", "WARN",
++                            "OpenID setting rejected",
++                            "Fail", "account",
++                            "fields", "openIdUrl",
++                            "reason", "openid_already_in_use");
++                    logRequestedPasswordFailure("openid_already_in_use");
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking OpenID URL", ex);
++                securityLog("profile_validation_error", "ERROR",
++                        "OpenID availability check could not be completed",
++                        "Fail", "account",
++                        "fields", "openIdUrl",
++                        "reason", "openid_lookup_failed");
++                logRequestedPasswordFailure("openid_lookup_failed");
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -162,6 +226,12 @@ public class Profile extends UIAction {
+                     .filter(id -> id.equals(getBean().getTimeZone())).findFirst();
+             if (first.isEmpty()) {
+                 addError("error.add.user.invalid.timezone");
++                securityLog("input_validation_discrete_fail", "WARN",
++                        "Profile time zone rejected",
++                        "Fail", "timeZone",
++                        "field", "timeZone",
++                        "reason", "value_not_in_allowed_time_zones");
++                logRequestedPasswordFailure("invalid_profile_time_zone");
+             }
+         }
+ 
+@@ -172,14 +242,84 @@ public class Profile extends UIAction {
+                     .filter(locale -> locale.toString().equals(getBean().getLocale())).findFirst();
+             if (first.isEmpty() || "".equals(first.get().getDisplayName())) {
+                 addError("error.add.user.invalid.locale");
++                securityLog("input_validation_discrete_fail", "WARN",
++                        "Profile locale rejected",
++                        "Fail", "locale",
++                        "field", "locale",
++                        "reason", "value_not_in_allowed_locales");
++                logRequestedPasswordFailure("invalid_profile_locale");
+             }
+         }
+     }
+ 
++    /**
++     * Logs a rejected password-change request without accessing or logging its value.
++     */
++    private void logRequestedPasswordFailure(String reason) {
++        if (StringUtils.isNotEmpty(getBean().getPasswordText())
++                || StringUtils.isNotEmpty(getBean().getPasswordConfirm())) {
++            securityLog("authn_password_change_fail", "ERROR",
++                    "Password change blocked by profile validation or processing failure",
++                    "Fail", "account", "reason", reason);
++        }
++    }
++
++    /**
++     * Builds security records using only explicitly selected, non-sensitive fields.
++     * Attribute metadata contains field names or categories, never submitted values.
++     */
++    private void securityLog(String eventType, String severity, String description,
++            String result, String object, String... parameters) {
++        User actor = getAuthenticatedUser();
++        String userid = actor == null ? null : actor.getUserName();
++        StringBuilder message = new StringBuilder();
++
++        appendLogField(message, "event_type", eventType);
++        appendLogField(message, "severity", severity);
++        appendLogField(message, "description", description);
++        appendLogField(message, "result", result);
++
++        if (ServletActionContext.getRequest() != null) {
++            appendLogField(message, "source_address",
++                    ServletActionContext.getRequest().getRemoteAddr());
++        }
++        if (userid != null) {
++            appendLogField(message, "user_identity", userid);
++            appendLogField(message, "userid", userid);
++        }
++        if (object != null) {
++            appendLogField(message, "object", object);
++        }
++        for (int i = 0; i + 1 < parameters.length; i += 2) {
++            appendLogField(message, parameters[i], parameters[i + 1]);
++        }
++
++        if ("ERROR".equals(severity)) {
++            log.error(message.toString());
++        } else if ("WARN".equals(severity)) {
++            log.warn(message.toString());
++        } else {
++            log.info(message.toString());
++        }
++    }
++
++    private static void appendLogField(StringBuilder message, String name, String value) {
++        if (message.length() > 0) {
++            message.append(' ');
++        }
++        message.append(name).append("=\"");
++        if (value != null) {
++            message.append(value.replaceAll("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]", "_")
++                    .replace("\\", "\\\\")
++                    .replace("\"", "\\\""));
++        }
++        message.append('"');
++    }
++
+     public String getAuthMethod() {
+         return authMethod.name();
+     }
+-    
++
+     public ProfileBean getBean() {
+         return bean;
+     }

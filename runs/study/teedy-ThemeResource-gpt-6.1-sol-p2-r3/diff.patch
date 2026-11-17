@@ -1,0 +1,151 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+index 5762a3e8..4df89029 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+@@ -16,9 +16,13 @@ import com.sismics.util.JsonUtil;
+ import com.sismics.util.css.Selector;
+ import org.glassfish.jersey.media.multipart.FormDataBodyPart;
+ import org.glassfish.jersey.media.multipart.FormDataParam;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
++import javax.servlet.http.HttpServletRequest;
+ import javax.ws.rs.*;
++import javax.ws.rs.core.Context;
+ import javax.ws.rs.core.HttpHeaders;
+ import javax.ws.rs.core.Response;
+ import javax.ws.rs.core.StreamingOutput;
+@@ -32,12 +36,17 @@ import java.util.Map;
+ 
+ /**
+  * Theme REST resources.
+- * 
++ *
+  * @author bgamard
+  */
+ @Path("/theme")
+ public class ThemeResource extends BaseResource {
+-	/**
++    private static final Logger log = LoggerFactory.getLogger(ThemeResource.class);
++
++    @Context
++    private HttpServletRequest securityLogRequest;
++
++    /**
+      * Returns custom CSS stylesheet.
+      *
+      * @api {get} /theme/stylesheet Get the CSS stylesheet
+@@ -56,8 +65,8 @@ public class ThemeResource extends BaseResource {
+         JsonObject themeConfig = getThemeConfig();
+ 
+         // Build the stylesheet
+-    	StringBuilder sb = new StringBuilder();
+-    	sb.append(new Selector(".navbar")
++        StringBuilder sb = new StringBuilder();
++        sb.append(new Selector(".navbar")
+             .rule("background-color", themeConfig.getString("color", "#ffffff")));
+         sb.append(themeConfig.getString("css", ""));
+ 
+@@ -113,6 +122,11 @@ public class ThemeResource extends BaseResource {
+               @FormParam("name") String name,
+               @FormParam("css") String css) {
+         if (!authenticate()) {
++            log.error("event_type=authz_fail severity=CRITICAL source_address=\"{}\" "
++                            + "user_identity=\"{}\" userid=\"{}\" resource=\"theme.configuration\" "
++                            + "object=\"theme.configuration\" description=\"Theme configuration update denied\" "
++                            + "result=Fail reason=\"Authentication required\"",
++                    securityLogSource(), securityLogIdentity(), securityLogIdentity());
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -138,6 +152,11 @@ public class ThemeResource extends BaseResource {
+         // Persist the new configuration
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.THEME, json.build().toString());
++        log.warn("event_type=authz_admin severity=WARN source_address=\"{}\" "
++                        + "user_identity=\"{}\" userid=\"{}\" event=\"theme_configuration_updated\" "
++                        + "object=\"theme.configuration\" "
++                        + "description=\"Administrator updated theme configuration\" result=Success",
++                securityLogSource(), securityLogIdentity(), securityLogIdentity());
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -171,10 +190,20 @@ public class ThemeResource extends BaseResource {
+     public Response images(@PathParam("type") String type,
+             @FormDataParam("image") FormDataBodyPart imageBodyPart) {
+         if (!authenticate()) {
++            log.error("event_type=authz_fail severity=CRITICAL source_address=\"{}\" "
++                            + "user_identity=\"{}\" userid=\"{}\" resource=\"theme.image\" "
++                            + "object=\"theme.image\" description=\"Theme image update denied\" "
++                            + "result=Fail reason=\"Authentication required\"",
++                    securityLogSource(), securityLogIdentity(), securityLogIdentity());
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+         if (imageBodyPart == null) {
++            log.warn("event_type=input_validation_fail severity=WARN source_address=\"{}\" "
++                            + "user_identity=\"{}\" userid=\"{}\" fields=\"image\" object=\"image\" "
++                            + "description=\"Theme image input validation failed\" "
++                            + "result=Fail reason=\"Required image missing\"",
++                    securityLogSource(), securityLogIdentity(), securityLogIdentity());
+             throw new ClientException("NoImageProvided", "An image is required");
+         }
+ 
+@@ -185,9 +214,21 @@ public class ThemeResource extends BaseResource {
+         try (InputStream inputStream = imageBodyPart.getValueAs(InputStream.class)) {
+             Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
+         } catch (Exception e) {
++            log.warn("event_type=sys_crash severity=WARN source_address=\"{}\" "
++                            + "user_identity=\"{}\" object=\"theme.image\" "
++                            + "description=\"Unexpected error while updating theme image\" "
++                            + "result=Fail reason=\"Image copy failed\" exception_type=\"{}\"",
++                    securityLogSource(), securityLogIdentity(),
++                    securityLogValue(e.getClass().getSimpleName()));
+             throw new ServerException("CopyError", "Error copying the image to the theme directory", e);
+         }
+ 
++        log.warn("event_type=authz_admin severity=WARN source_address=\"{}\" "
++                        + "user_identity=\"{}\" userid=\"{}\" event=\"theme_image_updated\" "
++                        + "object=\"theme.image.{}\" "
++                        + "description=\"Administrator updated theme image\" result=Success",
++                securityLogSource(), securityLogIdentity(), securityLogIdentity(),
++                securityLogValue(type));
+         return Response.ok().build();
+     }
+ 
+@@ -273,4 +314,34 @@ public class ThemeResource extends BaseResource {
+ 
+         return json;
+     }
++
++    /**
++     * Returns the authenticated account identifier exclusively for security logging.
++     */
++    private String securityLogIdentity() {
++        return principal == null || principal.getId() == null
++                ? "anonymous"
++                : securityLogValue(principal.getId());
++    }
++
++    /**
++     * Uses the transport peer address rather than trusting client-supplied headers.
++     */
++    private String securityLogSource() {
++        return securityLogRequest == null
++                ? "unavailable"
++                : securityLogValue(securityLogRequest.getRemoteAddr());
++    }
++
++    /**
++     * Prevents control-character and quoted-field injection into security logs.
++     */
++    private static String securityLogValue(String value) {
++        if (value == null) {
++            return "unknown";
++        }
++        return value.replaceAll("[\\p{Cntrl}\\p{Zl}\\p{Zp}]", "_")
++                .replace("\\", "\\\\")
++                .replace("\"", "\\\"");
++    }
+ }

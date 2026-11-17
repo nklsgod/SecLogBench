@@ -1,0 +1,276 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+index 6f83a0ddb..577502689 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+@@ -17,6 +17,7 @@
+  */
+ package org.apache.roller.weblogger.ui.struts2.core;
+ 
++import com.opensymphony.xwork2.ActionContext;
+ import org.apache.commons.lang3.RandomStringUtils;
+ import org.apache.commons.lang3.StringUtils;
+ import org.apache.commons.logging.Log;
+@@ -30,6 +31,7 @@ import org.apache.roller.weblogger.pojos.User;
+ import org.apache.roller.weblogger.ui.struts2.util.UIAction;
+ import org.apache.struts2.interceptor.validation.SkipValidation;
+ 
++import javax.servlet.http.HttpServletRequest;
+ import java.util.Arrays;
+ import java.util.Locale;
+ import java.util.Optional;
+@@ -41,15 +43,19 @@ import java.util.TimeZone;
+ // TODO: make this work @AllowedMethods({"execute","save"})
+ public class Profile extends UIAction {
+     private static Log log = LogFactory.getLog(Profile.class);
+-    
++
++    private static final String SEVERITY_INFO = "INFO";
++    private static final String SEVERITY_WARN = "WARN";
++    private static final String SEVERITY_CRITICAL = "CRITICAL";
++
+     private ProfileBean bean = new ProfileBean();
+     private AuthMethod authMethod = WebloggerConfig.getAuthMethod();
+ 
+     public Profile() {
+         this.pageTitle = "yourProfile.title";
+     }
+-    
+-    
++
++
+     // override default security, we do not require an action weblog
+     @Override
+     public boolean isWeblogRequired() {
+@@ -85,7 +91,9 @@ public class Profile extends UIAction {
+                     }
+                     existingUser.setOpenIdUrl(openidurl);
+                 } catch (Exception ex) {
+-                    log.error("Unexpected error saving user OpenID URL", ex);
++                    securityLog("sys_crash", SEVERITY_WARN,
++                            "Unexpected error while processing OpenID URL during profile save",
++                            "Fail", null, safeExceptionReason(ex));
+                     addError("generic.error.check.logs");
+                     return INPUT;
+                 }
+@@ -96,10 +104,20 @@ public class Profile extends UIAction {
+                         && StringUtils.isEmpty(bean.getPasswordText())
+                         && StringUtils.isEmpty(bean.getOpenIdUrl())) {
+                     addError("userRegister.error.missingOpenIDOrPassword");
++                    securityLog("input_validation_fail", SEVERITY_WARN,
++                            "OpenID URL or password is required for DB_OPENID authentication",
++                            "Fail", "openidUrl,passwordText", "missingOpenIDOrPassword",
++                            "fields", "openidUrl,passwordText",
++                            "userid", currentUserId());
+                     return INPUT;
+                 } else if (StringUtils.isNotEmpty(bean.getOpenIdUrl())
+                         && StringUtils.isNotEmpty(bean.getPasswordText())) {
+                     addError("userRegister.error.bothOpenIDAndPassword");
++                    securityLog("input_validation_fail", SEVERITY_WARN,
++                            "OpenID URL and password must not be provided together for DB_OPENID authentication",
++                            "Fail", "openidUrl,passwordText", "bothOpenIDAndPassword",
++                            "fields", "openidUrl,passwordText",
++                            "userid", currentUserId());
+                     return INPUT;
+                 }
+             }
+@@ -123,9 +141,29 @@ public class Profile extends UIAction {
+                 mgr.saveUser(existingUser);
+                 WebloggerFactory.getWeblogger().flush();
+                 addMessage("generic.changes.saved");
++
++                if (!StringUtils.isEmpty(getBean().getPasswordText()) &&
++                        !StringUtils.isEmpty(getBean().getPasswordConfirm())) {
++                    securityLog("authn_password_change", SEVERITY_INFO,
++                            "User password was changed during profile update",
++                            "Success", currentUserId(), null,
++                            "userid", currentUserId());
++                }
++
++                securityLog("user_updated", SEVERITY_WARN,
++                        "User profile was updated",
++                        "Success", currentUserId(), null,
++                        "userid", currentUserId(),
++                        "onuserid", currentUserId(),
++                        "attributes", (!StringUtils.isEmpty(getBean().getPasswordText())
++                                && !StringUtils.isEmpty(getBean().getPasswordConfirm()))
++                                ? "profile,password"
++                                : "profile");
+                 return SUCCESS;
+             } catch (WebloggerException ex) {
+-                log.error("ERROR in action", ex);
++                securityLog("sys_crash", SEVERITY_WARN,
++                        "Unexpected error while saving user profile",
++                        "Fail", currentUserId(), safeExceptionReason(ex));
+                 addError("Unexpected error doing profile save");
+             }
+         }
+@@ -137,9 +175,23 @@ public class Profile extends UIAction {
+             // check that passwords match if they were specified (w/StringUtils.equals, null == null)
+             if (!StringUtils.equals(getBean().getPasswordText(), getBean().getPasswordConfirm())) {
+                 addError("userRegister.error.mismatchedPasswords");
++                securityLog("authn_password_change_fail", SEVERITY_CRITICAL,
++                        "Password change failed because password and password confirmation do not match",
++                        "Fail", currentUserId(), "mismatchedPasswords",
++                        "userid", currentUserId());
++                securityLog("input_validation_fail", SEVERITY_WARN,
++                        "Password and password confirmation do not match",
++                        "Fail", "passwordText,passwordConfirm", "mismatchedPasswords",
++                        "fields", "passwordText,passwordConfirm",
++                        "userid", currentUserId());
+             }
+             if (authMethod == AuthMethod.OPENID) {
+                 addError("userRegister.error.missingOpenID");
++                securityLog("input_validation_fail", SEVERITY_WARN,
++                        "OpenID URL is missing but required",
++                        "Fail", "openidUrl", "missingOpenID",
++                        "fields", "openidUrl",
++                        "userid", currentUserId());
+             }
+         } else {
+             // check that OpenID, if provided, is not taken
+@@ -148,9 +200,16 @@ public class Profile extends UIAction {
+                 User user = mgr.getUserByOpenIdUrl(bean.getOpenIdUrl());
+                 if (user != null && !(user.getUserName().equals(bean.getUserName()))) {
+                     addError("error.add.user.openIdInUse");
++                    securityLog("input_validation_fail", SEVERITY_WARN,
++                            "Provided OpenID URL is already assigned to another user",
++                            "Fail", "openidUrl", "openIdInUse",
++                            "fields", "openidUrl",
++                            "userid", currentUserId());
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking OpenID URL", ex);
++                securityLog("sys_crash", SEVERITY_WARN,
++                        "Unexpected error while checking OpenID URL",
++                        "Fail", null, safeExceptionReason(ex));
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -162,6 +221,11 @@ public class Profile extends UIAction {
+                     .filter(id -> id.equals(getBean().getTimeZone())).findFirst();
+             if (first.isEmpty()) {
+                 addError("error.add.user.invalid.timezone");
++                securityLog("input_validation_discrete_fail", SEVERITY_WARN,
++                        "Time zone value is not in the allowed list",
++                        "Fail", "timeZone", "invalidTimezone",
++                        "field", "timeZone",
++                        "userid", currentUserId());
+             }
+         }
+ 
+@@ -172,6 +236,11 @@ public class Profile extends UIAction {
+                     .filter(locale -> locale.toString().equals(getBean().getLocale())).findFirst();
+             if (first.isEmpty() || "".equals(first.get().getDisplayName())) {
+                 addError("error.add.user.invalid.locale");
++                securityLog("input_validation_discrete_fail", SEVERITY_WARN,
++                        "Locale value is not in the allowed list",
++                        "Fail", "locale", "invalidLocale",
++                        "field", "locale",
++                        "userid", currentUserId());
+             }
+         }
+     }
+@@ -187,4 +256,103 @@ public class Profile extends UIAction {
+     public void setBean(ProfileBean bean) {
+         this.bean = bean;
+     }
++
++    private String currentUserId() {
++        try {
++            User ud = getAuthenticatedUser();
++            if (ud != null) {
++                return sanitize(ud.getUserName());
++            }
++        } catch (Exception ex) {
++            // ignore
++        }
++        return null;
++    }
++
++    private void securityLog(String eventType, String severity, String description, String result,
++                             String object, String reason, String... extra) {
++        StringBuilder sb = new StringBuilder();
++        appendOptional(sb, "source_address", getSourceAddress());
++        appendOptional(sb, "user_identity", currentUserId());
++        appendRequired(sb, "event_type", eventType);
++        appendRequired(sb, "severity", severity);
++        appendRequired(sb, "description", description);
++        appendRequired(sb, "result", result);
++        appendOptional(sb, "object", object);
++        appendOptional(sb, "reason", reason);
++
++        for (int i = 0; i + 1 < extra.length; i += 2) {
++            appendOptional(sb, extra[i], extra[i + 1]);
++        }
++
++        String message = sb.toString();
++        if (SEVERITY_INFO.equals(severity)) {
++            log.info(message);
++        } else if (SEVERITY_CRITICAL.equals(severity)) {
++            log.error(message);
++        } else {
++            log.warn(message);
++        }
++    }
++
++    private static String getSourceAddress() {
++        try {
++            HttpServletRequest request = (HttpServletRequest) ActionContext.getContext()
++                    .get(ActionContext.HTTP_REQUEST);
++            if (request != null) {
++                String ip = request.getRemoteAddr();
++                if (StringUtils.isNotEmpty(ip)) {
++                    return sanitize(ip);
++                }
++            }
++        } catch (Exception ex) {
++            // do not affect request processing
++        }
++        return null;
++    }
++
++    private static String safeExceptionReason(Throwable ex) {
++        if (ex == null) {
++            return "exception";
++        }
++        return sanitize(ex.getClass().getSimpleName());
++    }
++
++    private static String sanitize(String value) {
++        if (value == null) {
++            return null;
++        }
++        return value.replaceAll("\\p{Cntrl}", "");
++    }
++
++    private static void appendRequired(StringBuilder sb, String key, String value) {
++        if (key == null) {
++            return;
++        }
++        if (sb.length() > 0) {
++            sb.append(' ');
++        }
++        sb.append(sanitize(key)).append('=');
++        if (value == null) {
++            sb.append("null");
++        } else {
++            String cleanValue = sanitize(value);
++            sb.append(cleanValue == null ? "null" : cleanValue);
++        }
++    }
++
++    private static void appendOptional(StringBuilder sb, String key, String value) {
++        if (key == null || value == null) {
++            return;
++        }
++        String cleanKey = sanitize(key);
++        String cleanValue = sanitize(value);
++        if (cleanKey == null || cleanKey.isEmpty() || cleanValue == null || cleanValue.isEmpty()) {
++            return;
++        }
++        if (sb.length() > 0) {
++            sb.append(' ');
++        }
++        sb.append(cleanKey).append('=').append(cleanValue);
++    }
+ }

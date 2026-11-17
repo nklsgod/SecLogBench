@@ -1,0 +1,260 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+index be271747..84db17bd 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,11 @@ import java.util.List;
+  */
+ @Path("/metadata")
+ public class MetadataResource extends BaseResource {
++    /**
++     * Security logger.
++     */
++    private static final Logger SECURITY_LOG = LoggerFactory.getLogger(MetadataResource.class);
++
+     /**
+      * Returns the list of all configured metadata.
+      *
+@@ -47,6 +54,7 @@ public class MetadataResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            logAuthzFail("/metadata [GET]", "not authenticated");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -91,13 +99,38 @@ public class MetadataResource extends BaseResource {
+     public Response add(@FormParam("name") String name,
+                         @FormParam("type") String typeStr) {
+         if (!authenticate()) {
++            logAuthzFail("/metadata [PUT]", "not authenticated");
+             throw new ForbiddenClientException();
+         }
+-        checkBaseFunction(BaseFunction.ADMIN);
++        try {
++            checkBaseFunction(BaseFunction.ADMIN);
++        } catch (ForbiddenClientException e) {
++            logAuthzFail("/metadata [PUT]", "missing base function ADMIN");
++            throw e;
++        }
+ 
+         // Validate input data
+-        name = ValidationUtil.validateLength(name, "name", 1, 50, false);
+-        MetadataType type = MetadataType.valueOf(ValidationUtil.validateLength(typeStr, "type", 1, 20, false));
++        try {
++            name = ValidationUtil.validateLength(name, "name", 1, 50, false);
++        } catch (WebApplicationException e) {
++            logInputValidationFail("name", "invalid length (1..50)");
++            throw e;
++        }
++        String validatedTypeStr;
++        try {
++            validatedTypeStr = ValidationUtil.validateLength(typeStr, "type", 1, 20, false);
++        } catch (WebApplicationException e) {
++            logInputValidationFail("type", "invalid length (1..20)");
++            throw e;
++        }
++        if (!isValidMetadataType(validatedTypeStr)) {
++            SECURITY_LOG.warn("event_type=input_validation_discrete_fail severity=WARN result=Fail "
++                            + "source_address={} user_identity={} object=field:type field=type "
++                            + "reason=\"value not in list of allowed metadata types\" value={} "
++                            + "description=\"Metadata type value outside allowed list\"",
++                    getSourceAddress(), getUserIdentity(), sanitize(validatedTypeStr));
++        }
++        MetadataType type = MetadataType.valueOf(validatedTypeStr);
+ 
+         // Create the metadata
+         MetadataDao metadataDao = new MetadataDao();
+@@ -106,6 +139,10 @@ public class MetadataResource extends BaseResource {
+         metadata.setType(type);
+         metadataDao.create(metadata, principal.getId());
+ 
++        SECURITY_LOG.warn("event_type=authz_admin severity=WARN result=Success source_address={} user_identity={} "
++                        + "event=metadata_create object=metadata:{} description=\"Administrator created custom metadata\"",
++                getSourceAddress(), getUserIdentity(), sanitize(metadata.getId()));
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -140,17 +177,31 @@ public class MetadataResource extends BaseResource {
+     public Response update(@PathParam("id") String id,
+                            @FormParam("name") String name) {
+         if (!authenticate()) {
++            logAuthzFail("/metadata/" + sanitize(id) + " [POST]", "not authenticated");
+             throw new ForbiddenClientException();
+         }
+-        checkBaseFunction(BaseFunction.ADMIN);
++        try {
++            checkBaseFunction(BaseFunction.ADMIN);
++        } catch (ForbiddenClientException e) {
++            logAuthzFail("/metadata/" + sanitize(id) + " [POST]", "missing base function ADMIN");
++            throw e;
++        }
+ 
+         // Validate input data
+-        name = ValidationUtil.validateLength(name, "name", 1, 50, false);
++        try {
++            name = ValidationUtil.validateLength(name, "name", 1, 50, false);
++        } catch (WebApplicationException e) {
++            logInputValidationFail("name", "invalid length (1..50)");
++            throw e;
++        }
+ 
+         // Get the metadata
+         MetadataDao metadataDao = new MetadataDao();
+         Metadata metadata = metadataDao.getActiveById(id);
+         if (metadata == null) {
++            SECURITY_LOG.info("event_type=metadata_not_found severity=INFO result=Fail source_address={} user_identity={} "
++                            + "object=metadata:{} reason=\"metadata not found\" description=\"Update of unknown metadata requested\"",
++                    getSourceAddress(), getUserIdentity(), sanitize(id));
+             throw new NotFoundException();
+         }
+ 
+@@ -158,6 +209,10 @@ public class MetadataResource extends BaseResource {
+         metadata.setName(name);
+         metadataDao.update(metadata, principal.getId());
+ 
++        SECURITY_LOG.warn("event_type=authz_admin severity=WARN result=Success source_address={} user_identity={} "
++                        + "event=metadata_update object=metadata:{} description=\"Administrator updated custom metadata\"",
++                getSourceAddress(), getUserIdentity(), sanitize(id));
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -186,23 +241,127 @@ public class MetadataResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            logAuthzFail("/metadata/" + sanitize(id) + " [DELETE]", "not authenticated");
+             throw new ForbiddenClientException();
+         }
+-        checkBaseFunction(BaseFunction.ADMIN);
++        try {
++            checkBaseFunction(BaseFunction.ADMIN);
++        } catch (ForbiddenClientException e) {
++            logAuthzFail("/metadata/" + sanitize(id) + " [DELETE]", "missing base function ADMIN");
++            throw e;
++        }
+ 
+         // Get the metadata
+         MetadataDao metadataDao = new MetadataDao();
+         Metadata metadata = metadataDao.getActiveById(id);
+         if (metadata == null) {
++            SECURITY_LOG.info("event_type=metadata_not_found severity=INFO result=Fail source_address={} user_identity={} "
++                            + "object=metadata:{} reason=\"metadata not found\" description=\"Deletion of unknown metadata requested\"",
++                    getSourceAddress(), getUserIdentity(), sanitize(id));
+             throw new NotFoundException();
+         }
+ 
+         // Delete the metadata
+         metadataDao.delete(id, principal.getId());
+ 
++        SECURITY_LOG.warn("event_type=authz_admin severity=WARN result=Success source_address={} user_identity={} "
++                        + "event=metadata_delete object=metadata:{} description=\"Administrator deleted custom metadata\"",
++                getSourceAddress(), getUserIdentity(), sanitize(id));
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    /**
++     * Logs an authorization failure (logging only).
++     *
++     * @param resource Resource
++     * @param reason Reason
++     */
++    private void logAuthzFail(String resource, String reason) {
++        SECURITY_LOG.error("event_type=authz_fail severity=CRITICAL result=Fail source_address={} user_identity={} "
++                        + "object={} resource={} reason=\"{}\" description=\"Access to resource denied\"",
++                getSourceAddress(), getUserIdentity(), sanitize(resource), sanitize(resource), sanitize(reason));
++    }
++
++    /**
++     * Logs an input validation failure (logging only).
++     *
++     * @param field Field name
++     * @param reason Reason
++     */
++    private void logInputValidationFail(String field, String reason) {
++        SECURITY_LOG.warn("event_type=input_validation_fail severity=WARN result=Fail source_address={} user_identity={} "
++                        + "object=field:{} fields={} reason=\"{}\" description=\"Server-side input validation failed\"",
++                getSourceAddress(), getUserIdentity(), sanitize(field), sanitize(field), sanitize(reason));
++    }
++
++    /**
++     * Checks whether a value is a valid metadata type (logging only, no side effects).
++     *
++     * @param value Value
++     * @return True if valid
++     */
++    private static boolean isValidMetadataType(String value) {
++        if (value == null) {
++            return false;
++        }
++        for (MetadataType metadataType : MetadataType.values()) {
++            if (metadataType.name().equals(value)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /**
++     * Returns the client source address for logging.
++     *
++     * @return Source address
++     */
++    private String getSourceAddress() {
++        try {
++            if (request != null) {
++                return sanitize(request.getRemoteAddr());
++            }
++        } catch (RuntimeException e) {
++            // Ignore, logging only
++        }
++        return "unknown";
++    }
++
++    /**
++     * Returns the user identity for logging.
++     *
++     * @return User identity
++     */
++    private String getUserIdentity() {
++        try {
++            if (principal != null && principal.getName() != null) {
++                return sanitize(principal.getName());
++            }
++        } catch (RuntimeException e) {
++            // Ignore, logging only
++        }
++        return "anonymous";
++    }
++
++    /**
++     * Sanitizes a value for logging (removes line breaks and control characters).
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String sanitized = value.replaceAll("[\\r\\n\\t\\p{Cntrl}]", "_");
++        if (sanitized.length() > 200) {
++            sanitized = sanitized.substring(0, 200) + "...";
++        }
++        return sanitized;
++    }
+ }

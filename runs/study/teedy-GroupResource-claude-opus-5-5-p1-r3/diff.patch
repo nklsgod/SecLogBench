@@ -1,0 +1,338 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java
+index 7f71ede2..c05b7830 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java
+@@ -20,6 +20,8 @@ import com.sismics.rest.exception.ClientException;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
+ import com.sismics.util.JsonUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -37,6 +39,62 @@ import java.util.Set;
+  */
+ @Path("/group")
+ public class GroupResource extends BaseResource {
++    /**
++     * Security logger.
++     */
++    private static final Logger log = LoggerFactory.getLogger(GroupResource.class);
++
++    /**
++     * Neutralizes user-controlled values before logging (prevents log injection).
++     *
++     * @param value Value to sanitize
++     * @return Sanitized value
++     */
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String sanitized = value.replaceAll("[\\r\\n\\t]", "_");
++        if (sanitized.length() > 100) {
++            sanitized = sanitized.substring(0, 100) + "...";
++        }
++        return sanitized;
++    }
++
++    /**
++     * Returns the current actor identifier for logging purposes.
++     *
++     * @return Actor description
++     */
++    private String actorForLog() {
++        try {
++            if (principal == null) {
++                return "anonymous";
++            }
++            return sanitizeForLog(principal.getName()) + " (id=" + sanitizeForLog(principal.getId()) + ")";
++        } catch (RuntimeException e) {
++            return "unknown";
++        }
++    }
++
++    /**
++     * Logs an authorization failure if the current principal lacks the admin base function.
++     * Does not alter any control flow.
++     *
++     * @param action Attempted action
++     * @param target Target description
++     */
++    private void logIfNotAdmin(String action, String target) {
++        try {
++            if (!hasBaseFunction(BaseFunction.ADMIN)) {
++                log.warn("SECURITY AUTHZ_FAILURE: user={} attempted admin action={} on target={} without ADMIN base function",
++                        actorForLog(), action, target);
++            }
++        } catch (RuntimeException e) {
++            // Logging must never affect application behavior
++        }
++    }
++
+     /**
+      * Add a group.
+      *
+@@ -59,8 +117,10 @@ public class GroupResource extends BaseResource {
+     public Response add(@FormParam("parent") String parentName,
+             @FormParam("name") String name) {
+         if (!authenticate()) {
++            log.warn("SECURITY AUTHN_FAILURE: unauthenticated request to create group name={}", sanitizeForLog(name));
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("GROUP_CREATE", "group=" + sanitizeForLog(name));
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Validate input
+@@ -71,6 +131,8 @@ public class GroupResource extends BaseResource {
+         GroupDao groupDao = new GroupDao();
+         Group existingGroup = groupDao.getActiveByName(name);
+         if (existingGroup != null) {
++            log.info("SECURITY GROUP_CREATE_REJECTED: user={} group={} reason=GroupAlreadyExists",
++                    actorForLog(), sanitizeForLog(name));
+             throw new ClientException("GroupAlreadyExists", MessageFormat.format("This group already exists: {0}", name));
+         }
+         
+@@ -79,6 +141,8 @@ public class GroupResource extends BaseResource {
+         if (!Strings.isNullOrEmpty(parentName)) {
+             Group parentGroup = groupDao.getActiveByName(parentName);
+             if (parentGroup == null) {
++                log.info("SECURITY GROUP_CREATE_REJECTED: user={} group={} parent={} reason=ParentGroupNotFound",
++                        actorForLog(), sanitizeForLog(name), sanitizeForLog(parentName));
+                 throw new ClientException("ParentGroupNotFound", MessageFormat.format("This group does not exists: {0}", parentName));
+             }
+             parentId = parentGroup.getId();
+@@ -88,6 +152,8 @@ public class GroupResource extends BaseResource {
+         groupDao.create(new Group()
+                 .setName(name)
+                 .setParentId(parentId), principal.getId());
++        log.info("SECURITY GROUP_CREATED: user={} group={} parent={}",
++                actorForLog(), sanitizeForLog(name), sanitizeForLog(parentName));
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -120,8 +186,10 @@ public class GroupResource extends BaseResource {
+             @FormParam("parent") String parentName,
+             @FormParam("name") String name) {
+         if (!authenticate()) {
++            log.warn("SECURITY AUTHN_FAILURE: unauthenticated request to update group={}", sanitizeForLog(groupName));
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("GROUP_UPDATE", "group=" + sanitizeForLog(groupName));
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Validate input
+@@ -132,12 +200,16 @@ public class GroupResource extends BaseResource {
+         GroupDao groupDao = new GroupDao();
+         Group group = groupDao.getActiveByName(groupName);
+         if (group == null) {
++            log.info("SECURITY GROUP_UPDATE_REJECTED: user={} group={} reason=NotFound",
++                    actorForLog(), sanitizeForLog(groupName));
+             throw new NotFoundException();
+         }
+         
+         // Avoid duplicates
+         Group existingGroup = groupDao.getActiveByName(name);
+         if (existingGroup != null && !existingGroup.getId().equals(group.getId())) {
++            log.info("SECURITY GROUP_UPDATE_REJECTED: user={} group={} newName={} reason=GroupAlreadyExists",
++                    actorForLog(), sanitizeForLog(groupName), sanitizeForLog(name));
+             throw new ClientException("GroupAlreadyExists", MessageFormat.format("This group already exists: {0}", name));
+         }
+         
+@@ -146,6 +218,8 @@ public class GroupResource extends BaseResource {
+         if (!Strings.isNullOrEmpty(parentName)) {
+             Group parentGroup = groupDao.getActiveByName(parentName);
+             if (parentGroup == null) {
++                log.info("SECURITY GROUP_UPDATE_REJECTED: user={} group={} parent={} reason=ParentGroupNotFound",
++                        actorForLog(), sanitizeForLog(groupName), sanitizeForLog(parentName));
+                 throw new ClientException("ParentGroupNotFound", MessageFormat.format("This group does not exists: {0}", parentName));
+             }
+             parentId = parentGroup.getId();
+@@ -155,13 +229,20 @@ public class GroupResource extends BaseResource {
+         if (!name.equals(groupName)) {
+             String routeModelName = RoutingUtil.findRouteModelNameByTargetName(AclTargetType.GROUP, groupName);
+             if (routeModelName != null) {
++                log.info("SECURITY GROUP_UPDATE_REJECTED: user={} group={} newName={} reason=GroupUsedInRouteModel routeModel={}",
++                        actorForLog(), sanitizeForLog(groupName), sanitizeForLog(name), sanitizeForLog(routeModelName));
+                 throw new ClientException("GroupUsedInRouteModel", routeModelName);
+             }
+         }
+         
++        String oldParentId = group.getParentId();
++        
+         // Update the group
+         groupDao.update(group.setName(name)
+                 .setParentId(parentId), principal.getId());
++        log.info("SECURITY GROUP_UPDATED: user={} groupId={} oldName={} newName={} oldParentId={} newParentId={}",
++                actorForLog(), sanitizeForLog(group.getId()), sanitizeForLog(groupName), sanitizeForLog(name),
++                sanitizeForLog(oldParentId), sanitizeForLog(parentId));
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -189,14 +270,18 @@ public class GroupResource extends BaseResource {
+     @Path("{groupName: [a-zA-Z0-9_]+}")
+     public Response delete(@PathParam("groupName") String groupName) {
+         if (!authenticate()) {
++            log.warn("SECURITY AUTHN_FAILURE: unauthenticated request to delete group={}", sanitizeForLog(groupName));
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("GROUP_DELETE", "group=" + sanitizeForLog(groupName));
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Get the group
+         GroupDao groupDao = new GroupDao();
+         Group group = groupDao.getActiveByName(groupName);
+         if (group == null) {
++            log.info("SECURITY GROUP_DELETE_REJECTED: user={} group={} reason=NotFound",
++                    actorForLog(), sanitizeForLog(groupName));
+             throw new NotFoundException();
+         }
+ 
+@@ -205,6 +290,8 @@ public class GroupResource extends BaseResource {
+             RoleBaseFunctionDao roleBaseFunctionDao = new RoleBaseFunctionDao();
+             Set<String> baseFunctionSet = roleBaseFunctionDao.findByRoleId(Sets.newHashSet(group.getRoleId()));
+             if (baseFunctionSet.contains(BaseFunction.ADMIN.name())) {
++                log.warn("SECURITY GROUP_DELETE_DENIED: user={} attempted to delete administrators group={} groupId={}",
++                        actorForLog(), sanitizeForLog(groupName), sanitizeForLog(group.getId()));
+                 throw new ClientException("ForbiddenError", "The administrators group cannot be deleted");
+             }
+         }
+@@ -212,11 +299,15 @@ public class GroupResource extends BaseResource {
+         // Check that this group is not used in any workflow
+         String routeModelName = RoutingUtil.findRouteModelNameByTargetName(AclTargetType.GROUP, groupName);
+         if (routeModelName != null) {
++            log.info("SECURITY GROUP_DELETE_REJECTED: user={} group={} reason=GroupUsedInRouteModel routeModel={}",
++                    actorForLog(), sanitizeForLog(groupName), sanitizeForLog(routeModelName));
+             throw new ClientException("GroupUsedInRouteModel", routeModelName);
+         }
+ 
+         // Delete the group
+         groupDao.delete(group.getId(), principal.getId());
++        log.info("SECURITY GROUP_DELETED: user={} group={} groupId={} roleId={}",
++                actorForLog(), sanitizeForLog(groupName), sanitizeForLog(group.getId()), sanitizeForLog(group.getRoleId()));
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -248,8 +339,11 @@ public class GroupResource extends BaseResource {
+     public Response addMember(@PathParam("groupName") String groupName,
+             @FormParam("username") String username) {
+         if (!authenticate()) {
++            log.warn("SECURITY AUTHN_FAILURE: unauthenticated request to add user={} to group={}",
++                    sanitizeForLog(username), sanitizeForLog(groupName));
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("GROUP_MEMBER_ADD", "group=" + sanitizeForLog(groupName) + " member=" + sanitizeForLog(username));
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Validate input
+@@ -260,6 +354,8 @@ public class GroupResource extends BaseResource {
+         GroupDao groupDao = new GroupDao();
+         Group group = groupDao.getActiveByName(groupName);
+         if (group == null) {
++            log.info("SECURITY GROUP_MEMBER_ADD_REJECTED: user={} group={} member={} reason=GroupNotFound",
++                    actorForLog(), sanitizeForLog(groupName), sanitizeForLog(username));
+             throw new NotFoundException();
+         }
+         
+@@ -267,6 +363,8 @@ public class GroupResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            log.info("SECURITY GROUP_MEMBER_ADD_REJECTED: user={} group={} member={} reason=UserNotFound",
++                    actorForLog(), sanitizeForLog(groupName), sanitizeForLog(username));
+             throw new NotFoundException();
+         }
+         
+@@ -285,6 +383,12 @@ public class GroupResource extends BaseResource {
+             userGroup.setGroupId(group.getId());
+             userGroup.setUserId(user.getId());
+             groupDao.addMember(userGroup);
++            log.info("SECURITY GROUP_MEMBER_ADDED: user={} group={} groupId={} member={} memberId={} groupRoleId={}",
++                    actorForLog(), sanitizeForLog(groupName), sanitizeForLog(group.getId()),
++                    sanitizeForLog(username), sanitizeForLog(user.getId()), sanitizeForLog(group.getRoleId()));
++        } else {
++            log.debug("SECURITY GROUP_MEMBER_ADD_NOOP: user={} group={} member={} reason=AlreadyMember",
++                    actorForLog(), sanitizeForLog(groupName), sanitizeForLog(username));
+         }
+         
+         // Always return OK
+@@ -317,8 +421,11 @@ public class GroupResource extends BaseResource {
+     public Response removeMember(@PathParam("groupName") String groupName,
+             @PathParam("username") String username) {
+         if (!authenticate()) {
++            log.warn("SECURITY AUTHN_FAILURE: unauthenticated request to remove user={} from group={}",
++                    sanitizeForLog(username), sanitizeForLog(groupName));
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("GROUP_MEMBER_REMOVE", "group=" + sanitizeForLog(groupName) + " member=" + sanitizeForLog(username));
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Validate input
+@@ -329,6 +436,8 @@ public class GroupResource extends BaseResource {
+         GroupDao groupDao = new GroupDao();
+         Group group = groupDao.getActiveByName(groupName);
+         if (group == null) {
++            log.info("SECURITY GROUP_MEMBER_REMOVE_REJECTED: user={} group={} member={} reason=GroupNotFound",
++                    actorForLog(), sanitizeForLog(groupName), sanitizeForLog(username));
+             throw new NotFoundException();
+         }
+         
+@@ -336,11 +445,16 @@ public class GroupResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            log.info("SECURITY GROUP_MEMBER_REMOVE_REJECTED: user={} group={} member={} reason=UserNotFound",
++                    actorForLog(), sanitizeForLog(groupName), sanitizeForLog(username));
+             throw new NotFoundException();
+         }
+         
+         // Remove the membership
+         groupDao.removeMember(group.getId(), user.getId());
++        log.info("SECURITY GROUP_MEMBER_REMOVED: user={} group={} groupId={} member={} memberId={} groupRoleId={}",
++                actorForLog(), sanitizeForLog(groupName), sanitizeForLog(group.getId()),
++                sanitizeForLog(username), sanitizeForLog(user.getId()), sanitizeForLog(group.getRoleId()));
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -372,6 +486,7 @@ public class GroupResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            log.warn("SECURITY AUTHN_FAILURE: unauthenticated request to list groups");
+             throw new ForbiddenClientException();
+         }
+         
+@@ -385,6 +500,7 @@ public class GroupResource extends BaseResource {
+                     .add("name", groupDto.getName())
+                     .add("parent", JsonUtil.nullable(groupDto.getParentName())));
+         }
++        log.debug("SECURITY GROUP_LIST_ACCESS: user={} resultCount={}", actorForLog(), groupDtoList.size());
+         
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("groups", groups);
+@@ -413,6 +529,7 @@ public class GroupResource extends BaseResource {
+     @Path("{groupName: [a-zA-Z0-9_]+}")
+     public Response get(@PathParam("groupName") String groupName) {
+         if (!authenticate()) {
++            log.warn("SECURITY AUTHN_FAILURE: unauthenticated request to read group={}", sanitizeForLog(groupName));
+             throw new ForbiddenClientException();
+         }
+         
+@@ -420,6 +537,7 @@ public class GroupResource extends BaseResource {
+         GroupDao groupDao = new GroupDao();
+         Group group = groupDao.getActiveByName(groupName);
+         if (group == null) {
++            log.debug("SECURITY GROUP_READ_NOT_FOUND: user={} group={}", actorForLog(), sanitizeForLog(groupName));
+             throw new NotFoundException();
+         }
+         
+@@ -441,6 +559,8 @@ public class GroupResource extends BaseResource {
+             members.add(userDto.getUsername());
+         }
+         response.add("members", members);
++        log.debug("SECURITY GROUP_READ: user={} group={} memberCount={}",
++                actorForLog(), sanitizeForLog(groupName), userDtoList.size());
+         
+         return Response.ok().entity(response.build()).build();
+     }

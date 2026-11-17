@@ -1,0 +1,539 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+index 2f397b1e..1b0a8d0a 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+@@ -48,7 +48,7 @@ import java.util.*;
+ 
+ /**
+  * General app REST resource.
+- * 
++ *
+  * @author jtremeaux
+  */
+ @Path("/app")
+@@ -57,7 +57,102 @@ public class AppResource extends BaseResource {
+      * Logger.
+      */
+     private static final Logger log = LoggerFactory.getLogger(AppResource.class);
+-    
++
++    /**
++     * Sanitizes values exclusively for security logging.
++     */
++    private static String securityLogValue(String value) {
++        return value == null ? "unknown"
++                : value.replaceAll("[\\p{Cntrl}\\p{Zl}\\p{Zp}]", "_");
++    }
++
++    /**
++     * Writes a structured security event without including configuration values,
++     * exception messages, credentials, or filesystem locations.
++     */
++    private void securityLog(String eventType, String severity, String description,
++                             String result, String object, String reason,
++                             String parameterName, String parameterValue) {
++        String userid = securityLogValue(principal == null ? null : principal.getId());
++        JsonObjectBuilder entry = Json.createObjectBuilder()
++                .add("user_identity", userid)
++                .add("userid", userid)
++                .add("event_type", securityLogValue(eventType))
++                .add("severity", securityLogValue(severity))
++                .add("description", securityLogValue(description))
++                .add("result", securityLogValue(result));
++
++        if (request != null) {
++            entry.add("source_address", securityLogValue(request.getRemoteAddr()));
++        }
++        if (object != null) {
++            entry.add("object", securityLogValue(object));
++        }
++        if ("Fail".equals(result)) {
++            entry.add("reason", securityLogValue(reason));
++        }
++        if (parameterName != null) {
++            entry.add(parameterName, securityLogValue(parameterValue));
++        }
++
++        String message = entry.build().toString();
++        if ("CRITICAL".equals(severity)) {
++            log.error("{}", message);
++        } else {
++            log.warn("{}", message);
++        }
++    }
++
++    /**
++     * Logs denied access after an unsuccessful authentication check.
++     * This is an authorization failure, not a credential-verification failure.
++     */
++    private void logUnauthenticatedAccess(String resource) {
++        securityLog("authz_fail", "CRITICAL",
++                "Access to an administrative resource denied",
++                "Fail", resource, "authentication_required", "resource", resource);
++    }
++
++    /**
++     * Observes the existing authorization check exclusively for logging.
++     * The original check remains responsible for enforcing access and throwing
++     * its original exception.
++     */
++    private void logAdminAuthorizationFailure(String resource) {
++        try {
++            checkBaseFunction(BaseFunction.ADMIN);
++        } catch (ForbiddenClientException e) {
++            securityLog("authz_fail", "CRITICAL",
++                    "Administrative permission check denied access",
++                    "Fail", resource, "administrative_permission_required",
++                    "resource", resource);
++        }
++    }
++
++    /**
++     * Observes a side-effect-free validation exclusively for logging.
++     * The original validation remains responsible for enforcing the constraint
++     * and throwing its original exception.
++     */
++    private void logValidationFailure(String field, Runnable validation) {
++        try {
++            validation.run();
++        } catch (ClientException e) {
++            securityLog("input_validation_fail", "WARN",
++                    "Server-side input validation failed",
++                    "Fail", field, "input_constraint_violation", "fields", field);
++        }
++    }
++
++    /**
++     * Logs a completed administrative operation without configuration values.
++     */
++    private void logAdminOperation(String resource, String event) {
++        securityLog("authz_admin", "WARN",
++                "Administrative operation completed",
++                "Success", resource, null, "event", event);
++    }
++
+     /**
+      * Returns informations about the application.
+      *
+@@ -131,12 +226,16 @@ public class AppResource extends BaseResource {
+     @Path("guest_login")
+     public Response guestLogin(@FormParam("enabled") Boolean enabled) {
+         if (!authenticate()) {
++            logUnauthenticatedAccess("app.guest_login");
+             throw new ForbiddenClientException();
+         }
++        logAdminAuthorizationFailure("app.guest_login");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.GUEST_LOGIN, enabled.toString());
++        logAdminOperation("app.guest_login",
++                Boolean.TRUE.equals(enabled) ? "guest_login_enabled" : "guest_login_disabled");
+ 
+         return Response.ok().build();
+     }
+@@ -159,16 +258,25 @@ public class AppResource extends BaseResource {
+     @Path("config")
+     public Response config(@FormParam("default_language") String defaultLanguage) {
+         if (!authenticate()) {
++            logUnauthenticatedAccess("app.config");
+             throw new ForbiddenClientException();
+         }
++        logAdminAuthorizationFailure("app.config");
+         checkBaseFunction(BaseFunction.ADMIN);
++        logValidationFailure("default_language",
++                () -> ValidationUtil.validateRequired(defaultLanguage, "default_language"));
+         ValidationUtil.validateRequired(defaultLanguage, "default_language");
+         if (!Constants.SUPPORTED_LANGUAGES.contains(defaultLanguage)) {
++            securityLog("input_validation_discrete_fail", "WARN",
++                    "Default language is outside the supported language list",
++                    "Fail", "default_language", "unsupported_language",
++                    "field", "default_language");
+             throw new ClientException("ValidationError", MessageFormat.format("{0} is not a supported language", defaultLanguage));
+         }
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.DEFAULT_LANGUAGE, defaultLanguage);
++        logAdminOperation("app.config", "default_language_updated");
+ 
+         return Response.ok().build();
+     }
+@@ -194,8 +302,10 @@ public class AppResource extends BaseResource {
+     @Path("config_smtp")
+     public Response getConfigSmtp() {
+         if (!authenticate()) {
++            logUnauthenticatedAccess("app.config_smtp");
+             throw new ForbiddenClientException();
+         }
++        logAdminAuthorizationFailure("app.config_smtp");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+@@ -239,9 +349,10 @@ public class AppResource extends BaseResource {
+             response.add("from", fromConfig.getValue());
+         }
+ 
++        logAdminOperation("app.config_smtp", "smtp_configuration_read");
+         return Response.ok().entity(response.build()).build();
+     }
+-    
++
+     /**
+      * Configure the SMTP server.
+      *
+@@ -273,10 +384,14 @@ public class AppResource extends BaseResource {
+                                @FormParam("password") String password,
+                                @FormParam("from") String from) {
+         if (!authenticate()) {
++            logUnauthenticatedAccess("app.config_smtp");
+             throw new ForbiddenClientException();
+         }
++        logAdminAuthorizationFailure("app.config_smtp");
+         checkBaseFunction(BaseFunction.ADMIN);
+         if (!Strings.isNullOrEmpty(portStr)) {
++            logValidationFailure("port",
++                    () -> ValidationUtil.validateInteger(portStr, "port"));
+             ValidationUtil.validateInteger(portStr, "port");
+         }
+ 
+@@ -298,6 +413,7 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.SMTP_FROM, from);
+         }
+ 
++        logAdminOperation("app.config_smtp", "smtp_configuration_update_completed");
+         return Response.ok().build();
+     }
+ 
+@@ -324,8 +440,10 @@ public class AppResource extends BaseResource {
+     @Path("config_inbox")
+     public Response getConfigInbox() {
+         if (!authenticate()) {
++            logUnauthenticatedAccess("app.config_inbox");
+             throw new ForbiddenClientException();
+         }
++        logAdminAuthorizationFailure("app.config_inbox");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+@@ -386,6 +504,7 @@ public class AppResource extends BaseResource {
+         lastSync.add("count", inboxService.getLastSyncMessageCount());
+         response.add("last_sync", lastSync);
+ 
++        logAdminOperation("app.config_inbox", "inbox_configuration_read");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -430,13 +549,23 @@ public class AppResource extends BaseResource {
+                                 @FormParam("folder") String folder,
+                                 @FormParam("tag") String tag) {
+         if (!authenticate()) {
++            logUnauthenticatedAccess("app.config_inbox");
+             throw new ForbiddenClientException();
+         }
++        logAdminAuthorizationFailure("app.config_inbox");
+         checkBaseFunction(BaseFunction.ADMIN);
++        logValidationFailure("enabled",
++                () -> ValidationUtil.validateRequired(enabled, "enabled"));
+         ValidationUtil.validateRequired(enabled, "enabled");
++        logValidationFailure("autoTagsEnabled",
++                () -> ValidationUtil.validateRequired(autoTagsEnabled, "autoTagsEnabled"));
+         ValidationUtil.validateRequired(autoTagsEnabled, "autoTagsEnabled");
++        logValidationFailure("deleteImported",
++                () -> ValidationUtil.validateRequired(deleteImported, "deleteImported"));
+         ValidationUtil.validateRequired(deleteImported, "deleteImported");
+         if (!Strings.isNullOrEmpty(portStr)) {
++            logValidationFailure("port",
++                    () -> ValidationUtil.validateInteger(portStr, "port"));
+             ValidationUtil.validateInteger(portStr, "port");
+         }
+ 
+@@ -464,6 +593,7 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.INBOX_TAG, tag);
+         }
+ 
++        logAdminOperation("app.config_inbox", "inbox_configuration_updated");
+         return Response.ok().build();
+     }
+ 
+@@ -484,9 +614,14 @@ public class AppResource extends BaseResource {
+     @Path("test_inbox")
+     public Response testInbox() {
+         if (!authenticate()) {
++            logUnauthenticatedAccess("app.test_inbox");
+             throw new ForbiddenClientException();
+         }
++        logAdminAuthorizationFailure("app.test_inbox");
+         checkBaseFunction(BaseFunction.ADMIN);
++        securityLog("authz_admin", "WARN",
++                "Authorized administrative inbox test request accepted; completion not yet known",
++                "Defer", "app.test_inbox", null, "event", "inbox_test_requested");
+ 
+         return Response.ok().entity(Json.createObjectBuilder()
+                 .add("count", AppContext.getInstance().getInboxService().testInbox())
+@@ -531,8 +666,10 @@ public class AppResource extends BaseResource {
+             @QueryParam("limit") Integer limit,
+             @QueryParam("offset") Integer offset) {
+         if (!authenticate()) {
++            logUnauthenticatedAccess("app.log");
+             throw new ForbiddenClientException();
+         }
++        logAdminAuthorizationFailure("app.log");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the memory appender
+@@ -542,13 +679,13 @@ public class AppResource extends BaseResource {
+             throw new ServerException("ServerError", "MEMORY appender not configured");
+         }
+         MemoryAppender memoryAppender = (MemoryAppender) appender;
+-        
++
+         // Find the logs
+         LogCriteria logCriteria = new LogCriteria()
+                 .setMinLevel(Level.toLevel(StringUtils.stripToNull(minLevel)))
+                 .setTag(StringUtils.stripToNull(tag))
+                 .setMessage(StringUtils.stripToNull(message));
+-        
++
+         PaginatedList<LogEntry> paginatedList = PaginatedLists.create(limit, offset);
+         memoryAppender.find(logCriteria, paginatedList);
+         JsonArrayBuilder logs = Json.createArrayBuilder();
+@@ -559,14 +696,15 @@ public class AppResource extends BaseResource {
+                     .add("tag", logEntry.getTag())
+                     .add("message", logEntry.getMessage()));
+         }
+-        
++
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("total", paginatedList.getResultCount())
+                 .add("logs", logs);
+-        
++
++        logAdminOperation("app.log", "application_logs_read");
+         return Response.ok().entity(response.build()).build();
+     }
+-    
++
+     /**
+      * Destroy and rebuild the search index.
+      *
+@@ -585,19 +723,22 @@ public class AppResource extends BaseResource {
+     @Path("batch/reindex")
+     public Response batchReindex() {
+         if (!authenticate()) {
++            logUnauthenticatedAccess("app.batch.reindex");
+             throw new ForbiddenClientException();
+         }
++        logAdminAuthorizationFailure("app.batch.reindex");
+         checkBaseFunction(BaseFunction.ADMIN);
+-        
++
+         RebuildIndexAsyncEvent rebuildIndexAsyncEvent = new RebuildIndexAsyncEvent();
+         ThreadLocalContext.get().addAsyncEvent(rebuildIndexAsyncEvent);
++        logAdminOperation("app.batch.reindex", "search_index_rebuild_queued");
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
+-    
++
+     /**
+      * Clean storage.
+      *
+@@ -616,10 +757,12 @@ public class AppResource extends BaseResource {
+     @Path("batch/clean_storage")
+     public Response batchCleanStorage() {
+         if (!authenticate()) {
++            logUnauthenticatedAccess("app.batch.clean_storage");
+             throw new ForbiddenClientException();
+         }
++        logAdminAuthorizationFailure("app.batch.clean_storage");
+         checkBaseFunction(BaseFunction.ADMIN);
+-        
++
+         // Get all files
+         FileDao fileDao = new FileDao();
+         List<File> fileList = fileDao.findAll(0, Integer.MAX_VALUE);
+@@ -628,21 +771,25 @@ public class AppResource extends BaseResource {
+             fileMap.put(file.getId(), file);
+         }
+         log.info("Checking {} files", fileMap.size());
+-        
++
+         // Check if each stored file is valid
+         try (DirectoryStream<java.nio.file.Path> storedFileList = Files.newDirectoryStream(DirectoryUtil.getStorageDirectory())) {
+             for (java.nio.file.Path storedFile : storedFileList) {
+                 String fileName = storedFile.getFileName().toString();
+                 String[] fileNameArray = fileName.split("_");
+                 if (!fileMap.containsKey(fileNameArray[0])) {
+-                    log.info("Deleting orphan files at this location: {}", storedFile);
+                     Files.delete(storedFile);
++                    logAdminOperation("orphan_stored_file", "orphan_stored_file_deleted");
+                 }
+             }
+         } catch (IOException e) {
++            securityLog("authz_admin", "WARN",
++                    "Administrative storage cleanup failed while deleting orphan files",
++                    "Fail", "app.batch.clean_storage", "orphan_file_cleanup_io_failure",
++                    "event", "storage_cleanup_failed");
+             throw new ServerException("FileError", "Error deleting orphan files", e);
+         }
+-        
++
+         // Hard delete orphan audit logs
+         EntityManager em = ThreadLocalContext.get().getEntityManager();
+         StringBuilder sb = new StringBuilder("delete from T_AUDIT_LOG al where al.LOG_ID_C in (select al.LOG_ID_C from T_AUDIT_LOG al ");
+@@ -656,7 +803,8 @@ public class AppResource extends BaseResource {
+         sb.append(" where d.DOC_ID_C is null and a.ACL_ID_C is null and c.COM_ID_C is null and f.FIL_ID_C is null and t.TAG_ID_C is null and u.USE_ID_C is null and g.GRP_ID_C is null)");
+         Query q = em.createNativeQuery(sb.toString());
+         log.info("Deleting {} orphan audit logs", q.executeUpdate());
+-        
++        logAdminOperation("orphan_audit_logs", "orphan_audit_log_cleanup_executed");
++
+         // Soft delete orphan ACLs
+         sb = new StringBuilder("update T_ACL a set ACL_DELETEDATE_D = :dateNow where a.ACL_ID_C in (select a.ACL_ID_C from T_ACL a ");
+         sb.append(" left join T_SHARE s on s.SHA_ID_C = a.ACL_TARGETID_C ");
+@@ -668,37 +816,38 @@ public class AppResource extends BaseResource {
+         q = em.createNativeQuery(sb.toString());
+         q.setParameter("dateNow", new Date());
+         log.info("Deleting {} orphan ACLs", q.executeUpdate());
+-        
++        logAdminOperation("orphan_acls", "orphan_acl_cleanup_executed");
++
+         // Soft delete orphan comments
+         q = em.createNativeQuery("update T_COMMENT set COM_DELETEDATE_D = :dateNow where COM_ID_C in (select c.COM_ID_C from T_COMMENT c left join T_DOCUMENT d on d.DOC_ID_C = c.COM_IDDOC_C and d.DOC_DELETEDATE_D is null where d.DOC_ID_C is null)");
+         q.setParameter("dateNow", new Date());
+         log.info("Deleting {} orphan comments", q.executeUpdate());
+-        
++
+         // Soft delete orphan document tag links
+-        q = em.createNativeQuery("update T_DOCUMENT_TAG set DOT_DELETEDATE_D = :dateNow where DOT_ID_C in (select dt.DOT_ID_C from T_DOCUMENT_TAG dt left join T_DOCUMENT d on dt.DOT_IDDOCUMENT_C = d.DOC_ID_C and d.DOC_DELETEDATE_D is null left join T_TAG t on t.TAG_ID_C = dt.DOT_IDTAG_C and t.TAG_DELETEDATE_D is null where d.DOC_ID_C is null or t.TAG_ID_C is null)");
++        q = em.createNativeQuery("update T_DOCUMENT_TAG set DOT_DELETEDATE_D = :dateNow where DOT_ID_C in (select dt.DOT_ID_C from T_DOCUMENT_TAG dt left join T_DOCUMENT d on d.DOC_ID_C = dt.DOT_IDDOCUMENT_C and d.DOC_DELETEDATE_D is null left join T_TAG t on t.TAG_ID_C = dt.DOT_IDTAG_C and t.TAG_DELETEDATE_D is null where d.DOC_ID_C is null or t.TAG_ID_C is null)");
+         q.setParameter("dateNow", new Date());
+         log.info("Deleting {} orphan document tag links", q.executeUpdate());
+-        
++
+         // Soft delete orphan shares
+         q = em.createNativeQuery("update T_SHARE set SHA_DELETEDATE_D = :dateNow where SHA_ID_C in (select s.SHA_ID_C from T_SHARE s left join T_ACL a on a.ACL_TARGETID_C = s.SHA_ID_C and a.ACL_DELETEDATE_D is null where a.ACL_ID_C is null)");
+         q.setParameter("dateNow", new Date());
+         log.info("Deleting {} orphan shares", q.executeUpdate());
+-        
++
+         // Soft delete orphan tags
+         q = em.createNativeQuery("update T_TAG set TAG_DELETEDATE_D = :dateNow where TAG_ID_C in (select t.TAG_ID_C from T_TAG t left join T_USER u on u.USE_ID_C = t.TAG_IDUSER_C and u.USE_DELETEDATE_D is null where u.USE_ID_C is null)");
+         q.setParameter("dateNow", new Date());
+         log.info("Deleting {} orphan tags", q.executeUpdate());
+-        
++
+         // Soft delete orphan documents
+         q = em.createNativeQuery("update T_DOCUMENT set DOC_DELETEDATE_D = :dateNow where DOC_ID_C in (select d.DOC_ID_C from T_DOCUMENT d left join T_USER u on u.USE_ID_C = d.DOC_IDUSER_C and u.USE_DELETEDATE_D is null where u.USE_ID_C is null)");
+         q.setParameter("dateNow", new Date());
+         log.info("Deleting {} orphan documents", q.executeUpdate());
+-        
++
+         // Soft delete orphan files
+         q = em.createNativeQuery("update T_FILE set FIL_DELETEDATE_D = :dateNow where FIL_ID_C in (select f.FIL_ID_C from T_FILE f left join T_USER u on u.USE_ID_C = f.FIL_IDUSER_C and u.USE_DELETEDATE_D is null where u.USE_ID_C is null)");
+         q.setParameter("dateNow", new Date());
+         log.info("Deleting {} orphan files", q.executeUpdate());
+-        
++
+         // Hard delete softly deleted data
+         log.info("Deleting {} soft deleted document tag links", em.createQuery("delete DocumentTag where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted ACLs", em.createQuery("delete Acl where deleteDate is not null").executeUpdate());
+@@ -708,8 +857,11 @@ public class AppResource extends BaseResource {
+         log.info("Deleting {} soft deleted files", em.createQuery("delete File where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted documents", em.createQuery("delete Document where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted users", em.createQuery("delete User where deleteDate is not null").executeUpdate());
++        logAdminOperation("previously_deleted_user_accounts", "deleted_user_account_purge_executed");
+         log.info("Deleting {} soft deleted groups", em.createQuery("delete Group where deleteDate is not null").executeUpdate());
+-        
++
++        logAdminOperation("app.batch.clean_storage", "storage_cleanup_completed");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -741,8 +893,10 @@ public class AppResource extends BaseResource {
+     @Path("config_ldap")
+     public Response getConfigLdap() {
+         if (!authenticate()) {
++            logUnauthenticatedAccess("app.config_ldap");
+             throw new ForbiddenClientException();
+         }
++        logAdminAuthorizationFailure("app.config_ldap");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+@@ -765,6 +919,7 @@ public class AppResource extends BaseResource {
+             response.add("enabled", false);
+         }
+ 
++        logAdminOperation("app.config_ldap", "ldap_configuration_read");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -811,24 +966,46 @@ public class AppResource extends BaseResource {
+                                @FormParam("default_email") String defaultEmail,
+                                @FormParam("default_storage") String defaultStorageStr) {
+         if (!authenticate()) {
++            logUnauthenticatedAccess("app.config_ldap");
+             throw new ForbiddenClientException();
+         }
++        logAdminAuthorizationFailure("app.config_ldap");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+ 
+         if (enabled != null && enabled) {
+             // LDAP enabled, validate everything
++            logValidationFailure("host",
++                    () -> ValidationUtil.validateLength(host, "host", 1, 250));
+             ValidationUtil.validateLength(host, "host", 1, 250);
++            logValidationFailure("port",
++                    () -> ValidationUtil.validateInteger(portStr, "port"));
+             ValidationUtil.validateInteger(portStr, "port");
++            logValidationFailure("admin_dn",
++                    () -> ValidationUtil.validateLength(adminDn, "admin_dn", 1, 250));
+             ValidationUtil.validateLength(adminDn, "admin_dn", 1, 250);
++            logValidationFailure("admin_password",
++                    () -> ValidationUtil.validateLength(adminPassword, "admin_password", 1, 250));
+             ValidationUtil.validateLength(adminPassword, "admin_password", 1, 250);
++            logValidationFailure("base_dn",
++                    () -> ValidationUtil.validateLength(baseDn, "base_dn", 1, 250));
+             ValidationUtil.validateLength(baseDn, "base_dn", 1, 250);
++            logValidationFailure("filter",
++                    () -> ValidationUtil.validateLength(filter, "filter", 1, 250));
+             ValidationUtil.validateLength(filter, "filter", 1, 250);
+             if (!filter.contains("USERNAME")) {
++                securityLog("input_validation_fail", "WARN",
++                        "LDAP filter does not contain the required username placeholder",
++                        "Fail", "filter", "required_placeholder_missing",
++                        "fields", "filter");
+                 throw new ClientException("ValidationError", "'filter' must contains 'USERNAME'");
+             }
++            logValidationFailure("default_email",
++                    () -> ValidationUtil.validateLength(defaultEmail, "default_email", 1, 250));
+             ValidationUtil.validateLength(defaultEmail, "default_email", 1, 250);
++            logValidationFailure("default_storage",
++                    () -> ValidationUtil.validateLong(defaultStorageStr, "default_storage"));
+             ValidationUtil.validateLong(defaultStorageStr, "default_storage");
+             configDao.update(ConfigType.LDAP_ENABLED, Boolean.TRUE.toString());
+             configDao.update(ConfigType.LDAP_HOST, host);
+@@ -839,13 +1016,16 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.LDAP_FILTER, filter);
+             configDao.update(ConfigType.LDAP_DEFAULT_EMAIL, defaultEmail);
+             configDao.update(ConfigType.LDAP_DEFAULT_STORAGE, defaultStorageStr);
++            logAdminOperation("app.config_ldap", "ldap_configuration_updated_and_enabled");
+         } else {
+             // LDAP disabled
+             configDao.update(ConfigType.LDAP_ENABLED, Boolean.FALSE.toString());
++            logAdminOperation("app.config_ldap", "ldap_authentication_disabled");
+         }
+ 
+         // Reset the LDAP pool to reconnect with the new configuration
+         LdapAuthenticationHandler.reset();
++        logAdminOperation("app.config_ldap", "ldap_connection_pool_reset");
+ 
+         return Response.ok().build();
+     }

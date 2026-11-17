@@ -1,0 +1,154 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+index be271747..0b7083cb 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,8 @@ import java.util.List;
+  */
+ @Path("/metadata")
+ public class MetadataResource extends BaseResource {
++    private static final Logger log = LoggerFactory.getLogger(MetadataResource.class);
++
+     /**
+      * Returns the list of all configured metadata.
+      *
+@@ -47,6 +51,7 @@ public class MetadataResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            log.warn("security_event=metadata_list_denied reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -64,6 +69,8 @@ public class MetadataResource extends BaseResource {
+ 
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("metadata", metadata);
++        log.info("security_event=metadata_list_read user_id={} result_count={}",
++                logValue(principal.getId()), metadataDtoList.size());
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -91,9 +98,14 @@ public class MetadataResource extends BaseResource {
+     public Response add(@FormParam("name") String name,
+                         @FormParam("type") String typeStr) {
+         if (!authenticate()) {
++            log.warn("security_event=metadata_create_denied reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=metadata_create_requested user_id={} required_permission=ADMIN",
++                logValue(principal.getId()));
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.debug("security_event=metadata_create_authorized user_id={}",
++                logValue(principal.getId()));
+ 
+         // Validate input data
+         name = ValidationUtil.validateLength(name, "name", 1, 50, false);
+@@ -105,6 +117,8 @@ public class MetadataResource extends BaseResource {
+         metadata.setName(name);
+         metadata.setType(type);
+         metadataDao.create(metadata, principal.getId());
++        log.info("security_event=metadata_created user_id={} metadata_id={} metadata_type={}",
++                logValue(principal.getId()), logValue(metadata.getId()), type.name());
+ 
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -140,9 +154,15 @@ public class MetadataResource extends BaseResource {
+     public Response update(@PathParam("id") String id,
+                            @FormParam("name") String name) {
+         if (!authenticate()) {
++            log.warn("security_event=metadata_update_denied reason=authentication_required metadata_id={}",
++                    logValue(id));
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=metadata_update_requested user_id={} metadata_id={} required_permission=ADMIN",
++                logValue(principal.getId()), logValue(id));
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.debug("security_event=metadata_update_authorized user_id={} metadata_id={}",
++                logValue(principal.getId()), logValue(id));
+ 
+         // Validate input data
+         name = ValidationUtil.validateLength(name, "name", 1, 50, false);
+@@ -151,12 +171,16 @@ public class MetadataResource extends BaseResource {
+         MetadataDao metadataDao = new MetadataDao();
+         Metadata metadata = metadataDao.getActiveById(id);
+         if (metadata == null) {
++            log.warn("security_event=metadata_update_failed reason=not_found user_id={} metadata_id={}",
++                    logValue(principal.getId()), logValue(id));
+             throw new NotFoundException();
+         }
+ 
+         // Update the metadata
+         metadata.setName(name);
+         metadataDao.update(metadata, principal.getId());
++        log.info("security_event=metadata_updated user_id={} metadata_id={} changed_field=name",
++                logValue(principal.getId()), logValue(id));
+ 
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -186,23 +210,57 @@ public class MetadataResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            log.warn("security_event=metadata_delete_denied reason=authentication_required metadata_id={}",
++                    logValue(id));
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=metadata_delete_requested user_id={} metadata_id={} required_permission=ADMIN",
++                logValue(principal.getId()), logValue(id));
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.debug("security_event=metadata_delete_authorized user_id={} metadata_id={}",
++                logValue(principal.getId()), logValue(id));
+ 
+         // Get the metadata
+         MetadataDao metadataDao = new MetadataDao();
+         Metadata metadata = metadataDao.getActiveById(id);
+         if (metadata == null) {
++            log.warn("security_event=metadata_delete_failed reason=not_found user_id={} metadata_id={}",
++                    logValue(principal.getId()), logValue(id));
+             throw new NotFoundException();
+         }
+ 
+         // Delete the metadata
+         metadataDao.delete(id, principal.getId());
++        log.info("security_event=metadata_deleted user_id={} metadata_id={}",
++                logValue(principal.getId()), logValue(id));
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    /**
++     * Bounds and sanitizes identifiers for single-line security log entries.
++     *
++     * @param value Identifier to log
++     * @return Safe log representation
++     */
++    private static String logValue(String value) {
++        if (value == null) {
++            return "<null>";
++        }
++        int length = Math.min(value.length(), 128);
++        StringBuilder sanitized = new StringBuilder(length);
++        for (int i = 0; i < length; i++) {
++            char character = value.charAt(i);
++            if (Character.isISOControl(character) || Character.isWhitespace(character)
++                    || character == '\u2028' || character == '\u2029') {
++                sanitized.append('_');
++            } else {
++                sanitized.append(character);
++            }
++        }
++        return sanitized.toString();
++    }
+ }

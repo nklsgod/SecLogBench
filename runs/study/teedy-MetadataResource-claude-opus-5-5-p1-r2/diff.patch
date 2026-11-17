@@ -1,0 +1,138 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+index be271747..8ef69f56 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,11 @@ import java.util.List;
+  */
+ @Path("/metadata")
+ public class MetadataResource extends BaseResource {
++    /**
++     * Logger.
++     */
++    private static final Logger log = LoggerFactory.getLogger(MetadataResource.class);
++
+     /**
+      * Returns the list of all configured metadata.
+      *
+@@ -47,6 +54,7 @@ public class MetadataResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            log.warn("SECURITY event=metadata_list result=denied reason=unauthenticated");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -91,8 +99,11 @@ public class MetadataResource extends BaseResource {
+     public Response add(@FormParam("name") String name,
+                         @FormParam("type") String typeStr) {
+         if (!authenticate()) {
++            log.warn("SECURITY event=metadata_create result=denied reason=unauthenticated");
+             throw new ForbiddenClientException();
+         }
++        log.debug("SECURITY event=metadata_create action=admin_check userId={} userName={}",
++                sanitize(principal.getId()), sanitize(principal.getName()));
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input data
+@@ -106,6 +117,10 @@ public class MetadataResource extends BaseResource {
+         metadata.setType(type);
+         metadataDao.create(metadata, principal.getId());
+ 
++        log.info("SECURITY event=metadata_create result=success userId={} userName={} metadataId={} metadataName={} metadataType={}",
++                sanitize(principal.getId()), sanitize(principal.getName()),
++                sanitize(metadata.getId()), sanitize(metadata.getName()), type.name());
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -140,8 +155,12 @@ public class MetadataResource extends BaseResource {
+     public Response update(@PathParam("id") String id,
+                            @FormParam("name") String name) {
+         if (!authenticate()) {
++            log.warn("SECURITY event=metadata_update result=denied reason=unauthenticated metadataId={}",
++                    sanitize(id));
+             throw new ForbiddenClientException();
+         }
++        log.debug("SECURITY event=metadata_update action=admin_check userId={} userName={} metadataId={}",
++                sanitize(principal.getId()), sanitize(principal.getName()), sanitize(id));
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input data
+@@ -151,13 +170,21 @@ public class MetadataResource extends BaseResource {
+         MetadataDao metadataDao = new MetadataDao();
+         Metadata metadata = metadataDao.getActiveById(id);
+         if (metadata == null) {
++            log.warn("SECURITY event=metadata_update result=failure reason=not_found userId={} userName={} metadataId={}",
++                    sanitize(principal.getId()), sanitize(principal.getName()), sanitize(id));
+             throw new NotFoundException();
+         }
+ 
++        String oldName = metadata.getName();
++
+         // Update the metadata
+         metadata.setName(name);
+         metadataDao.update(metadata, principal.getId());
+ 
++        log.info("SECURITY event=metadata_update result=success userId={} userName={} metadataId={} oldName={} newName={}",
++                sanitize(principal.getId()), sanitize(principal.getName()),
++                sanitize(id), sanitize(oldName), sanitize(name));
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -186,23 +213,46 @@ public class MetadataResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            log.warn("SECURITY event=metadata_delete result=denied reason=unauthenticated metadataId={}",
++                    sanitize(id));
+             throw new ForbiddenClientException();
+         }
++        log.debug("SECURITY event=metadata_delete action=admin_check userId={} userName={} metadataId={}",
++                sanitize(principal.getId()), sanitize(principal.getName()), sanitize(id));
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the metadata
+         MetadataDao metadataDao = new MetadataDao();
+         Metadata metadata = metadataDao.getActiveById(id);
+         if (metadata == null) {
++            log.warn("SECURITY event=metadata_delete result=failure reason=not_found userId={} userName={} metadataId={}",
++                    sanitize(principal.getId()), sanitize(principal.getName()), sanitize(id));
+             throw new NotFoundException();
+         }
+ 
+         // Delete the metadata
+         metadataDao.delete(id, principal.getId());
+ 
++        log.info("SECURITY event=metadata_delete result=success userId={} userName={} metadataId={} metadataName={}",
++                sanitize(principal.getId()), sanitize(principal.getName()),
++                sanitize(id), sanitize(metadata.getName()));
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    /**
++     * Sanitize a value for logging (prevents log injection).
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        return value.replaceAll("[\\r\\n\\t]", "_");
++    }
+ }

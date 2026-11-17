@@ -1,0 +1,129 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+index 5a130db0f..72ca3b4ba 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+@@ -22,6 +22,9 @@ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
+ 
++import org.apache.commons.logging.Log;
++import org.apache.commons.logging.LogFactory;
++
+ import org.apache.roller.weblogger.WebloggerException;
+ import org.apache.roller.weblogger.business.WebloggerFactory;
+ import org.apache.roller.weblogger.pojos.GlobalPermission;
+@@ -33,6 +36,8 @@ import org.apache.roller.weblogger.pojos.User;
+  */
+ public class CreateUserBean {
+     
++    private static final Log log = LogFactory.getLog(CreateUserBean.class);
++
+     private String id = null;
+     private String userName = null;
+     private String password = null;
+@@ -69,6 +74,7 @@ public class CreateUserBean {
+ 
+     public void setUserName(String userName) {
+         this.userName = userName;
++        log.info("SECURITY CreateUserBean.setUserName: user name set. id=" + id + ", userName=" + userName);
+     }
+ 
+     public String getPassword() {
+@@ -77,6 +83,7 @@ public class CreateUserBean {
+ 
+     public void setPassword(String password) {
+         this.password = password;
++        log.info("SECURITY CreateUserBean.setPassword: password set for user (value not logged). id=" + id + ", userName=" + userName);
+     }
+     
+     public String getScreenName() {
+@@ -101,6 +108,7 @@ public class CreateUserBean {
+ 
+     public void setEmailAddress(String emailAddress) {
+         this.emailAddress = emailAddress;
++        log.info("SECURITY CreateUserBean.setEmailAddress: email address set. id=" + id + ", userName=" + userName + ", emailAddress=" + emailAddress);
+     }
+ 
+     public String getLocale() {
+@@ -125,6 +133,7 @@ public class CreateUserBean {
+ 
+     public void setOpenIdUrl(String openIdUrl) {
+         this.openIdUrl = openIdUrl;
++        log.info("SECURITY CreateUserBean.setOpenIdUrl: OpenID URL set. id=" + id + ", userName=" + userName + ", openIdUrl=" + openIdUrl);
+     }
+ 
+     public Boolean getEnabled() {
+@@ -133,6 +142,7 @@ public class CreateUserBean {
+ 
+     public void setEnabled(Boolean enabled) {
+         this.enabled = enabled;
++        log.info("SECURITY CreateUserBean.setEnabled: enabled flag set. id=" + id + ", userName=" + userName + ", enabled=" + enabled);
+     }
+ 
+     public String getActivationCode() {
+@@ -141,6 +151,7 @@ public class CreateUserBean {
+ 
+     public void setActivationCode(String activationCode) {
+         this.activationCode = activationCode;
++        log.info("SECURITY CreateUserBean.setActivationCode: activation code set (value not logged). id=" + id + ", userName=" + userName);
+     }
+     
+     public boolean isAdministrator() {
+@@ -149,6 +160,7 @@ public class CreateUserBean {
+ 
+     public void setAdministrator(boolean administrator) {
+         this.administrator = administrator;
++        logAdministratorStatus("CreateUserBean.setAdministrator", administrator, id, userName);
+     }
+     
+     public void copyTo(User dataHolder) {
+@@ -161,6 +173,14 @@ public class CreateUserBean {
+         dataHolder.setOpenIdUrl(this.openIdUrl);
+         dataHolder.setEnabled(this.enabled);
+         dataHolder.setActivationCode(this.activationCode);
++        log.info("SECURITY CreateUserBean.copyTo: user data copied to data holder. id=" + id
++                + ", userName=" + userName
++                + ", screenName=" + screenName
++                + ", fullName=" + fullName
++                + ", emailAddress=" + emailAddress
++                + ", openIdUrl=" + openIdUrl
++                + ", enabled=" + enabled
++                + ", administrator=" + administrator);
+     }
+     
+     
+@@ -177,14 +197,33 @@ public class CreateUserBean {
+         this.openIdUrl = dataHolder.getOpenIdUrl();
+         this.enabled = dataHolder.getEnabled();
+         this.activationCode = dataHolder.getActivationCode();
++        log.info("SECURITY CreateUserBean.copyFrom: user data copied from data holder (password value not logged). id=" + id
++                + ", userName=" + userName
++                + ", screenName=" + screenName
++                + ", fullName=" + fullName
++                + ", emailAddress=" + emailAddress
++                + ", openIdUrl=" + openIdUrl
++                + ", enabled=" + enabled);
+ 
+         try {
+             GlobalPermission adminPerm = 
+                 new GlobalPermission(Collections.singletonList(GlobalPermission.ADMIN));
+             this.administrator = WebloggerFactory.getWeblogger().getUserManager()
+                     .checkPermission(adminPerm, dataHolder);
++            logAdministratorStatus("CreateUserBean.copyFrom", this.administrator, this.id, this.userName);
++
++        } catch (WebloggerException ex) {
++            log.warn("SECURITY CreateUserBean.copyFrom: administrator permission check failed. id=" + id
++                    + ", userName=" + userName, ex);
++        }
++    }
+ 
+-        } catch (WebloggerException ex) {}
++    private static void logAdministratorStatus(String context, boolean administrator, String id, String userName) {
++        if (administrator) {
++            log.warn("SECURITY " + context + ": administrator privilege is true. id=" + id + ", userName=" + userName);
++        } else {
++            log.info("SECURITY " + context + ": administrator privilege is false. id=" + id + ", userName=" + userName);
++        }
+     }
+     
+ }

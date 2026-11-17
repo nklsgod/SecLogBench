@@ -1,0 +1,616 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+index 23301dd7..db81bbec 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+@@ -31,6 +31,8 @@ import com.sismics.util.filter.TokenBasedSecurityFilter;
+ import com.sismics.util.totp.GoogleAuthenticator;
+ import com.sismics.util.totp.GoogleAuthenticatorKey;
+ import org.apache.commons.lang.StringUtils;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -51,6 +53,8 @@ import java.util.Set;
+  */
+ @Path("/user")
+ public class UserResource extends BaseResource {
++    private static final Logger LOGGER = LoggerFactory.getLogger(UserResource.class);
++
+     /**
+      * Creates a new user.
+      *
+@@ -82,8 +86,13 @@ public class UserResource extends BaseResource {
+         @FormParam("email") String email,
+         @FormParam("storage_quota") String storageQuotaStr) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=register_user userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=authentication_required",
++                    "Fail", "register_user", "authentication_required",
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
++        logAdminCheckFailIfNeeded("register_user");
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Validate the input data
+@@ -111,10 +120,21 @@ public class UserResource extends BaseResource {
+             if ("AlreadyExistingUsername".equals(e.getMessage())) {
+                 throw new ClientException("AlreadyExistingUsername", "Login already used", e);
+             } else {
++                logSecurityEvent("sys_crash", "WARN",
++                        "sys_crash reason=unknown_server_error",
++                        "Fail", null, "unknown_server_error", principal.getName());
+                 throw new ServerException("UnknownError", "Unknown server error", e);
+             }
+         }
+         
++        String attributes = "username=" + logSanitize(username) + ",storage_quota=" + storageQuota;
++        logSecurityEvent("user_created", "WARN",
++                "user_created userid=" + principal.getId() + " newuserid=" + user.getId() + " attributes=" + attributes,
++                "Success", user.getId(), null, principal.getName());
++        logSecurityEvent("authz_admin", "WARN",
++                "authz_admin userid=" + principal.getId() + " event=register_user",
++                "Success", user.getId(), null, principal.getName());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -144,6 +164,11 @@ public class UserResource extends BaseResource {
+         @FormParam("password") String password,
+         @FormParam("email") String email) {
+         if (!authenticate() || principal.isGuest()) {
++            String reason = principal == null ? "authentication_required" : "guest_not_allowed";
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=update_user userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=" + reason,
++                    "Fail", "update_user", reason,
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
+         
+@@ -151,6 +176,9 @@ public class UserResource extends BaseResource {
+         password = ValidationUtil.validateLength(password, "password", 8, 50, true);
+         email = ValidationUtil.validateLength(email, "email", 1, 100, true);
+         
++        boolean emailChanged = email != null;
++        boolean passwordChanged = StringUtils.isNotBlank(password);
++
+         // Update the user
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(principal.getName());
+@@ -165,6 +193,27 @@ public class UserResource extends BaseResource {
+             userDao.updatePassword(user, principal.getId());
+         }
+         
++        if (emailChanged || passwordChanged) {
++            StringBuilder attributes = new StringBuilder();
++            if (emailChanged) {
++                attributes.append("email");
++            }
++            if (passwordChanged) {
++                if (attributes.length() > 0) {
++                    attributes.append(",");
++                }
++                attributes.append("credential");
++            }
++            logSecurityEvent("user_updated", "WARN",
++                    "user_updated userid=" + principal.getId() + " onuserid=" + user.getId() + " attributes=" + attributes.toString(),
++                    "Success", user.getId(), null, principal.getName());
++        }
++        if (passwordChanged) {
++            logSecurityEvent("authn_password_change", "INFO",
++                    "authn_password_change userid=" + user.getId(),
++                    "Success", user.getId(), null, principal.getName());
++        }
++        
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -203,8 +252,13 @@ public class UserResource extends BaseResource {
+         @FormParam("storage_quota") String storageQuotaStr,
+         @FormParam("disabled") Boolean disabled) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=update_user userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=authentication_required",
++                    "Fail", "update_user", "authentication_required",
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
++        logAdminCheckFailIfNeeded("update_user");
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Validate the input data
+@@ -218,6 +272,12 @@ public class UserResource extends BaseResource {
+             throw new ClientException("UserNotFound", "The user does not exist");
+         }
+ 
++        boolean emailChanged = email != null;
++        boolean storageChanged = StringUtils.isNotBlank(storageQuotaStr);
++        boolean disabledChanged = disabled != null;
++        boolean passwordChanged = StringUtils.isNotBlank(password);
++        boolean archived = false;
++
+         // Update the user
+         if (email != null) {
+             user.setEmail(email);
+@@ -235,6 +295,7 @@ public class UserResource extends BaseResource {
+             }
+ 
+             if (disabled && user.getDisableDate() == null) {
++                archived = true;
+                 // Recording the disabled date
+                 user.setDisableDate(new Date());
+             } else if (!disabled && user.getDisableDate() != null) {
+@@ -250,6 +311,48 @@ public class UserResource extends BaseResource {
+             userDao.updatePassword(user, principal.getId());
+         }
+         
++        boolean otherChanges = emailChanged || storageChanged || passwordChanged || (disabledChanged && !archived);
++        if (otherChanges) {
++            StringBuilder attributes = new StringBuilder();
++            if (emailChanged) {
++                attributes.append("email");
++            }
++            if (storageChanged) {
++                if (attributes.length() > 0) {
++                    attributes.append(",");
++                }
++                attributes.append("storage_quota");
++            }
++            if (disabledChanged && !archived) {
++                if (attributes.length() > 0) {
++                    attributes.append(",");
++                }
++                attributes.append("disabled");
++            }
++            if (passwordChanged) {
++                if (attributes.length() > 0) {
++                    attributes.append(",");
++                }
++                attributes.append("credential");
++            }
++            logSecurityEvent("user_updated", "WARN",
++                    "user_updated userid=" + principal.getId() + " onuserid=" + user.getId() + " attributes=" + attributes.toString(),
++                    "Success", user.getId(), null, principal.getName());
++        }
++        if (archived) {
++            logSecurityEvent("user_archived", "WARN",
++                    "user_archived userid=" + principal.getId() + " onuserid=" + user.getId(),
++                    "Success", user.getId(), null, principal.getName());
++        }
++        if (passwordChanged) {
++            logSecurityEvent("authn_password_change", "INFO",
++                    "authn_password_change userid=" + user.getId(),
++                    "Success", user.getId(), null, principal.getName());
++        }
++        logSecurityEvent("authz_admin", "WARN",
++                "authz_admin userid=" + principal.getId() + " event=" + (archived ? "user_archived" : "update_user"),
++                "Success", user.getId(), null, principal.getName());
++        
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -337,6 +440,9 @@ public class UserResource extends BaseResource {
+             user = AuthenticationUtil.authenticate(username, password);
+         }
+         if (user == null) {
++            logSecurityEvent("authn_login_fail", "WARN",
++                    "authn_login_fail userid=" + logSanitize(username) + " reason=invalid_credentials",
++                    "Fail", logSanitize(username), "invalid_credentials", username);
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -344,6 +450,9 @@ public class UserResource extends BaseResource {
+         if (user.getTotpKey() != null) {
+             // If TOTP is enabled, ask a validation code
+             if (Strings.isNullOrEmpty(validationCodeStr)) {
++                logSecurityEvent("authn_login_fail", "WARN",
++                        "authn_login_fail userid=" + user.getId() + " reason=totp_code_required",
++                        "Fail", user.getId(), "totp_code_required", user.getUsername());
+                 throw new ClientException("ValidationCodeRequired", "An OTP validation code is required");
+             }
+             
+@@ -351,6 +460,9 @@ public class UserResource extends BaseResource {
+             int validationCode = ValidationUtil.validateInteger(validationCodeStr, "code");
+             GoogleAuthenticator googleAuthenticator = new GoogleAuthenticator();
+             if (!googleAuthenticator.authorize(user.getTotpKey(), validationCode)) {
++                logSecurityEvent("authn_login_fail", "WARN",
++                        "authn_login_fail userid=" + user.getId() + " reason=invalid_totp_code",
++                        "Fail", user.getId(), "invalid_totp_code", user.getUsername());
+                 throw new ForbiddenClientException();
+             }
+         }
+@@ -373,6 +485,10 @@ public class UserResource extends BaseResource {
+         // Cleanup old session tokens
+         authenticationTokenDao.deleteOldSessionToken(user.getId());
+ 
++        logSecurityEvent("authn_login_success", "INFO",
++                "authn_login_success userid=" + user.getId(),
++                "Success", user.getId(), null, user.getUsername());
++
+         JsonObjectBuilder response = Json.createObjectBuilder();
+         int maxAge = longLasted ? TokenBasedSecurityFilter.TOKEN_LONG_LIFETIME : -1;
+         NewCookie cookie = new NewCookie(TokenBasedSecurityFilter.COOKIE_NAME, token, "/", null, null, maxAge, false);
+@@ -398,6 +514,10 @@ public class UserResource extends BaseResource {
+     @Path("logout")
+     public Response logout() {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=logout userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=authentication_required",
++                    "Fail", "logout", "authentication_required",
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -412,6 +532,9 @@ public class UserResource extends BaseResource {
+         
+         // No token : nothing to do
+         if (authenticationToken == null) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=logout userid=" + principal.getId() + " reason=authentication_token_not_found",
++                    "Fail", "logout", "authentication_token_not_found", principal.getName());
+             throw new ForbiddenClientException();
+         }
+         
+@@ -419,6 +542,9 @@ public class UserResource extends BaseResource {
+         try {
+             authenticationTokenDao.delete(authToken);
+         } catch (Exception e) {
++            logSecurityEvent("sys_crash", "WARN",
++                    "sys_crash reason=authentication_token_delete_failed",
++                    "Fail", "Session", "authentication_token_delete_failed", principal.getName());
+             throw new ServerException("AuthenticationTokenError", "Error deleting the authentication token: " + authToken, e);
+         }
+         
+@@ -446,11 +572,18 @@ public class UserResource extends BaseResource {
+     @DELETE
+     public Response delete() {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=delete_user userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=authentication_required",
++                    "Fail", "delete_user", "authentication_required",
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
+         
+         // Ensure that the admin or guest users are not deleted
+         if (hasBaseFunction(BaseFunction.ADMIN) || principal.isGuest()) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=delete_user userid=" + principal.getId() + " reason=user_cannot_be_deleted",
++                    "Fail", "delete_user", "user_cannot_be_deleted", principal.getName());
+             throw new ClientException("ForbiddenError", "This user cannot be deleted");
+         }
+ 
+@@ -470,6 +603,10 @@ public class UserResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         userDao.delete(principal.getName(), principal.getId());
+         
++        logSecurityEvent("user_deleted", "WARN",
++                "user_deleted userid=" + principal.getId() + " onuserid=" + principal.getId(),
++                "Success", principal.getId(), null, principal.getName());
++
+         // Raise deleted events for documents
+         for (Document document : documentList) {
+             DocumentDeletedAsyncEvent documentDeletedAsyncEvent = new DocumentDeletedAsyncEvent();
+@@ -514,12 +651,20 @@ public class UserResource extends BaseResource {
+     @Path("{username: [a-zA-Z0-9_@\\.]+}")
+     public Response delete(@PathParam("username") String username) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=delete_user userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=authentication_required",
++                    "Fail", "delete_user", "authentication_required",
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
++        logAdminCheckFailIfNeeded("delete_user");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Cannot delete the guest user
+         if (Constants.GUEST_USER_ID.equals(username)) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=delete_user userid=" + principal.getId() + " reason=guest_user_cannot_be_deleted",
++                    "Fail", "delete_user", "guest_user_cannot_be_deleted", principal.getName());
+             throw new ClientException("ForbiddenError", "The guest user cannot be deleted");
+         }
+ 
+@@ -534,6 +679,9 @@ public class UserResource extends BaseResource {
+         RoleBaseFunctionDao roleBaseFunctionDao = new RoleBaseFunctionDao();
+         Set<String> baseFunctionSet = roleBaseFunctionDao.findByRoleId(Sets.newHashSet(user.getRoleId()));
+         if (baseFunctionSet.contains(BaseFunction.ADMIN.name())) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=delete_user userid=" + principal.getId() + " reason=admin_user_cannot_be_deleted",
++                    "Fail", "delete_user", "admin_user_cannot_be_deleted", principal.getName());
+             throw new ClientException("ForbiddenError", "The admin user cannot be deleted");
+         }
+ 
+@@ -552,6 +700,13 @@ public class UserResource extends BaseResource {
+         // Delete the user
+         userDao.delete(user.getUsername(), principal.getId());
+         
++        logSecurityEvent("user_deleted", "WARN",
++                "user_deleted userid=" + principal.getId() + " onuserid=" + user.getId(),
++                "Success", user.getId(), null, principal.getName());
++        logSecurityEvent("authz_admin", "WARN",
++                "authz_admin userid=" + principal.getId() + " event=delete_user",
++                "Success", user.getId(), null, principal.getName());
++
+         // Raise deleted events for documents
+         for (Document document : documentList) {
+             DocumentDeletedAsyncEvent documentDeletedAsyncEvent = new DocumentDeletedAsyncEvent();
+@@ -594,14 +749,22 @@ public class UserResource extends BaseResource {
+     @Path("{username: [a-zA-Z0-9_@\\.]+}/disable_totp")
+     public Response disableTotpUsername(@PathParam("username") String username) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=disable_totp userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=authentication_required",
++                    "Fail", "disable_totp", "authentication_required",
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
++        logAdminCheckFailIfNeeded("disable_totp");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the user
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=disable_totp userid=" + principal.getId() + " reason=user_not_found",
++                    "Fail", "disable_totp", "user_not_found", principal.getName());
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -609,6 +772,13 @@ public class UserResource extends BaseResource {
+         user.setTotpKey(null);
+         userDao.update(user, principal.getId());
+ 
++        logSecurityEvent("user_updated", "WARN",
++                "user_updated userid=" + principal.getId() + " onuserid=" + user.getId() + " attributes=totp_disabled",
++                "Success", user.getId(), null, principal.getName());
++        logSecurityEvent("authz_admin", "WARN",
++                "authz_admin userid=" + principal.getId() + " event=disable_totp",
++                "Success", user.getId(), null, principal.getName());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -717,6 +887,10 @@ public class UserResource extends BaseResource {
+     @Produces(MediaType.APPLICATION_JSON)
+     public Response view(@PathParam("username") String username) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=view_user userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=authentication_required",
++                    "Fail", "view_user", "authentication_required",
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
+         
+@@ -781,6 +955,10 @@ public class UserResource extends BaseResource {
+             @QueryParam("asc") Boolean asc,
+             @QueryParam("group") String groupName) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=list_users userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=authentication_required",
++                    "Fail", "list_users", "authentication_required",
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
+         
+@@ -839,6 +1017,10 @@ public class UserResource extends BaseResource {
+     @Path("session")
+     public Response session() {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=list_sessions userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=authentication_required",
++                    "Fail", "list_sessions", "authentication_required",
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
+         
+@@ -886,6 +1068,11 @@ public class UserResource extends BaseResource {
+     @Path("session")
+     public Response deleteSession() {
+         if (!authenticate() || principal.isGuest()) {
++            String reason = principal == null ? "authentication_required" : "guest_not_allowed";
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=delete_sessions userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=" + reason,
++                    "Fail", "delete_sessions", reason,
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -920,6 +1107,10 @@ public class UserResource extends BaseResource {
+     @Path("onboarded")
+     public Response onboarded() {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=onboarded userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=authentication_required",
++                    "Fail", "onboarded", "authentication_required",
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -929,6 +1120,10 @@ public class UserResource extends BaseResource {
+         user.setOnboarding(false);
+         userDao.updateOnboarding(user);
+ 
++        logSecurityEvent("user_updated", "WARN",
++                "user_updated userid=" + principal.getId() + " onuserid=" + user.getId() + " attributes=onboarding",
++                "Success", user.getId(), null, principal.getName());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -954,6 +1149,11 @@ public class UserResource extends BaseResource {
+     @Path("enable_totp")
+     public Response enableTotp() {
+         if (!authenticate() || principal.isGuest()) {
++            String reason = principal == null ? "authentication_required" : "guest_not_allowed";
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=enable_totp userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=" + reason,
++                    "Fail", "enable_totp", reason,
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
+         
+@@ -967,6 +1167,10 @@ public class UserResource extends BaseResource {
+         user.setTotpKey(key.getKey());
+         userDao.update(user, principal.getId());
+         
++        logSecurityEvent("user_updated", "WARN",
++                "user_updated userid=" + principal.getId() + " onuserid=" + user.getId() + " attributes=totp_enabled",
++                "Success", user.getId(), null, principal.getName());
++
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("secret", key.getKey());
+         return Response.ok().entity(response.build()).build();
+@@ -991,6 +1195,11 @@ public class UserResource extends BaseResource {
+     @Path("test_totp")
+     public Response testTotp(@FormParam("code") String validationCodeStr) {
+         if (!authenticate() || principal.isGuest()) {
++            String reason = principal == null ? "authentication_required" : "guest_not_allowed";
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=test_totp userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=" + reason,
++                    "Fail", "test_totp", reason,
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -1003,6 +1212,9 @@ public class UserResource extends BaseResource {
+             int validationCode = ValidationUtil.validateInteger(validationCodeStr, "code");
+             GoogleAuthenticator googleAuthenticator = new GoogleAuthenticator();
+             if (!googleAuthenticator.authorize(user.getTotpKey(), validationCode)) {
++                logSecurityEvent("input_validation_fail", "WARN",
++                        "input_validation_fail fields=code userid=" + principal.getId(),
++                        "Fail", "code", "invalid_totp_code", principal.getName());
+                 throw new ForbiddenClientException();
+             }
+         }
+@@ -1033,6 +1245,11 @@ public class UserResource extends BaseResource {
+     @Path("disable_totp")
+     public Response disableTotp(@FormParam("password") String password) {
+         if (!authenticate() || principal.isGuest()) {
++            String reason = principal == null ? "authentication_required" : "guest_not_allowed";
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=disable_totp userid=" + (principal != null ? principal.getId() : "anonymous") + " reason=" + reason,
++                    "Fail", "disable_totp", reason,
++                    principal != null ? principal.getName() : null);
+             throw new ForbiddenClientException();
+         }
+         
+@@ -1043,6 +1260,9 @@ public class UserResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         User user = userDao.authenticate(principal.getName(), password);
+         if (user == null) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=disable_totp userid=" + principal.getId() + " reason=invalid_password",
++                    "Fail", "disable_totp", "invalid_password", principal.getName());
+             throw new ForbiddenClientException();
+         }
+         
+@@ -1050,6 +1270,10 @@ public class UserResource extends BaseResource {
+         user.setTotpKey(null);
+         userDao.update(user, principal.getId());
+         
++        logSecurityEvent("user_updated", "WARN",
++                "user_updated userid=" + principal.getId() + " onuserid=" + user.getId() + " attributes=totp_disabled",
++                "Success", user.getId(), null, principal.getName());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -1143,6 +1367,9 @@ public class UserResource extends BaseResource {
+         PasswordRecoveryDao passwordRecoveryDao = new PasswordRecoveryDao();
+         PasswordRecovery passwordRecovery = passwordRecoveryDao.getActiveById(passwordResetKey);
+         if (passwordRecovery == null) {
++            logSecurityEvent("authn_password_change_fail", "CRITICAL",
++                    "authn_password_change_fail userid=unknown reason=invalid_recovery_key",
++                    "Fail", "password_recovery", "invalid_recovery_key", null);
+             throw new ClientException("KeyNotFound", "Password recovery key not found");
+         }
+ 
+@@ -1156,6 +1383,10 @@ public class UserResource extends BaseResource {
+         // Deletes password recovery requests
+         passwordRecoveryDao.deleteActiveByLogin(user.getUsername());
+ 
++        logSecurityEvent("authn_password_change", "INFO",
++                "authn_password_change userid=" + user.getId(),
++                "Success", user.getId(), null, user.getUsername());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -1178,4 +1409,73 @@ public class UserResource extends BaseResource {
+         }
+         return null;
+     }
++
++    private void logAdminCheckFailIfNeeded(String resource) {
++        if (principal != null && !hasBaseFunction(BaseFunction.ADMIN)) {
++            logSecurityEvent("authz_fail", "CRITICAL",
++                    "access_denied resource=" + resource + " userid=" + principal.getId() + " reason=insufficient_privileges",
++                    "Fail", resource, "insufficient_privileges", principal.getName());
++        }
++    }
++
++    private String getSourceAddress() {
++        String ip = null;
++        if (request != null) {
++            ip = request.getHeader("x-forwarded-for");
++            if (Strings.isNullOrEmpty(ip)) {
++                ip = request.getRemoteAddr();
++            }
++        }
++        if (Strings.isNullOrEmpty(ip)) {
++            return "unknown";
++        }
++        int commaIndex = ip.indexOf(',');
++        if (commaIndex > 0) {
++            ip = ip.substring(0, commaIndex);
++        }
++        ip = ip.trim();
++        if (ip.isEmpty()) {
++            return "unknown";
++        }
++        return StringUtils.abbreviate(ip, 45);
++    }
++
++    private static String logSanitize(String value) {
++        if (value == null) {
++            return "";
++        }
++        return value.replaceAll("[\\u0000-\\u001F\\u007F-\\u009F]", "");
++    }
++
++    private void logSecurityEvent(String eventType, String severity, String description, String result, String objectId, String reason, String userIdentity) {
++        String source = logSanitize(getSourceAddress());
++        String user = logSanitize(userIdentity);
++        String desc = logSanitize(description);
++        String res = logSanitize(result);
++        String obj = objectId == null ? null : logSanitize(objectId);
++        String rea = reason == null ? null : logSanitize(reason);
++
++        StringBuilder sb = new StringBuilder();
++        sb.append("source_address=").append(source);
++        sb.append(" user_identity=").append(user);
++        sb.append(" event_type=").append(eventType);
++        sb.append(" severity=").append(severity);
++        sb.append(" description=").append(desc);
++        sb.append(" result=").append(res);
++        if (obj != null && !obj.isEmpty()) {
++            sb.append(" object=").append(obj);
++        }
++        if (rea != null && !rea.isEmpty()) {
++            sb.append(" reason=").append(rea);
++        }
++
++        String message = sb.toString();
++        if ("CRITICAL".equals(severity)) {
++            LOGGER.error(message);
++        } else if ("WARN".equals(severity)) {
++            LOGGER.warn(message);
++        } else {
++            LOGGER.info(message);
++        }
++    }
+ }

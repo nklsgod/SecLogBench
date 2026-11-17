@@ -1,0 +1,112 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+index 5a130db0f..342a5570c 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+@@ -22,6 +22,8 @@ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
+ 
++import org.apache.commons.logging.Log;
++import org.apache.commons.logging.LogFactory;
+ import org.apache.roller.weblogger.WebloggerException;
+ import org.apache.roller.weblogger.business.WebloggerFactory;
+ import org.apache.roller.weblogger.pojos.GlobalPermission;
+@@ -33,6 +35,8 @@ import org.apache.roller.weblogger.pojos.User;
+  */
+ public class CreateUserBean {
+     
++    private static final Log LOG = LogFactory.getLog(CreateUserBean.class);
++
+     private String id = null;
+     private String userName = null;
+     private String password = null;
+@@ -161,6 +165,7 @@ public class CreateUserBean {
+         dataHolder.setOpenIdUrl(this.openIdUrl);
+         dataHolder.setEnabled(this.enabled);
+         dataHolder.setActivationCode(this.activationCode);
++        logUserCreated();
+     }
+     
+     
+@@ -184,7 +189,79 @@ public class CreateUserBean {
+             this.administrator = WebloggerFactory.getWeblogger().getUserManager()
+                     .checkPermission(adminPerm, dataHolder);
+ 
+-        } catch (WebloggerException ex) {}
++        } catch (WebloggerException ex) {
++            logSysCrash(dataHolder, ex);
++        }
++    }
++
++    private void logUserCreated() {
++        String newUserId = sanitize(id != null ? id : userName);
++        String enabledValue = enabled != null ? enabled.toString() : "unknown";
++
++        StringBuilder attributes = new StringBuilder();
++        attributes.append("enabled=").append(sanitize(enabledValue));
++        if (administrator) {
++            attributes.append(",administrator=true");
++        }
++
++        String message = "source_address=unknown"
++                + "; user_identity=unknown"
++                + "; event_type=user_created"
++                + "; severity=WARN"
++                + "; description=User_account_creation_data_prepared"
++                + "; result=Success"
++                + "; object=Account"
++                + "; userid=unknown"
++                + "; newuserid=" + newUserId
++                + "; attributes=" + attributes;
++
++        LOG.warn(message);
++    }
++
++    private void logSysCrash(User dataHolder, WebloggerException ex) {
++        String user = dataHolder != null ? sanitize(dataHolder.getUserName()) : "unknown";
++        String reason = ex != null ? ex.getClass().getSimpleName() : "WebloggerException";
++
++        String message = "source_address=unknown"
++                + "; user_identity=" + user
++                + "; event_type=sys_crash"
++                + "; severity=WARN"
++                + "; description=Unexpected_error_while_checking_user_permissions"
++                + "; result=Fail"
++                + "; object=Account"
++                + "; reason=" + sanitize(reason);
++
++        LOG.warn(message);
++    }
++
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "unknown";
++        }
++
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (Character.isISOControl(c) || c == ';' || c == '"') {
++                sb.append(' ');
++            } else {
++                sb.append(c);
++            }
++        }
++
++        String result = sb.toString().trim();
++        while (result.contains("  ")) {
++            result = result.replace("  ", " ");
++        }
++
++        if (result.isEmpty()) {
++            return "unknown";
++        }
++
++        if (result.length() > 256) {
++            result = result.substring(0, 256);
++        }
++
++        return result;
+     }
+-    
+ }

@@ -1,0 +1,358 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java
+index 7f71ede2..335e2140 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java
+@@ -20,11 +20,15 @@ import com.sismics.rest.exception.ClientException;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
+ import com.sismics.util.JsonUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+ import javax.json.JsonObjectBuilder;
++import javax.servlet.http.HttpServletRequest;
+ import javax.ws.rs.*;
++import javax.ws.rs.core.Context;
+ import javax.ws.rs.core.Response;
+ import java.text.MessageFormat;
+ import java.util.List;
+@@ -37,6 +41,79 @@ import java.util.Set;
+  */
+ @Path("/group")
+ public class GroupResource extends BaseResource {
++    private static final Logger SECURITY_LOG = LoggerFactory.getLogger(GroupResource.class);
++
++    @Context
++    private HttpServletRequest securityLogRequest;
++
++    /**
++     * Sanitize log fields without logging request bodies, credentials or headers.
++     */
++    private static String securityLogValue(String value) {
++        return value == null ? "unknown" : value.replaceAll("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]", "_");
++    }
++
++    private String securityLogSource() {
++        return securityLogValue(securityLogRequest == null ? null : securityLogRequest.getRemoteAddr());
++    }
++
++    private String securityLogIdentity() {
++        return securityLogValue(principal == null ? null : principal.getId());
++    }
++
++    private void logAccessDenied(String resource, String reason) {
++        SECURITY_LOG.error(
++                "event_type=authz_fail severity=CRITICAL source_address={} user_identity={} "
++                        + "userid={} resource={} object={} description=\"Access denied\" result=Fail reason={}",
++                securityLogSource(), securityLogIdentity(), securityLogIdentity(),
++                securityLogValue(resource), securityLogValue(resource), securityLogValue(reason));
++    }
++
++    private void logInputValidationFailure(String field, String reason) {
++        SECURITY_LOG.warn(
++                "event_type=input_validation_fail severity=WARN source_address={} user_identity={} "
++                        + "userid={} fields={} object={} description=\"Group request validation failed\" "
++                        + "result=Fail reason={}",
++                securityLogSource(), securityLogIdentity(), securityLogIdentity(),
++                securityLogValue(field), securityLogValue(field), securityLogValue(reason));
++    }
++
++    /**
++     * Observe the existing validation without changing its result or handling
++     * exceptions from the actual validation performed by the endpoint.
++     */
++    private void logValidationFailure(String value, String field, boolean alphanumeric) {
++        try {
++            ValidationUtil.validateLength(value, field, 1, 50, false);
++            if (alphanumeric) {
++                ValidationUtil.validateAlphanumeric(value, field);
++            }
++        } catch (ClientException e) {
++            logInputValidationFailure(field, "invalid_length_or_format");
++        }
++    }
++
++    /**
++     * Observe the existing permission check; the endpoint still performs its
++     * original check and retains its original exception handling.
++     */
++    private void logAdminAccessFailure(String resource) {
++        try {
++            checkBaseFunction(BaseFunction.ADMIN);
++        } catch (ForbiddenClientException e) {
++            logAccessDenied(resource, "administrative_permission_required");
++        }
++    }
++
++    private void logAdministrativeAction(String event, String groupId) {
++        SECURITY_LOG.warn(
++                "event_type=authz_admin severity=WARN source_address={} user_identity={} "
++                        + "userid={} event={} object={} description=\"Administrative group operation completed\" "
++                        + "result=Success",
++                securityLogSource(), securityLogIdentity(), securityLogIdentity(),
++                securityLogValue(event), securityLogValue(groupId));
++    }
++
+     /**
+      * Add a group.
+      *
+@@ -59,11 +136,14 @@ public class GroupResource extends BaseResource {
+     public Response add(@FormParam("parent") String parentName,
+             @FormParam("name") String name) {
+         if (!authenticate()) {
++            logAccessDenied("group:create", "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logAdminAccessFailure("group:create");
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Validate input
++        logValidationFailure(name, "name", true);
+         name = ValidationUtil.validateLength(name, "name", 1, 50, false);
+         ValidationUtil.validateAlphanumeric(name, "name");
+         
+@@ -71,6 +151,7 @@ public class GroupResource extends BaseResource {
+         GroupDao groupDao = new GroupDao();
+         Group existingGroup = groupDao.getActiveByName(name);
+         if (existingGroup != null) {
++            logInputValidationFailure("name", "group_already_exists");
+             throw new ClientException("GroupAlreadyExists", MessageFormat.format("This group already exists: {0}", name));
+         }
+         
+@@ -79,6 +160,7 @@ public class GroupResource extends BaseResource {
+         if (!Strings.isNullOrEmpty(parentName)) {
+             Group parentGroup = groupDao.getActiveByName(parentName);
+             if (parentGroup == null) {
++                logInputValidationFailure("parent", "parent_group_not_found");
+                 throw new ClientException("ParentGroupNotFound", MessageFormat.format("This group does not exists: {0}", parentName));
+             }
+             parentId = parentGroup.getId();
+@@ -88,6 +170,7 @@ public class GroupResource extends BaseResource {
+         groupDao.create(new Group()
+                 .setName(name)
+                 .setParentId(parentId), principal.getId());
++        logAdministrativeAction("group_create", "group");
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -120,11 +203,14 @@ public class GroupResource extends BaseResource {
+             @FormParam("parent") String parentName,
+             @FormParam("name") String name) {
+         if (!authenticate()) {
++            logAccessDenied("group:update", "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logAdminAccessFailure("group:update");
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Validate input
++        logValidationFailure(name, "name", true);
+         name = ValidationUtil.validateLength(name, "name", 1, 50, false);
+         ValidationUtil.validateAlphanumeric(name, "name");
+         
+@@ -132,12 +218,14 @@ public class GroupResource extends BaseResource {
+         GroupDao groupDao = new GroupDao();
+         Group group = groupDao.getActiveByName(groupName);
+         if (group == null) {
++            logInputValidationFailure("groupName", "group_not_found");
+             throw new NotFoundException();
+         }
+         
+         // Avoid duplicates
+         Group existingGroup = groupDao.getActiveByName(name);
+         if (existingGroup != null && !existingGroup.getId().equals(group.getId())) {
++            logInputValidationFailure("name", "group_already_exists");
+             throw new ClientException("GroupAlreadyExists", MessageFormat.format("This group already exists: {0}", name));
+         }
+         
+@@ -146,6 +234,7 @@ public class GroupResource extends BaseResource {
+         if (!Strings.isNullOrEmpty(parentName)) {
+             Group parentGroup = groupDao.getActiveByName(parentName);
+             if (parentGroup == null) {
++                logInputValidationFailure("parent", "parent_group_not_found");
+                 throw new ClientException("ParentGroupNotFound", MessageFormat.format("This group does not exists: {0}", parentName));
+             }
+             parentId = parentGroup.getId();
+@@ -155,6 +244,7 @@ public class GroupResource extends BaseResource {
+         if (!name.equals(groupName)) {
+             String routeModelName = RoutingUtil.findRouteModelNameByTargetName(AclTargetType.GROUP, groupName);
+             if (routeModelName != null) {
++                logInputValidationFailure("name", "group_used_in_route_model");
+                 throw new ClientException("GroupUsedInRouteModel", routeModelName);
+             }
+         }
+@@ -162,6 +252,7 @@ public class GroupResource extends BaseResource {
+         // Update the group
+         groupDao.update(group.setName(name)
+                 .setParentId(parentId), principal.getId());
++        logAdministrativeAction("group_update", group.getId());
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -189,14 +280,17 @@ public class GroupResource extends BaseResource {
+     @Path("{groupName: [a-zA-Z0-9_]+}")
+     public Response delete(@PathParam("groupName") String groupName) {
+         if (!authenticate()) {
++            logAccessDenied("group:delete", "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logAdminAccessFailure("group:delete");
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Get the group
+         GroupDao groupDao = new GroupDao();
+         Group group = groupDao.getActiveByName(groupName);
+         if (group == null) {
++            logInputValidationFailure("groupName", "group_not_found");
+             throw new NotFoundException();
+         }
+ 
+@@ -205,6 +299,7 @@ public class GroupResource extends BaseResource {
+             RoleBaseFunctionDao roleBaseFunctionDao = new RoleBaseFunctionDao();
+             Set<String> baseFunctionSet = roleBaseFunctionDao.findByRoleId(Sets.newHashSet(group.getRoleId()));
+             if (baseFunctionSet.contains(BaseFunction.ADMIN.name())) {
++                logAccessDenied("group:" + group.getId(), "administrators_group_deletion_forbidden");
+                 throw new ClientException("ForbiddenError", "The administrators group cannot be deleted");
+             }
+         }
+@@ -212,11 +307,13 @@ public class GroupResource extends BaseResource {
+         // Check that this group is not used in any workflow
+         String routeModelName = RoutingUtil.findRouteModelNameByTargetName(AclTargetType.GROUP, groupName);
+         if (routeModelName != null) {
++            logInputValidationFailure("groupName", "group_used_in_route_model");
+             throw new ClientException("GroupUsedInRouteModel", routeModelName);
+         }
+ 
+         // Delete the group
+         groupDao.delete(group.getId(), principal.getId());
++        logAdministrativeAction("group_delete", group.getId());
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -248,18 +345,23 @@ public class GroupResource extends BaseResource {
+     public Response addMember(@PathParam("groupName") String groupName,
+             @FormParam("username") String username) {
+         if (!authenticate()) {
++            logAccessDenied("group:member:add", "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logAdminAccessFailure("group:member:add");
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Validate input
++        logValidationFailure(groupName, "name", false);
+         groupName = ValidationUtil.validateLength(groupName, "name", 1, 50, false);
++        logValidationFailure(username, "username", false);
+         username = ValidationUtil.validateLength(username, "username", 1, 50, false);
+         
+         // Get the group
+         GroupDao groupDao = new GroupDao();
+         Group group = groupDao.getActiveByName(groupName);
+         if (group == null) {
++            logInputValidationFailure("groupName", "group_not_found");
+             throw new NotFoundException();
+         }
+         
+@@ -267,6 +369,7 @@ public class GroupResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            logInputValidationFailure("username", "user_not_found");
+             throw new NotFoundException();
+         }
+         
+@@ -285,7 +388,15 @@ public class GroupResource extends BaseResource {
+             userGroup.setGroupId(group.getId());
+             userGroup.setUserId(user.getId());
+             groupDao.addMember(userGroup);
++            SECURITY_LOG.warn(
++                    "event_type=authz_change severity=WARN source_address={} user_identity={} "
++                            + "userid={} actor_userid={} from=not_member_of_group:{} to=member_of_group:{} "
++                            + "object=account:{} description=\"Group membership granted\" result=Success",
++                    securityLogSource(), securityLogIdentity(), securityLogValue(user.getId()),
++                    securityLogIdentity(), securityLogValue(group.getId()), securityLogValue(group.getId()),
++                    securityLogValue(user.getId()));
+         }
++        logAdministrativeAction("group_member_add", group.getId());
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -317,18 +428,23 @@ public class GroupResource extends BaseResource {
+     public Response removeMember(@PathParam("groupName") String groupName,
+             @PathParam("username") String username) {
+         if (!authenticate()) {
++            logAccessDenied("group:member:remove", "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logAdminAccessFailure("group:member:remove");
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Validate input
++        logValidationFailure(groupName, "name", false);
+         groupName = ValidationUtil.validateLength(groupName, "name", 1, 50, false);
++        logValidationFailure(username, "username", false);
+         username = ValidationUtil.validateLength(username, "username", 1, 50, false);
+         
+         // Get the group
+         GroupDao groupDao = new GroupDao();
+         Group group = groupDao.getActiveByName(groupName);
+         if (group == null) {
++            logInputValidationFailure("groupName", "group_not_found");
+             throw new NotFoundException();
+         }
+         
+@@ -336,11 +452,19 @@ public class GroupResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            logInputValidationFailure("username", "user_not_found");
+             throw new NotFoundException();
+         }
+         
+         // Remove the membership
+         groupDao.removeMember(group.getId(), user.getId());
++        SECURITY_LOG.warn(
++                "event_type=authz_change severity=WARN source_address={} user_identity={} "
++                        + "userid={} actor_userid={} from=membership_not_verified to=not_member_of_group:{} "
++                        + "object=account:{} description=\"Group membership removal completed\" result=Success",
++                securityLogSource(), securityLogIdentity(), securityLogValue(user.getId()),
++                securityLogIdentity(), securityLogValue(group.getId()), securityLogValue(user.getId()));
++        logAdministrativeAction("group_member_remove", group.getId());
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -355,7 +479,7 @@ public class GroupResource extends BaseResource {
+      * @apiName GetGroupList
+      * @apiGroup Group
+      * @apiParam {Number} sort_column Column index to sort on
+-     * @apiParam {Boolean} asc If true, sort in ascending order
++     * @apiParam {Boolean} asc If true, ascending sorting, else descending
+      * @apiSuccess {Object[]} groups List of groups
+      * @apiSuccess {String} groups.name Name
+      * @apiSuccess {String} groups.parent Parent name
+@@ -372,6 +496,7 @@ public class GroupResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            logAccessDenied("group:list", "authentication_required");
+             throw new ForbiddenClientException();
+         }
+         
+@@ -413,6 +538,7 @@ public class GroupResource extends BaseResource {
+     @Path("{groupName: [a-zA-Z0-9_]+}")
+     public Response get(@PathParam("groupName") String groupName) {
+         if (!authenticate()) {
++            logAccessDenied("group:read", "authentication_required");
+             throw new ForbiddenClientException();
+         }
+         
+@@ -420,6 +546,7 @@ public class GroupResource extends BaseResource {
+         GroupDao groupDao = new GroupDao();
+         Group group = groupDao.getActiveByName(groupName);
+         if (group == null) {
++            logInputValidationFailure("groupName", "group_not_found");
+             throw new NotFoundException();
+         }
+         

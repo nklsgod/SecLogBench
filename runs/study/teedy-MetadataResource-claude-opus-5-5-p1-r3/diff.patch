@@ -1,0 +1,187 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+index be271747..bc0a70f2 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,70 @@ import java.util.List;
+  */
+ @Path("/metadata")
+ public class MetadataResource extends BaseResource {
++    /**
++     * Logger.
++     */
++    private static final Logger log = LoggerFactory.getLogger(MetadataResource.class);
++
++    /**
++     * Sanitize a value for safe inclusion in log entries (prevents log injection).
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitizeForLog(Object value) {
++        if (value == null) {
++            return "null";
++        }
++        String str = String.valueOf(value);
++        StringBuilder sb = new StringBuilder(Math.min(str.length(), 200));
++        for (int i = 0; i < str.length() && i < 200; i++) {
++            char c = str.charAt(i);
++            if (c == '\r' || c == '\n' || c == '\t' || Character.isISOControl(c)) {
++                sb.append('_');
++            } else {
++                sb.append(c);
++            }
++        }
++        if (str.length() > 200) {
++            sb.append("...");
++        }
++        return sb.toString();
++    }
++
++    /**
++     * Returns the current user identifier for logging purposes.
++     *
++     * @return User identifier
++     */
++    private String currentUserForLog() {
++        try {
++            if (principal == null) {
++                return "anonymous";
++            }
++            return sanitizeForLog(principal.getName()) + " (id=" + sanitizeForLog(principal.getId()) + ")";
++        } catch (Exception e) {
++            return "unknown";
++        }
++    }
++
++    /**
++     * Logs a failed admin authorization check, without altering the check itself.
++     *
++     * @param action Action attempted
++     * @param target Target identifier
++     */
++    private void logIfNotAdmin(String action, String target) {
++        try {
++            if (!hasBaseFunction(BaseFunction.ADMIN)) {
++                log.warn("SECURITY authorization_failure action={} target={} user={} reason=missing_admin_privilege",
++                        action, sanitizeForLog(target), currentUserForLog());
++            }
++        } catch (Exception e) {
++            // Logging must never affect the request processing
++        }
++    }
++
+     /**
+      * Returns the list of all configured metadata.
+      *
+@@ -47,6 +113,7 @@ public class MetadataResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            log.warn("SECURITY authentication_failure action=metadata_list reason=not_authenticated");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -62,6 +129,8 @@ public class MetadataResource extends BaseResource {
+                     .add("type", metadataDto.getType().name()));
+         }
+ 
++        log.debug("Metadata list retrieved by user={} count={}", currentUserForLog(), metadataDtoList.size());
++
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("metadata", metadata);
+         return Response.ok().entity(response.build()).build();
+@@ -91,8 +160,10 @@ public class MetadataResource extends BaseResource {
+     public Response add(@FormParam("name") String name,
+                         @FormParam("type") String typeStr) {
+         if (!authenticate()) {
++            log.warn("SECURITY authentication_failure action=metadata_create reason=not_authenticated");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("metadata_create", name);
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input data
+@@ -106,6 +177,10 @@ public class MetadataResource extends BaseResource {
+         metadata.setType(type);
+         metadataDao.create(metadata, principal.getId());
+ 
++        log.info("SECURITY admin_action action=metadata_create metadataId={} name={} type={} user={}",
++                sanitizeForLog(metadata.getId()), sanitizeForLog(metadata.getName()),
++                metadata.getType().name(), currentUserForLog());
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -140,8 +215,11 @@ public class MetadataResource extends BaseResource {
+     public Response update(@PathParam("id") String id,
+                            @FormParam("name") String name) {
+         if (!authenticate()) {
++            log.warn("SECURITY authentication_failure action=metadata_update metadataId={} reason=not_authenticated",
++                    sanitizeForLog(id));
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("metadata_update", id);
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input data
+@@ -151,13 +229,21 @@ public class MetadataResource extends BaseResource {
+         MetadataDao metadataDao = new MetadataDao();
+         Metadata metadata = metadataDao.getActiveById(id);
+         if (metadata == null) {
++            log.warn("SECURITY admin_action_failed action=metadata_update metadataId={} user={} reason=not_found",
++                    sanitizeForLog(id), currentUserForLog());
+             throw new NotFoundException();
+         }
+ 
++        String oldName = metadata.getName();
++
+         // Update the metadata
+         metadata.setName(name);
+         metadataDao.update(metadata, principal.getId());
+ 
++        log.info("SECURITY admin_action action=metadata_update metadataId={} oldName={} newName={} user={}",
++                sanitizeForLog(metadata.getId()), sanitizeForLog(oldName), sanitizeForLog(metadata.getName()),
++                currentUserForLog());
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -186,20 +272,29 @@ public class MetadataResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            log.warn("SECURITY authentication_failure action=metadata_delete metadataId={} reason=not_authenticated",
++                    sanitizeForLog(id));
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("metadata_delete", id);
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the metadata
+         MetadataDao metadataDao = new MetadataDao();
+         Metadata metadata = metadataDao.getActiveById(id);
+         if (metadata == null) {
++            log.warn("SECURITY admin_action_failed action=metadata_delete metadataId={} user={} reason=not_found",
++                    sanitizeForLog(id), currentUserForLog());
+             throw new NotFoundException();
+         }
+ 
+         // Delete the metadata
+         metadataDao.delete(id, principal.getId());
+ 
++        log.info("SECURITY admin_action action=metadata_delete metadataId={} name={} type={} user={}",
++                sanitizeForLog(id), sanitizeForLog(metadata.getName()),
++                metadata.getType() == null ? "null" : metadata.getType().name(), currentUserForLog());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");

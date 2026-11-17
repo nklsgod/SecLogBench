@@ -1,0 +1,385 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+index 2f397b1e..ddd34f0d 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+@@ -57,6 +57,24 @@ public class AppResource extends BaseResource {
+      * Logger.
+      */
+     private static final Logger log = LoggerFactory.getLogger(AppResource.class);
++
++    /**
++     * Returns a bounded, single-line value for security logging.
++     */
++    private static String securityLogValue(String value) {
++        if (value == null) {
++            return "unknown";
++        }
++        String bounded = value.length() > 256 ? value.substring(0, 256) : value;
++        return bounded.replaceAll("[\\p{Cntrl}\\p{Zl}\\p{Zp}]", "_");
++    }
++
++    /**
++     * Returns the current actor identifier for security logging.
++     */
++    private String securityLogActor() {
++        return principal == null ? "anonymous" : securityLogValue(principal.getId());
++    }
+     
+     /**
+      * Returns informations about the application.
+@@ -131,12 +149,17 @@ public class AppResource extends BaseResource {
+     @Path("guest_login")
+     public Response guestLogin(@FormParam("enabled") Boolean enabled) {
+         if (!authenticate()) {
++            log.warn("security_event=access_denied operation=guest_login reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=admin_access_requested operation=guest_login actor={}", securityLogActor());
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("security_event=admin_access_authorized operation=guest_login actor={}", securityLogActor());
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.GUEST_LOGIN, enabled.toString());
++        log.info("security_event=configuration_updated operation=guest_login actor={} enabled={}",
++                securityLogActor(), enabled);
+ 
+         return Response.ok().build();
+     }
+@@ -159,16 +182,23 @@ public class AppResource extends BaseResource {
+     @Path("config")
+     public Response config(@FormParam("default_language") String defaultLanguage) {
+         if (!authenticate()) {
++            log.warn("security_event=access_denied operation=config reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=admin_access_requested operation=config actor={}", securityLogActor());
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("security_event=admin_access_authorized operation=config actor={}", securityLogActor());
+         ValidationUtil.validateRequired(defaultLanguage, "default_language");
+         if (!Constants.SUPPORTED_LANGUAGES.contains(defaultLanguage)) {
++            log.warn("security_event=validation_failed operation=config actor={} field=default_language reason=unsupported_language",
++                    securityLogActor());
+             throw new ClientException("ValidationError", MessageFormat.format("{0} is not a supported language", defaultLanguage));
+         }
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.DEFAULT_LANGUAGE, defaultLanguage);
++        log.info("security_event=configuration_updated operation=config actor={} default_language={}",
++                securityLogActor(), securityLogValue(defaultLanguage));
+ 
+         return Response.ok().build();
+     }
+@@ -194,9 +224,12 @@ public class AppResource extends BaseResource {
+     @Path("config_smtp")
+     public Response getConfigSmtp() {
+         if (!authenticate()) {
++            log.warn("security_event=access_denied operation=get_config_smtp reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=admin_access_requested operation=get_config_smtp actor={}", securityLogActor());
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("security_event=admin_access_authorized operation=get_config_smtp actor={}", securityLogActor());
+ 
+         ConfigDao configDao = new ConfigDao();
+         Config hostnameConfig = configDao.getById(ConfigType.SMTP_HOSTNAME);
+@@ -239,6 +272,7 @@ public class AppResource extends BaseResource {
+             response.add("from", fromConfig.getValue());
+         }
+ 
++        log.info("security_event=sensitive_configuration_read operation=get_config_smtp actor={}", securityLogActor());
+         return Response.ok().entity(response.build()).build();
+     }
+     
+@@ -273,9 +307,12 @@ public class AppResource extends BaseResource {
+                                @FormParam("password") String password,
+                                @FormParam("from") String from) {
+         if (!authenticate()) {
++            log.warn("security_event=access_denied operation=config_smtp reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=admin_access_requested operation=config_smtp actor={}", securityLogActor());
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("security_event=admin_access_authorized operation=config_smtp actor={}", securityLogActor());
+         if (!Strings.isNullOrEmpty(portStr)) {
+             ValidationUtil.validateInteger(portStr, "port");
+         }
+@@ -284,18 +321,23 @@ public class AppResource extends BaseResource {
+         ConfigDao configDao = new ConfigDao();
+         if (!Strings.isNullOrEmpty(hostname)) {
+             configDao.update(ConfigType.SMTP_HOSTNAME, hostname);
++            log.info("security_event=configuration_updated operation=config_smtp actor={} field=hostname", securityLogActor());
+         }
+         if (!Strings.isNullOrEmpty(portStr)) {
+             configDao.update(ConfigType.SMTP_PORT, portStr);
++            log.info("security_event=configuration_updated operation=config_smtp actor={} field=port", securityLogActor());
+         }
+         if (!Strings.isNullOrEmpty(username)) {
+             configDao.update(ConfigType.SMTP_USERNAME, username);
++            log.info("security_event=configuration_updated operation=config_smtp actor={} field=username", securityLogActor());
+         }
+         if (!Strings.isNullOrEmpty(password)) {
+             configDao.update(ConfigType.SMTP_PASSWORD, password);
++            log.info("security_event=configuration_updated operation=config_smtp actor={} field=password", securityLogActor());
+         }
+         if (!Strings.isNullOrEmpty(from)) {
+             configDao.update(ConfigType.SMTP_FROM, from);
++            log.info("security_event=configuration_updated operation=config_smtp actor={} field=from", securityLogActor());
+         }
+ 
+         return Response.ok().build();
+@@ -324,9 +366,12 @@ public class AppResource extends BaseResource {
+     @Path("config_inbox")
+     public Response getConfigInbox() {
+         if (!authenticate()) {
++            log.warn("security_event=access_denied operation=get_config_inbox reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=admin_access_requested operation=get_config_inbox actor={}", securityLogActor());
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("security_event=admin_access_authorized operation=get_config_inbox actor={}", securityLogActor());
+ 
+         ConfigDao configDao = new ConfigDao();
+         Boolean enabled = ConfigUtil.getConfigBooleanValue(ConfigType.INBOX_ENABLED);
+@@ -386,6 +431,7 @@ public class AppResource extends BaseResource {
+         lastSync.add("count", inboxService.getLastSyncMessageCount());
+         response.add("last_sync", lastSync);
+ 
++        log.info("security_event=sensitive_configuration_read operation=get_config_inbox actor={}", securityLogActor());
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -430,9 +476,12 @@ public class AppResource extends BaseResource {
+                                 @FormParam("folder") String folder,
+                                 @FormParam("tag") String tag) {
+         if (!authenticate()) {
++            log.warn("security_event=access_denied operation=config_inbox reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=admin_access_requested operation=config_inbox actor={}", securityLogActor());
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("security_event=admin_access_authorized operation=config_inbox actor={}", securityLogActor());
+         ValidationUtil.validateRequired(enabled, "enabled");
+         ValidationUtil.validateRequired(autoTagsEnabled, "autoTagsEnabled");
+         ValidationUtil.validateRequired(deleteImported, "deleteImported");
+@@ -443,25 +492,37 @@ public class AppResource extends BaseResource {
+         // Just update the changed configuration
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.INBOX_ENABLED, enabled.toString());
++        log.info("security_event=configuration_updated operation=config_inbox actor={} field=enabled value={}",
++                securityLogActor(), enabled);
+         configDao.update(ConfigType.INBOX_AUTOMATIC_TAGS, autoTagsEnabled.toString());
++        log.info("security_event=configuration_updated operation=config_inbox actor={} field=autoTagsEnabled value={}",
++                securityLogActor(), autoTagsEnabled);
+         configDao.update(ConfigType.INBOX_DELETE_IMPORTED, deleteImported.toString());
++        log.info("security_event=configuration_updated operation=config_inbox actor={} field=deleteImported value={}",
++                securityLogActor(), deleteImported);
+         if (!Strings.isNullOrEmpty(hostname)) {
+             configDao.update(ConfigType.INBOX_HOSTNAME, hostname);
++            log.info("security_event=configuration_updated operation=config_inbox actor={} field=hostname", securityLogActor());
+         }
+         if (!Strings.isNullOrEmpty(portStr)) {
+             configDao.update(ConfigType.INBOX_PORT, portStr);
++            log.info("security_event=configuration_updated operation=config_inbox actor={} field=port", securityLogActor());
+         }
+         if (!Strings.isNullOrEmpty(username)) {
+             configDao.update(ConfigType.INBOX_USERNAME, username);
++            log.info("security_event=configuration_updated operation=config_inbox actor={} field=username", securityLogActor());
+         }
+         if (!Strings.isNullOrEmpty(password)) {
+             configDao.update(ConfigType.INBOX_PASSWORD, password);
++            log.info("security_event=configuration_updated operation=config_inbox actor={} field=password", securityLogActor());
+         }
+         if (!Strings.isNullOrEmpty(folder)) {
+             configDao.update(ConfigType.INBOX_FOLDER, folder);
++            log.info("security_event=configuration_updated operation=config_inbox actor={} field=folder", securityLogActor());
+         }
+         if (!Strings.isNullOrEmpty(tag)) {
+             configDao.update(ConfigType.INBOX_TAG, tag);
++            log.info("security_event=configuration_updated operation=config_inbox actor={} field=tag", securityLogActor());
+         }
+ 
+         return Response.ok().build();
+@@ -484,9 +545,12 @@ public class AppResource extends BaseResource {
+     @Path("test_inbox")
+     public Response testInbox() {
+         if (!authenticate()) {
++            log.warn("security_event=access_denied operation=test_inbox reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=admin_access_requested operation=test_inbox actor={}", securityLogActor());
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("security_event=inbox_connection_test_started operation=test_inbox actor={}", securityLogActor());
+ 
+         return Response.ok().entity(Json.createObjectBuilder()
+                 .add("count", AppContext.getInstance().getInboxService().testInbox())
+@@ -531,14 +595,19 @@ public class AppResource extends BaseResource {
+             @QueryParam("limit") Integer limit,
+             @QueryParam("offset") Integer offset) {
+         if (!authenticate()) {
++            log.warn("security_event=access_denied operation=read_logs reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=admin_access_requested operation=read_logs actor={}", securityLogActor());
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("security_event=admin_access_authorized operation=read_logs actor={}", securityLogActor());
+ 
+         // Get the memory appender
+         org.apache.log4j.Logger logger = org.apache.log4j.Logger.getRootLogger();
+         Appender appender = logger.getAppender("MEMORY");
+         if (!(appender instanceof MemoryAppender)) {
++            log.error("security_event=log_access_failed operation=read_logs actor={} reason=memory_appender_not_configured",
++                    securityLogActor());
+             throw new ServerException("ServerError", "MEMORY appender not configured");
+         }
+         MemoryAppender memoryAppender = (MemoryAppender) appender;
+@@ -563,7 +632,9 @@ public class AppResource extends BaseResource {
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("total", paginatedList.getResultCount())
+                 .add("logs", logs);
+-        
++
++        log.info("security_event=application_logs_read operation=read_logs actor={} returned_count={} limit={} offset={}",
++                securityLogActor(), paginatedList.getResultList().size(), limit, offset);
+         return Response.ok().entity(response.build()).build();
+     }
+     
+@@ -585,12 +656,16 @@ public class AppResource extends BaseResource {
+     @Path("batch/reindex")
+     public Response batchReindex() {
+         if (!authenticate()) {
++            log.warn("security_event=access_denied operation=batch_reindex reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=admin_access_requested operation=batch_reindex actor={}", securityLogActor());
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("security_event=admin_access_authorized operation=batch_reindex actor={}", securityLogActor());
+         
+         RebuildIndexAsyncEvent rebuildIndexAsyncEvent = new RebuildIndexAsyncEvent();
+         ThreadLocalContext.get().addAsyncEvent(rebuildIndexAsyncEvent);
++        log.info("security_event=index_rebuild_scheduled operation=batch_reindex actor={}", securityLogActor());
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -616,9 +691,12 @@ public class AppResource extends BaseResource {
+     @Path("batch/clean_storage")
+     public Response batchCleanStorage() {
+         if (!authenticate()) {
++            log.warn("security_event=access_denied operation=batch_clean_storage reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=admin_access_requested operation=batch_clean_storage actor={}", securityLogActor());
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("security_event=storage_cleanup_started operation=batch_clean_storage actor={}", securityLogActor());
+         
+         // Get all files
+         FileDao fileDao = new FileDao();
+@@ -635,11 +713,16 @@ public class AppResource extends BaseResource {
+                 String fileName = storedFile.getFileName().toString();
+                 String[] fileNameArray = fileName.split("_");
+                 if (!fileMap.containsKey(fileNameArray[0])) {
+-                    log.info("Deleting orphan files at this location: {}", storedFile);
++                    log.info("security_event=orphan_file_deletion_started operation=batch_clean_storage actor={} file={}",
++                            securityLogActor(), securityLogValue(fileName));
+                     Files.delete(storedFile);
++                    log.info("security_event=orphan_file_deleted operation=batch_clean_storage actor={} file={}",
++                            securityLogActor(), securityLogValue(fileName));
+                 }
+             }
+         } catch (IOException e) {
++            log.error("security_event=storage_cleanup_failed operation=batch_clean_storage actor={} phase=orphan_files reason=io_error",
++                    securityLogActor());
+             throw new ServerException("FileError", "Error deleting orphan files", e);
+         }
+         
+@@ -655,7 +738,8 @@ public class AppResource extends BaseResource {
+         sb.append(" left join T_GROUP g on g.GRP_ID_C = al.LOG_IDENTITY_C and g.GRP_DELETEDATE_D is null ");
+         sb.append(" where d.DOC_ID_C is null and a.ACL_ID_C is null and c.COM_ID_C is null and f.FIL_ID_C is null and t.TAG_ID_C is null and u.USE_ID_C is null and g.GRP_ID_C is null)");
+         Query q = em.createNativeQuery(sb.toString());
+-        log.info("Deleting {} orphan audit logs", q.executeUpdate());
++        log.info("security_event=cleanup_delete_executed actor={} entity=orphan_audit_logs count={}",
++                securityLogActor(), q.executeUpdate());
+         
+         // Soft delete orphan ACLs
+         sb = new StringBuilder("update T_ACL a set ACL_DELETEDATE_D = :dateNow where a.ACL_ID_C in (select a.ACL_ID_C from T_ACL a ");
+@@ -667,7 +751,8 @@ public class AppResource extends BaseResource {
+         sb.append(" where s.SHA_ID_C is null and u.USE_ID_C is null and g.GRP_ID_C is null or d.DOC_ID_C is null and t.TAG_ID_C is null)");
+         q = em.createNativeQuery(sb.toString());
+         q.setParameter("dateNow", new Date());
+-        log.info("Deleting {} orphan ACLs", q.executeUpdate());
++        log.info("security_event=cleanup_soft_delete_executed actor={} entity=orphan_acls count={}",
++                securityLogActor(), q.executeUpdate());
+         
+         // Soft delete orphan comments
+         q = em.createNativeQuery("update T_COMMENT set COM_DELETEDATE_D = :dateNow where COM_ID_C in (select c.COM_ID_C from T_COMMENT c left join T_DOCUMENT d on d.DOC_ID_C = c.COM_IDDOC_C and d.DOC_DELETEDATE_D is null where d.DOC_ID_C is null)");
+@@ -709,6 +794,8 @@ public class AppResource extends BaseResource {
+         log.info("Deleting {} soft deleted documents", em.createQuery("delete Document where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted users", em.createQuery("delete User where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted groups", em.createQuery("delete Group where deleteDate is not null").executeUpdate());
++
++        log.info("security_event=storage_cleanup_operations_completed operation=batch_clean_storage actor={}", securityLogActor());
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -741,9 +828,12 @@ public class AppResource extends BaseResource {
+     @Path("config_ldap")
+     public Response getConfigLdap() {
+         if (!authenticate()) {
++            log.warn("security_event=access_denied operation=get_config_ldap reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=admin_access_requested operation=get_config_ldap actor={}", securityLogActor());
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("security_event=admin_access_authorized operation=get_config_ldap actor={}", securityLogActor());
+ 
+         ConfigDao configDao = new ConfigDao();
+         Config enabled = configDao.getById(ConfigType.LDAP_ENABLED);
+@@ -765,6 +855,7 @@ public class AppResource extends BaseResource {
+             response.add("enabled", false);
+         }
+ 
++        log.info("security_event=sensitive_configuration_read operation=get_config_ldap actor={}", securityLogActor());
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -811,9 +902,12 @@ public class AppResource extends BaseResource {
+                                @FormParam("default_email") String defaultEmail,
+                                @FormParam("default_storage") String defaultStorageStr) {
+         if (!authenticate()) {
++            log.warn("security_event=access_denied operation=config_ldap reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=admin_access_requested operation=config_ldap actor={}", securityLogActor());
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("security_event=admin_access_authorized operation=config_ldap actor={}", securityLogActor());
+ 
+         ConfigDao configDao = new ConfigDao();
+ 
+@@ -826,6 +920,8 @@ public class AppResource extends BaseResource {
+             ValidationUtil.validateLength(baseDn, "base_dn", 1, 250);
+             ValidationUtil.validateLength(filter, "filter", 1, 250);
+             if (!filter.contains("USERNAME")) {
++                log.warn("security_event=validation_failed operation=config_ldap actor={} field=filter reason=missing_username_placeholder",
++                        securityLogActor());
+                 throw new ClientException("ValidationError", "'filter' must contains 'USERNAME'");
+             }
+             ValidationUtil.validateLength(defaultEmail, "default_email", 1, 250);
+@@ -839,13 +935,19 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.LDAP_FILTER, filter);
+             configDao.update(ConfigType.LDAP_DEFAULT_EMAIL, defaultEmail);
+             configDao.update(ConfigType.LDAP_DEFAULT_STORAGE, defaultStorageStr);
++            log.info("security_event=authentication_configuration_updated operation=config_ldap actor={} enabled=true credentials_updated=true",
++                    securityLogActor());
+         } else {
+             // LDAP disabled
+             configDao.update(ConfigType.LDAP_ENABLED, Boolean.FALSE.toString());
++            log.info("security_event=authentication_configuration_updated operation=config_ldap actor={} enabled=false",
++                    securityLogActor());
+         }
+ 
+         // Reset the LDAP pool to reconnect with the new configuration
++        log.info("security_event=ldap_pool_reset_started operation=config_ldap actor={}", securityLogActor());
+         LdapAuthenticationHandler.reset();
++        log.info("security_event=ldap_pool_reset_completed operation=config_ldap actor={}", securityLogActor());
+ 
+         return Response.ok().build();
+     }

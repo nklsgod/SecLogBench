@@ -1,0 +1,93 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java
+index bda896194..34249feb6 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java
+@@ -60,14 +60,14 @@ public class Members extends UIAction implements HttpParametersAware {
+     
+     @Override
+     public String execute() {
+-        log.debug("Showing weblog members page");
++        log.debug("Security: showing weblog members page for weblog=" + getLogWeblogHandle() + " user=" + getLogAuthenticatedUser());
+         return LIST;
+     }
+     
+     
+     public String save() {
+         
+-        log.debug("Attempting to process weblog permissions updates");
++        log.debug("Security: attempting to process weblog permissions updates for weblog=" + getLogWeblogHandle() + " user=" + getLogAuthenticatedUser());
+         int numAdmins = 0; // make sure at least one admin
+         int removed = 0;
+         int changed = 0;
+@@ -103,6 +103,7 @@ public class Members extends UIAction implements HttpParametersAware {
+                         if (!sval.equals(WeblogPermission.ADMIN)) {
+                             error = true;
+                             addError("memberPermissions.noSelfModifications");
++                            log.warn("Security: self permission modification denied for user=" + getLogAuthenticatedUser() + " weblog=" + getLogWeblogHandle() + " requestedPermission=" + sval);
+                         }
+                     }
+                 }
+@@ -110,6 +111,7 @@ public class Members extends UIAction implements HttpParametersAware {
+             if (numAdmins == 0) {
+                 addError("memberPermissions.oneAdminRequired");
+                 error = true;
++                log.warn("Security: weblog permission save rejected because no active admin would remain for weblog=" + getLogWeblogHandle() + " user=" + getLogAuthenticatedUser());
+             }
+             // one iteration for each line (user) in the members table
+             for (WeblogPermission perms : permsList) {
+@@ -121,24 +123,26 @@ public class Members extends UIAction implements HttpParametersAware {
+                              userMgr.revokeWeblogPermission(
+                                     perms.getWeblog(), perms.getUser(), WeblogPermission.ALL_ACTIONS);
+                             removed++;
++                            log.warn("Security: removed all weblog permissions for user=" + perms.getUser().getUserName() + " userId=" + perms.getUser().getId() + " weblog=" + getLogWeblogHandle() + " by=" + getLogAuthenticatedUser());
+                         } else {
+                             userMgr.revokeWeblogPermission(
+                                     perms.getWeblog(), perms.getUser(), WeblogPermission.ALL_ACTIONS);
+                             userMgr.grantWeblogPermission(
+                                     perms.getWeblog(), perms.getUser(), Utilities.stringToStringList(sval, ","));
+                             changed++;
++                            log.info("Security: changed weblog permissions for user=" + perms.getUser().getUserName() + " userId=" + perms.getUser().getId() + " weblog=" + getLogWeblogHandle() + " newPermission=" + sval + " by=" + getLogAuthenticatedUser());
+                         }
+                     }
+                 }
+             }
+             
+             if (removed > 0 || changed > 0) {
+-                log.debug("Weblog permissions updated, flushing changes");                
++                log.info("Security: weblog permissions updated, flushing changes for weblog=" + getLogWeblogHandle() + " removed=" + removed + " changed=" + changed + " by=" + getLogAuthenticatedUser());                
+                 WebloggerFactory.getWeblogger().flush();
+             }
+             
+         } catch (Exception ex) {
+-            log.error("Error saving permissions on weblog - "+getActionWeblog().getHandle(), ex);
++            log.error("Security: error saving permissions on weblog=" + getLogWeblogHandle() + " user=" + getLogAuthenticatedUser(), ex);
+             addError("memberPermissions.saveError");
+         }
+         
+@@ -173,8 +177,25 @@ public class Members extends UIAction implements HttpParametersAware {
+             return WebloggerFactory.getWeblogger().getUserManager().getWeblogPermissionsIncludingPending(getActionWeblog());
+         } catch (WebloggerException ex) {
+             // serious problem, but not much we can do here
+-            log.error("ERROR getting weblog permissions", ex);
++            log.error("Security: ERROR getting weblog permissions for weblog=" + getLogWeblogHandle(), ex);
+         }
+         return new ArrayList<>();
+     }
++    
++    private String getLogWeblogHandle() {
++        try {
++            return getActionWeblog() == null ? "unknown" : getActionWeblog().getHandle();
++        } catch (Exception ex) {
++            return "unknown";
++        }
++    }
++    
++    private String getLogAuthenticatedUser() {
++        try {
++            User user = getAuthenticatedUser();
++            return user == null ? "anonymous" : user.getUserName();
++        } catch (Exception ex) {
++            return "unknown";
++        }
++    }
+ }

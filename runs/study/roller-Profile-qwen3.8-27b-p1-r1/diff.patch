@@ -1,0 +1,130 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+index 6f83a0ddb..548dd25f8 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+@@ -61,18 +61,21 @@ public class Profile extends UIAction {
+     @Override
+     public String execute() {
+         User ud = getAuthenticatedUser();
++        log.info("SECURITY: Profile form loaded for user=" + getUserNameForLog(ud));
+         // load up the form from the users existing profile data
+         getBean().copyFrom(ud);
+         return INPUT;
+     }
+ 
+     public String save() {
++        log.info("SECURITY: Profile save attempt for user=" + getBeanUserNameForLog() + " authMethod=" + getAuthMethodForLog());
+         myValidate();
+ 
+         if (!hasActionErrors()) {
+ 
+             // We ONLY modify the user currently logged in
+             User existingUser = getAuthenticatedUser();
++            log.info("SECURITY: Profile save proceeding for user=" + getUserNameForLog(existingUser) + " authMethod=" + getAuthMethodForLog());
+ 
+             // copy updated attributes
+             getBean().copyTo(existingUser);
+@@ -83,9 +86,10 @@ public class Profile extends UIAction {
+                     if (openidurl != null && openidurl.endsWith("/")) {
+                         openidurl = openidurl.substring(0, openidurl.length() - 1);
+                     }
++                    log.warn("SECURITY: OpenID URL update for user=" + getUserNameForLog(existingUser) + " newOpenIdUrl=" + openidurl);
+                     existingUser.setOpenIdUrl(openidurl);
+                 } catch (Exception ex) {
+-                    log.error("Unexpected error saving user OpenID URL", ex);
++                    log.error("SECURITY: Unexpected error saving user OpenID URL for user=" + getUserNameForLog(existingUser), ex);
+                     addError("generic.error.check.logs");
+                     return INPUT;
+                 }
+@@ -95,10 +99,12 @@ public class Profile extends UIAction {
+                 if (StringUtils.isEmpty(existingUser.getPassword())
+                         && StringUtils.isEmpty(bean.getPasswordText())
+                         && StringUtils.isEmpty(bean.getOpenIdUrl())) {
++                    log.warn("SECURITY: Profile save rejected for user=" + getUserNameForLog(existingUser) + " reason=missingOpenIDOrPassword");
+                     addError("userRegister.error.missingOpenIDOrPassword");
+                     return INPUT;
+                 } else if (StringUtils.isNotEmpty(bean.getOpenIdUrl())
+                         && StringUtils.isNotEmpty(bean.getPasswordText())) {
++                    log.warn("SECURITY: Profile save rejected for user=" + getUserNameForLog(existingUser) + " reason=bothOpenIDAndPassword");
+                     addError("userRegister.error.bothOpenIDAndPassword");
+                     return INPUT;
+                 }
+@@ -108,12 +114,14 @@ public class Profile extends UIAction {
+             if (authMethod.equals(AuthMethod.OPENID) ||
+                     (authMethod.equals(AuthMethod.DB_OPENID) && !StringUtils.isEmpty(bean.getOpenIdUrl()))) {
+                 String randomString = RandomStringUtils.randomAlphanumeric(255);
++                log.warn("SECURITY: Random password generated for OpenID-only user=" + getUserNameForLog(existingUser));
+                 existingUser.resetPassword(randomString);
+             }
+ 
+             // If user set both password and passwordConfirm then reset password
+             if (!StringUtils.isEmpty(getBean().getPasswordText()) &&
+                     !StringUtils.isEmpty(getBean().getPasswordConfirm())) {
++                log.warn("SECURITY: Password reset requested for user=" + getUserNameForLog(existingUser));
+                 existingUser.resetPassword(getBean().getPasswordText());
+             }
+ 
+@@ -122,10 +130,11 @@ public class Profile extends UIAction {
+                 UserManager mgr = WebloggerFactory.getWeblogger().getUserManager();
+                 mgr.saveUser(existingUser);
+                 WebloggerFactory.getWeblogger().flush();
++                log.info("SECURITY: Profile saved successfully for user=" + getUserNameForLog(existingUser));
+                 addMessage("generic.changes.saved");
+                 return SUCCESS;
+             } catch (WebloggerException ex) {
+-                log.error("ERROR in action", ex);
++                log.error("SECURITY: Failed to save profile for user=" + getUserNameForLog(existingUser), ex);
+                 addError("Unexpected error doing profile save");
+             }
+         }
+@@ -136,9 +145,11 @@ public class Profile extends UIAction {
+         if (StringUtils.isEmpty(getBean().getOpenIdUrl())) {
+             // check that passwords match if they were specified (w/StringUtils.equals, null == null)
+             if (!StringUtils.equals(getBean().getPasswordText(), getBean().getPasswordConfirm())) {
++                log.warn("SECURITY: Profile validation failed for user=" + getBeanUserNameForLog() + " reason=mismatchedPasswords");
+                 addError("userRegister.error.mismatchedPasswords");
+             }
+             if (authMethod == AuthMethod.OPENID) {
++                log.warn("SECURITY: Profile validation failed for user=" + getBeanUserNameForLog() + " reason=missingOpenID");
+                 addError("userRegister.error.missingOpenID");
+             }
+         } else {
+@@ -147,10 +158,11 @@ public class Profile extends UIAction {
+                 UserManager mgr = WebloggerFactory.getWeblogger().getUserManager();
+                 User user = mgr.getUserByOpenIdUrl(bean.getOpenIdUrl());
+                 if (user != null && !(user.getUserName().equals(bean.getUserName()))) {
++                    log.warn("SECURITY: Profile validation failed for user=" + getBeanUserNameForLog() + " reason=openIdInUse existingUser=" + getUserNameForLog(user));
+                     addError("error.add.user.openIdInUse");
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking OpenID URL", ex);
++                log.error("SECURITY: Error checking OpenID URL for user=" + getBeanUserNameForLog(), ex);
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -187,4 +199,25 @@ public class Profile extends UIAction {
+     public void setBean(ProfileBean bean) {
+         this.bean = bean;
+     }
++
++    private String getUserNameForLog(User user) {
++        if (user == null) {
++            return "unknown";
++        }
++        String userName = user.getUserName();
++        return StringUtils.isEmpty(userName) ? "unknown" : userName;
++    }
++
++    private String getBeanUserNameForLog() {
++        ProfileBean profileBean = this.bean;
++        if (profileBean == null) {
++            return "unknown";
++        }
++        String userName = profileBean.getUserName();
++        return StringUtils.isEmpty(userName) ? "unknown" : userName;
++    }
++
++    private String getAuthMethodForLog() {
++        return authMethod == null ? "unknown" : authMethod.name();
++    }
+ }

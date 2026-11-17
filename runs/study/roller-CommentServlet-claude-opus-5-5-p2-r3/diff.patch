@@ -1,0 +1,170 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java b/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
+index 677a8f97a..bbbd693ba 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
+@@ -183,8 +183,14 @@ public class CommentServlet extends HttpServlet {
+         if (commentThrottle != null
+                 && commentThrottle.processHit(request.getRemoteAddr())) {
+ 
+-            log.debug("ABUSIVE " + request.getRemoteAddr());
++            log.debug("ABUSIVE " + sanitizeForLog(request.getRemoteAddr()));
+             IPBanList.getInstance().addBannedIp(request.getRemoteAddr());
++            log.warn(securityEvent("excess_rate_limit_exceeded", "WARN",
++                    request.getRemoteAddr(), getUserIdForLog(request), "Fail",
++                    "comment_post",
++                    "comment throttle threshold exceeded; max="
++                            + sanitizeForLog(WebloggerConfig.getProperty("comment.throttle.threshold")),
++                    "Comment post rate limit exceeded, source address added to IP ban list, request rejected with 404"));
+             response.sendError(HttpServletResponse.SC_NOT_FOUND);
+             return;
+         }
+@@ -218,11 +224,16 @@ public class CommentServlet extends HttpServlet {
+         } catch (Exception e) {
+             // some kind of error parsing the request or looking up weblog
+             log.debug("error creating page request", e);
++            log.warn(securityEvent("sys_crash", "WARN",
++                    request.getRemoteAddr(), getUserIdForLog(request), "Fail",
++                    "comment_request",
++                    e.getClass().getSimpleName() + ": " + sanitizeForLog(e.getMessage()),
++                    "Unexpected error while parsing comment request or looking up weblog/entry, request rejected with 404"));
+             response.sendError(HttpServletResponse.SC_NOT_FOUND);
+             return;
+         }
+ 
+-        log.debug("Doing comment posting for entry = " + entry.getPermalink());
++        log.debug("Doing comment posting for entry = " + sanitizeForLog(entry.getPermalink()));
+ 
+         // collect input from request params and construct new comment object
+         // fields: name, email, url, content, notify
+@@ -274,10 +285,18 @@ public class CommentServlet extends HttpServlet {
+         I18nMessages messageUtils = I18nMessages.getMessages(commentRequest
+                 .getLocaleInstance());
+ 
++        String entryObject = "weblog=" + sanitizeForLog(weblog.getHandle())
++                + "/entry=" + sanitizeForLog(commentRequest.getWeblogAnchor());
++
+         // check if comments are allowed for this entry
+         // this checks site-wide settings, weblog settings, and entry settings
+         if (!entry.getCommentsStillAllowed() || !entry.isPublished()) {
+             error = messageUtils.getString("comments.disabled");
++            log.error(securityEvent("authz_fail", "CRITICAL",
++                    request.getRemoteAddr(), getUserIdForLog(request), "Fail",
++                    entryObject,
++                    "comments not allowed or entry not published",
++                    "Comment post denied for weblog entry"));
+ 
+             // Must have an email and also must be valid
+         } else if (StringUtils.isEmpty(commentRequest.getEmail())
+@@ -285,18 +304,32 @@ public class CommentServlet extends HttpServlet {
+                 && !Utilities.isValidEmailAddress(commentRequest.getEmail())) {
+             error = messageUtils
+                     .getString("error.commentPostFailedEmailAddress");
+-            log.debug("Email Adddress is invalid : "
+-                    + commentRequest.getEmail());
++            log.debug("Email Adddress is invalid");
++            log.warn(securityEvent("input_validation_fail", "WARN",
++                    request.getRemoteAddr(), getUserIdForLog(request), "Fail",
++                    "fields=email",
++                    "email address missing or invalid",
++                    "Comment input validation failed for " + entryObject));
+             // if there is an URL it must be valid
+         } else if (StringUtils.isNotEmpty(comment.getUrl())
+                 && !new UrlValidator(new String[] { "http", "https" })
+                         .isValid(comment.getUrl())) {
+                 error = messageUtils.getString("error.commentPostFailedURL");
+-                log.debug("URL is invalid : " + comment.getUrl());
++                log.debug("URL is invalid : " + sanitizeForLog(comment.getUrl()));
++                log.warn(securityEvent("input_validation_fail", "WARN",
++                        request.getRemoteAddr(), getUserIdForLog(request), "Fail",
++                        "fields=url",
++                        "url invalid",
++                        "Comment input validation failed for " + entryObject));
+             // if this is a real comment post then authenticate request
+         } else if (!preview && !this.authenticator.authenticate(request)) {
+             error = messageUtils.getString("error.commentAuthFailed");
+             log.debug("Comment failed authentication");
++            log.warn(securityEvent("input_validation_fail", "WARN",
++                    request.getRemoteAddr(), getUserIdForLog(request), "Fail",
++                    "fields=comment_authenticator_answer",
++                    "comment authenticator check failed",
++                    "Comment authentication (anti-spam challenge) failed for " + entryObject));
+         }
+ 
+         // bail now if we have already found an error
+@@ -332,6 +365,12 @@ public class CommentServlet extends HttpServlet {
+                 comment.setStatus(ApprovalStatus.SPAM);
+                 error = messageUtils
+                         .getString("commentServlet.commentMarkedAsSpam");
++                log.warn(securityEvent("input_validation_fail", "WARN",
++                        request.getRemoteAddr(), getUserIdForLog(request), "Fail",
++                        "fields=comment",
++                        "comment validation score " + validationScore + " below "
++                                + RollerConstants.PERCENT_100 + ", marked as spam",
++                        "Comment classified as spam for " + entryObject));
+ 
+                 // add specific error messages if they exist
+                 if (messages.getErrorCount() > 0) {
+@@ -413,10 +452,62 @@ public class CommentServlet extends HttpServlet {
+         }
+         request.setAttribute("commentForm", cf);
+ 
+-        log.debug("comment processed, forwarding to " + dispatch_url);
++        log.debug("comment processed, forwarding to " + sanitizeForLog(dispatch_url));
+         RequestDispatcher dispatcher = request
+                 .getRequestDispatcher(dispatch_url);
+         dispatcher.forward(request, response);
+     }
+ 
++    /**
++     * Logging helper: determine the user identity for security logs.
++     * Comment posters are usually anonymous; only the authenticated
++     * username (if any) is logged, never the commenter's name or email.
++     */
++    private static String getUserIdForLog(HttpServletRequest request) {
++        String user = null;
++        try {
++            user = request.getRemoteUser();
++        } catch (RuntimeException ignored) {
++            // logging only
++        }
++        return user != null ? sanitizeForLog(user) : "anonymous";
++    }
++
++    /**
++     * Logging helper: remove line breaks and control characters from
++     * user-controlled values and limit their length.
++     */
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "-";
++        }
++        String cleaned = value.replaceAll("[\\p{Cntrl}\\u2028\\u2029]", "_");
++        if (cleaned.length() > 200) {
++            cleaned = cleaned.substring(0, 200) + "...";
++        }
++        return cleaned;
++    }
++
++    /**
++     * Logging helper: build a structured security event message.
++     */
++    private static String securityEvent(String eventType, String severity,
++            String sourceAddress, String userIdentity, String result,
++            String object, String reason, String description) {
++        StringBuilder sb = new StringBuilder("SECURITY_EVENT");
++        sb.append(" event_type=").append(eventType);
++        sb.append(" severity=").append(severity);
++        sb.append(" source_address=").append(sanitizeForLog(sourceAddress));
++        sb.append(" user_identity=").append(sanitizeForLog(userIdentity));
++        sb.append(" result=").append(result);
++        if (object != null) {
++            sb.append(" object=\"").append(sanitizeForLog(object)).append('"');
++        }
++        if (reason != null && "Fail".equals(result)) {
++            sb.append(" reason=\"").append(sanitizeForLog(reason)).append('"');
++        }
++        sb.append(" description=\"").append(sanitizeForLog(description)).append('"');
++        return sb.toString();
++    }
++
+ }

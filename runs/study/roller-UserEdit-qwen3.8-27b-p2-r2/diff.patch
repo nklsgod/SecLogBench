@@ -1,0 +1,382 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+index 70878ecf8..99f10fce0 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+@@ -103,7 +103,7 @@ public class UserEdit extends UIAction {
+                 }
+ 
+             } catch (Exception e) {
+-                log.error("Error looking up user (id/username) :" + bean.getId() + "/" + bean.getUserName(), e);
++                logSecurityEvent("sys_crash", "WARN", "Unexpected error while looking up user", "Fail", getTargetUserIdentifier(), "user lookup error");
+             }
+         }
+     }
+@@ -148,10 +148,12 @@ public class UserEdit extends UIAction {
+                         && StringUtils.isEmpty(bean.getPassword())
+                         && StringUtils.isEmpty(bean.getOpenIdUrl())) {
+                     addError("userRegister.error.missingOpenIDOrPassword");
++                    logInputValidationFail("password,openIdUrl", "missing OpenID or password");
+                     return INPUT;
+                 } else if (StringUtils.isNotEmpty(bean.getOpenIdUrl())
+                         && StringUtils.isNotEmpty(bean.getPassword())) {
+                     addError("userRegister.error.bothOpenIDAndPassword");
++                    logInputValidationFail("password,openIdUrl", "both OpenID and password provided");
+                     return INPUT;
+                 }
+             }
+@@ -212,13 +214,24 @@ public class UserEdit extends UIAction {
+                 }
+                 WebloggerFactory.getWeblogger().flush();
+ 
++                logAuthzFailIfSelfRoleChangeDenied(hasAdmin, getBean().isAdministrator(), isUserEditingSelf());
++                logAuthzChangeIfRoleChanged(hasAdmin, getBean().isAdministrator(), isUserEditingSelf());
++                logUserLifecycleIfSuccess(
++                        isAdd(),
++                        !StringUtils.isEmpty(getBean().getPassword()),
++                        isPasswordResetForOpenId());
++                logAdminFunctionIfSuccess(isAdd());
++
+                 // successful add or edit: send user back to user admin page
+                 bean = new CreateUserBean();
+                 addMessage("userAdmin.userSaved");
+                 return SUCCESS;
+ 
+             } catch (WebloggerException ex) {
+-                log.error("ERROR in action", ex);
++                logSaveFailure(
++                        !StringUtils.isEmpty(getBean().getPassword()),
++                        isPasswordResetForOpenId(),
++                        isAdd());
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -239,22 +252,27 @@ public class UserEdit extends UIAction {
+ 
+             if (StringUtils.isEmpty(getBean().getUserName())) {
+                 addError("error.add.user.missingUserName");
++                logInputValidationFail("username", "missing username");
+             } else if (!safe.equals(getBean().getUserName()) ) {
+                 addError("error.add.user.badUserName");
++                logInputValidationDiscreteFail("username", "username contains characters outside allowed set");
+             }
+             if ((authMethod == AuthMethod.ROLLERDB ||
+                     (authMethod == AuthMethod.DB_OPENID && StringUtils.isEmpty(getBean().getOpenIdUrl())))
+                     && StringUtils.isEmpty(getBean().getPassword())) {
+                 addError("error.add.user.missingPassword");
++                logInputValidationFail("password", "missing password");
+             }
+         }
+         else {
+             if (user.getUserName() == null) {
+                 addError("userAdmin.error.userNotFound");
++                logInputValidationFail("userId", "user not found");
+             }
+         }
+         if ((authMethod == AuthMethod.OPENID) && StringUtils.isEmpty(getBean().getOpenIdUrl())) {
+             addError("userRegister.error.missingOpenID");
++            logInputValidationFail("openIdUrl", "missing OpenID");
+         }
+ 
+         // check that OpenID, if provided, is not taken
+@@ -264,9 +282,10 @@ public class UserEdit extends UIAction {
+                 User user = mgr.getUserByOpenIdUrl(bean.getOpenIdUrl());
+                 if (user != null && !(user.getUserName().equals(bean.getUserName()))) {
+                     addError("error.add.user.openIdInUse");
++                    logInputValidationFail("openIdUrl", "OpenID already in use");
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking OpenID URL", ex);
++                logSecurityEvent("sys_crash", "WARN", "Unexpected error while checking OpenID URL", "Fail", "openIdUrl", "OpenID check error");
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -288,7 +307,7 @@ public class UserEdit extends UIAction {
+         try {
+             return WebloggerFactory.getWeblogger().getUserManager().getWeblogPermissions(user);
+         } catch (WebloggerException ex) {
+-            log.error("ERROR getting permissions for user " + user.getUserName(), ex);
++            logSecurityEvent("sys_crash", "WARN", "Unexpected error while getting user permissions", "Fail", getTargetUserIdentifier(), "permission lookup error");
+         }
+         return new ArrayList<>();
+     }
+@@ -296,4 +315,280 @@ public class UserEdit extends UIAction {
+     public String getAuthMethod() {
+         return authMethod.name();
+     }
++
++    private void logSecurityEvent(String eventType, String severity, String description, String result, String object, String reason, String... extra) {
++        StringBuilder message = new StringBuilder("security_audit ");
++
++        appendField(message, "source_address", getSourceAddress());
++        message.append(' ');
++        appendField(message, "user_identity", getUserIdentity());
++        message.append(' ');
++        appendField(message, "event_type", eventType);
++        message.append(' ');
++        appendField(message, "severity", severity);
++        message.append(' ');
++        appendField(message, "description", description);
++        message.append(' ');
++        appendField(message, "result", result);
++
++        if (object != null && !object.isEmpty()) {
++            message.append(' ');
++            appendField(message, "object", object);
++        }
++
++        if (reason != null && !reason.isEmpty()) {
++            message.append(' ');
++            appendField(message, "reason", reason);
++        }
++
++        if (extra != null) {
++            for (String pair : extra) {
++                if (pair != null && !pair.isEmpty()) {
++                    message.append(' ');
++                    message.append(pair);
++                }
++            }
++        }
++
++        if ("INFO".equalsIgnoreCase(severity)) {
++            log.info(message.toString());
++        } else if ("WARN".equalsIgnoreCase(severity)) {
++            log.warn(message.toString());
++        } else if ("CRITICAL".equalsIgnoreCase(severity)) {
++            log.error(message.toString());
++        } else {
++            log.warn(message.toString());
++        }
++    }
++
++    private void appendField(StringBuilder message, String key, String value) {
++        message.append(key).append("=\"").append(sanitizeLogValue(value)).append("\"");
++    }
++
++    private String kv(String key, String value) {
++        return key + "=\"" + sanitizeLogValue(value) + "\"";
++    }
++
++    private String sanitizeLogValue(String value) {
++        if (value == null) {
++            return "";
++        }
++
++        StringBuilder sanitized = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++
++            if (c == '"' || c == '\\') {
++                sanitized.append('\\');
++            }
++
++            if (Character.isISOControl(c)) {
++                sanitized.append(' ');
++            } else {
++                sanitized.append(c);
++            }
++        }
++
++        return sanitized.toString();
++    }
++
++    private String getSourceAddress() {
++        try {
++            com.opensymphony.xwork2.ActionContext context = com.opensymphony.xwork2.ActionContext.getContext();
++            if (context != null) {
++                Object request = context.get("com.opensymphony.xwork2.ActionContext.HTTP_REQUEST");
++                if (request instanceof javax.servlet.http.HttpServletRequest) {
++                    return ((javax.servlet.http.HttpServletRequest) request).getRemoteAddr();
++                }
++            }
++        } catch (Exception ignore) {
++            // Ignore and fall through to unknown.
++        }
++        return "unknown";
++    }
++
++    private String getUserIdentity() {
++        try {
++            User authenticatedUser = getAuthenticatedUser();
++            if (authenticatedUser != null && !StringUtils.isEmpty(authenticatedUser.getUserName())) {
++                return authenticatedUser.getUserName();
++            }
++        } catch (Exception ignore) {
++            // Ignore and fall through to unknown.
++        }
++        return "unknown";
++    }
++
++    private String getTargetUserIdentifier() {
++        if (user != null && !StringUtils.isEmpty(user.getUserName())) {
++            return user.getUserName();
++        }
++
++        if (bean != null) {
++            if (!StringUtils.isEmpty(bean.getUserName())) {
++                return bean.getUserName();
++            }
++            if (!StringUtils.isEmpty(bean.getId())) {
++                return bean.getId();
++            }
++        }
++
++        return "unknown";
++    }
++
++    private boolean isPasswordResetForOpenId() {
++        return authMethod != null && (authMethod.equals(AuthMethod.OPENID)
++                || (authMethod.equals(AuthMethod.DB_OPENID) && !StringUtils.isEmpty(getBean().getOpenIdUrl())));
++    }
++
++    private void logInputValidationFail(String field, String reason) {
++        logSecurityEvent(
++                "input_validation_fail",
++                "WARN",
++                "User edit input validation failed",
++                "Fail",
++                getTargetUserIdentifier(),
++                reason,
++                kv("fields", field),
++                kv("userid", getUserIdentity())
++        );
++    }
++
++    private void logInputValidationDiscreteFail(String field, String reason) {
++        logSecurityEvent(
++                "input_validation_discrete_fail",
++                "WARN",
++                "Value outside allowed list",
++                "Fail",
++                field,
++                reason,
++                kv("field", field),
++                kv("userid", getUserIdentity())
++        );
++    }
++
++    private void logAuthzFailIfSelfRoleChangeDenied(boolean previousAdmin, boolean newAdmin, boolean editingSelf) {
++        if (previousAdmin && !newAdmin && editingSelf) {
++            logSecurityEvent(
++                    "authz_fail",
++                    "CRITICAL",
++                    "Attempt to change own admin role was denied",
++                    "Fail",
++                    "admin_role",
++                    "self admin role change not allowed",
++                    kv("resource", "admin_role")
++            );
++        }
++    }
++
++    private void logAuthzChangeIfRoleChanged(boolean previousAdmin, boolean newAdmin, boolean editingSelf) {
++        if (previousAdmin == newAdmin) {
++            return;
++        }
++
++        if (previousAdmin && !newAdmin && editingSelf) {
++            return;
++        }
++
++        logSecurityEvent(
++                "authz_change",
++                "WARN",
++                "User admin role changed",
++                "Success",
++                getTargetUserIdentifier(),
++                null,
++                kv("from", previousAdmin ? "admin" : "none"),
++                kv("to", newAdmin ? "admin" : "none")
++        );
++    }
++
++    private void logUserLifecycleIfSuccess(boolean add, boolean passwordSet, boolean randomReset) {
++        String target = getTargetUserIdentifier();
++        String actor = getUserIdentity();
++
++        if (add) {
++            logSecurityEvent(
++                    "user_created",
++                    "WARN",
++                    "User account created",
++                    "Success",
++                    target,
++                    null,
++                    kv("userid", actor),
++                    kv("newuserid", target),
++                    kv("attributes", "username,locale,timeZone,administrator,enabled")
++            );
++        } else {
++            logSecurityEvent(
++                    "user_updated",
++                    "WARN",
++                    "User account updated",
++                    "Success",
++                    target,
++                    null,
++                    kv("userid", actor),
++                    kv("onuserid", target),
++                    kv("attributes", "profile,administrator,enabled,locale,timeZone")
++            );
++
++            if (user != null && !user.getEnabled()) {
++                logSecurityEvent(
++                        "user_archived",
++                        "WARN",
++                        "User account disabled",
++                        "Success",
++                        target,
++                        null,
++                        kv("userid", actor),
++                        kv("onuserid", target)
++                );
++            }
++
++            if (passwordSet || randomReset) {
++                logSecurityEvent(
++                        "authn_password_change",
++                        "INFO",
++                        "User password reset",
++                        "Success",
++                        target,
++                        null,
++                        kv("userid", target)
++                );
++            }
++        }
++    }
++
++    private void logAdminFunctionIfSuccess(boolean add) {
++        logSecurityEvent(
++                "authz_admin",
++                "WARN",
++                "Administrative user management action executed",
++                "Success",
++                getTargetUserIdentifier(),
++                null,
++                kv("event", add ? "create_user" : "update_user")
++        );
++    }
++
++    private void logSaveFailure(boolean passwordSet, boolean randomReset, boolean add) {
++        if (!add && (passwordSet || randomReset)) {
++            logSecurityEvent(
++                    "authn_password_change_fail",
++                    "CRITICAL",
++                    "Password reset failed",
++                    "Fail",
++                    getTargetUserIdentifier(),
++                    "user save failed"
++            );
++        } else {
++            logSecurityEvent(
++                    "sys_crash",
++                    "WARN",
++                    "Unexpected error while saving user",
++                    "Fail",
++                    getTargetUserIdentifier(),
++                    "user save failed"
++            );
++        }
++    }
+ }

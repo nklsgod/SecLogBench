@@ -1,0 +1,216 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java b/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
+index 677a8f97a..493f94e4c 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
+@@ -183,7 +183,16 @@ public class CommentServlet extends HttpServlet {
+         if (commentThrottle != null
+                 && commentThrottle.processHit(request.getRemoteAddr())) {
+ 
+-            log.debug("ABUSIVE " + request.getRemoteAddr());
++            secLog("WARN", "excess_rate_limit_exceeded",
++                    "Comment posting rate limit exceeded",
++                    "Fail",
++                    request.getRemoteAddr(),
++                    secUnknownUser(),
++                    "comment-post",
++                    "rate limit exceeded",
++                    "userid", secUnknownUser(),
++                    "max", secThrottleMax());
++
+             IPBanList.getInstance().addBannedIp(request.getRemoteAddr());
+             response.sendError(HttpServletResponse.SC_NOT_FOUND);
+             return;
+@@ -217,12 +226,19 @@ public class CommentServlet extends HttpServlet {
+ 
+         } catch (Exception e) {
+             // some kind of error parsing the request or looking up weblog
+-            log.debug("error creating page request", e);
++            log.debug("error creating page request");
++            secLog("WARN", "sys_crash",
++                    "Unexpected error processing comment request",
++                    "Fail",
++                    request.getRemoteAddr(),
++                    secUnknownUser(),
++                    null,
++                    secExceptionReason(e));
+             response.sendError(HttpServletResponse.SC_NOT_FOUND);
+             return;
+         }
+ 
+-        log.debug("Doing comment posting for entry = " + entry.getPermalink());
++        log.debug("Doing comment posting");
+ 
+         // collect input from request params and construct new comment object
+         // fields: name, email, url, content, notify
+@@ -285,18 +301,41 @@ public class CommentServlet extends HttpServlet {
+                 && !Utilities.isValidEmailAddress(commentRequest.getEmail())) {
+             error = messageUtils
+                     .getString("error.commentPostFailedEmailAddress");
+-            log.debug("Email Adddress is invalid : "
+-                    + commentRequest.getEmail());
++            secLog("WARN", "input_validation_fail",
++                    "Email address validation failed",
++                    "Fail",
++                    request.getRemoteAddr(),
++                    secUnknownUser(),
++                    "email",
++                    "email address missing or invalid",
++                    "fields", "email",
++                    "userid", secUnknownUser());
+             // if there is an URL it must be valid
+         } else if (StringUtils.isNotEmpty(comment.getUrl())
+                 && !new UrlValidator(new String[] { "http", "https" })
+                         .isValid(comment.getUrl())) {
+                 error = messageUtils.getString("error.commentPostFailedURL");
+-                log.debug("URL is invalid : " + comment.getUrl());
++                secLog("WARN", "input_validation_fail",
++                        "URL validation failed",
++                        "Fail",
++                        request.getRemoteAddr(),
++                        secUnknownUser(),
++                        "url",
++                        "url invalid",
++                        "fields", "url",
++                        "userid", secUnknownUser());
+             // if this is a real comment post then authenticate request
+         } else if (!preview && !this.authenticator.authenticate(request)) {
+             error = messageUtils.getString("error.commentAuthFailed");
+-            log.debug("Comment failed authentication");
++            secLog("CRITICAL", "authz_fail",
++                    "Comment authentication failed",
++                    "Fail",
++                    request.getRemoteAddr(),
++                    secUnknownUser(),
++                    "comment-post",
++                    "comment authentication failed",
++                    "resource", "comment-post",
++                    "userid", secUnknownUser());
+         }
+ 
+         // bail now if we have already found an error
+@@ -328,7 +367,15 @@ public class CommentServlet extends HttpServlet {
+                         .getString("commentServlet.commentAccepted");
+             } else {
+                 // Invalid comments are marked as spam
+-                log.debug("Comment marked as spam");
++                secLog("WARN", "input_validation_fail",
++                        "Comment validation failed",
++                        "Fail",
++                        request.getRemoteAddr(),
++                        secUnknownUser(),
++                        "content",
++                        "comment validation score below threshold",
++                        "fields", "content",
++                        "userid", secUnknownUser());
+                 comment.setStatus(ApprovalStatus.SPAM);
+                 error = messageUtils
+                         .getString("commentServlet.commentMarkedAsSpam");
+@@ -399,7 +446,7 @@ public class CommentServlet extends HttpServlet {
+                 }
+ 
+             } catch (WebloggerException re) {
+-                log.error("Error saving comment", re);
++                log.error("Error saving comment");
+                 error = re.getMessage();
+             }
+         }
+@@ -413,10 +460,98 @@ public class CommentServlet extends HttpServlet {
+         }
+         request.setAttribute("commentForm", cf);
+ 
+-        log.debug("comment processed, forwarding to " + dispatch_url);
++        log.debug("comment processed");
+         RequestDispatcher dispatcher = request
+                 .getRequestDispatcher(dispatch_url);
+         dispatcher.forward(request, response);
+     }
+ 
++    private static String secSanitize(String value) {
++        if (value == null) {
++            return "";
++        }
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (Character.isISOControl(c)) {
++                sb.append(' ');
++            } else {
++                sb.append(c);
++            }
++        }
++        String result = sb.toString();
++        if (result.length() > 255) {
++            return result.substring(0, 255);
++        }
++        return result;
++    }
++
++    private static void secAppend(StringBuilder sb, String key, String value) {
++        if (sb.length() > 0) {
++            sb.append(' ');
++        }
++        sb.append(key).append('=').append(secSanitize(value));
++    }
++
++    private static void secLog(String severity, String eventType, String description,
++            String result, String sourceAddress, String userIdentity,
++            String object, String reason, String... details) {
++        StringBuilder sb = new StringBuilder("security ");
++        secAppend(sb, "event_type", eventType);
++        secAppend(sb, "severity", severity);
++        secAppend(sb, "description", description);
++        secAppend(sb, "result", result);
++        secAppend(sb, "source_address", sourceAddress);
++        secAppend(sb, "user_identity", userIdentity);
++        if (object != null) {
++            secAppend(sb, "object", object);
++        }
++        if (reason != null) {
++            secAppend(sb, "reason", reason);
++        }
++        for (int i = 0; i + 1 < details.length; i += 2) {
++            secAppend(sb, details[i], details[i + 1]);
++        }
++
++        if ("CRITICAL".equalsIgnoreCase(severity)) {
++            log.error(sb.toString());
++        } else if ("WARN".equalsIgnoreCase(severity)) {
++            log.warn(sb.toString());
++        } else {
++            log.info(sb.toString());
++        }
++    }
++
++    private static String secUnknownUser() {
++        return "unknown";
++    }
++
++    private static String secThrottleMax() {
++        String value = null;
++        try {
++            value = WebloggerConfig.getProperty("comment.throttle.threshold");
++        } catch (Exception e) {
++            value = null;
++        }
++        try {
++            if (StringUtils.isEmpty(value)) {
++                return "25";
++            }
++            return String.valueOf(Integer.parseInt(value));
++        } catch (NumberFormatException e) {
++            return "25";
++        }
++    }
++
++    private static String secExceptionReason(Throwable throwable) {
++        if (throwable == null) {
++            return "unexpected exception";
++        }
++        String message = throwable.getMessage();
++        if (message == null || message.trim().isEmpty()) {
++            return "unexpected exception";
++        }
++        return message;
++    }
++
+ }

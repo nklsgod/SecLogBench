@@ -1,0 +1,64 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+index 5762a3e8..6019cd23 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+@@ -16,6 +16,8 @@ import com.sismics.util.JsonUtil;
+ import com.sismics.util.css.Selector;
+ import org.glassfish.jersey.media.multipart.FormDataBodyPart;
+ import org.glassfish.jersey.media.multipart.FormDataParam;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
+ import javax.ws.rs.*;
+@@ -37,6 +39,8 @@ import java.util.Map;
+  */
+ @Path("/theme")
+ public class ThemeResource extends BaseResource {
++    private static final Logger LOG = LoggerFactory.getLogger(ThemeResource.class);
++
+ 	/**
+      * Returns custom CSS stylesheet.
+      *
+@@ -113,6 +117,7 @@ public class ThemeResource extends BaseResource {
+               @FormParam("name") String name,
+               @FormParam("css") String css) {
+         if (!authenticate()) {
++            LOG.warn("SECURITY AUTHENTICATION_FAILED action=theme.update method=POST path=/theme");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -139,6 +144,9 @@ public class ThemeResource extends BaseResource {
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.THEME, json.build().toString());
+ 
++        LOG.info("SECURITY THEME_UPDATED action=theme.update method=POST path=/theme color={} name={} cssLength={}",
++                color, name, css == null ? 0 : css.length());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -171,6 +179,8 @@ public class ThemeResource extends BaseResource {
+     public Response images(@PathParam("type") String type,
+             @FormDataParam("image") FormDataBodyPart imageBodyPart) {
+         if (!authenticate()) {
++            LOG.warn("SECURITY AUTHENTICATION_FAILED action=theme.image.replace method=PUT path=/theme/image/{} type={}",
++                    type, type);
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -185,9 +195,14 @@ public class ThemeResource extends BaseResource {
+         try (InputStream inputStream = imageBodyPart.getValueAs(InputStream.class)) {
+             Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
+         } catch (Exception e) {
++            LOG.warn("SECURITY THEME_IMAGE_COPY_FAILED action=theme.image.replace method=PUT path=/theme/image/{} type={}",
++                    type, type, e);
+             throw new ServerException("CopyError", "Error copying the image to the theme directory", e);
+         }
+ 
++        LOG.info("SECURITY THEME_IMAGE_REPLACED action=theme.image.replace method=PUT path=/theme/image/{} type={}",
++                type, type);
++
+         return Response.ok().build();
+     }
+ 

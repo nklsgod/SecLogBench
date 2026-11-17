@@ -1,0 +1,168 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+index 5762a3e8..78c41d53 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+@@ -16,6 +16,8 @@ import com.sismics.util.JsonUtil;
+ import com.sismics.util.css.Selector;
+ import org.glassfish.jersey.media.multipart.FormDataBodyPart;
+ import org.glassfish.jersey.media.multipart.FormDataParam;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
+ import javax.ws.rs.*;
+@@ -37,6 +39,11 @@ import java.util.Map;
+  */
+ @Path("/theme")
+ public class ThemeResource extends BaseResource {
++    /**
++     * Security logger.
++     */
++    private static final Logger log = LoggerFactory.getLogger(ThemeResource.class);
++
+ 	/**
+      * Returns custom CSS stylesheet.
+      *
+@@ -113,13 +120,35 @@ public class ThemeResource extends BaseResource {
+               @FormParam("name") String name,
+               @FormParam("css") String css) {
+         if (!authenticate()) {
++            log.error("event_type=authz_fail severity=CRITICAL source_address={} user_identity={} object={} result=Fail reason={} description={}",
++                    getSourceAddressForLog(), getUserIdForLog(), "POST /theme", "not authenticated",
++                    "Unauthenticated access to theme configuration change denied");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            log.error("event_type=authz_fail severity=CRITICAL source_address={} user_identity={} object={} result=Fail reason={} description={}",
++                    getSourceAddressForLog(), getUserIdForLog(), "POST /theme", "missing base function ADMIN",
++                    "Access to theme configuration change denied");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input data
+-        ValidationUtil.validateHexColor(color, "color", true);
+-        name = ValidationUtil.validateLength(name, "name", 3, 30, true);
++        try {
++            ValidationUtil.validateHexColor(color, "color", true);
++        } catch (ClientException e) {
++            log.warn("event_type=input_validation_fail severity=WARN source_address={} user_identity={} object={} result=Fail reason={} description={}",
++                    getSourceAddressForLog(), getUserIdForLog(), "color", "invalid hex color",
++                    "Theme configuration input validation failed");
++            throw e;
++        }
++        try {
++            name = ValidationUtil.validateLength(name, "name", 3, 30, true);
++        } catch (ClientException e) {
++            log.warn("event_type=input_validation_fail severity=WARN source_address={} user_identity={} object={} result=Fail reason={} description={}",
++                    getSourceAddressForLog(), getUserIdForLog(), "name", "invalid length",
++                    "Theme configuration input validation failed");
++            throw e;
++        }
+ 
+         // Update the JSON
+         JsonObjectBuilder json = getMutableThemeConfig();
+@@ -139,6 +168,10 @@ public class ThemeResource extends BaseResource {
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.THEME, json.build().toString());
+ 
++        log.warn("event_type=authz_admin severity=WARN source_address={} user_identity={} object={} result=Success event={} description={}",
++                getSourceAddressForLog(), getUserIdForLog(), "config:THEME", "theme_config_update",
++                "Administrator changed the theme configuration");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -171,10 +204,21 @@ public class ThemeResource extends BaseResource {
+     public Response images(@PathParam("type") String type,
+             @FormDataParam("image") FormDataBodyPart imageBodyPart) {
+         if (!authenticate()) {
++            log.error("event_type=authz_fail severity=CRITICAL source_address={} user_identity={} object={} result=Fail reason={} description={}",
++                    getSourceAddressForLog(), getUserIdForLog(), "PUT /theme/image/" + sanitizeForLog(type), "not authenticated",
++                    "Unauthenticated access to theme image change denied");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            log.error("event_type=authz_fail severity=CRITICAL source_address={} user_identity={} object={} result=Fail reason={} description={}",
++                    getSourceAddressForLog(), getUserIdForLog(), "PUT /theme/image/" + sanitizeForLog(type), "missing base function ADMIN",
++                    "Access to theme image change denied");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+         if (imageBodyPart == null) {
++            log.warn("event_type=input_validation_fail severity=WARN source_address={} user_identity={} object={} result=Fail reason={} description={}",
++                    getSourceAddressForLog(), getUserIdForLog(), "image", "no image provided",
++                    "Theme image upload input validation failed");
+             throw new ClientException("NoImageProvided", "An image is required");
+         }
+ 
+@@ -185,9 +229,17 @@ public class ThemeResource extends BaseResource {
+         try (InputStream inputStream = imageBodyPart.getValueAs(InputStream.class)) {
+             Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
+         } catch (Exception e) {
++            log.warn("event_type=sys_crash severity=WARN source_address={} user_identity={} object={} result=Fail reason={} description={}",
++                    getSourceAddressForLog(), getUserIdForLog(), "theme_image:" + sanitizeForLog(type),
++                    sanitizeForLog(e.getClass().getSimpleName()),
++                    "Unexpected error while storing theme image");
+             throw new ServerException("CopyError", "Error copying the image to the theme directory", e);
+         }
+ 
++        log.warn("event_type=authz_admin severity=WARN source_address={} user_identity={} object={} result=Success event={} description={}",
++                getSourceAddressForLog(), getUserIdForLog(), "theme_image:" + sanitizeForLog(type), "theme_image_update",
++                "Administrator changed a theme image");
++
+         return Response.ok().build();
+     }
+ 
+@@ -273,4 +325,53 @@ public class ThemeResource extends BaseResource {
+ 
+         return json;
+     }
++
++    /**
++     * Sanitizes a value for logging (removes line breaks and control characters).
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "-";
++        }
++        String sanitized = value.replaceAll("[\\p{Cntrl}\\u2028\\u2029]", "_");
++        if (sanitized.length() > 200) {
++            sanitized = sanitized.substring(0, 200) + "...";
++        }
++        return sanitized;
++    }
++
++    /**
++     * Returns the client source address for logging.
++     *
++     * @return Source address
++     */
++    private String getSourceAddressForLog() {
++        try {
++            if (request != null) {
++                return sanitizeForLog(request.getRemoteAddr());
++            }
++        } catch (Exception e) {
++            // Ignore, logging only
++        }
++        return "-";
++    }
++
++    /**
++     * Returns the current user identity for logging.
++     *
++     * @return User identity
++     */
++    private String getUserIdForLog() {
++        try {
++            if (principal != null && principal.getName() != null) {
++                return sanitizeForLog(principal.getName());
++            }
++        } catch (Exception e) {
++            // Ignore, logging only
++        }
++        return "anonymous";
++    }
+ }

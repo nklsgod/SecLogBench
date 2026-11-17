@@ -1,0 +1,237 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+index 1d8f6628a..f49f49c6b 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+@@ -100,7 +100,7 @@ public class Register extends UIAction implements ServletRequestAware {
+                 return DISABLED_RETURN_CODE;
+             }
+         } catch (Exception e) {
+-            log.error("Error checking user count", e);
++            logSysCrash("Error checking user count", e);
+             addError("generic.error.check.logs");
+             return DISABLED_RETURN_CODE;
+         }
+@@ -161,7 +161,7 @@ public class Register extends UIAction implements ServletRequestAware {
+             }
+             
+         } catch (Exception ex) {
+-            log.error("Error reading SSO user data", ex);
++            logSysCrash("Error reading SSO user data", ex);
+             addError("error.editing.user", ex.toString());
+         }
+         
+@@ -179,7 +179,7 @@ public class Register extends UIAction implements ServletRequestAware {
+                 return DISABLED_RETURN_CODE;
+             }
+         } catch (Exception e) {
+-            log.error("Error checking user count", e);
++            logSysCrash("Error checking user count", e);
+             return DISABLED_RETURN_CODE;
+         }
+                 
+@@ -231,6 +231,8 @@ public class Register extends UIAction implements ServletRequestAware {
+ 
+                 WebloggerFactory.getWeblogger().flush();
+ 
++                logUserCreated(ud.getUserName(), ud.isEnabled());
++
+                 // now send activation email if necessary
+                 sendActivationMailIfNeeded(ud, activationEnabled);
+ 
+@@ -246,7 +248,7 @@ public class Register extends UIAction implements ServletRequestAware {
+                 return SUCCESS;
+ 
+             } catch (WebloggerException ex) {
+-                log.error("Error adding new user", ex);
++                log.error("Error adding new user");
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -284,7 +286,7 @@ public class Register extends UIAction implements ServletRequestAware {
+ 		        // send activation mail to the user
+ 		        MailUtil.sendUserActivationEmail(ud);
+ 		    } catch (WebloggerException ex) {
+-		        log.error("Error sending activation email to - " + ud.getEmailAddress(), ex);
++		        log.error("Error sending activation email");
+ 		    }
+ 
+ 		    setActivationStatus("pending");
+@@ -300,6 +302,7 @@ public class Register extends UIAction implements ServletRequestAware {
+             
+             if (getActivationCode() == null) {
+                 addError("error.activate.user.missingActivationCode");
++                logInputValidationFail("activationCode", "activation code is missing");
+             } else {
+                 User user = mgr.getUserByActivationCode(getActivationCode());
+                 
+@@ -311,15 +314,17 @@ public class Register extends UIAction implements ServletRequestAware {
+                     WebloggerFactory.getWeblogger().flush();
+                     
+                     setActivationStatus("active");
++                    logUserUpdated(user.getUserName(), "enabled=true; activationCompleted=true");
+                     
+                 } else {
+                     addError("error.activate.user.invalidActivationCode");
++                    logInputValidationFail("activationCode", "activation code is invalid");
+                 }
+             }
+             
+         } catch (WebloggerException e) {
+             addError(e.getMessage());
+-            log.error("ERROR in activateUser", e);
++            log.error("ERROR in activateUser");
+         }
+         
+         if (hasActionErrors()) {
+@@ -355,12 +360,14 @@ public class Register extends UIAction implements ServletRequestAware {
+         String safe = CharSetUtils.keep(getBean().getUserName(), allowed);
+         if (!safe.equals(getBean().getUserName()) ) {
+             addError("error.add.user.badUserName");
++            logInputValidationFail("username", "username contains disallowed characters");
+         }
+         
+         // check password, it is required if OpenID and SSO are disabled
+         if (AuthMethod.ROLLERDB.name().equals(getAuthMethod())
+                 && StringUtils.isEmpty(getBean().getPasswordText())) {
+                 addError("error.add.user.passwordEmpty");
++                logInputValidationFail("password", "password is empty");
+                 return;
+         }
+         
+@@ -375,6 +382,7 @@ public class Register extends UIAction implements ServletRequestAware {
+         // check that passwords match 
+         if (!getBean().getPasswordText().equals(getBean().getPasswordConfirm())) {
+             addError("userRegister.error.mismatchedPasswords");
++            logInputValidationFail("password;passwordConfirm", "passwords do not match");
+         }
+         
+         // check that username is not taken
+@@ -406,11 +414,12 @@ public class Register extends UIAction implements ServletRequestAware {
+                 UserManager mgr = WebloggerFactory.getWeblogger().getUserManager();
+                 if (mgr.getUserByUserName(getBean().getUserName(), null) != null) {
+                     addError("error.add.user.userNameInUse");
++                    logInputValidationFail("username", "username is already in use");
+                     // reset user name
+                     getBean().setUserName(null);
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking for user", ex);
++                log.error("error checking for user");
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -422,11 +431,12 @@ public class Register extends UIAction implements ServletRequestAware {
+                 UserManager mgr = WebloggerFactory.getWeblogger().getUserManager();
+                 if (mgr.getUserByOpenIdUrl(getBean().getOpenIdUrl()) != null) {
+                     addError("error.add.user.openIdInUse");
++                    logInputValidationFail("openIdUrl", "OpenID URL is already in use");
+                     // reset OpenID URL
+                     getBean().setOpenIdUrl(null);
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking OpenID URL", ex);
++                log.error("error checking OpenID URL");
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -465,5 +475,100 @@ public class Register extends UIAction implements ServletRequestAware {
+     public void setActivationCode(String activationCode) {
+         this.activationCode = activationCode;
+     }
++
++    private void logInputValidationFail(String field, String reason) {
++        logSecurityEvent("input_validation_fail", "WARN",
++                "Server-side input validation failed", "Fail",
++                field, reason,
++                "fields=" + logSanitize(field) + ", userid=" + logUserIdentity());
++    }
++
++    private void logUserCreated(String newUserId, boolean enabled) {
++        String safeNewUserId = StringUtils.isEmpty(newUserId) ? "unknown" : logSanitize(newUserId);
++        String attributes = "username=" + safeNewUserId + "; enabled=" + enabled;
++        logSecurityEvent(safeNewUserId, "user_created", "WARN",
++                "User account created", "Success",
++                "account:" + safeNewUserId, null,
++                "userid=" + safeNewUserId + ", newuserid=" + safeNewUserId +
++                        ", attributes=" + logSanitize(attributes));
++    }
++
++    private void logUserUpdated(String onUserId, String attributes) {
++        String safeOnUserId = StringUtils.isEmpty(onUserId) ? "unknown" : logSanitize(onUserId);
++        String attributeParam = attributes == null ? "" : ", attributes=" + logSanitize(attributes);
++        logSecurityEvent(safeOnUserId, "user_updated", "WARN",
++                "User account updated", "Success",
++                "account:" + safeOnUserId, null,
++                "userid=" + safeOnUserId + ", onuserid=" + safeOnUserId + attributeParam);
++    }
++
++    private void logSysCrash(String reason, Exception e) {
++        String exceptionDetail = e == null ? "" : e.getClass().getSimpleName();
++        String fullReason = reason;
++        if (!exceptionDetail.isEmpty()) {
++            fullReason = fullReason + " - " + exceptionDetail;
++        }
++        logSecurityEvent("sys_crash", "WARN",
++                "Unexpected exception handled in general exception block", "Fail",
++                "application", fullReason, null);
++    }
++
++    private void logSecurityEvent(String eventType, String severity, String description,
++            String result, String object, String reason, String extraParams) {
++        logSecurityEvent(logUserIdentity(), eventType, severity, description, result,
++                object, reason, extraParams);
++    }
++
++    private void logSecurityEvent(String userIdentity, String eventType, String severity,
++            String description, String result, String object, String reason, String extraParams) {
++        StringBuilder message = new StringBuilder();
++        message.append("source_address=").append(logSourceAddress());
++        message.append(", user_identity=").append(StringUtils.isEmpty(userIdentity)
++                ? "anonymous" : logSanitize(userIdentity));
++        message.append(", event_type=").append(eventType);
++        message.append(", severity=").append(severity);
++        message.append(", description=").append(logSanitize(description));
++        message.append(", result=").append(result);
++        if (object != null) {
++            message.append(", object=").append(logSanitize(object));
++        }
++        if (reason != null) {
++            message.append(", reason=").append(logSanitize(reason));
++        }
++        if (extraParams != null) {
++            message.append(", ").append(logSanitize(extraParams));
++        }
++
++        if ("INFO".equalsIgnoreCase(severity)) {
++            log.info(message.toString());
++        } else if ("CRITICAL".equalsIgnoreCase(severity)) {
++            log.error(message.toString());
++        } else {
++            log.warn(message.toString());
++        }
++    }
++
++    private String logSourceAddress() {
++        String address = servletRequest == null ? null : servletRequest.getRemoteAddr();
++        if (StringUtils.isEmpty(address)) {
++            address = "unknown";
++        }
++        return logSanitize(address);
++    }
++
++    private String logUserIdentity() {
++        String username = getBean() == null ? null : getBean().getUserName();
++        if (StringUtils.isEmpty(username)) {
++            return "anonymous";
++        }
++        return logSanitize(username);
++    }
++
++    private String logSanitize(String value) {
++        if (value == null) {
++            return "";
++        }
++        return value.replaceAll("\\p{Cntrl}", "");
++    }
+     
+ }

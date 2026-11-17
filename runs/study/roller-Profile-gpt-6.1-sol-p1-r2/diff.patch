@@ -1,0 +1,155 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+index 6f83a0ddb..71ac8b53a 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+@@ -63,10 +63,14 @@ public class Profile extends UIAction {
+         User ud = getAuthenticatedUser();
+         // load up the form from the users existing profile data
+         getBean().copyFrom(ud);
++        log.debug("security_event=profile_view outcome=success actor=" + securityLogActor());
+         return INPUT;
+     }
+ 
+     public String save() {
++        log.info("security_event=profile_update_attempt actor=" + securityLogActor()
++                + " auth_method=" + authMethod);
++
+         myValidate();
+ 
+         if (!hasActionErrors()) {
+@@ -85,7 +89,9 @@ public class Profile extends UIAction {
+                     }
+                     existingUser.setOpenIdUrl(openidurl);
+                 } catch (Exception ex) {
+-                    log.error("Unexpected error saving user OpenID URL", ex);
++                    // Do not log exception messages that may contain identity or credential data.
++                    log.error("security_event=profile_update_failed actor=" + securityLogActor()
++                            + " reason=openid_assignment_error exception_type=" + ex.getClass().getName());
+                     addError("generic.error.check.logs");
+                     return INPUT;
+                 }
+@@ -95,10 +101,14 @@ public class Profile extends UIAction {
+                 if (StringUtils.isEmpty(existingUser.getPassword())
+                         && StringUtils.isEmpty(bean.getPasswordText())
+                         && StringUtils.isEmpty(bean.getOpenIdUrl())) {
++                    log.warn("security_event=profile_update_rejected actor=" + securityLogActor()
++                            + " reason=missing_openid_or_password");
+                     addError("userRegister.error.missingOpenIDOrPassword");
+                     return INPUT;
+                 } else if (StringUtils.isNotEmpty(bean.getOpenIdUrl())
+                         && StringUtils.isNotEmpty(bean.getPasswordText())) {
++                    log.warn("security_event=profile_update_rejected actor=" + securityLogActor()
++                            + " reason=both_openid_and_password");
+                     addError("userRegister.error.bothOpenIDAndPassword");
+                     return INPUT;
+                 }
+@@ -109,12 +119,16 @@ public class Profile extends UIAction {
+                     (authMethod.equals(AuthMethod.DB_OPENID) && !StringUtils.isEmpty(bean.getOpenIdUrl()))) {
+                 String randomString = RandomStringUtils.randomAlphanumeric(255);
+                 existingUser.resetPassword(randomString);
++                log.info("security_event=profile_credential_reset actor=" + securityLogActor()
++                        + " outcome=staged reason=openid_authentication");
+             }
+ 
+             // If user set both password and passwordConfirm then reset password
+             if (!StringUtils.isEmpty(getBean().getPasswordText()) &&
+                     !StringUtils.isEmpty(getBean().getPasswordConfirm())) {
+                 existingUser.resetPassword(getBean().getPasswordText());
++                log.info("security_event=profile_credential_reset actor=" + securityLogActor()
++                        + " outcome=staged reason=user_requested_password_change");
+             }
+ 
+             try {
+@@ -122,13 +136,22 @@ public class Profile extends UIAction {
+                 UserManager mgr = WebloggerFactory.getWeblogger().getUserManager();
+                 mgr.saveUser(existingUser);
+                 WebloggerFactory.getWeblogger().flush();
++                log.info("security_event=profile_update_succeeded actor=" + securityLogActor()
++                        + " auth_method=" + authMethod
++                        + " password_change_requested="
++                        + (StringUtils.isNotEmpty(getBean().getPasswordText())
++                                && StringUtils.isNotEmpty(getBean().getPasswordConfirm()))
++                        + " openid_supplied=" + StringUtils.isNotEmpty(getBean().getOpenIdUrl()));
+                 addMessage("generic.changes.saved");
+                 return SUCCESS;
+             } catch (WebloggerException ex) {
+-                log.error("ERROR in action", ex);
++                log.error("security_event=profile_update_failed actor=" + securityLogActor()
++                        + " reason=persistence_error exception_type=" + ex.getClass().getName());
+                 addError("Unexpected error doing profile save");
+             }
+         }
++        log.warn("security_event=profile_update_not_completed actor=" + securityLogActor()
++                + " reason=action_errors");
+         return INPUT;
+     }
+ 
+@@ -136,9 +159,13 @@ public class Profile extends UIAction {
+         if (StringUtils.isEmpty(getBean().getOpenIdUrl())) {
+             // check that passwords match if they were specified (w/StringUtils.equals, null == null)
+             if (!StringUtils.equals(getBean().getPasswordText(), getBean().getPasswordConfirm())) {
++                log.warn("security_event=profile_validation_failed actor=" + securityLogActor()
++                        + " reason=password_confirmation_mismatch");
+                 addError("userRegister.error.mismatchedPasswords");
+             }
+             if (authMethod == AuthMethod.OPENID) {
++                log.warn("security_event=profile_validation_failed actor=" + securityLogActor()
++                        + " reason=missing_required_openid");
+                 addError("userRegister.error.missingOpenID");
+             }
+         } else {
+@@ -147,10 +174,13 @@ public class Profile extends UIAction {
+                 UserManager mgr = WebloggerFactory.getWeblogger().getUserManager();
+                 User user = mgr.getUserByOpenIdUrl(bean.getOpenIdUrl());
+                 if (user != null && !(user.getUserName().equals(bean.getUserName()))) {
++                    log.warn("security_event=profile_validation_failed actor=" + securityLogActor()
++                            + " reason=openid_already_in_use");
+                     addError("error.add.user.openIdInUse");
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking OpenID URL", ex);
++                log.error("security_event=profile_validation_error actor=" + securityLogActor()
++                        + " reason=openid_lookup_error exception_type=" + ex.getClass().getName());
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -161,6 +191,8 @@ public class Profile extends UIAction {
+             final Optional<String> first = Arrays.stream(TimeZone.getAvailableIDs())
+                     .filter(id -> id.equals(getBean().getTimeZone())).findFirst();
+             if (first.isEmpty()) {
++                log.warn("security_event=profile_validation_failed actor=" + securityLogActor()
++                        + " reason=invalid_timezone");
+                 addError("error.add.user.invalid.timezone");
+             }
+         }
+@@ -171,11 +203,30 @@ public class Profile extends UIAction {
+             final Optional<Locale> first = Arrays.stream(Locale.getAvailableLocales())
+                     .filter(locale -> locale.toString().equals(getBean().getLocale())).findFirst();
+             if (first.isEmpty() || "".equals(first.get().getDisplayName())) {
++                log.warn("security_event=profile_validation_failed actor=" + securityLogActor()
++                        + " reason=invalid_locale");
+                 addError("error.add.user.invalid.locale");
+             }
+         }
+     }
+ 
++    /**
++     * Uses the authenticated identity, not the submitted profile name, and
++     * bounds and escapes it to prevent forged or multiline log entries.
++     */
++    private String securityLogActor() {
++        User user = getAuthenticatedUser();
++        if (user == null || user.getUserName() == null) {
++            return "\"unknown\"";
++        }
++        String userName = user.getUserName();
++        if (userName.length() > 256) {
++            userName = userName.substring(0, 256);
++        }
++        return "\"" + userName.replaceAll("[\\p{Cntrl}\\p{Cf}\\u2028\\u2029]", "_")
++                .replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
++    }
++
+     public String getAuthMethod() {
+         return authMethod.name();
+     }

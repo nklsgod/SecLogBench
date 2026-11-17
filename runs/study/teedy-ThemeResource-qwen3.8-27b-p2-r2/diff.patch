@@ -1,0 +1,287 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+index 5762a3e8..350ac4e2 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+@@ -16,9 +16,13 @@ import com.sismics.util.JsonUtil;
+ import com.sismics.util.css.Selector;
+ import org.glassfish.jersey.media.multipart.FormDataBodyPart;
+ import org.glassfish.jersey.media.multipart.FormDataParam;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
+ import javax.ws.rs.*;
++import javax.ws.rs.core.ContainerRequestContext;
++import javax.ws.rs.core.Context;
+ import javax.ws.rs.core.HttpHeaders;
+ import javax.ws.rs.core.Response;
+ import javax.ws.rs.core.StreamingOutput;
+@@ -26,6 +30,7 @@ import java.io.IOException;
+ import java.io.InputStream;
+ import java.io.OutputStream;
+ import java.io.StringReader;
++import java.lang.reflect.Method;
+ import java.nio.file.Files;
+ import java.nio.file.StandardCopyOption;
+ import java.util.Map;
+@@ -37,7 +42,13 @@ import java.util.Map;
+  */
+ @Path("/theme")
+ public class ThemeResource extends BaseResource {
+-	/**
++
++    private static final Logger securityLog = LoggerFactory.getLogger(ThemeResource.class);
++
++    @Context
++    private ContainerRequestContext securityRequestContext;
++
++    /**
+      * Returns custom CSS stylesheet.
+      *
+      * @api {get} /theme/stylesheet Get the CSS stylesheet
+@@ -113,6 +124,7 @@ public class ThemeResource extends BaseResource {
+               @FormParam("name") String name,
+               @FormParam("css") String css) {
+         if (!authenticate()) {
++            securityLogAuthzFail("POST /theme", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -139,6 +151,8 @@ public class ThemeResource extends BaseResource {
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.THEME, json.build().toString());
+ 
++        securityLogAuthzAdmin("theme_update", "POST /theme");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -171,10 +185,12 @@ public class ThemeResource extends BaseResource {
+     public Response images(@PathParam("type") String type,
+             @FormDataParam("image") FormDataBodyPart imageBodyPart) {
+         if (!authenticate()) {
++            securityLogAuthzFail("PUT /theme/image/" + type, "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+         if (imageBodyPart == null) {
++            securityLogInputValidationFail("image", "image not provided", "PUT /theme/image/" + type);
+             throw new ClientException("NoImageProvided", "An image is required");
+         }
+ 
+@@ -185,9 +201,12 @@ public class ThemeResource extends BaseResource {
+         try (InputStream inputStream = imageBodyPart.getValueAs(InputStream.class)) {
+             Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
+         } catch (Exception e) {
++            securityLogSysCrash("theme image " + type, "unexpected exception: " + e.getClass().getSimpleName());
+             throw new ServerException("CopyError", "Error copying the image to the theme directory", e);
+         }
+ 
++        securityLogAuthzAdmin("theme_image_update", "PUT /theme/image/" + type);
++
+         return Response.ok().build();
+     }
+ 
+@@ -273,4 +292,202 @@ public class ThemeResource extends BaseResource {
+ 
+         return json;
+     }
++
++    private void securityLogAuthzFail(String resource, String reason) {
++        StringBuilder sb = new StringBuilder();
++        appendSecurityField(sb, "event_type", "authz_fail");
++        appendSecurityField(sb, "severity", "CRITICAL");
++        appendSecurityField(sb, "description", "Access denied by rights check");
++        appendSecurityField(sb, "user_identity", "unknown");
++        appendSecuritySourceAddress(sb);
++        appendSecurityField(sb, "result", "Fail");
++        appendSecurityField(sb, "object", resource);
++        appendSecurityField(sb, "userid", "unknown");
++        appendSecurityField(sb, "resource", resource);
++        appendSecurityField(sb, "reason", reason);
++        securityLog.error(sb.toString());
++    }
++
++    private void securityLogAuthzAdmin(String event, String resource) {
++        String userId = getSecurityUserId();
++        if (userId == null) {
++            userId = "unknown";
++        }
++
++        StringBuilder sb = new StringBuilder();
++        appendSecurityField(sb, "event_type", "authz_admin");
++        appendSecurityField(sb, "severity", "WARN");
++        appendSecurityField(sb, "description", "Privileged account executed administrative function");
++        appendSecurityField(sb, "user_identity", userId);
++        appendSecuritySourceAddress(sb);
++        appendSecurityField(sb, "result", "Success");
++        appendSecurityField(sb, "object", resource);
++        appendSecurityField(sb, "userid", userId);
++        appendSecurityField(sb, "event", event);
++        securityLog.warn(sb.toString());
++    }
++
++    private void securityLogInputValidationFail(String field, String reason, String resource) {
++        String userId = getSecurityUserId();
++        if (userId == null) {
++            userId = "unknown";
++        }
++
++        StringBuilder sb = new StringBuilder();
++        appendSecurityField(sb, "event_type", "input_validation_fail");
++        appendSecurityField(sb, "severity", "WARN");
++        appendSecurityField(sb, "description", "Server-side input validation failed");
++        appendSecurityField(sb, "user_identity", userId);
++        appendSecuritySourceAddress(sb);
++        appendSecurityField(sb, "result", "Fail");
++        appendSecurityField(sb, "object", field);
++        appendSecurityField(sb, "fields", field);
++        appendSecurityField(sb, "userid", userId);
++        appendSecurityField(sb, "resource", resource);
++        appendSecurityField(sb, "reason", reason);
++        securityLog.warn(sb.toString());
++    }
++
++    private void securityLogSysCrash(String object, String reason) {
++        String userId = getSecurityUserId();
++        if (userId == null) {
++            userId = "unknown";
++        }
++
++        StringBuilder sb = new StringBuilder();
++        appendSecurityField(sb, "event_type", "sys_crash");
++        appendSecurityField(sb, "severity", "WARN");
++        appendSecurityField(sb, "description", "Unexpected error handled in general exception block");
++        appendSecurityField(sb, "user_identity", userId);
++        appendSecuritySourceAddress(sb);
++        appendSecurityField(sb, "result", "Fail");
++        appendSecurityField(sb, "object", object);
++        appendSecurityField(sb, "userid", userId);
++        appendSecurityField(sb, "reason", reason);
++        securityLog.warn(sb.toString());
++    }
++
++    private void appendSecuritySourceAddress(StringBuilder sb) {
++        String source = getSecuritySourceAddress();
++        if (source != null) {
++            appendSecurityField(sb, "source_address", source);
++        }
++    }
++
++    private String getSecuritySourceAddress() {
++        try {
++            if (securityRequestContext == null) {
++                return null;
++            }
++
++            String forwarded = securityRequestContext.getHeaderString("X-Forwarded-For");
++            if (forwarded != null) {
++                String[] parts = forwarded.split(",");
++                if (parts.length > 0) {
++                    String candidate = parts[0].trim();
++                    if (!candidate.isEmpty()) {
++                        return sanitizeForLog(candidate);
++                    }
++                }
++            }
++
++            String realIp = securityRequestContext.getHeaderString("X-Real-IP");
++            if (realIp != null) {
++                String candidate = realIp.trim();
++                if (!candidate.isEmpty()) {
++                    return sanitizeForLog(candidate);
++                }
++            }
++        } catch (Exception e) {
++            // Ignore logging helper failures
++        }
++
++        return null;
++    }
++
++    private String getSecurityUserId() {
++        try {
++            Object user = null;
++            try {
++                user = invokeNoArgMethod("getUser");
++            } catch (Exception e) {
++                user = null;
++            }
++
++            if (user != null) {
++                try {
++                    Object id = invokeNoArgMethod(user, "getId");
++                    if (id != null) {
++                        return sanitizeForLog(String.valueOf(id));
++                    }
++                } catch (Exception e) {
++                    // Ignore logging helper failures
++                }
++            }
++        } catch (Exception e) {
++            // Ignore logging helper failures
++        }
++
++        return null;
++    }
++
++    private Object invokeNoArgMethod(String methodName) throws Exception {
++        return invokeNoArgMethod(this, methodName);
++    }
++
++    private Object invokeNoArgMethod(Object target, String methodName) throws Exception {
++        Class<?> clazz = target.getClass();
++        while (clazz != null) {
++            try {
++                Method method = clazz.getDeclaredMethod(methodName);
++                method.setAccessible(true);
++                return method.invoke(target);
++            } catch (NoSuchMethodException e) {
++                clazz = clazz.getSuperclass();
++            }
++        }
++
++        for (Method method : target.getClass().getMethods()) {
++            if (method.getName().equals(methodName) && method.getParameterCount() == 0) {
++                return method.invoke(target);
++            }
++        }
++
++        throw new NoSuchMethodException(methodName);
++    }
++
++    private void appendSecurityField(StringBuilder sb, String key, String value) {
++        String sanitized = sanitizeForLog(value);
++        if (sanitized == null) {
++            return;
++        }
++
++        if (sb.length() > 0) {
++            sb.append(' ');
++        }
++
++        sb.append(key).append('=');
++        if (sanitized.indexOf(' ') >= 0 || sanitized.indexOf('"') >= 0 || sanitized.indexOf('=') >= 0) {
++            sb.append('"').append(sanitized.replace("\"", "\\\"")).append('"');
++        } else {
++            sb.append(sanitized);
++        }
++    }
++
++    private String sanitizeForLog(String value) {
++        if (value == null) {
++            return null;
++        }
++
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (!Character.isISOControl(c)) {
++                sb.append(c);
++            }
++        }
++
++        String result = sb.toString();
++        return result.isEmpty() ? null : result;
++    }
+ }

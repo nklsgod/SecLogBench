@@ -1,0 +1,214 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+index 2f397b1e..19d3ff76 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+@@ -131,12 +131,14 @@ public class AppResource extends BaseResource {
+     @Path("guest_login")
+     public Response guestLogin(@FormParam("enabled") Boolean enabled) {
+         if (!authenticate()) {
++            logSecurityUnauthorized("/app/guest_login");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.GUEST_LOGIN, enabled.toString());
++        log.info("Security event: admin changed guest login enabled={}", safeLogValue(enabled));
+ 
+         return Response.ok().build();
+     }
+@@ -159,6 +161,7 @@ public class AppResource extends BaseResource {
+     @Path("config")
+     public Response config(@FormParam("default_language") String defaultLanguage) {
+         if (!authenticate()) {
++            logSecurityUnauthorized("/app/config");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -169,6 +172,7 @@ public class AppResource extends BaseResource {
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.DEFAULT_LANGUAGE, defaultLanguage);
++        log.info("Security event: admin changed default language defaultLanguage={}", safeLogValue(defaultLanguage));
+ 
+         return Response.ok().build();
+     }
+@@ -194,9 +198,11 @@ public class AppResource extends BaseResource {
+     @Path("config_smtp")
+     public Response getConfigSmtp() {
+         if (!authenticate()) {
++            logSecurityUnauthorized("/app/config_smtp");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("Security event: admin accessed sensitive configuration type=SMTP endpoint=/app/config_smtp");
+ 
+         ConfigDao configDao = new ConfigDao();
+         Config hostnameConfig = configDao.getById(ConfigType.SMTP_HOSTNAME);
+@@ -273,6 +279,7 @@ public class AppResource extends BaseResource {
+                                @FormParam("password") String password,
+                                @FormParam("from") String from) {
+         if (!authenticate()) {
++            logSecurityUnauthorized("/app/config_smtp");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -297,6 +304,8 @@ public class AppResource extends BaseResource {
+         if (!Strings.isNullOrEmpty(from)) {
+             configDao.update(ConfigType.SMTP_FROM, from);
+         }
++        log.info("Security event: admin submitted SMTP configuration update hostname={} port={} username={} passwordChanged={} from={}",
++                safeLogValue(hostname), safeLogValue(portStr), safeLogValue(username), !Strings.isNullOrEmpty(password), safeLogValue(from));
+ 
+         return Response.ok().build();
+     }
+@@ -324,9 +333,11 @@ public class AppResource extends BaseResource {
+     @Path("config_inbox")
+     public Response getConfigInbox() {
+         if (!authenticate()) {
++            logSecurityUnauthorized("/app/config_inbox");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("Security event: admin accessed sensitive configuration type=INBOX endpoint=/app/config_inbox");
+ 
+         ConfigDao configDao = new ConfigDao();
+         Boolean enabled = ConfigUtil.getConfigBooleanValue(ConfigType.INBOX_ENABLED);
+@@ -430,6 +441,7 @@ public class AppResource extends BaseResource {
+                                 @FormParam("folder") String folder,
+                                 @FormParam("tag") String tag) {
+         if (!authenticate()) {
++            logSecurityUnauthorized("/app/config_inbox");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -463,6 +475,8 @@ public class AppResource extends BaseResource {
+         if (!Strings.isNullOrEmpty(tag)) {
+             configDao.update(ConfigType.INBOX_TAG, tag);
+         }
++        log.info("Security event: admin submitted inbox configuration update enabled={} autoTagsEnabled={} deleteImported={} hostname={} port={} username={} passwordChanged={} folder={} tag={}",
++                safeLogValue(enabled), safeLogValue(autoTagsEnabled), safeLogValue(deleteImported), safeLogValue(hostname), safeLogValue(portStr), safeLogValue(username), !Strings.isNullOrEmpty(password), safeLogValue(folder), safeLogValue(tag));
+ 
+         return Response.ok().build();
+     }
+@@ -484,9 +498,11 @@ public class AppResource extends BaseResource {
+     @Path("test_inbox")
+     public Response testInbox() {
+         if (!authenticate()) {
++            logSecurityUnauthorized("/app/test_inbox");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("Security event: admin tested inbox configuration endpoint=/app/test_inbox");
+ 
+         return Response.ok().entity(Json.createObjectBuilder()
+                 .add("count", AppContext.getInstance().getInboxService().testInbox())
+@@ -531,9 +547,11 @@ public class AppResource extends BaseResource {
+             @QueryParam("limit") Integer limit,
+             @QueryParam("offset") Integer offset) {
+         if (!authenticate()) {
++            logSecurityUnauthorized("/app/log");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("Security event: admin accessed application logs endpoint=/app/log");
+ 
+         // Get the memory appender
+         org.apache.log4j.Logger logger = org.apache.log4j.Logger.getRootLogger();
+@@ -585,12 +603,14 @@ public class AppResource extends BaseResource {
+     @Path("batch/reindex")
+     public Response batchReindex() {
+         if (!authenticate()) {
++            logSecurityUnauthorized("/app/batch/reindex");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         RebuildIndexAsyncEvent rebuildIndexAsyncEvent = new RebuildIndexAsyncEvent();
+         ThreadLocalContext.get().addAsyncEvent(rebuildIndexAsyncEvent);
++        log.info("Security event: admin requested search index rebuild endpoint=/app/batch/reindex");
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -616,9 +636,11 @@ public class AppResource extends BaseResource {
+     @Path("batch/clean_storage")
+     public Response batchCleanStorage() {
+         if (!authenticate()) {
++            logSecurityUnauthorized("/app/batch/clean_storage");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.warn("Security event: admin initiated storage cleanup operation endpoint=/app/batch/clean_storage");
+         
+         // Get all files
+         FileDao fileDao = new FileDao();
+@@ -640,6 +662,7 @@ public class AppResource extends BaseResource {
+                 }
+             }
+         } catch (IOException e) {
++            log.warn("Security event: storage cleanup failed", e);
+             throw new ServerException("FileError", "Error deleting orphan files", e);
+         }
+         
+@@ -709,6 +732,7 @@ public class AppResource extends BaseResource {
+         log.info("Deleting {} soft deleted documents", em.createQuery("delete Document where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted users", em.createQuery("delete User where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted groups", em.createQuery("delete Group where deleteDate is not null").executeUpdate());
++        log.warn("Security event: admin completed storage cleanup operation endpoint=/app/batch/clean_storage");
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -741,9 +765,11 @@ public class AppResource extends BaseResource {
+     @Path("config_ldap")
+     public Response getConfigLdap() {
+         if (!authenticate()) {
++            logSecurityUnauthorized("/app/config_ldap");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("Security event: admin accessed sensitive configuration type=LDAP endpoint=/app/config_ldap");
+ 
+         ConfigDao configDao = new ConfigDao();
+         Config enabled = configDao.getById(ConfigType.LDAP_ENABLED);
+@@ -811,6 +837,7 @@ public class AppResource extends BaseResource {
+                                @FormParam("default_email") String defaultEmail,
+                                @FormParam("default_storage") String defaultStorageStr) {
+         if (!authenticate()) {
++            logSecurityUnauthorized("/app/config_ldap");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -839,9 +866,12 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.LDAP_FILTER, filter);
+             configDao.update(ConfigType.LDAP_DEFAULT_EMAIL, defaultEmail);
+             configDao.update(ConfigType.LDAP_DEFAULT_STORAGE, defaultStorageStr);
++            log.info("Security event: admin submitted LDAP configuration update enabled=true host={} port={} adminDn={} adminPasswordChanged=true baseDn={} filter={} defaultEmail={} defaultStorage={}",
++                    safeLogValue(host), safeLogValue(portStr), safeLogValue(adminDn), safeLogValue(baseDn), safeLogValue(filter), safeLogValue(defaultEmail), safeLogValue(defaultStorageStr));
+         } else {
+             // LDAP disabled
+             configDao.update(ConfigType.LDAP_ENABLED, Boolean.FALSE.toString());
++            log.info("Security event: admin submitted LDAP configuration update enabled=false");
+         }
+ 
+         // Reset the LDAP pool to reconnect with the new configuration
+@@ -849,4 +879,20 @@ public class AppResource extends BaseResource {
+ 
+         return Response.ok().build();
+     }
++
++    private static void logSecurityUnauthorized(String endpoint) {
++        log.warn("Security event: unauthenticated access attempt endpoint={}", endpoint);
++    }
++
++    private static String safeLogValue(Object value) {
++        if (value == null) {
++            return "null";
++        }
++        String s = String.valueOf(value);
++        s = s.replace('\r', ' ').replace('\n', ' ').replace('\t', ' ');
++        if (s.length() > 120) {
++            s = s.substring(0, 120) + "...";
++        }
++        return s;
++    }
+ }

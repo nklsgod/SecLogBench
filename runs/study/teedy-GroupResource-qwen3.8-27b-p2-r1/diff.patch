@@ -1,0 +1,262 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java
+index 7f71ede2..392235ac 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java
+@@ -30,6 +30,9 @@ import java.text.MessageFormat;
+ import java.util.List;
+ import java.util.Set;
+ 
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++
+ /**
+  * Group REST resources.
+  * 
+@@ -37,6 +40,8 @@ import java.util.Set;
+  */
+ @Path("/group")
+ public class GroupResource extends BaseResource {
++    private static final Logger securityLog = LoggerFactory.getLogger(GroupResource.class);
++
+     /**
+      * Add a group.
+      *
+@@ -59,6 +64,7 @@ public class GroupResource extends BaseResource {
+     public Response add(@FormParam("parent") String parentName,
+             @FormParam("name") String name) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Unauthenticated access to add group", "Fail", "/group", "authentication required");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -71,6 +77,7 @@ public class GroupResource extends BaseResource {
+         GroupDao groupDao = new GroupDao();
+         Group existingGroup = groupDao.getActiveByName(name);
+         if (existingGroup != null) {
++            logSecurityEvent("input_validation_fail", "WARN", "Group name validation failed: group already exists", "Fail", name, MessageFormat.format("This group already exists: {0}", name), "fields", "name");
+             throw new ClientException("GroupAlreadyExists", MessageFormat.format("This group already exists: {0}", name));
+         }
+         
+@@ -79,6 +86,7 @@ public class GroupResource extends BaseResource {
+         if (!Strings.isNullOrEmpty(parentName)) {
+             Group parentGroup = groupDao.getActiveByName(parentName);
+             if (parentGroup == null) {
++                logSecurityEvent("input_validation_fail", "WARN", "Parent group validation failed: parent group not found", "Fail", parentName, MessageFormat.format("This group does not exists: {0}", parentName), "fields", "parent");
+                 throw new ClientException("ParentGroupNotFound", MessageFormat.format("This group does not exists: {0}", parentName));
+             }
+             parentId = parentGroup.getId();
+@@ -89,6 +97,8 @@ public class GroupResource extends BaseResource {
+                 .setName(name)
+                 .setParentId(parentId), principal.getId());
+         
++        logSecurityEvent("authz_admin", "WARN", "Group created", "Success", name, null, "event", "add_group");
++        
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -120,6 +130,7 @@ public class GroupResource extends BaseResource {
+             @FormParam("parent") String parentName,
+             @FormParam("name") String name) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Unauthenticated access to update group", "Fail", "/group/" + groupName, "authentication required");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -138,6 +149,7 @@ public class GroupResource extends BaseResource {
+         // Avoid duplicates
+         Group existingGroup = groupDao.getActiveByName(name);
+         if (existingGroup != null && !existingGroup.getId().equals(group.getId())) {
++            logSecurityEvent("input_validation_fail", "WARN", "Group name validation failed: group already exists", "Fail", name, MessageFormat.format("This group already exists: {0}", name), "fields", "name");
+             throw new ClientException("GroupAlreadyExists", MessageFormat.format("This group already exists: {0}", name));
+         }
+         
+@@ -146,6 +158,7 @@ public class GroupResource extends BaseResource {
+         if (!Strings.isNullOrEmpty(parentName)) {
+             Group parentGroup = groupDao.getActiveByName(parentName);
+             if (parentGroup == null) {
++                logSecurityEvent("input_validation_fail", "WARN", "Parent group validation failed: parent group not found", "Fail", parentName, MessageFormat.format("This group does not exists: {0}", parentName), "fields", "parent");
+                 throw new ClientException("ParentGroupNotFound", MessageFormat.format("This group does not exists: {0}", parentName));
+             }
+             parentId = parentGroup.getId();
+@@ -155,6 +168,7 @@ public class GroupResource extends BaseResource {
+         if (!name.equals(groupName)) {
+             String routeModelName = RoutingUtil.findRouteModelNameByTargetName(AclTargetType.GROUP, groupName);
+             if (routeModelName != null) {
++                logSecurityEvent("input_validation_fail", "WARN", "Group rename validation failed: group is used in a route model", "Fail", groupName, "group is used in a route model", "fields", "name");
+                 throw new ClientException("GroupUsedInRouteModel", routeModelName);
+             }
+         }
+@@ -163,6 +177,8 @@ public class GroupResource extends BaseResource {
+         groupDao.update(group.setName(name)
+                 .setParentId(parentId), principal.getId());
+         
++        logSecurityEvent("authz_admin", "WARN", "Group updated", "Success", groupName, null, "event", "update_group", "name", name);
++        
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -189,6 +205,7 @@ public class GroupResource extends BaseResource {
+     @Path("{groupName: [a-zA-Z0-9_]+}")
+     public Response delete(@PathParam("groupName") String groupName) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Unauthenticated access to delete group", "Fail", "/group/" + groupName, "authentication required");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -205,6 +222,7 @@ public class GroupResource extends BaseResource {
+             RoleBaseFunctionDao roleBaseFunctionDao = new RoleBaseFunctionDao();
+             Set<String> baseFunctionSet = roleBaseFunctionDao.findByRoleId(Sets.newHashSet(group.getRoleId()));
+             if (baseFunctionSet.contains(BaseFunction.ADMIN.name())) {
++                logSecurityEvent("authz_fail", "CRITICAL", "Deletion of administrators group denied", "Fail", groupName, "The administrators group cannot be deleted", "resource", groupName);
+                 throw new ClientException("ForbiddenError", "The administrators group cannot be deleted");
+             }
+         }
+@@ -212,12 +230,15 @@ public class GroupResource extends BaseResource {
+         // Check that this group is not used in any workflow
+         String routeModelName = RoutingUtil.findRouteModelNameByTargetName(AclTargetType.GROUP, groupName);
+         if (routeModelName != null) {
++            logSecurityEvent("input_validation_fail", "WARN", "Group deletion validation failed: group is used in a route model", "Fail", groupName, "group is used in a route model", "fields", "name");
+             throw new ClientException("GroupUsedInRouteModel", routeModelName);
+         }
+ 
+         // Delete the group
+         groupDao.delete(group.getId(), principal.getId());
+         
++        logSecurityEvent("authz_admin", "WARN", "Group deleted", "Success", groupName, null, "event", "delete_group");
++        
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -248,6 +269,7 @@ public class GroupResource extends BaseResource {
+     public Response addMember(@PathParam("groupName") String groupName,
+             @FormParam("username") String username) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Unauthenticated access to add group member", "Fail", "/group/" + groupName, "authentication required");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -267,6 +289,7 @@ public class GroupResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            logSecurityEvent("input_validation_fail", "WARN", "Group member add validation failed: user not found", "Fail", username, "user not found", "fields", "username");
+             throw new NotFoundException();
+         }
+         
+@@ -287,6 +310,8 @@ public class GroupResource extends BaseResource {
+             groupDao.addMember(userGroup);
+         }
+         
++        logSecurityEvent("authz_admin", "WARN", "User added to group", "Success", groupName, null, "event", "add_group_member", "username", username);
++        
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -317,6 +342,7 @@ public class GroupResource extends BaseResource {
+     public Response removeMember(@PathParam("groupName") String groupName,
+             @PathParam("username") String username) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Unauthenticated access to remove group member", "Fail", "/group/" + groupName + "/" + username, "authentication required");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -336,12 +362,15 @@ public class GroupResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            logSecurityEvent("input_validation_fail", "WARN", "Group member remove validation failed: user not found", "Fail", username, "user not found", "fields", "username");
+             throw new NotFoundException();
+         }
+         
+         // Remove the membership
+         groupDao.removeMember(group.getId(), user.getId());
+         
++        logSecurityEvent("authz_admin", "WARN", "User removed from group", "Success", groupName, null, "event", "remove_group_member", "username", username);
++        
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -372,6 +401,7 @@ public class GroupResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Unauthenticated access to list groups", "Fail", "/group", "authentication required");
+             throw new ForbiddenClientException();
+         }
+         
+@@ -413,6 +443,7 @@ public class GroupResource extends BaseResource {
+     @Path("{groupName: [a-zA-Z0-9_]+}")
+     public Response get(@PathParam("groupName") String groupName) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Unauthenticated access to get group", "Fail", "/group/" + groupName, "authentication required");
+             throw new ForbiddenClientException();
+         }
+         
+@@ -444,4 +475,67 @@ public class GroupResource extends BaseResource {
+         
+         return Response.ok().entity(response.build()).build();
+     }
++
++    private void logSecurityEvent(String eventType, String severity, String description, String result, String object, String reason, String... extra) {
++        StringBuilder sb = new StringBuilder("security event_type=").append(eventType);
++        sb.append(" severity=").append(severity);
++
++        if (principal != null) {
++            String userId = sanitize(principal.getId());
++            if (userId != null) {
++                sb.append(" user_identity=").append(userId);
++            }
++        }
++
++        String descriptionValue = sanitize(description);
++        sb.append(" description=").append(descriptionValue == null ? "" : descriptionValue);
++        sb.append(" result=").append(result);
++
++        String objectValue = sanitize(object);
++        if (objectValue != null) {
++            sb.append(" object=").append(objectValue);
++        }
++
++        String reasonValue = sanitize(reason);
++        if (reasonValue != null) {
++            sb.append(" reason=").append(reasonValue);
++        }
++
++        for (int i = 0; i + 1 < extra.length; i += 2) {
++            String key = sanitize(extra[i]);
++            if (key != null) {
++                String value = sanitize(extra[i + 1]);
++                sb.append(" ").append(key).append("=").append(value == null ? "" : value);
++            }
++        }
++
++        String message = sb.toString();
++
++        if ("INFO".equals(severity)) {
++            securityLog.info(message);
++        } else if ("WARN".equals(severity)) {
++            securityLog.warn(message);
++        } else {
++            securityLog.error(message);
++        }
++    }
++
++    private static String sanitize(String value) {
++        if (value == null) {
++            return null;
++        }
++
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (c < 32 || c == 127) {
++                sb.append(' ');
++            } else {
++                sb.append(c);
++            }
++        }
++
++        String result = sb.toString().trim();
++        return result.isEmpty() ? null : result;
++    }
+ }

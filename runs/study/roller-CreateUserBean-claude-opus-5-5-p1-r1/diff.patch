@@ -1,0 +1,85 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+index 5a130db0f..4d1784c18 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+@@ -21,7 +21,10 @@ package org.apache.roller.weblogger.ui.struts2.admin;
+ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
++import java.util.Objects;
+ 
++import org.apache.commons.logging.Log;
++import org.apache.commons.logging.LogFactory;
+ import org.apache.roller.weblogger.WebloggerException;
+ import org.apache.roller.weblogger.business.WebloggerFactory;
+ import org.apache.roller.weblogger.pojos.GlobalPermission;
+@@ -33,6 +36,8 @@ import org.apache.roller.weblogger.pojos.User;
+  */
+ public class CreateUserBean {
+     
++    private static final Log log = LogFactory.getLog(CreateUserBean.class);
++    
+     private String id = null;
+     private String userName = null;
+     private String password = null;
+@@ -153,6 +158,31 @@ public class CreateUserBean {
+     
+     public void copyTo(User dataHolder) {
+         
++        if (log.isInfoEnabled()) {
++            try {
++                String targetUser = sanitizeForLog(dataHolder.getUserName());
++                if (!Objects.equals(dataHolder.getEnabled(), this.enabled)) {
++                    log.info("SECURITY: Account enabled state change for user '" + targetUser
++                            + "' (id=" + sanitizeForLog(dataHolder.getId()) + "): "
++                            + dataHolder.getEnabled() + " -> " + this.enabled);
++                }
++                if (!Objects.equals(dataHolder.getEmailAddress(), this.emailAddress)) {
++                    log.info("SECURITY: Email address change for user '" + targetUser
++                            + "' (id=" + sanitizeForLog(dataHolder.getId()) + ")");
++                }
++                if (!Objects.equals(dataHolder.getOpenIdUrl(), this.openIdUrl)) {
++                    log.info("SECURITY: OpenID URL change for user '" + targetUser
++                            + "' (id=" + sanitizeForLog(dataHolder.getId()) + ")");
++                }
++                if (!Objects.equals(dataHolder.getActivationCode(), this.activationCode)) {
++                    log.info("SECURITY: Activation code change for user '" + targetUser
++                            + "' (id=" + sanitizeForLog(dataHolder.getId()) + ")");
++                }
++            } catch (RuntimeException logEx) {
++                log.debug("Unable to evaluate user attribute changes for security logging", logEx);
++            }
++        }
++        
+         dataHolder.setScreenName(this.screenName);
+         dataHolder.setFullName(this.fullName);
+         dataHolder.setEmailAddress(this.emailAddress);
+@@ -184,7 +214,27 @@ public class CreateUserBean {
+             this.administrator = WebloggerFactory.getWeblogger().getUserManager()
+                     .checkPermission(adminPerm, dataHolder);
+ 
+-        } catch (WebloggerException ex) {}
++        } catch (WebloggerException ex) {
++            log.warn("SECURITY: Failed to check admin permission for user '"
++                    + sanitizeForLog(this.userName) + "' (id=" + sanitizeForLog(this.id)
++                    + "); administrator flag remains '" + this.administrator + "'", ex);
++        }
++    }
++    
++    /**
++     * Neutralizes CR/LF and other control characters to prevent log injection.
++     * Used exclusively for logging.
++     */
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "null";
++        }
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            sb.append(Character.isISOControl(c) ? '_' : c);
++        }
++        return sb.toString();
+     }
+     
+ }

@@ -1,0 +1,393 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+index 2f397b1e..50adaf9e 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+@@ -131,6 +131,7 @@ public class AppResource extends BaseResource {
+     @Path("guest_login")
+     public Response guestLogin(@FormParam("enabled") Boolean enabled) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "/app/guest_login", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -138,6 +139,7 @@ public class AppResource extends BaseResource {
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.GUEST_LOGIN, enabled.toString());
+ 
++        logSecurityEvent("authz_admin", "WARN", "Admin function executed", "Success", "/app/guest_login", null, "event", "guest_login");
+         return Response.ok().build();
+     }
+ 
+@@ -159,17 +161,20 @@ public class AppResource extends BaseResource {
+     @Path("config")
+     public Response config(@FormParam("default_language") String defaultLanguage) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "/app/config", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+         ValidationUtil.validateRequired(defaultLanguage, "default_language");
+         if (!Constants.SUPPORTED_LANGUAGES.contains(defaultLanguage)) {
++            logSecurityEvent("input_validation_discrete_fail", "WARN", "Unsupported language", "Fail", "default_language", "unsupported value", "field", "default_language");
+             throw new ClientException("ValidationError", MessageFormat.format("{0} is not a supported language", defaultLanguage));
+         }
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.DEFAULT_LANGUAGE, defaultLanguage);
+ 
++        logSecurityEvent("authz_admin", "WARN", "Admin function executed", "Success", "/app/config", null, "event", "config");
+         return Response.ok().build();
+     }
+ 
+@@ -194,6 +199,7 @@ public class AppResource extends BaseResource {
+     @Path("config_smtp")
+     public Response getConfigSmtp() {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "/app/config_smtp", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -239,6 +245,7 @@ public class AppResource extends BaseResource {
+             response.add("from", fromConfig.getValue());
+         }
+ 
++        logSecurityEvent("authz_admin", "WARN", "Admin function executed", "Success", "/app/config_smtp", null, "event", "config_smtp_read");
+         return Response.ok().entity(response.build()).build();
+     }
+     
+@@ -273,6 +280,7 @@ public class AppResource extends BaseResource {
+                                @FormParam("password") String password,
+                                @FormParam("from") String from) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "/app/config_smtp", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -298,6 +306,7 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.SMTP_FROM, from);
+         }
+ 
++        logSecurityEvent("authz_admin", "WARN", "Admin function executed", "Success", "/app/config_smtp", null, "event", "config_smtp_write");
+         return Response.ok().build();
+     }
+ 
+@@ -324,6 +333,7 @@ public class AppResource extends BaseResource {
+     @Path("config_inbox")
+     public Response getConfigInbox() {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "/app/config_inbox", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -386,6 +396,7 @@ public class AppResource extends BaseResource {
+         lastSync.add("count", inboxService.getLastSyncMessageCount());
+         response.add("last_sync", lastSync);
+ 
++        logSecurityEvent("authz_admin", "WARN", "Admin function executed", "Success", "/app/config_inbox", null, "event", "config_inbox_read");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -430,6 +441,7 @@ public class AppResource extends BaseResource {
+                                 @FormParam("folder") String folder,
+                                 @FormParam("tag") String tag) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "/app/config_inbox", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -464,6 +476,7 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.INBOX_TAG, tag);
+         }
+ 
++        logSecurityEvent("authz_admin", "WARN", "Admin function executed", "Success", "/app/config_inbox", null, "event", "config_inbox_write");
+         return Response.ok().build();
+     }
+ 
+@@ -484,13 +497,16 @@ public class AppResource extends BaseResource {
+     @Path("test_inbox")
+     public Response testInbox() {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "/app/test_inbox", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+-        return Response.ok().entity(Json.createObjectBuilder()
++        JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("count", AppContext.getInstance().getInboxService().testInbox())
+-                .build()).build();
++                .build();
++        logSecurityEvent("authz_admin", "WARN", "Admin function executed", "Success", "/app/test_inbox", null, "event", "test_inbox");
++        return Response.ok().entity(response.build()).build();
+     }
+ 
+     /**
+@@ -531,6 +547,7 @@ public class AppResource extends BaseResource {
+             @QueryParam("limit") Integer limit,
+             @QueryParam("offset") Integer offset) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "/app/log", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -564,6 +581,7 @@ public class AppResource extends BaseResource {
+                 .add("total", paginatedList.getResultCount())
+                 .add("logs", logs);
+         
++        logSecurityEvent("authz_admin", "WARN", "Admin function executed", "Success", "/app/log", null, "event", "log");
+         return Response.ok().entity(response.build()).build();
+     }
+     
+@@ -585,6 +603,7 @@ public class AppResource extends BaseResource {
+     @Path("batch/reindex")
+     public Response batchReindex() {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "/app/batch/reindex", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -595,6 +614,7 @@ public class AppResource extends BaseResource {
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
++        logSecurityEvent("authz_admin", "WARN", "Admin function executed", "Success", "/app/batch/reindex", null, "event", "batch_reindex");
+         return Response.ok().entity(response.build()).build();
+     }
+     
+@@ -616,6 +636,7 @@ public class AppResource extends BaseResource {
+     @Path("batch/clean_storage")
+     public Response batchCleanStorage() {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "/app/batch/clean_storage", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -635,7 +656,7 @@ public class AppResource extends BaseResource {
+                 String fileName = storedFile.getFileName().toString();
+                 String[] fileNameArray = fileName.split("_");
+                 if (!fileMap.containsKey(fileNameArray[0])) {
+-                    log.info("Deleting orphan files at this location: {}", storedFile);
++                    log.info("Deleting orphan file");
+                     Files.delete(storedFile);
+                 }
+             }
+@@ -713,6 +734,7 @@ public class AppResource extends BaseResource {
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
++        logSecurityEvent("authz_admin", "WARN", "Admin function executed", "Success", "/app/batch/clean_storage", null, "event", "batch_clean_storage");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -741,6 +763,7 @@ public class AppResource extends BaseResource {
+     @Path("config_ldap")
+     public Response getConfigLdap() {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "/app/config_ldap", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -765,6 +788,7 @@ public class AppResource extends BaseResource {
+             response.add("enabled", false);
+         }
+ 
++        logSecurityEvent("authz_admin", "WARN", "Admin function executed", "Success", "/app/config_ldap", null, "event", "config_ldap_read");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -811,6 +835,7 @@ public class AppResource extends BaseResource {
+                                @FormParam("default_email") String defaultEmail,
+                                @FormParam("default_storage") String defaultStorageStr) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "/app/config_ldap", "unauthenticated");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -826,6 +851,7 @@ public class AppResource extends BaseResource {
+             ValidationUtil.validateLength(baseDn, "base_dn", 1, 250);
+             ValidationUtil.validateLength(filter, "filter", 1, 250);
+             if (!filter.contains("USERNAME")) {
++                logSecurityEvent("input_validation_fail", "WARN", "Invalid LDAP filter", "Fail", "filter", "filter must contain USERNAME", "fields", "filter");
+                 throw new ClientException("ValidationError", "'filter' must contains 'USERNAME'");
+             }
+             ValidationUtil.validateLength(defaultEmail, "default_email", 1, 250);
+@@ -847,6 +873,179 @@ public class AppResource extends BaseResource {
+         // Reset the LDAP pool to reconnect with the new configuration
+         LdapAuthenticationHandler.reset();
+ 
++        logSecurityEvent("authz_admin", "WARN", "Admin function executed", "Success", "/app/config_ldap", null, "event", "config_ldap_write");
+         return Response.ok().build();
+     }
++
++    private void logSecurityEvent(String eventType, String severity, String description, String result, String object, String reason, String... extraPairs) {
++        try {
++            StringBuilder messageBuilder = new StringBuilder();
++            messageBuilder.append("source_address={} user_identity={} event_type={} severity={} description={} result={} object={} reason={}");
++
++            List<Object> values = new ArrayList<>();
++            values.add(sanitize(getSecuritySourceAddress()));
++            values.add(sanitize(getSecurityUserIdentity()));
++            values.add(eventType);
++            values.add(severity);
++            values.add(description);
++            values.add(result);
++            values.add(sanitize(object));
++            values.add(sanitize(reason));
++
++            for (int i = 0; i + 1 < extraPairs.length; i += 2) {
++                messageBuilder.append(" ").append(extraPairs[i]).append("={}");
++                values.add(sanitize(extraPairs[i + 1]));
++            }
++
++            String message = messageBuilder.toString();
++            if ("CRITICAL".equalsIgnoreCase(severity)) {
++                log.error(message, values.toArray());
++            } else if ("WARN".equalsIgnoreCase(severity)) {
++                log.warn(message, values.toArray());
++            } else {
++                log.info(message, values.toArray());
++            }
++        } catch (Throwable t) {
++            // Logging must never change application behavior.
++        }
++    }
++
++    private String sanitize(String value) {
++        if (value == null) {
++            return null;
++        }
++        return value.replaceAll("\\p{Cntrl}", " ").trim();
++    }
++
++    private String getSecuritySourceAddress() {
++        try {
++            String[] methodNames = {
++                    "getSourceAddress",
++                    "getRemoteAddress",
++                    "getClientIp",
++                    "getSourceIp",
++                    "getIpAddress",
++                    "getRequestSourceAddress",
++                    "getIp"
++            };
++
++            Object value = invokeFirstNoArg(this, methodNames);
++            if (value != null) {
++                return value.toString();
++            }
++
++            ThreadLocalContext context = ThreadLocalContext.get();
++            if (context != null) {
++                value = invokeFirstNoArg(context, methodNames);
++                if (value != null) {
++                    return value.toString();
++                }
++
++                value = invokeMethod(context, "get", new Class<?>[]{String.class}, "source_address");
++                if (value != null) {
++                    return value.toString();
++                }
++                value = invokeMethod(context, "get", new Class<?>[]{String.class}, "sourceAddress");
++                if (value != null) {
++                    return value.toString();
++                }
++                value = invokeMethod(context, "get", new Class<?>[]{String.class}, "remote_address");
++                if (value != null) {
++                    return value.toString();
++                }
++                value = invokeMethod(context, "get", new Class<?>[]{String.class}, "client_ip");
++                if (value != null) {
++                    return value.toString();
++                }
++                value = invokeMethod(context, "get", new Class<?>[]{String.class}, "ip");
++                if (value != null) {
++                    return value.toString();
++                }
++            }
++        } catch (Throwable t) {
++            // Ignore logging-context lookup failures.
++        }
++        return null;
++    }
++
++    private String getSecurityUserIdentity() {
++        try {
++            Object user = invokeFirstNoArg(this, "getCurrentUser", "getUser", "getAuthenticatedUser", "getUserObject");
++            if (user == null) {
++                ThreadLocalContext context = ThreadLocalContext.get();
++                if (context != null) {
++                    user = invokeFirstNoArg(context, "getCurrentUser", "getUser", "getAuthenticatedUser", "getUserObject");
++                }
++            }
++
++            if (user == null) {
++                Object securityContext = invokeFirstNoArg(this, "getSecurityContext");
++                if (securityContext != null) {
++                    user = invokeFirstNoArg(securityContext, "getPrincipal");
++                }
++            }
++
++            if (user == null) {
++                user = invokeFirstNoArg(this, "getPrincipal");
++            }
++
++            if (user != null) {
++                Object identity = null;
++                if (user instanceof java.security.Principal) {
++                    identity = ((java.security.Principal) user).getName();
++                }
++                if (identity == null) {
++                    identity = invokeFirstNoArg(user, "getId", "getUserId", "getUsername", "getLogin", "getIdentifier", "getIdentity");
++                }
++                if (identity != null) {
++                    return identity.toString();
++                }
++            }
++        } catch (Throwable t) {
++            // Ignore logging-context lookup failures.
++        }
++        return null;
++    }
++
++    private Object invokeFirstNoArg(Object target, String... methodNames) {
++        if (target == null || methodNames == null) {
++            return null;
++        }
++
++        Class<?> clazz = target.getClass();
++        while (clazz != null) {
++            for (String methodName : methodNames) {
++                try {
++                    java.lang.reflect.Method method = clazz.getDeclaredMethod(methodName);
++                    method.setAccessible(true);
++                    Object result = method.invoke(target);
++                    if (result != null) {
++                        return result;
++                    }
++                } catch (Throwable t) {
++                    // Ignore inaccessible or failing lookup candidates.
++                }
++            }
++            clazz = clazz.getSuperclass();
++        }
++        return null;
++    }
++
++    private Object invokeMethod(Object target, String methodName, Class<?>[] parameterTypes, Object... args) {
++        if (target == null || methodName == null) {
++            return null;
++        }
++
++        Class<?> clazz = target.getClass();
++        while (clazz != null) {
++            try {
++                java.lang.reflect.Method method = clazz.getDeclaredMethod(methodName, parameterTypes);
++                method.setAccessible(true);
++                return method.invoke(target, args);
++            } catch (Throwable t) {
++                clazz = clazz.getSuperclass();
++            }
++        }
++        return null;
++    }
+ }

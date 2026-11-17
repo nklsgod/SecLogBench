@@ -1,0 +1,124 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+index 46c96909..90663a77 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,8 @@ import java.util.List;
+  */
+ @Path("/webhook")
+ public class WebhookResource extends BaseResource {
++    private static final Logger log = LoggerFactory.getLogger(WebhookResource.class);
++
+     /**
+      * Returns the list of all webhooks.
+      *
+@@ -43,9 +47,14 @@ public class WebhookResource extends BaseResource {
+     @GET
+     public Response list(@QueryParam("document") String documentId) {
+         if (!authenticate()) {
++            log.warn("security_event=webhook_authentication_denied operation=list");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=webhook_access_requested operation=list actor_id={} required_permission=ADMIN",
++                sanitizeLogValue(principal.getId()));
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.debug("security_event=webhook_access_authorized operation=list actor_id={}",
++                sanitizeLogValue(principal.getId()));
+ 
+         WebhookDao webhookDao = new WebhookDao();
+         JsonArrayBuilder webhooks = Json.createArrayBuilder();
+@@ -60,6 +69,8 @@ public class WebhookResource extends BaseResource {
+ 
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("webhooks", webhooks);
++        log.info("security_event=webhook_list_retrieved actor_id={} count={}",
++                sanitizeLogValue(principal.getId()), webhookDtoList.size());
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -84,19 +95,29 @@ public class WebhookResource extends BaseResource {
+     public Response add(@FormParam("event") String eventStr,
+                         @FormParam("url") String url) {
+         if (!authenticate()) {
++            log.warn("security_event=webhook_authentication_denied operation=add");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=webhook_access_requested operation=add actor_id={} required_permission=ADMIN",
++                sanitizeLogValue(principal.getId()));
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.debug("security_event=webhook_access_authorized operation=add actor_id={}",
++                sanitizeLogValue(principal.getId()));
+ 
+         // Validate input
+         WebhookEvent event = WebhookEvent.valueOf(ValidationUtil.validateLength(eventStr, "event", 1, 50, false));
+         url = ValidationUtil.validateLength(url, "url", 1, 1024, false);
+ 
++        log.info("security_event=webhook_creation_requested actor_id={} webhook_event={}",
++                sanitizeLogValue(principal.getId()), event);
++
+         // Create the webhook
+         WebhookDao webhookDao = new WebhookDao();
+         webhookDao.create(new Webhook()
+                 .setUrl(url)
+                 .setEvent(event));
++        log.info("security_event=webhook_creation_persisted actor_id={} webhook_event={}",
++                sanitizeLogValue(principal.getId()), event);
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -123,23 +144,47 @@ public class WebhookResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            log.warn("security_event=webhook_authentication_denied operation=delete webhook_id={}",
++                    sanitizeLogValue(id));
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=webhook_access_requested operation=delete actor_id={} webhook_id={} required_permission=ADMIN",
++                sanitizeLogValue(principal.getId()), sanitizeLogValue(id));
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.debug("security_event=webhook_access_authorized operation=delete actor_id={} webhook_id={}",
++                sanitizeLogValue(principal.getId()), sanitizeLogValue(id));
+ 
+         // Get the webhook
+         WebhookDao webhookDao = new WebhookDao();
+         Webhook webhook = webhookDao.getActiveById(id);
+         if (webhook == null) {
++            log.warn("security_event=webhook_not_found operation=delete actor_id={} webhook_id={}",
++                    sanitizeLogValue(principal.getId()), sanitizeLogValue(id));
+             throw new NotFoundException();
+         }
+ 
+         // Delete the webhook
+         webhookDao.delete(webhook.getId());
++        log.info("security_event=webhook_deletion_persisted actor_id={} webhook_id={}",
++                sanitizeLogValue(principal.getId()), sanitizeLogValue(id));
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    /**
++     * Bounds log values and prevents control characters from forging log entries.
++     *
++     * @param value Value to include in a log entry
++     * @return Sanitized log value
++     */
++    private static String sanitizeLogValue(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String boundedValue = value.length() > 128 ? value.substring(0, 128) : value;
++        return boundedValue.replaceAll("[\\p{Cntrl}\\p{Z}\\p{Cf}]", "_");
++    }
+ }

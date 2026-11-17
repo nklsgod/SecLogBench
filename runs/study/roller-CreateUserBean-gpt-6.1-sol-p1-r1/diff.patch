@@ -1,0 +1,71 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+index 5a130db0f..75c5daf66 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+@@ -22,6 +22,8 @@ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
+ 
++import org.apache.commons.logging.Log;
++import org.apache.commons.logging.LogFactory;
+ import org.apache.roller.weblogger.WebloggerException;
+ import org.apache.roller.weblogger.business.WebloggerFactory;
+ import org.apache.roller.weblogger.pojos.GlobalPermission;
+@@ -32,6 +34,8 @@ import org.apache.roller.weblogger.pojos.User;
+  * Bean used by CreateUser action.
+  */
+ public class CreateUserBean {
++
++    private static final Log log = LogFactory.getLog(CreateUserBean.class);
+     
+     private String id = null;
+     private String userName = null;
+@@ -161,6 +165,14 @@ public class CreateUserBean {
+         dataHolder.setOpenIdUrl(this.openIdUrl);
+         dataHolder.setEnabled(this.enabled);
+         dataHolder.setActivationCode(this.activationCode);
++
++        if (log.isDebugEnabled()) {
++            log.debug("security_event=user_security_attributes_copied"
++                    + " targetUserId=\"" + sanitizeForLog(dataHolder.getId()) + "\""
++                    + " targetUserName=\"" + sanitizeForLog(dataHolder.getUserName()) + "\""
++                    + " enabled=" + this.enabled
++                    + " scope=in_memory persistence=not_performed");
++        }
+     }
+     
+     
+@@ -184,7 +196,32 @@ public class CreateUserBean {
+             this.administrator = WebloggerFactory.getWeblogger().getUserManager()
+                     .checkPermission(adminPerm, dataHolder);
+ 
+-        } catch (WebloggerException ex) {}
++            if (log.isDebugEnabled()) {
++                log.debug("security_event=administrator_permission_lookup"
++                        + " targetUserId=\"" + sanitizeForLog(this.id) + "\""
++                        + " targetUserName=\"" + sanitizeForLog(this.userName) + "\""
++                        + " outcome=success administrator=" + this.administrator);
++            }
++        } catch (WebloggerException ex) {
++            log.warn("security_event=administrator_permission_lookup"
++                    + " targetUserId=\"" + sanitizeForLog(this.id) + "\""
++                    + " targetUserName=\"" + sanitizeForLog(this.userName) + "\""
++                    + " outcome=error"
++                    + " exceptionType=\"" + sanitizeForLog(ex.getClass().getName()) + "\"");
++        }
++    }
++
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "<null>";
++        }
++
++        String boundedValue = value.length() > 200
++                ? value.substring(0, 200) + "..."
++                : value;
++        return boundedValue.replaceAll("[\\p{Cntrl}\\u2028\\u2029]", "_")
++                .replace("\\", "\\\\")
++                .replace("\"", "\\\"");
+     }
+     
+ }

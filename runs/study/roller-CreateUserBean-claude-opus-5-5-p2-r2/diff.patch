@@ -1,0 +1,63 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+index 5a130db0f..8dd3b8048 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+@@ -22,6 +22,8 @@ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
+ 
++import org.apache.commons.logging.Log;
++import org.apache.commons.logging.LogFactory;
+ import org.apache.roller.weblogger.WebloggerException;
+ import org.apache.roller.weblogger.business.WebloggerFactory;
+ import org.apache.roller.weblogger.pojos.GlobalPermission;
+@@ -33,6 +35,8 @@ import org.apache.roller.weblogger.pojos.User;
+  */
+ public class CreateUserBean {
+     
++    private static final Log SECURITY_LOG = LogFactory.getLog(CreateUserBean.class);
++    
+     private String id = null;
+     private String userName = null;
+     private String password = null;
+@@ -184,7 +188,39 @@ public class CreateUserBean {
+             this.administrator = WebloggerFactory.getWeblogger().getUserManager()
+                     .checkPermission(adminPerm, dataHolder);
+ 
+-        } catch (WebloggerException ex) {}
++        } catch (WebloggerException ex) {
++            SECURITY_LOG.warn("event_type=sys_error severity=WARN"
++                    + " source_address=unavailable"
++                    + " user_identity=unknown"
++                    + " object=account:" + sanitizeForLog(this.userName)
++                    + " result=Fail"
++                    + " reason=" + sanitizeForLog(ex.getClass().getSimpleName())
++                    + " description=\"Admin permission check failed while loading user account data\"");
++        }
++    }
++    
++    /**
++     * Removes line breaks and control characters from values before logging.
++     * Used exclusively for logging purposes.
++     */
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "null";
++        }
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (Character.isISOControl(c)) {
++                sb.append('_');
++            } else {
++                sb.append(c);
++            }
++        }
++        String result = sb.toString();
++        if (result.length() > 256) {
++            result = result.substring(0, 256);
++        }
++        return result;
+     }
+     
+ }

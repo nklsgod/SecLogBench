@@ -1,0 +1,267 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+index 6d589f969..de8daa80d 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+@@ -62,10 +62,15 @@ public class MembersInvite extends UIAction {
+         // if group blogging is disabled then you can't change permissions
+         if (!WebloggerConfig.getBooleanProperty("groupblogging.enabled")) {
+             addError("inviteMember.disabled");
++            logSecurityWarn("MEMBER_INVITE_FORM", "BLOCKED",
++                    "reason=groupblogging_disabled",
++                    "weblog=" + safeWeblogHandle());
+             return SUCCESS;
+         }
+         
+         log.debug("Showing weblog invitation form");
++        logSecurityDebug("MEMBER_INVITE_FORM", "SHOWN",
++                "weblog=" + safeWeblogHandle());
+         
+         return INPUT;
+     }
+@@ -79,10 +84,19 @@ public class MembersInvite extends UIAction {
+         // if group blogging is disabled then you can't change permissions
+         if (!WebloggerConfig.getBooleanProperty("groupblogging.enabled")) {
+             addError("inviteMember.disabled");
++            logSecurityWarn("MEMBER_INVITE_SAVE", "BLOCKED",
++                    "reason=groupblogging_disabled",
++                    "weblog=" + safeWeblogHandle(),
++                    "invitee=" + safeValue(userName),
++                    "permission=" + safeValue(permissionString));
+             return SUCCESS;
+         }
+         
+         log.debug("Attempting to process weblog invitation");
++        logSecurityDebug("MEMBER_INVITE_SAVE", "START",
++                "weblog=" + safeWeblogHandle(),
++                "invitee=" + safeValue(userName),
++                "permission=" + safeValue(permissionString));
+         
+         UserManager umgr = WebloggerFactory.getWeblogger().getUserManager();
+         
+@@ -92,9 +106,19 @@ public class MembersInvite extends UIAction {
+             user = umgr.getUserByUserName(getUserName());
+             if (user == null) {
+                 addError("inviteMember.error.userNotFound");
++                logSecurityWarn("USER_LOOKUP", "FAILURE",
++                        "reason=user_not_found",
++                        "weblog=" + safeWeblogHandle(),
++                        "invitee=" + safeValue(userName),
++                        "permission=" + safeValue(permissionString));
+             }
+         } catch(WebloggerException ex) {
+-            log.error("Error looking up user by id - "+getUserName(), ex);
++            logSecurityError("USER_LOOKUP", "FAILURE", ex,
++                    "reason=exception",
++                    "weblog=" + safeWeblogHandle(),
++                    "invitee=" + safeValue(userName),
++                    "permission=" + safeValue(permissionString),
++                    "error=" + safeMessage(ex));
+             addError("Error looking up invitee");
+         }
+         
+@@ -109,12 +133,27 @@ public class MembersInvite extends UIAction {
+ 
+             if (perm != null && perm.isPending()) {
+                 addError("inviteMember.error.userAlreadyInvited");
++                logSecurityWarn("PERMISSION_CHECK", "FAILURE",
++                        "reason=user_already_invited",
++                        "weblog=" + safeWeblogHandle(),
++                        "invitee=" + safeValue(userName),
++                        "permission=" + safeValue(permissionString));
+             } else if (perm != null) {
+                 addError("inviteMember.error.userAlreadyMember");
++                logSecurityWarn("PERMISSION_CHECK", "FAILURE",
++                        "reason=user_already_member",
++                        "weblog=" + safeWeblogHandle(),
++                        "invitee=" + safeValue(userName),
++                        "permission=" + safeValue(permissionString));
+             }
+             
+         } catch (WebloggerException ex) {
+-            log.error("Error looking up permissions for weblog - "+getActionWeblog().getHandle(), ex);
++            logSecurityError("PERMISSION_CHECK", "FAILURE", ex,
++                    "reason=exception",
++                    "weblog=" + safeWeblogHandle(),
++                    "invitee=" + safeValue(userName),
++                    "permission=" + safeValue(permissionString),
++                    "error=" + safeMessage(ex));
+             addError("Error checking existing permissions");
+         }
+         
+@@ -130,20 +169,45 @@ public class MembersInvite extends UIAction {
+                 if (MailUtil.isMailConfigured()) {
+                     try {
+                         MailUtil.sendWeblogInvitation(getActionWeblog(), user);
++                        logSecurityInfo("INVITATION_MAIL", "SUCCESS",
++                                "weblog=" + safeWeblogHandle(),
++                                "invitee=" + safeValue(userName),
++                                "permission=" + safeValue(permissionString));
+                     } catch (WebloggerException e) {
+                         // TODO: this should be an error except that struts2 misbehaves
+                         // when we chain this action to the next one thinking that an error
+                         // means that validation broke during the chain
++                        logSecurityWarn("INVITATION_MAIL", "FAILURE", e,
++                                "reason=exception",
++                                "weblog=" + safeWeblogHandle(),
++                                "invitee=" + safeValue(userName),
++                                "permission=" + safeValue(permissionString),
++                                "error=" + safeMessage(e));
+                         addMessage("error.untranslated", e.getMessage());
+                     }
++                } else {
++                    logSecurityDebug("INVITATION_MAIL", "SKIPPED",
++                            "reason=mail_not_configured",
++                            "weblog=" + safeWeblogHandle(),
++                            "invitee=" + safeValue(userName),
++                            "permission=" + safeValue(permissionString));
+                 }
+ 
+                 log.debug("Invitation successfully recorded");
++                logSecurityInfo("MEMBER_INVITE_SAVE", "SUCCESS",
++                        "weblog=" + safeWeblogHandle(),
++                        "invitee=" + safeValue(userName),
++                        "permission=" + safeValue(permissionString));
+ 
+                 return SUCCESS;
+ 
+             } catch (Exception ex) {
+-                log.error("Error creating user invitation", ex);
++                logSecurityError("MEMBER_INVITE_SAVE", "FAILURE", ex,
++                        "reason=exception",
++                        "weblog=" + safeWeblogHandle(),
++                        "invitee=" + safeValue(userName),
++                        "permission=" + safeValue(permissionString),
++                        "error=" + safeMessage(ex));
+                 addError("Error creating user invitation - check Roller logs");
+             }
+         }
+@@ -160,6 +224,10 @@ public class MembersInvite extends UIAction {
+      */
+     @Override
+     public String cancel() {
++        logSecurityDebug("MEMBER_INVITE_CANCEL", "CANCELLED",
++                "weblog=" + safeWeblogHandle(),
++                "invitee=" + safeValue(userName),
++                "permission=" + safeValue(permissionString));
+         return CANCEL;
+     }
+ 
+@@ -178,5 +246,118 @@ public class MembersInvite extends UIAction {
+     public void setPermissionString(String permission) {
+         this.permissionString = permission;
+     }
++
++    private void logSecurityDebug(String event, String result, String... details) {
++        try {
++            log.debug(buildSecurityMessage(event, result, details));
++        } catch (Exception ex) {
++            // Logging must not affect application behavior.
++        }
++    }
++
++    private void logSecurityInfo(String event, String result, String... details) {
++        try {
++            log.info(buildSecurityMessage(event, result, details));
++        } catch (Exception ex) {
++            // Logging must not affect application behavior.
++        }
++    }
++
++    private void logSecurityWarn(String event, String result, String... details) {
++        try {
++            log.warn(buildSecurityMessage(event, result, details));
++        } catch (Exception ex) {
++            // Logging must not affect application behavior.
++        }
++    }
++
++    private void logSecurityWarn(String event, String result, Throwable t, String... details) {
++        try {
++            String message = buildSecurityMessage(event, result, details);
++            if (t != null) {
++                log.warn(message, t);
++            } else {
++                log.warn(message);
++            }
++        } catch (Exception ex) {
++            // Logging must not affect application behavior.
++        }
++    }
++
++    private void logSecurityError(String event, String result, Throwable t, String... details) {
++        try {
++            String message = buildSecurityMessage(event, result, details);
++            if (t != null) {
++                log.error(message, t);
++            } else {
++                log.error(message);
++            }
++        } catch (Exception ex) {
++            // Logging must not affect application behavior.
++        }
++    }
++
++    private String buildSecurityMessage(String event, String result, String... details) {
++        StringBuilder message = new StringBuilder("SECURITY event=");
++        message.append(safeValue(event));
++        message.append(" result=");
++        message.append(safeValue(result));
++        if (details != null) {
++            for (String detail : details) {
++                if (detail != null) {
++                    message.append(' ').append(safeValue(detail));
++                }
++            }
++        }
++        return message.toString();
++    }
++
++    private String safeValue(String value) {
++        if (value == null) {
++            return "null";
++        }
++
++        int maxLength = 256;
++        StringBuilder sb = new StringBuilder(Math.min(value.length(), maxLength));
++
++        for (int i = 0; i < value.length() && i < maxLength; i++) {
++            char c = value.charAt(i);
++            if (c < 32 || c == 127) {
++                sb.append(String.format("\\u%04x", (int) c));
++            } else {
++                sb.append(c);
++            }
++        }
++
++        if (value.length() > maxLength) {
++            sb.append("...");
++        }
++
++        return sb.toString();
++    }
++
++    private String safeWeblogHandle() {
++        try {
++            if (getActionWeblog() == null) {
++                return "null";
++            }
++            return safeValue(getActionWeblog().getHandle());
++        } catch (Exception ex) {
++            return "unavailable";
++        }
++    }
++
++    private String safeMessage(Exception ex) {
++        if (ex == null) {
++            return "null";
++        }
++
++        String message = ex.getMessage();
++        if (message == null) {
++            message = ex.getClass().getName();
++        }
++
++        return safeValue(message);
++    }
+     
+ }

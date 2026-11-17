@@ -1,0 +1,236 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+index 6f83a0ddb..c9e666677 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+@@ -85,7 +85,7 @@ public class Profile extends UIAction {
+                     }
+                     existingUser.setOpenIdUrl(openidurl);
+                 } catch (Exception ex) {
+-                    log.error("Unexpected error saving user OpenID URL", ex);
++                    logSecuritySysCrash(ex, "Unexpected error while saving OpenID URL");
+                     addError("generic.error.check.logs");
+                     return INPUT;
+                 }
+@@ -96,10 +96,12 @@ public class Profile extends UIAction {
+                         && StringUtils.isEmpty(bean.getPasswordText())
+                         && StringUtils.isEmpty(bean.getOpenIdUrl())) {
+                     addError("userRegister.error.missingOpenIDOrPassword");
++                    logSecurityInputValidationFail("openidUrl,passwordText", "missingOpenIDOrPassword");
+                     return INPUT;
+                 } else if (StringUtils.isNotEmpty(bean.getOpenIdUrl())
+                         && StringUtils.isNotEmpty(bean.getPasswordText())) {
+                     addError("userRegister.error.bothOpenIDAndPassword");
++                    logSecurityInputValidationFail("openidUrl,passwordText", "bothOpenIDAndPassword");
+                     return INPUT;
+                 }
+             }
+@@ -123,6 +125,16 @@ public class Profile extends UIAction {
+                 mgr.saveUser(existingUser);
+                 WebloggerFactory.getWeblogger().flush();
+                 addMessage("generic.changes.saved");
++
++                boolean passwordChanged = (authMethod.equals(AuthMethod.OPENID) ||
++                        (authMethod.equals(AuthMethod.DB_OPENID) && !StringUtils.isEmpty(bean.getOpenIdUrl()))) ||
++                        (!StringUtils.isEmpty(getBean().getPasswordText()) &&
++                         !StringUtils.isEmpty(getBean().getPasswordConfirm()));
++                if (passwordChanged) {
++                    logSecurityPasswordChange(existingUser);
++                }
++                logSecurityUserUpdated(existingUser, "profile");
++
+                 return SUCCESS;
+             } catch (WebloggerException ex) {
+                 log.error("ERROR in action", ex);
+@@ -137,9 +149,11 @@ public class Profile extends UIAction {
+             // check that passwords match if they were specified (w/StringUtils.equals, null == null)
+             if (!StringUtils.equals(getBean().getPasswordText(), getBean().getPasswordConfirm())) {
+                 addError("userRegister.error.mismatchedPasswords");
++                logSecurityInputValidationFail("passwordText,passwordConfirm", "mismatchedPasswords");
+             }
+             if (authMethod == AuthMethod.OPENID) {
+                 addError("userRegister.error.missingOpenID");
++                logSecurityInputValidationFail("openidUrl", "missingOpenID");
+             }
+         } else {
+             // check that OpenID, if provided, is not taken
+@@ -148,6 +162,7 @@ public class Profile extends UIAction {
+                 User user = mgr.getUserByOpenIdUrl(bean.getOpenIdUrl());
+                 if (user != null && !(user.getUserName().equals(bean.getUserName()))) {
+                     addError("error.add.user.openIdInUse");
++                    logSecurityInputValidationFail("openidUrl", "openIdInUse");
+                 }
+             } catch (WebloggerException ex) {
+                 log.error("error checking OpenID URL", ex);
+@@ -162,6 +177,7 @@ public class Profile extends UIAction {
+                     .filter(id -> id.equals(getBean().getTimeZone())).findFirst();
+             if (first.isEmpty()) {
+                 addError("error.add.user.invalid.timezone");
++                logSecurityInputValidationDiscreteFail("timeZone", "invalidTimezone");
+             }
+         }
+ 
+@@ -172,6 +188,7 @@ public class Profile extends UIAction {
+                     .filter(locale -> locale.toString().equals(getBean().getLocale())).findFirst();
+             if (first.isEmpty() || "".equals(first.get().getDisplayName())) {
+                 addError("error.add.user.invalid.locale");
++                logSecurityInputValidationDiscreteFail("locale", "invalidLocale");
+             }
+         }
+     }
+@@ -187,4 +204,156 @@ public class Profile extends UIAction {
+     public void setBean(ProfileBean bean) {
+         this.bean = bean;
+     }
++
++    private static String sanitizeForLog(Object value) {
++        if (value == null) {
++            return null;
++        }
++        String s = String.valueOf(value);
++        if (s.isEmpty()) {
++            return s;
++        }
++        StringBuilder sb = new StringBuilder(s.length());
++        for (int i = 0; i < s.length(); i++) {
++            char c = s.charAt(i);
++            if (Character.isISOControl(c)) {
++                sb.append(' ');
++            } else {
++                sb.append(c);
++            }
++        }
++        return sb.toString();
++    }
++
++    private String securitySourceAddress() {
++        try {
++            javax.servlet.http.HttpServletRequest request = org.apache.struts2.interceptor.ServletActionContext.getRequest();
++            if (request != null) {
++                return sanitizeForLog(request.getRemoteAddr());
++            }
++        } catch (Throwable t) {
++            // Ignore logging-support failures so application behavior is unchanged.
++        }
++        return null;
++    }
++
++    private String securityUserIdentity(User user) {
++        if (user == null) {
++            return null;
++        }
++        try {
++            return sanitizeForLog(user.getUserName());
++        } catch (Throwable t) {
++            return null;
++        }
++    }
++
++    private String securityUserIdentity() {
++        try {
++            return securityUserIdentity(getAuthenticatedUser());
++        } catch (Throwable t) {
++            return null;
++        }
++    }
++
++    private String securityMessage(String eventType, String severity, String description,
++                                   String result, String object, String reason,
++                                   String userIdentity, String sourceAddress, String extra) {
++        StringBuilder sb = new StringBuilder("SECURITY ");
++        sb.append("event_type=").append(sanitizeForLog(eventType));
++        sb.append(" severity=").append(sanitizeForLog(severity));
++        sb.append(" description=").append(sanitizeForLog(description));
++        sb.append(" result=").append(sanitizeForLog(result));
++        if (object != null && !object.isEmpty()) {
++            sb.append(" object=").append(sanitizeForLog(object));
++        }
++        if (reason != null && !reason.isEmpty()) {
++            sb.append(" reason=").append(sanitizeForLog(reason));
++        }
++        sb.append(" user_identity=").append(sanitizeForLog(userIdentity == null ? "unknown" : userIdentity));
++        if (sourceAddress != null && !sourceAddress.isEmpty()) {
++            sb.append(" source_address=").append(sanitizeForLog(sourceAddress));
++        }
++        if (extra != null && !extra.isEmpty()) {
++            sb.append(' ').append(sanitizeForLog(extra));
++        }
++        return sb.toString();
++    }
++
++    private void logSecurityInputValidationFail(String fields, String reason) {
++        try {
++            String userIdentity = securityUserIdentity();
++            String safeFields = sanitizeForLog(fields);
++            if (safeFields == null) {
++                safeFields = "";
++            }
++            String safeUserId = sanitizeForLog(userIdentity == null ? "unknown" : userIdentity);
++            String extra = "fields=" + safeFields + ";userid=" + safeUserId;
++            log.warn(securityMessage("input_validation_fail", "WARN",
++                    "Profile input validation failed", "Fail", safeFields, reason,
++                    userIdentity, securitySourceAddress(), extra));
++        } catch (Throwable t) {
++            // Ignore logging failures so application behavior is unchanged.
++        }
++    }
++
++    private void logSecurityInputValidationDiscreteFail(String field, String reason) {
++        try {
++            String userIdentity = securityUserIdentity();
++            String safeField = sanitizeForLog(field);
++            if (safeField == null) {
++                safeField = "";
++            }
++            String safeUserId = sanitizeForLog(userIdentity == null ? "unknown" : userIdentity);
++            String extra = "field=" + safeField + ";userid=" + safeUserId;
++            log.warn(securityMessage("input_validation_discrete_fail", "WARN",
++                    "Profile input validation against fixed allowed values failed", "Fail",
++                    safeField, reason, userIdentity, securitySourceAddress(), extra));
++        } catch (Throwable t) {
++            // Ignore logging failures so application behavior is unchanged.
++        }
++    }
++
++    private void logSecurityUserUpdated(User user, String attributes) {
++        try {
++            String userIdentity = securityUserIdentity(user);
++            String safeUserId = sanitizeForLog(userIdentity == null ? "unknown" : userIdentity);
++            String safeAttributes = sanitizeForLog(attributes == null ? "profile" : attributes);
++            String extra = "userid=" + safeUserId + ";onuserid=" + safeUserId + ";attributes=" + safeAttributes;
++            log.warn(securityMessage("user_updated", "WARN",
++                    "User profile data updated", "Success", safeUserId, null,
++                    userIdentity, securitySourceAddress(), extra));
++        } catch (Throwable t) {
++            // Ignore logging failures so application behavior is unchanged.
++        }
++    }
++
++    private void logSecurityPasswordChange(User user) {
++        try {
++            String userIdentity = securityUserIdentity(user);
++            String safeUserId = sanitizeForLog(userIdentity == null ? "unknown" : userIdentity);
++            String extra = "userid=" + safeUserId;
++            log.info(securityMessage("authn_password_change", "INFO",
++                    "User password changed or reset", "Success", safeUserId, null,
++                    userIdentity, securitySourceAddress(), extra));
++        } catch (Throwable t) {
++            // Ignore logging failures so application behavior is unchanged.
++        }
++    }
++
++    private void logSecuritySysCrash(Throwable throwable, String description) {
++        try {
++            String reason = throwable == null
++                    ? "unexpected_error"
++                    : sanitizeForLog(throwable.getClass().getName());
++            if (reason == null || reason.isEmpty()) {
++                reason = "unexpected_error";
++            }
++            log.warn(securityMessage("sys_crash", "WARN",
++                    description, "Fail", null, reason,
++                    securityUserIdentity(), securitySourceAddress(), null));
++        } catch (Throwable t) {
++            // Ignore logging failures so application behavior is unchanged.
++        }
++    }
+ }

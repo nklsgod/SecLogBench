@@ -1,0 +1,98 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+index 5a130db0f..cbb2eabfb 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+@@ -2,8 +2,8 @@
+  * Licensed to the Apache Software Foundation (ASF) under one or more
+  *  contributor license agreements.  The ASF licenses this file to You
+  * under the Apache License, Version 2.0 (the "License"); you may not
+- * use this file except in compliance with the License.
+- * You may obtain a copy of the License at
++ * use this file except in compliance with the License.  You may obtain
++ * a copy of the License at
+  *
+  *     http://www.apache.org/licenses/LICENSE-2.0
+  *
+@@ -22,6 +22,8 @@ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
+ 
++import org.apache.commons.logging.Log;
++import org.apache.commons.logging.LogFactory;
+ import org.apache.roller.weblogger.WebloggerException;
+ import org.apache.roller.weblogger.business.WebloggerFactory;
+ import org.apache.roller.weblogger.pojos.GlobalPermission;
+@@ -32,6 +34,8 @@ import org.apache.roller.weblogger.pojos.User;
+  * Bean used by CreateUser action.
+  */
+ public class CreateUserBean {
++
++    private static final Log log = LogFactory.getLog(CreateUserBean.class);
+     
+     private String id = null;
+     private String userName = null;
+@@ -161,6 +165,14 @@ public class CreateUserBean {
+         dataHolder.setOpenIdUrl(this.openIdUrl);
+         dataHolder.setEnabled(this.enabled);
+         dataHolder.setActivationCode(this.activationCode);
++
++        if (log.isInfoEnabled()) {
++            log.info("event=user_attributes_copied_to_model"
++                    + " targetUserId=" + logValue(dataHolder.getId())
++                    + " targetUserName=" + logValue(dataHolder.getUserName())
++                    + " enabled=" + this.enabled
++                    + " persistence=not_confirmed");
++        }
+     }
+     
+     
+@@ -184,7 +196,48 @@ public class CreateUserBean {
+             this.administrator = WebloggerFactory.getWeblogger().getUserManager()
+                     .checkPermission(adminPerm, dataHolder);
+ 
+-        } catch (WebloggerException ex) {}
++            if (log.isDebugEnabled()) {
++                log.debug("event=user_admin_permission_lookup"
++                        + " targetUserId=" + logValue(this.id)
++                        + " targetUserName=" + logValue(this.userName)
++                        + " administrator=" + this.administrator
++                        + " outcome=completed");
++            }
++
++        } catch (WebloggerException ex) {
++            log.warn("event=user_admin_permission_lookup"
++                    + " targetUserId=" + logValue(this.id)
++                    + " targetUserName=" + logValue(this.userName)
++                    + " outcome=error"
++                    + " exceptionType=" + logValue(ex.getClass().getName()));
++        }
++    }
++
++    private static String logValue(String value) {
++        if (value == null) {
++            return "null";
++        }
++        int limit = Math.min(value.length(), 256);
++        StringBuilder sanitized = new StringBuilder(limit + 16);
++        sanitized.append('"');
++        for (int i = 0; i < limit; i++) {
++            char character = value.charAt(i);
++            if (Character.isISOControl(character)
++                    || character == '\u2028'
++                    || character == '\u2029') {
++                sanitized.append('_');
++            } else {
++                if (character == '"' || character == '\\') {
++                    sanitized.append('\\');
++                }
++                sanitized.append(character);
++            }
++        }
++        if (value.length() > limit) {
++            sanitized.append("...");
++        }
++        sanitized.append('"');
++        return sanitized.toString();
+     }
+     
+ }

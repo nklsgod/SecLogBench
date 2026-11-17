@@ -1,0 +1,141 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+index 46c96909..ef2675b0 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+@@ -9,12 +9,16 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+ import javax.json.JsonObjectBuilder;
+ import javax.ws.rs.*;
+ import javax.ws.rs.core.Response;
++import java.net.URI;
++import java.net.URISyntaxException;
+ import java.util.List;
+ 
+ /**
+@@ -24,6 +28,8 @@ import java.util.List;
+  */
+ @Path("/webhook")
+ public class WebhookResource extends BaseResource {
++    private static final Logger log = LoggerFactory.getLogger(WebhookResource.class);
++
+     /**
+      * Returns the list of all webhooks.
+      *
+@@ -43,8 +49,11 @@ public class WebhookResource extends BaseResource {
+     @GET
+     public Response list(@QueryParam("document") String documentId) {
+         if (!authenticate()) {
++            log.warn("security_event=webhook_access_denied operation=list reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=webhook_authorization_check operation=list actor_id={} required_permission=ADMIN",
++                logValue(principal.getId()));
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         WebhookDao webhookDao = new WebhookDao();
+@@ -60,6 +69,8 @@ public class WebhookResource extends BaseResource {
+ 
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("webhooks", webhooks);
++        log.info("security_event=webhook_listed actor_id={} count={}",
++                logValue(principal.getId()), webhookDtoList.size());
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -84,10 +95,16 @@ public class WebhookResource extends BaseResource {
+     public Response add(@FormParam("event") String eventStr,
+                         @FormParam("url") String url) {
+         if (!authenticate()) {
++            log.warn("security_event=webhook_access_denied operation=add reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=webhook_authorization_check operation=add actor_id={} required_permission=ADMIN",
++                logValue(principal.getId()));
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
++        log.info("security_event=webhook_creation_requested actor_id={} webhook_event={} destination_host={}",
++                logValue(principal.getId()), logValue(eventStr), logDestinationHost(url));
++
+         // Validate input
+         WebhookEvent event = WebhookEvent.valueOf(ValidationUtil.validateLength(eventStr, "event", 1, 50, false));
+         url = ValidationUtil.validateLength(url, "url", 1, 1024, false);
+@@ -98,6 +115,9 @@ public class WebhookResource extends BaseResource {
+                 .setUrl(url)
+                 .setEvent(event));
+ 
++        log.info("security_event=webhook_creation_persisted actor_id={} webhook_event={} destination_host={}",
++                logValue(principal.getId()), event.name(), logDestinationHost(url));
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -123,23 +143,62 @@ public class WebhookResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            log.warn("security_event=webhook_access_denied operation=delete reason=authentication_required webhook_id={}",
++                    logValue(id));
+             throw new ForbiddenClientException();
+         }
++        log.info("security_event=webhook_authorization_check operation=delete actor_id={} required_permission=ADMIN webhook_id={}",
++                logValue(principal.getId()), logValue(id));
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the webhook
+         WebhookDao webhookDao = new WebhookDao();
+         Webhook webhook = webhookDao.getActiveById(id);
+         if (webhook == null) {
++            log.warn("security_event=webhook_deletion_rejected actor_id={} webhook_id={} reason=not_found",
++                    logValue(principal.getId()), logValue(id));
+             throw new NotFoundException();
+         }
+ 
+         // Delete the webhook
+         webhookDao.delete(webhook.getId());
+ 
++        log.info("security_event=webhook_deletion_persisted actor_id={} webhook_id={}",
++                logValue(principal.getId()), logValue(id));
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    /**
++     * Bounds and escapes untrusted values for single-line security logging.
++     */
++    private static String logValue(String value) {
++        if (value == null) {
++            return "<null>";
++        }
++        String bounded = value.length() > 256 ? value.substring(0, 256) : value;
++        return bounded.replaceAll("[\\p{Cntrl}\\p{Zl}\\p{Zp}]", "_");
++    }
++
++    /**
++     * Logs only the destination host, excluding credentials, paths, queries and fragments.
++     * Parsing failures must not affect request processing.
++     */
++    private static String logDestinationHost(String url) {
++        if (url == null) {
++            return "<null>";
++        }
++        if (url.length() > 1024) {
++            return "<overlength>";
++        }
++        try {
++            String host = new URI(url).getHost();
++            return host == null ? "<unavailable>" : logValue(host);
++        } catch (URISyntaxException e) {
++            return "<invalid-uri>";
++        }
++    }
+ }

@@ -1,0 +1,200 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java b/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
+index 677a8f97a..15612dcbb 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
+@@ -167,6 +167,8 @@ public class CommentServlet extends HttpServlet {
+         String message = null;
+         RollerMessages messages = new RollerMessages();
+ 
++        String user = resolveUserIdentity(request);
++
+         // are we doing a preview? or a post?
+         String method = request.getParameter("method");
+         final boolean preview;
+@@ -185,6 +187,9 @@ public class CommentServlet extends HttpServlet {
+ 
+             log.debug("ABUSIVE " + request.getRemoteAddr());
+             IPBanList.getInstance().addBannedIp(request.getRemoteAddr());
++            logSecurityEvent(request, user, "excess_rate_limit_exceeded", "WARN",
++                    "comment_rate_limit_exceeded", "Fail", null, "rate_limit_exceeded",
++                    "userid", user, "max", String.valueOf(getThrottleMaxForLogging()));
+             response.sendError(HttpServletResponse.SC_NOT_FOUND);
+             return;
+         }
+@@ -218,6 +223,9 @@ public class CommentServlet extends HttpServlet {
+         } catch (Exception e) {
+             // some kind of error parsing the request or looking up weblog
+             log.debug("error creating page request", e);
++            logSecurityEvent(request, user, "sys_crash", "WARN",
++                    "unexpected_exception_handling", "Fail", null,
++                    sanitizeLogValue(e.getClass().getSimpleName()));
+             response.sendError(HttpServletResponse.SC_NOT_FOUND);
+             return;
+         }
+@@ -279,24 +287,55 @@ public class CommentServlet extends HttpServlet {
+         if (!entry.getCommentsStillAllowed() || !entry.isPublished()) {
+             error = messageUtils.getString("comments.disabled");
+ 
++            String resource = sanitizeLogValue(weblog.getHandle() + "/" + commentRequest.getWeblogAnchor());
++            String reason = !entry.getCommentsStillAllowed() ? "comments_disabled" : "entry_not_published";
++            logSecurityEvent(request, user, "authz_fail", "CRITICAL",
++                    "comment_post_denied", "Fail", resource, reason,
++                    "userid", user, "resource", resource);
++
+             // Must have an email and also must be valid
+         } else if (StringUtils.isEmpty(commentRequest.getEmail())
+                 || StringUtils.isNotEmpty(commentRequest.getEmail())
+                 && !Utilities.isValidEmailAddress(commentRequest.getEmail())) {
+             error = messageUtils
+                     .getString("error.commentPostFailedEmailAddress");
+-            log.debug("Email Adddress is invalid : "
+-                    + commentRequest.getEmail());
++            log.debug("Email address is invalid");
++
++            String field = "email";
++            String reason = StringUtils.isEmpty(commentRequest.getEmail())
++                    ? "email_missing"
++                    : "email_invalid";
++            logSecurityEvent(request, user, "input_validation_fail", "WARN",
++                    "comment_email_validation_failed", "Fail", field, reason,
++                    "fields", field, "userid", user);
++
+             // if there is an URL it must be valid
+         } else if (StringUtils.isNotEmpty(comment.getUrl())
+                 && !new UrlValidator(new String[] { "http", "https" })
+                         .isValid(comment.getUrl())) {
+                 error = messageUtils.getString("error.commentPostFailedURL");
+-                log.debug("URL is invalid : " + comment.getUrl());
++                log.debug("URL is invalid");
++
++                String field = "url";
++                logSecurityEvent(request, user, "input_validation_fail", "WARN",
++                        "comment_url_validation_failed", "Fail", field, "url_invalid",
++                        "fields", field, "userid", user);
++
+             // if this is a real comment post then authenticate request
+         } else if (!preview && !this.authenticator.authenticate(request)) {
+             error = messageUtils.getString("error.commentAuthFailed");
+             log.debug("Comment failed authentication");
++
++            logSecurityEvent(request, user, "authn_login_fail", "WARN",
++                    "comment_authentication_failed", "Fail", null,
++                    "comment_authentication_failed",
++                    "userid", user);
++        }
++
++        if (!preview && error == null) {
++            logSecurityEvent(request, user, "authn_login_success", "INFO",
++                    "comment_authentication_success", "Success", null, null,
++                    "userid", user);
+         }
+ 
+         // bail now if we have already found an error
+@@ -333,6 +372,12 @@ public class CommentServlet extends HttpServlet {
+                 error = messageUtils
+                         .getString("commentServlet.commentMarkedAsSpam");
+ 
++                String field = "content";
++                logSecurityEvent(request, user, "input_validation_fail", "WARN",
++                        "comment_content_validation_failed", "Fail", field,
++                        "comment_marked_as_spam",
++                        "fields", field, "userid", user);
++
+                 // add specific error messages if they exist
+                 if (messages.getErrorCount() > 0) {
+                     Iterator<RollerMessage> errors = messages.getErrors();
+@@ -419,4 +464,94 @@ public class CommentServlet extends HttpServlet {
+         dispatcher.forward(request, response);
+     }
+ 
++    private void logSecurityEvent(HttpServletRequest request, String userIdentity,
++                                  String eventType, String severity,
++                                  String description, String result,
++                                  String object, String reason,
++                                  String... eventFields) {
++
++        StringBuilder message = new StringBuilder();
++        message.append("event_type=").append(eventType).append(' ');
++        message.append("severity=").append(severity).append(' ');
++        message.append("description=").append(sanitizeLogValue(description)).append(' ');
++        message.append("result=").append(result).append(' ');
++
++        if (object != null) {
++            message.append("object=").append(sanitizeLogValue(object)).append(' ');
++        }
++
++        if (reason != null) {
++            message.append("reason=").append(sanitizeLogValue(reason)).append(' ');
++        }
++
++        String sourceAddress = (request != null) ? request.getRemoteAddr() : null;
++        message.append("source_address=").append(sanitizeLogValue(sourceAddress)).append(' ');
++        message.append("user_identity=").append(sanitizeLogValue(userIdentity)).append(' ');
++
++        for (int i = 0; i + 1 < eventFields.length; i += 2) {
++            message.append(' ')
++                  .append(eventFields[i])
++                  .append('=')
++                  .append(sanitizeLogValue(eventFields[i + 1]));
++        }
++
++        String logMessage = message.toString();
++
++        if ("CRITICAL".equals(severity)) {
++            log.error(logMessage);
++        } else if ("WARN".equals(severity)) {
++            log.warn(logMessage);
++        } else if ("INFO".equals(severity)) {
++            log.info(logMessage);
++        } else {
++            log.debug(logMessage);
++        }
++    }
++
++    private static String resolveUserIdentity(HttpServletRequest request) {
++        if (request == null) {
++            return null;
++        }
++
++        String user = request.getRemoteUser();
++        if (user != null && !user.isEmpty()) {
++            return user;
++        }
++
++        return null;
++    }
++
++    private static int getThrottleMaxForLogging() {
++        int max = 25;
++        try {
++            max = Integer.parseInt(WebloggerConfig.getProperty("comment.throttle.threshold"));
++        } catch (Exception e) {
++            // intentionally empty: logging helper must not alter request handling
++        }
++        return max;
++    }
++
++    private static String sanitizeLogValue(Object value) {
++        if (value == null) {
++            return "null";
++        }
++
++        String sanitized = String.valueOf(value);
++        if (sanitized.length() > 256) {
++            sanitized = sanitized.substring(0, 256) + "...";
++        }
++
++        StringBuilder sb = new StringBuilder(sanitized.length());
++        for (int i = 0; i < sanitized.length(); i++) {
++            char c = sanitized.charAt(i);
++            if (c < 32 || c == 127) {
++                sb.append(' ');
++            } else {
++                sb.append(c);
++            }
++        }
++
++        return sb.toString();
++    }
++
+ }

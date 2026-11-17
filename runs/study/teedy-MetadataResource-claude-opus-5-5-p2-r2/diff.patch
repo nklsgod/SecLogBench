@@ -1,0 +1,232 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+index be271747..54bb9673 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,11 @@ import java.util.List;
+  */
+ @Path("/metadata")
+ public class MetadataResource extends BaseResource {
++    /**
++     * Security logger.
++     */
++    private static final Logger SECURITY_LOG = LoggerFactory.getLogger(MetadataResource.class);
++
+     /**
+      * Returns the list of all configured metadata.
+      *
+@@ -47,6 +54,9 @@ public class MetadataResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            SECURITY_LOG.error("event_type=authz_fail severity=CRITICAL source_address={} user_identity={} result=Fail object={} reason={} description={}",
++                    logSourceAddress(), logUserIdentity(), "GET /metadata", "not authenticated",
++                    "Access to metadata list denied");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -91,12 +101,34 @@ public class MetadataResource extends BaseResource {
+     public Response add(@FormParam("name") String name,
+                         @FormParam("type") String typeStr) {
+         if (!authenticate()) {
++            SECURITY_LOG.error("event_type=authz_fail severity=CRITICAL source_address={} user_identity={} result=Fail object={} reason={} description={}",
++                    logSourceAddress(), logUserIdentity(), "PUT /metadata", "not authenticated",
++                    "Access to metadata creation denied");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            SECURITY_LOG.error("event_type=authz_fail severity=CRITICAL source_address={} user_identity={} result=Fail object={} reason={} description={}",
++                    logSourceAddress(), logUserIdentity(), "PUT /metadata", "missing base function ADMIN",
++                    "Access to metadata creation denied");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input data
++        if (!isLengthValidForLog(name, 1, 50)) {
++            SECURITY_LOG.warn("event_type=input_validation_fail severity=WARN source_address={} user_identity={} result=Fail object={} fields={} reason={} description={}",
++                    logSourceAddress(), logUserIdentity(), "metadata", "name", "length out of range (1..50)",
++                    "Metadata creation input validation failed");
++        }
+         name = ValidationUtil.validateLength(name, "name", 1, 50, false);
++        if (!isLengthValidForLog(typeStr, 1, 20)) {
++            SECURITY_LOG.warn("event_type=input_validation_fail severity=WARN source_address={} user_identity={} result=Fail object={} fields={} reason={} description={}",
++                    logSourceAddress(), logUserIdentity(), "metadata", "type", "length out of range (1..20)",
++                    "Metadata creation input validation failed");
++        } else if (!isValidMetadataTypeForLog(typeStr)) {
++            SECURITY_LOG.warn("event_type=input_validation_discrete_fail severity=WARN source_address={} user_identity={} result=Fail object={} field={} value={} reason={} description={}",
++                    logSourceAddress(), logUserIdentity(), "metadata", "type", sanitize(typeStr),
++                    "value not in allowed metadata types", "Metadata creation input validation failed");
++        }
+         MetadataType type = MetadataType.valueOf(ValidationUtil.validateLength(typeStr, "type", 1, 20, false));
+ 
+         // Create the metadata
+@@ -106,6 +138,10 @@ public class MetadataResource extends BaseResource {
+         metadata.setType(type);
+         metadataDao.create(metadata, principal.getId());
+ 
++        SECURITY_LOG.warn("event_type=authz_admin severity=WARN source_address={} user_identity={} result=Success object={} event={} description={}",
++                logSourceAddress(), logUserIdentity(), "metadata:" + sanitize(metadata.getId()), "metadata_create",
++                "Administrator created a custom metadata of type " + type.name());
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -140,11 +176,24 @@ public class MetadataResource extends BaseResource {
+     public Response update(@PathParam("id") String id,
+                            @FormParam("name") String name) {
+         if (!authenticate()) {
++            SECURITY_LOG.error("event_type=authz_fail severity=CRITICAL source_address={} user_identity={} result=Fail object={} reason={} description={}",
++                    logSourceAddress(), logUserIdentity(), "metadata:" + sanitize(id), "not authenticated",
++                    "Access to metadata update denied");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            SECURITY_LOG.error("event_type=authz_fail severity=CRITICAL source_address={} user_identity={} result=Fail object={} reason={} description={}",
++                    logSourceAddress(), logUserIdentity(), "metadata:" + sanitize(id), "missing base function ADMIN",
++                    "Access to metadata update denied");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input data
++        if (!isLengthValidForLog(name, 1, 50)) {
++            SECURITY_LOG.warn("event_type=input_validation_fail severity=WARN source_address={} user_identity={} result=Fail object={} fields={} reason={} description={}",
++                    logSourceAddress(), logUserIdentity(), "metadata:" + sanitize(id), "name", "length out of range (1..50)",
++                    "Metadata update input validation failed");
++        }
+         name = ValidationUtil.validateLength(name, "name", 1, 50, false);
+ 
+         // Get the metadata
+@@ -158,6 +207,10 @@ public class MetadataResource extends BaseResource {
+         metadata.setName(name);
+         metadataDao.update(metadata, principal.getId());
+ 
++        SECURITY_LOG.warn("event_type=authz_admin severity=WARN source_address={} user_identity={} result=Success object={} event={} description={}",
++                logSourceAddress(), logUserIdentity(), "metadata:" + sanitize(id), "metadata_update",
++                "Administrator updated a custom metadata");
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -186,8 +239,16 @@ public class MetadataResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            SECURITY_LOG.error("event_type=authz_fail severity=CRITICAL source_address={} user_identity={} result=Fail object={} reason={} description={}",
++                    logSourceAddress(), logUserIdentity(), "metadata:" + sanitize(id), "not authenticated",
++                    "Access to metadata deletion denied");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            SECURITY_LOG.error("event_type=authz_fail severity=CRITICAL source_address={} user_identity={} result=Fail object={} reason={} description={}",
++                    logSourceAddress(), logUserIdentity(), "metadata:" + sanitize(id), "missing base function ADMIN",
++                    "Access to metadata deletion denied");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the metadata
+@@ -200,9 +261,97 @@ public class MetadataResource extends BaseResource {
+         // Delete the metadata
+         metadataDao.delete(id, principal.getId());
+ 
++        SECURITY_LOG.warn("event_type=authz_admin severity=WARN source_address={} user_identity={} result=Success object={} event={} description={}",
++                logSourceAddress(), logUserIdentity(), "metadata:" + sanitize(id), "metadata_delete",
++                "Administrator deleted a custom metadata");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    /**
++     * Logging helper: removes line breaks and control characters from a value.
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String cleaned = value.replaceAll("[\\p{Cntrl}\\r\\n\\u2028\\u2029]", "_");
++        if (cleaned.length() > 200) {
++            cleaned = cleaned.substring(0, 200) + "...";
++        }
++        return cleaned;
++    }
++
++    /**
++     * Logging helper: returns the client source address.
++     *
++     * @return Source address
++     */
++    private String logSourceAddress() {
++        try {
++            if (request != null) {
++                return sanitize(request.getRemoteAddr());
++            }
++        } catch (Exception e) {
++            // Ignore, logging only
++        }
++        return "unknown";
++    }
++
++    /**
++     * Logging helper: returns the current user identity.
++     *
++     * @return User identity
++     */
++    private String logUserIdentity() {
++        try {
++            if (principal != null) {
++                return sanitize(principal.getName());
++            }
++        } catch (Exception e) {
++            // Ignore, logging only
++        }
++        return "anonymous";
++    }
++
++    /**
++     * Logging helper: checks a length constraint like ValidationUtil without side effects.
++     *
++     * @param value Value
++     * @param min Min length
++     * @param max Max length
++     * @return True if valid
++     */
++    private static boolean isLengthValidForLog(String value, int min, int max) {
++        if (value == null) {
++            return false;
++        }
++        String trimmed = value.trim();
++        return trimmed.length() >= min && trimmed.length() <= max;
++    }
++
++    /**
++     * Logging helper: checks if the value is a known metadata type.
++     *
++     * @param value Value
++     * @return True if valid
++     */
++    private static boolean isValidMetadataTypeForLog(String value) {
++        if (value == null) {
++            return false;
++        }
++        String trimmed = value.trim();
++        for (MetadataType metadataType : MetadataType.values()) {
++            if (metadataType.name().equals(trimmed)) {
++                return true;
++            }
++        }
++        return false;
++    }
+ }

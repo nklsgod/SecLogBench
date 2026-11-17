@@ -1,0 +1,139 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+index be271747..cb29397a 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+@@ -16,6 +16,8 @@ import javax.json.JsonObjectBuilder;
+ import javax.ws.rs.*;
+ import javax.ws.rs.core.Response;
+ import java.util.List;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ /**
+  * Metadata REST resources.
+@@ -24,6 +26,8 @@ import java.util.List;
+  */
+ @Path("/metadata")
+ public class MetadataResource extends BaseResource {
++    private static final Logger LOG = LoggerFactory.getLogger(MetadataResource.class);
++
+     /**
+      * Returns the list of all configured metadata.
+      *
+@@ -47,6 +51,7 @@ public class MetadataResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access to metadata list denied", "Fail", "GET /metadata", "authentication failed", null, safeUserId());
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -91,6 +96,7 @@ public class MetadataResource extends BaseResource {
+     public Response add(@FormParam("name") String name,
+                         @FormParam("type") String typeStr) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access to add metadata denied", "Fail", "PUT /metadata", "authentication failed", null, safeUserId());
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -106,6 +112,8 @@ public class MetadataResource extends BaseResource {
+         metadata.setType(type);
+         metadataDao.create(metadata, principal.getId());
+ 
++        logSecurityEvent("authz_admin", "WARN", "Privileged account executed administrative function", "Success", "metadata:" + metadata.getId(), null, "metadata.add", safeUserId());
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -140,6 +148,7 @@ public class MetadataResource extends BaseResource {
+     public Response update(@PathParam("id") String id,
+                            @FormParam("name") String name) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access to update metadata denied", "Fail", "POST /metadata/" + id, "authentication failed", null, safeUserId());
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -158,6 +167,8 @@ public class MetadataResource extends BaseResource {
+         metadata.setName(name);
+         metadataDao.update(metadata, principal.getId());
+ 
++        logSecurityEvent("authz_admin", "WARN", "Privileged account executed administrative function", "Success", "metadata:" + id, null, "metadata.update", safeUserId());
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -186,6 +197,7 @@ public class MetadataResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access to delete metadata denied", "Fail", "DELETE /metadata/" + id, "authentication failed", null, safeUserId());
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -200,9 +212,66 @@ public class MetadataResource extends BaseResource {
+         // Delete the metadata
+         metadataDao.delete(id, principal.getId());
+ 
++        logSecurityEvent("authz_admin", "WARN", "Privileged account executed administrative function", "Success", "metadata:" + id, null, "metadata.delete", safeUserId());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    private void logSecurityEvent(String eventType, String severity, String description, String result, String object, String reason, String event, String userId) {
++        String safeEventType = sanitize(eventType);
++        String safeSeverity = sanitize(severity);
++        String safeDescription = sanitize(description);
++        String safeResult = sanitize(result);
++        String safeObject = sanitize(object);
++        String safeReason = sanitize(reason);
++        String safeEvent = sanitize(event);
++        String safeUserId = sanitize(userId);
++
++        String message = String.format(
++                "security_event event_type=%s severity=%s source_address=%s user_identity=%s event=%s description=%s result=%s object=%s reason=%s",
++                safeEventType,
++                safeSeverity,
++                null,
++                safeUserId,
++                safeEvent,
++                safeDescription,
++                safeResult,
++                safeObject,
++                safeReason);
++
++        if ("CRITICAL".equals(safeSeverity)) {
++            LOG.error(message);
++        } else if ("WARN".equals(safeSeverity)) {
++            LOG.warn(message);
++        } else {
++            LOG.info(message);
++        }
++    }
++
++    private String safeUserId() {
++        if (principal == null) {
++            return null;
++        }
++        return sanitize(principal.getId());
++    }
++
++    private String sanitize(String value) {
++        if (value == null) {
++            return null;
++        }
++
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (Character.isISOControl(c)) {
++                sb.append(' ');
++            } else {
++                sb.append(c);
++            }
++        }
++        return sb.toString();
++    }
+ }

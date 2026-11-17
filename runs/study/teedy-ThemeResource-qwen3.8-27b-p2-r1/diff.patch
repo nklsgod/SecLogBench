@@ -1,0 +1,241 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+index 5762a3e8..ac7cd5e8 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+@@ -16,10 +16,15 @@ import com.sismics.util.JsonUtil;
+ import com.sismics.util.css.Selector;
+ import org.glassfish.jersey.media.multipart.FormDataBodyPart;
+ import org.glassfish.jersey.media.multipart.FormDataParam;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
++import javax.servlet.http.HttpServletRequest;
+ import javax.ws.rs.*;
++import javax.ws.rs.core.Context;
+ import javax.ws.rs.core.HttpHeaders;
++import javax.ws.rs.core.Request;
+ import javax.ws.rs.core.Response;
+ import javax.ws.rs.core.StreamingOutput;
+ import java.io.IOException;
+@@ -37,7 +42,15 @@ import java.util.Map;
+  */
+ @Path("/theme")
+ public class ThemeResource extends BaseResource {
+-	/**
++    private static final Logger log = LoggerFactory.getLogger(ThemeResource.class);
++
++    @Context
++    private Request request;
++
++    @Context
++    private HttpServletRequest servletRequest;
++
++    /**
+      * Returns custom CSS stylesheet.
+      *
+      * @api {get} /theme/stylesheet Get the CSS stylesheet
+@@ -113,13 +126,14 @@ public class ThemeResource extends BaseResource {
+               @FormParam("name") String name,
+               @FormParam("css") String css) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", "theme", "authentication required");
+             throw new ForbiddenClientException();
+         }
+-        checkBaseFunction(BaseFunction.ADMIN);
++        checkBaseFunctionWithLogging(BaseFunction.ADMIN, "theme");
+ 
+         // Validate input data
+-        ValidationUtil.validateHexColor(color, "color", true);
+-        name = ValidationUtil.validateLength(name, "name", 3, 30, true);
++        validateHexColorWithLogging(color, "color", true);
++        name = validateLengthWithLogging(name, "name", 3, 30, true);
+ 
+         // Update the JSON
+         JsonObjectBuilder json = getMutableThemeConfig();
+@@ -139,6 +153,8 @@ public class ThemeResource extends BaseResource {
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.THEME, json.build().toString());
+ 
++        logSecurityEvent("authz_admin", "WARN", "Administrative action executed", "Success", "theme", null, "event", "theme.update");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -170,11 +186,15 @@ public class ThemeResource extends BaseResource {
+     @Consumes("multipart/form-data")
+     public Response images(@PathParam("type") String type,
+             @FormDataParam("image") FormDataBodyPart imageBodyPart) {
++        String resource = "theme.image." + type;
++
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", resource, "authentication required");
+             throw new ForbiddenClientException();
+         }
+-        checkBaseFunction(BaseFunction.ADMIN);
++        checkBaseFunctionWithLogging(BaseFunction.ADMIN, resource);
+         if (imageBodyPart == null) {
++            logSecurityEvent("input_validation_fail", "WARN", "Input validation failed", "Fail", "image", "image not provided", "fields", "image");
+             throw new ClientException("NoImageProvided", "An image is required");
+         }
+ 
+@@ -185,9 +205,12 @@ public class ThemeResource extends BaseResource {
+         try (InputStream inputStream = imageBodyPart.getValueAs(InputStream.class)) {
+             Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
+         } catch (Exception e) {
++            logSecurityEvent("sys_crash", "WARN", "Unexpected exception", "Fail", null, "unexpected exception");
+             throw new ServerException("CopyError", "Error copying the image to the theme directory", e);
+         }
+ 
++        logSecurityEvent("authz_admin", "WARN", "Administrative action executed", "Success", resource, null, "event", "theme.image.update");
++
+         return Response.ok().build();
+     }
+ 
+@@ -273,4 +296,146 @@ public class ThemeResource extends BaseResource {
+ 
+         return json;
+     }
++
++    private void checkBaseFunctionWithLogging(BaseFunction function, String resource) {
++        try {
++            checkBaseFunction(function);
++        } catch (ForbiddenClientException e) {
++            logSecurityEvent("authz_fail", "CRITICAL", "Access denied", "Fail", resource, "insufficient permissions");
++            throw e;
++        }
++    }
++
++    private void validateHexColorWithLogging(String value, String field, boolean required) {
++        try {
++            ValidationUtil.validateHexColor(value, field, required);
++        } catch (RuntimeException e) {
++            logSecurityEvent("input_validation_fail", "WARN", "Input validation failed", "Fail", field, "invalid value", "fields", field);
++            throw e;
++        }
++    }
++
++    private String validateLengthWithLogging(String value, String field, int min, int max, boolean required) {
++        try {
++            return ValidationUtil.validateLength(value, field, min, max, required);
++        } catch (RuntimeException e) {
++            logSecurityEvent("input_validation_fail", "WARN", "Input validation failed", "Fail", field, "invalid value", "fields", field);
++            throw e;
++        }
++    }
++
++    private void logSecurityEvent(String eventType, String severity, String description, String result, String object, String reason) {
++        logSecurityEvent(eventType, severity, description, result, object, reason, null, null);
++    }
++
++    private void logSecurityEvent(String eventType, String severity, String description, String result, String object, String reason, String extraKey, String extraValue) {
++        StringBuilder message = new StringBuilder();
++        message.append("event_type=").append(sanitize(eventType));
++        message.append(" severity=").append(sanitize(severity));
++        message.append(" source_address=").append(sanitize(getSourceAddress()));
++        message.append(" user_identity=").append(sanitize(getUserIdentity()));
++        message.append(" description=").append(sanitize(description));
++        message.append(" result=").append(sanitize(result));
++        if (object != null) {
++            message.append(" object=").append(sanitize(object));
++        }
++        if (reason != null) {
++            message.append(" reason=").append(sanitize(reason));
++        }
++        if (extraKey != null && extraValue != null) {
++            message.append(" ").append(sanitize(extraKey)).append("=").append(sanitize(extraValue));
++        }
++
++        String logMessage = message.toString();
++        if ("CRITICAL".equals(severity)) {
++            log.error(logMessage);
++        } else if ("WARN".equals(severity)) {
++            log.warn(logMessage);
++        } else {
++            log.info(logMessage);
++        }
++    }
++
++    private String getUserIdentity() {
++        try {
++            String userId = getUserId();
++            if (userId != null && !userId.trim().isEmpty()) {
++                return userId.trim();
++            }
++        } catch (RuntimeException e) {
++            // Identity is not available for logging.
++        }
++        return "unknown";
++    }
++
++    private String getSourceAddress() {
++        String source = null;
++
++        if (servletRequest != null) {
++            source = extractForwardedAddress(servletRequest.getHeader("X-Forwarded-For"));
++
++            if (source == null) {
++                String realIp = servletRequest.getHeader("X-Real-IP");
++                if (realIp != null && !realIp.trim().isEmpty()) {
++                    source = realIp.trim();
++                }
++            }
++
++            if (source == null) {
++                String remoteAddr = servletRequest.getRemoteAddr();
++                if (remoteAddr != null && !remoteAddr.trim().isEmpty()) {
++                    source = remoteAddr.trim();
++                }
++            }
++        }
++
++        if (source == null && request != null) {
++            source = extractForwardedAddress(request.getHeader("X-Forwarded-For"));
++
++            if (source == null) {
++                String realIp = request.getHeader("X-Real-IP");
++                if (realIp != null && !realIp.trim().isEmpty()) {
++                    source = realIp.trim();
++                }
++            }
++        }
++
++        return source != null ? source : "unknown";
++    }
++
++    private String extractForwardedAddress(String value) {
++        if (value == null) {
++            return null;
++        }
++
++        String trimmed = value.trim();
++        if (trimmed.isEmpty()) {
++            return null;
++        }
++
++        int comma = trimmed.indexOf(',');
++        if (comma >= 0) {
++            trimmed = trimmed.substring(0, comma).trim();
++        }
++
++        return trimmed.isEmpty() ? null : trimmed;
++    }
++
++    private String sanitize(String value) {
++        if (value == null) {
++            return "unknown";
++        }
++
++        StringBuilder sanitized = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (c < 0x20 || c == 0x7F) {
++                sanitized.append(' ');
++            } else {
++                sanitized.append(c);
++            }
++        }
++
++        return sanitized.toString();
++    }
+ }

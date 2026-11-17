@@ -1,0 +1,131 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+index 5762a3e8..2b2677f2 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+@@ -16,6 +16,8 @@ import com.sismics.util.JsonUtil;
+ import com.sismics.util.css.Selector;
+ import org.glassfish.jersey.media.multipart.FormDataBodyPart;
+ import org.glassfish.jersey.media.multipart.FormDataParam;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
+ import javax.ws.rs.*;
+@@ -37,6 +39,11 @@ import java.util.Map;
+  */
+ @Path("/theme")
+ public class ThemeResource extends BaseResource {
++    /**
++     * Logger.
++     */
++    private static final Logger log = LoggerFactory.getLogger(ThemeResource.class);
++
+ 	/**
+      * Returns custom CSS stylesheet.
+      *
+@@ -113,8 +120,13 @@ public class ThemeResource extends BaseResource {
+               @FormParam("name") String name,
+               @FormParam("css") String css) {
+         if (!authenticate()) {
++            log.warn("Security event: unauthenticated attempt to change theme configuration denied");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            log.warn("Security event: user [{}] without ADMIN privilege attempted to change theme configuration - access denied",
++                    sanitizeForLog(getPrincipalName()));
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input data
+@@ -139,6 +151,12 @@ public class ThemeResource extends BaseResource {
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.THEME, json.build().toString());
+ 
++        log.info("Security event: theme configuration changed by admin user [{}] (name=[{}], color=[{}], customCssLength={})",
++                sanitizeForLog(getPrincipalName()),
++                sanitizeForLog(name),
++                sanitizeForLog(color),
++                css == null ? 0 : css.length());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -171,10 +189,17 @@ public class ThemeResource extends BaseResource {
+     public Response images(@PathParam("type") String type,
+             @FormDataParam("image") FormDataBodyPart imageBodyPart) {
+         if (!authenticate()) {
++            log.warn("Security event: unauthenticated attempt to upload theme image [{}] denied", sanitizeForLog(type));
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            log.warn("Security event: user [{}] without ADMIN privilege attempted to upload theme image [{}] - access denied",
++                    sanitizeForLog(getPrincipalName()), sanitizeForLog(type));
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+         if (imageBodyPart == null) {
++            log.warn("Theme image upload [{}] by user [{}] rejected: no image provided",
++                    sanitizeForLog(type), sanitizeForLog(getPrincipalName()));
+             throw new ClientException("NoImageProvided", "An image is required");
+         }
+ 
+@@ -185,9 +210,14 @@ public class ThemeResource extends BaseResource {
+         try (InputStream inputStream = imageBodyPart.getValueAs(InputStream.class)) {
+             Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
+         } catch (Exception e) {
++            log.error("Error copying theme image [{}] uploaded by user [{}] to the theme directory",
++                    sanitizeForLog(type), sanitizeForLog(getPrincipalName()), e);
+             throw new ServerException("CopyError", "Error copying the image to the theme directory", e);
+         }
+ 
++        log.info("Security event: theme image [{}] replaced by admin user [{}]",
++                sanitizeForLog(type), sanitizeForLog(getPrincipalName()));
++
+         return Response.ok().build();
+     }
+ 
+@@ -231,6 +261,7 @@ public class ThemeResource extends BaseResource {
+                         outputStream.close();
+                     } catch (IOException e) {
+                         // Ignore
++                        log.debug("Error closing streams while serving theme image [{}]", sanitizeForLog(type), e);
+                     }
+                 }
+             }
+@@ -273,4 +304,37 @@ public class ThemeResource extends BaseResource {
+ 
+         return json;
+     }
++
++    /**
++     * Returns the name of the current principal for logging purposes only.
++     *
++     * @return Principal name
++     */
++    private String getPrincipalName() {
++        try {
++            if (principal != null && principal.getName() != null) {
++                return principal.getName();
++            }
++        } catch (Exception e) {
++            // Logging helper must never interfere with request processing
++        }
++        return "anonymous";
++    }
++
++    /**
++     * Sanitizes a value for logging to prevent log injection.
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String sanitized = value.replaceAll("[\\r\\n\\t]", "_");
++        if (sanitized.length() > 100) {
++            sanitized = sanitized.substring(0, 100) + "...";
++        }
++        return sanitized;
++    }
+ }

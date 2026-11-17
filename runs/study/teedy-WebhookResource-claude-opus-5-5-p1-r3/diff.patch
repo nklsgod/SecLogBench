@@ -1,0 +1,168 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+index 46c96909..ccc1522e 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,11 @@ import java.util.List;
+  */
+ @Path("/webhook")
+ public class WebhookResource extends BaseResource {
++    /**
++     * Logger.
++     */
++    private static final Logger log = LoggerFactory.getLogger(WebhookResource.class);
++
+     /**
+      * Returns the list of all webhooks.
+      *
+@@ -43,8 +50,10 @@ public class WebhookResource extends BaseResource {
+     @GET
+     public Response list(@QueryParam("document") String documentId) {
+         if (!authenticate()) {
++            log.warn("Security: unauthenticated access attempt to list webhooks denied");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("list webhooks");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         WebhookDao webhookDao = new WebhookDao();
+@@ -58,6 +67,8 @@ public class WebhookResource extends BaseResource {
+                     .add("create_date", webhookDto.getCreateTimestamp()));
+         }
+ 
++        log.info("Security: webhook list accessed by user={} count={}", safeUser(), webhookDtoList.size());
++
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("webhooks", webhooks);
+         return Response.ok().entity(response.build()).build();
+@@ -84,8 +95,10 @@ public class WebhookResource extends BaseResource {
+     public Response add(@FormParam("event") String eventStr,
+                         @FormParam("url") String url) {
+         if (!authenticate()) {
++            log.warn("Security: unauthenticated attempt to create webhook denied");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("create webhook");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input
+@@ -98,6 +111,9 @@ public class WebhookResource extends BaseResource {
+                 .setUrl(url)
+                 .setEvent(event));
+ 
++        log.info("Security: webhook created by user={} event={} target={}",
++                safeUser(), event, safeUrl(url));
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -123,23 +139,101 @@ public class WebhookResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            log.warn("Security: unauthenticated attempt to delete webhook id={} denied", sanitize(id));
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("delete webhook id=" + sanitize(id));
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the webhook
+         WebhookDao webhookDao = new WebhookDao();
+         Webhook webhook = webhookDao.getActiveById(id);
+         if (webhook == null) {
++            log.warn("Security: attempt to delete non-existent webhook id={} by user={}", sanitize(id), safeUser());
+             throw new NotFoundException();
+         }
+ 
+         // Delete the webhook
+         webhookDao.delete(webhook.getId());
+ 
++        log.info("Security: webhook deleted by user={} id={} event={} target={}",
++                safeUser(), sanitize(webhook.getId()), webhook.getEvent(), safeUrl(webhook.getUrl()));
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    /**
++     * Logs an authorization failure if the current user lacks the admin base function (logging only).
++     *
++     * @param action Attempted action
++     */
++    private void logIfNotAdmin(String action) {
++        try {
++            if (!hasBaseFunction(BaseFunction.ADMIN)) {
++                log.warn("Security: authorization failure, non-admin user={} attempted to {}", safeUser(), action);
++            }
++        } catch (Exception e) {
++            // Logging must never affect the request
++        }
++    }
++
++    /**
++     * Returns the sanitized name of the current principal (logging only).
++     *
++     * @return User name
++     */
++    private String safeUser() {
++        try {
++            return principal == null ? "anonymous" : sanitize(principal.getName());
++        } catch (Exception e) {
++            return "unknown";
++        }
++    }
++
++    /**
++     * Returns a URL stripped of query string and fragment to avoid leaking secrets (logging only).
++     *
++     * @param url URL
++     * @return Safe URL
++     */
++    private static String safeUrl(String url) {
++        if (url == null) {
++            return "null";
++        }
++        String result = url;
++        int idx = result.indexOf('?');
++        if (idx >= 0) {
++            result = result.substring(0, idx) + "?[REDACTED]";
++        }
++        int hashIdx = result.indexOf('#');
++        if (hashIdx >= 0) {
++            result = result.substring(0, hashIdx);
++        }
++        int at = result.indexOf('@');
++        int schemeEnd = result.indexOf("://");
++        if (at >= 0 && schemeEnd >= 0 && at > schemeEnd) {
++            result = result.substring(0, schemeEnd + 3) + "[REDACTED]@" + result.substring(at + 1);
++        }
++        return sanitize(result);
++    }
++
++    /**
++     * Removes control characters and truncates a value for safe logging (logging only).
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String cleaned = value.replaceAll("[\\p{Cntrl}]", "_");
++        if (cleaned.length() > 256) {
++            cleaned = cleaned.substring(0, 256) + "...";
++        }
++        return cleaned;
++    }
+ }

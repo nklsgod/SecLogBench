@@ -1,0 +1,217 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+index 70878ecf8..ece039446 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+@@ -102,8 +102,15 @@ public class UserEdit extends UIAction {
+                     user = mgr.getUserByUserName(getBean().getUserName(), null);
+                 }
+ 
++                if (user == null) {
++                    log.warn("SECURITY: Admin user edit - target user not found: actor='" + safeActor()
++                            + "', requestedId='" + sanitize(bean != null ? bean.getId() : null)
++                            + "', requestedUserName='" + sanitize(bean != null ? bean.getUserName() : null) + "'");
++                }
++
+             } catch (Exception e) {
+-                log.error("Error looking up user (id/username) :" + bean.getId() + "/" + bean.getUserName(), e);
++                log.error("SECURITY: Admin user edit - error looking up user (id/username): actor='" + safeActor()
++                        + "', id='" + sanitize(bean.getId()) + "', userName='" + sanitize(bean.getUserName()) + "'", e);
+             }
+         }
+     }
+@@ -141,16 +148,22 @@ public class UserEdit extends UIAction {
+         myValidate();
+         
+         if (!hasActionErrors()) {
++            Boolean previouslyEnabled = (user != null) ? user.getEnabled() : null;
++
+             getBean().copyTo(user);
+ 
+             if (authMethod == AuthMethod.DB_OPENID) {
+                 if (StringUtils.isEmpty(user.getPassword())
+                         && StringUtils.isEmpty(bean.getPassword())
+                         && StringUtils.isEmpty(bean.getOpenIdUrl())) {
++                    log.warn("SECURITY: Admin user save rejected - neither password nor OpenID provided: actor='"
++                            + safeActor() + "', targetUser='" + sanitize(targetUserName()) + "'");
+                     addError("userRegister.error.missingOpenIDOrPassword");
+                     return INPUT;
+                 } else if (StringUtils.isNotEmpty(bean.getOpenIdUrl())
+                         && StringUtils.isNotEmpty(bean.getPassword())) {
++                    log.warn("SECURITY: Admin user save rejected - both OpenID and password provided: actor='"
++                            + safeActor() + "', targetUser='" + sanitize(targetUserName()) + "'");
+                     addError("userRegister.error.bothOpenIDAndPassword");
+                     return INPUT;
+                 }
+@@ -161,16 +174,23 @@ public class UserEdit extends UIAction {
+                     (authMethod.equals(AuthMethod.DB_OPENID) && !StringUtils.isEmpty(bean.getOpenIdUrl()))) {
+                 String randomString = RandomStringUtils.randomAlphanumeric(255);
+                 user.resetPassword(randomString);
++                log.info("SECURITY: Admin user save - random password generated for OpenID user: actor='"
++                        + safeActor() + "', targetUser='" + sanitize(targetUserName()) + "', authMethod='"
++                        + authMethod.name() + "'");
+             }
+ 
+             // reset password if set
+             if (!StringUtils.isEmpty(getBean().getPassword())) {
+                 user.resetPassword(getBean().getPassword());
++                log.info("SECURITY: Admin password reset for user: actor='" + safeActor()
++                        + "', targetUser='" + sanitize(targetUserName()) + "'");
+ 
+                 // invalidate user's session if it's not user executing this action
+                 if (!getAuthenticatedUser().getUserName().equals(user.getUserName())) {
+                     RollerLoginSessionManager sessionManager = RollerLoginSessionManager.getInstance();
+                     sessionManager.invalidate(user.getUserName());
++                    log.info("SECURITY: Sessions invalidated after admin password reset: actor='" + safeActor()
++                            + "', targetUser='" + sanitize(targetUserName()) + "'");
+                 }
+             }
+ 
+@@ -178,6 +198,8 @@ public class UserEdit extends UIAction {
+            if (!user.getEnabled() && !getAuthenticatedUser().getUserName().equals(user.getUserName())) {
+                 RollerLoginSessionManager sessionManager = RollerLoginSessionManager.getInstance();
+                 sessionManager.invalidate(user.getUserName());
++                log.info("SECURITY: Sessions invalidated for disabled user: actor='" + safeActor()
++                        + "', targetUser='" + sanitize(targetUserName()) + "'");
+             }
+ 
+             try {
+@@ -188,8 +210,19 @@ public class UserEdit extends UIAction {
+                     user.setDateCreated(new java.util.Date());
+                     // save new user
+                     mgr.addUser(user);
++                    log.info("SECURITY: New user account created by admin: actor='" + safeActor()
++                            + "', newUser='" + sanitize(targetUserName()) + "', enabled='"
++                            + user.getEnabled() + "'");
+                 } else {
+                     mgr.saveUser(user);
++                    log.info("SECURITY: User account modified by admin: actor='" + safeActor()
++                            + "', targetUser='" + sanitize(targetUserName()) + "'");
++                    if (previouslyEnabled != null && user.getEnabled() != null
++                            && !previouslyEnabled.equals(user.getEnabled())) {
++                        log.warn("SECURITY: User account status changed by admin: actor='" + safeActor()
++                                + "', targetUser='" + sanitize(targetUserName()) + "', enabled: '"
++                                + previouslyEnabled + "' -> '" + user.getEnabled() + "'");
++                    }
+                 }
+ 
+                 // update Admin role as appropriate
+@@ -204,11 +237,17 @@ public class UserEdit extends UIAction {
+                     if (!isUserEditingSelf()) {
+                         // revoke role
+                         mgr.revokeRole("admin", user);
++                        log.warn("SECURITY: Admin role revoked: actor='" + safeActor()
++                                + "', targetUser='" + sanitize(targetUserName()) + "'");
+                     } else {
++                        log.warn("SECURITY: Denied attempt to revoke own admin role: actor='" + safeActor()
++                                + "', targetUser='" + sanitize(targetUserName()) + "'");
+                         addError("userAdmin.cantChangeOwnRole");
+                     }
+                 } else if(!hasAdmin && getBean().isAdministrator()) {
+                     mgr.grantRole("admin", user);
++                    log.warn("SECURITY: Admin role granted: actor='" + safeActor()
++                            + "', targetUser='" + sanitize(targetUserName()) + "'");
+                 }
+                 WebloggerFactory.getWeblogger().flush();
+ 
+@@ -218,9 +257,14 @@ public class UserEdit extends UIAction {
+                 return SUCCESS;
+ 
+             } catch (WebloggerException ex) {
+-                log.error("ERROR in action", ex);
++                log.error("SECURITY: Error saving user account: actor='" + safeActor()
++                        + "', targetUser='" + sanitize(targetUserName()) + "', add='" + isAdd() + "'", ex);
+                 addError("generic.error.check.logs");
+             }
++        } else {
++            log.warn("SECURITY: Admin user save rejected due to validation errors: actor='" + safeActor()
++                    + "', targetUser='" + sanitize(bean != null ? bean.getUserName() : null)
++                    + "', add='" + isAdd() + "'");
+         }
+         return INPUT;
+     }
+@@ -238,22 +282,31 @@ public class UserEdit extends UIAction {
+             String safe = CharSetUtils.keep(getBean().getUserName(), allowed);
+ 
+             if (StringUtils.isEmpty(getBean().getUserName())) {
++                log.warn("SECURITY: Admin user creation - missing username: actor='" + safeActor() + "'");
+                 addError("error.add.user.missingUserName");
+             } else if (!safe.equals(getBean().getUserName()) ) {
++                log.warn("SECURITY: Admin user creation - username contains disallowed characters: actor='"
++                        + safeActor() + "', requestedUserName='" + sanitize(getBean().getUserName()) + "'");
+                 addError("error.add.user.badUserName");
+             }
+             if ((authMethod == AuthMethod.ROLLERDB ||
+                     (authMethod == AuthMethod.DB_OPENID && StringUtils.isEmpty(getBean().getOpenIdUrl())))
+                     && StringUtils.isEmpty(getBean().getPassword())) {
++                log.warn("SECURITY: Admin user creation - missing password: actor='" + safeActor()
++                        + "', requestedUserName='" + sanitize(getBean().getUserName()) + "'");
+                 addError("error.add.user.missingPassword");
+             }
+         }
+         else {
+             if (user.getUserName() == null) {
++                log.warn("SECURITY: Admin user edit - target user not found during validation: actor='"
++                        + safeActor() + "', requestedUserName='" + sanitize(getBean().getUserName()) + "'");
+                 addError("userAdmin.error.userNotFound");
+             }
+         }
+         if ((authMethod == AuthMethod.OPENID) && StringUtils.isEmpty(getBean().getOpenIdUrl())) {
++            log.warn("SECURITY: Admin user save - missing OpenID URL: actor='" + safeActor()
++                    + "', targetUser='" + sanitize(getBean().getUserName()) + "'");
+             addError("userRegister.error.missingOpenID");
+         }
+ 
+@@ -263,10 +316,14 @@ public class UserEdit extends UIAction {
+                 UserManager mgr = WebloggerFactory.getWeblogger().getUserManager();
+                 User user = mgr.getUserByOpenIdUrl(bean.getOpenIdUrl());
+                 if (user != null && !(user.getUserName().equals(bean.getUserName()))) {
++                    log.warn("SECURITY: Admin user save - OpenID URL already in use by another account: actor='"
++                            + safeActor() + "', targetUser='" + sanitize(bean.getUserName())
++                            + "', existingOwner='" + sanitize(user.getUserName()) + "'");
+                     addError("error.add.user.openIdInUse");
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking OpenID URL", ex);
++                log.error("SECURITY: Error checking OpenID URL: actor='" + safeActor()
++                        + "', targetUser='" + sanitize(bean.getUserName()) + "'", ex);
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -296,4 +353,37 @@ public class UserEdit extends UIAction {
+     public String getAuthMethod() {
+         return authMethod.name();
+     }
++
++    // ---- logging helpers ----
++
++    private String safeActor() {
++        try {
++            User actor = getAuthenticatedUser();
++            return actor != null ? sanitize(actor.getUserName()) : "unknown";
++        } catch (Exception e) {
++            return "unknown";
++        }
++    }
++
++    private String targetUserName() {
++        try {
++            if (user != null && user.getUserName() != null) {
++                return user.getUserName();
++            }
++            return bean != null ? bean.getUserName() : null;
++        } catch (Exception e) {
++            return null;
++        }
++    }
++
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String cleaned = value.replaceAll("[\\r\\n\\t]", "_");
++        if (cleaned.length() > 255) {
++            cleaned = cleaned.substring(0, 255) + "...";
++        }
++        return cleaned;
++    }
+ }

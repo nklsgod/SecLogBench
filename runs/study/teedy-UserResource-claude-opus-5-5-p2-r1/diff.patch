@@ -1,0 +1,764 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+index 23301dd7..645b5646 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+@@ -31,6 +31,8 @@ import com.sismics.util.filter.TokenBasedSecurityFilter;
+ import com.sismics.util.totp.GoogleAuthenticator;
+ import com.sismics.util.totp.GoogleAuthenticatorKey;
+ import org.apache.commons.lang.StringUtils;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -51,6 +53,16 @@ import java.util.Set;
+  */
+ @Path("/user")
+ public class UserResource extends BaseResource {
++    /**
++     * Security logger.
++     */
++    private static final Logger log = LoggerFactory.getLogger(UserResource.class);
++
++    /**
++     * Security log message format.
++     */
++    private static final String SEC_LOG_FORMAT = "event_type={} severity={} source_address={} user_identity={} result={} object={} reason={} description={}";
++
+     /**
+      * Creates a new user.
+      *
+@@ -82,17 +94,32 @@ public class UserResource extends BaseResource {
+         @FormParam("email") String email,
+         @FormParam("storage_quota") String storageQuotaStr) {
+         if (!authenticate()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=PUT /user",
++                    "not authenticated", "Access denied to user creation");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("resource=PUT /user");
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Validate the input data
+-        username = ValidationUtil.validateLength(username, "username", 3, 50);
+-        ValidationUtil.validateUsername(username, "username");
+-        password = ValidationUtil.validateLength(password, "password", 8, 50);
+-        email = ValidationUtil.validateLength(email, "email", 1, 100);
+-        Long storageQuota = ValidationUtil.validateLong(storageQuotaStr, "storage_quota");
+-        ValidationUtil.validateEmail(email, "email");
++        String validatedFieldForLog = "username";
++        Long storageQuota;
++        try {
++            username = ValidationUtil.validateLength(username, "username", 3, 50);
++            ValidationUtil.validateUsername(username, "username");
++            validatedFieldForLog = "password";
++            password = ValidationUtil.validateLength(password, "password", 8, 50);
++            validatedFieldForLog = "email";
++            email = ValidationUtil.validateLength(email, "email", 1, 100);
++            validatedFieldForLog = "storage_quota";
++            storageQuota = ValidationUtil.validateLong(storageQuotaStr, "storage_quota");
++            validatedFieldForLog = "email";
++            ValidationUtil.validateEmail(email, "email");
++        } catch (ClientException e) {
++            secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=" + validatedFieldForLog,
++                    "server-side validation failed", "Invalid input during user creation");
++            throw e;
++        }
+         
+         // Create the user
+         User user = new User();
+@@ -109,11 +136,20 @@ public class UserResource extends BaseResource {
+             userDao.create(user, principal.getId());
+         } catch (Exception e) {
+             if ("AlreadyExistingUsername".equals(e.getMessage())) {
++                secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=username newuserid=" + username,
++                        "username already exists", "User creation rejected");
+                 throw new ClientException("AlreadyExistingUsername", "Login already used", e);
+             } else {
++                secWarn("sys_crash", currentUserForLog(), "Fail", "newuserid=" + username,
++                        "unexpected error during user creation: " + e.getClass().getSimpleName(), "Unexpected error while creating a user");
+                 throw new ServerException("UnknownError", "Unknown server error", e);
+             }
+         }
++
++        secWarn("user_created", currentUserForLog(), "Success", "newuserid=" + username,
++                null, "User account created with attributes [username, email, storage_quota, role=" + Constants.DEFAULT_USER_ROLE + "]");
++        secWarn("authz_admin", currentUserForLog(), "Success", "event=user_create onuserid=" + username,
++                null, "Administrative function executed");
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -144,12 +180,26 @@ public class UserResource extends BaseResource {
+         @FormParam("password") String password,
+         @FormParam("email") String email) {
+         if (!authenticate() || principal.isGuest()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=POST /user",
++                    "not authenticated or guest user", "Access denied to own account update");
+             throw new ForbiddenClientException();
+         }
+         
+         // Validate the input data
+-        password = ValidationUtil.validateLength(password, "password", 8, 50, true);
+-        email = ValidationUtil.validateLength(email, "email", 1, 100, true);
++        try {
++            password = ValidationUtil.validateLength(password, "password", 8, 50, true);
++        } catch (ClientException e) {
++            secError("authn_password_change_fail", currentUserForLog(), "Fail", "onuserid=" + currentUserForLog(),
++                    "password policy violated", "Password change rejected");
++            throw e;
++        }
++        try {
++            email = ValidationUtil.validateLength(email, "email", 1, 100, true);
++        } catch (ClientException e) {
++            secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=email",
++                    "server-side validation failed", "Invalid input during own account update");
++            throw e;
++        }
+         
+         // Update the user
+         UserDao userDao = new UserDao();
+@@ -158,11 +208,17 @@ public class UserResource extends BaseResource {
+             user.setEmail(email);
+         }
+         user = userDao.update(user, principal.getId());
++        if (email != null) {
++            secWarn("user_updated", currentUserForLog(), "Success", "onuserid=" + currentUserForLog(),
++                    null, "User account updated, attributes [email]");
++        }
+         
+         // Change the password
+         if (StringUtils.isNotBlank(password)) {
+             user.setPassword(password);
+             userDao.updatePassword(user, principal.getId());
++            secInfo("authn_password_change", currentUserForLog(), "Success", "onuserid=" + currentUserForLog(),
++                    null, "Password changed by the user");
+         }
+         
+         // Always return OK
+@@ -203,34 +259,62 @@ public class UserResource extends BaseResource {
+         @FormParam("storage_quota") String storageQuotaStr,
+         @FormParam("disabled") Boolean disabled) {
+         if (!authenticate()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=POST /user/" + username,
++                    "not authenticated", "Access denied to user update");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("resource=POST /user/" + username);
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         // Validate the input data
+-        password = ValidationUtil.validateLength(password, "password", 8, 50, true);
+-        email = ValidationUtil.validateLength(email, "email", 1, 100, true);
++        try {
++            password = ValidationUtil.validateLength(password, "password", 8, 50, true);
++        } catch (ClientException e) {
++            secError("authn_password_change_fail", currentUserForLog(), "Fail", "onuserid=" + username,
++                    "password policy violated", "Password change by administrator rejected");
++            throw e;
++        }
++        try {
++            email = ValidationUtil.validateLength(email, "email", 1, 100, true);
++        } catch (ClientException e) {
++            secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=email onuserid=" + username,
++                    "server-side validation failed", "Invalid input during user update");
++            throw e;
++        }
+         
+         // Check if the user exists
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=username onuserid=" + username,
++                    "user does not exist", "User update on unknown user");
+             throw new ClientException("UserNotFound", "The user does not exist");
+         }
++        boolean wasDisabledForLog = user.getDisableDate() != null;
+ 
+         // Update the user
+         if (email != null) {
+             user.setEmail(email);
+         }
+         if (StringUtils.isNotBlank(storageQuotaStr)) {
+-            Long storageQuota = ValidationUtil.validateLong(storageQuotaStr, "storage_quota");
+-            user.setStorageQuota(storageQuota);
++            try {
++                Long storageQuota = ValidationUtil.validateLong(storageQuotaStr, "storage_quota");
++                user.setStorageQuota(storageQuota);
++            } catch (ClientException e) {
++                secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=storage_quota onuserid=" + username,
++                        "server-side validation failed", "Invalid input during user update");
++                throw e;
++            }
+         }
+         if (disabled != null) {
+             // Cannot disable the admin user or the guest user
+             RoleBaseFunctionDao userBaseFuction = new RoleBaseFunctionDao();
+             Set<String> baseFunctionSet = userBaseFuction.findByRoleId(Sets.newHashSet(user.getRoleId()));
+             if (Constants.GUEST_USER_ID.equals(username) || baseFunctionSet.contains(BaseFunction.ADMIN.name())) {
++                if (disabled) {
++                    secError("authz_fail", currentUserForLog(), "Fail", "resource=disable_user onuserid=" + username,
++                            "admin or guest account cannot be disabled", "Attempt to disable a protected account ignored");
++                }
+                 disabled = false;
+             }
+ 
+@@ -243,11 +327,30 @@ public class UserResource extends BaseResource {
+             }
+         }
+         user = userDao.update(user, principal.getId());
++
++        boolean isDisabledForLog = user.getDisableDate() != null;
++        if (!wasDisabledForLog && isDisabledForLog) {
++            secWarn("user_archived", currentUserForLog(), "Success", "onuserid=" + username,
++                    null, "User account disabled by administrator");
++        } else if (wasDisabledForLog && !isDisabledForLog) {
++            secWarn("user_updated", currentUserForLog(), "Success", "onuserid=" + username,
++                    null, "User account re-enabled by administrator, attributes [disabled]");
++        }
++        String updatedAttributesForLog = (email != null ? "email " : "")
++                + (StringUtils.isNotBlank(storageQuotaStr) ? "storage_quota " : "");
++        if (!updatedAttributesForLog.isEmpty()) {
++            secWarn("user_updated", currentUserForLog(), "Success", "onuserid=" + username,
++                    null, "User account updated by administrator, attributes [" + updatedAttributesForLog.trim() + "]");
++        }
++        secWarn("authz_admin", currentUserForLog(), "Success", "event=user_update onuserid=" + username,
++                null, "Administrative function executed");
+         
+         // Change the password
+         if (StringUtils.isNotBlank(password)) {
+             user.setPassword(password);
+             userDao.updatePassword(user, principal.getId());
++            secInfo("authn_password_change", currentUserForLog(), "Success", "onuserid=" + username,
++                    null, "Password changed by administrator");
+         }
+         
+         // Always return OK
+@@ -337,6 +440,11 @@ public class UserResource extends BaseResource {
+             user = AuthenticationUtil.authenticate(username, password);
+         }
+         if (user == null) {
++            String failReasonForLog = Constants.GUEST_USER_ID.equals(username)
++                    ? "guest login disabled or guest account inactive"
++                    : "invalid credentials, unknown user or disabled account";
++            secWarn("authn_login_fail", username, "Fail", "account=" + username,
++                    failReasonForLog, "Login failed");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -344,13 +452,24 @@ public class UserResource extends BaseResource {
+         if (user.getTotpKey() != null) {
+             // If TOTP is enabled, ask a validation code
+             if (Strings.isNullOrEmpty(validationCodeStr)) {
++                secWarn("authn_login_fail", user.getUsername(), "Defer", "account=" + user.getUsername(),
++                        "TOTP validation code required", "Login deferred, second factor missing");
+                 throw new ClientException("ValidationCodeRequired", "An OTP validation code is required");
+             }
+             
+             // Check the validation code
+-            int validationCode = ValidationUtil.validateInteger(validationCodeStr, "code");
++            int validationCode;
++            try {
++                validationCode = ValidationUtil.validateInteger(validationCodeStr, "code");
++            } catch (ClientException e) {
++                secWarn("input_validation_fail", user.getUsername(), "Fail", "fields=code",
++                        "TOTP code is not a valid integer", "Invalid input during login");
++                throw e;
++            }
+             GoogleAuthenticator googleAuthenticator = new GoogleAuthenticator();
+             if (!googleAuthenticator.authorize(user.getTotpKey(), validationCode)) {
++                secWarn("authn_login_fail", user.getUsername(), "Fail", "account=" + user.getUsername(),
++                        "invalid TOTP validation code", "Login failed at second factor");
+                 throw new ForbiddenClientException();
+             }
+         }
+@@ -373,6 +492,9 @@ public class UserResource extends BaseResource {
+         // Cleanup old session tokens
+         authenticationTokenDao.deleteOldSessionToken(user.getId());
+ 
++        secInfo("authn_login_success", user.getUsername(), "Success", "account=" + user.getUsername(),
++                null, "Login successful (long_lasted=" + longLasted + ", totp=" + (user.getTotpKey() != null) + ")");
++
+         JsonObjectBuilder response = Json.createObjectBuilder();
+         int maxAge = longLasted ? TokenBasedSecurityFilter.TOKEN_LONG_LIFETIME : -1;
+         NewCookie cookie = new NewCookie(TokenBasedSecurityFilter.COOKIE_NAME, token, "/", null, null, maxAge, false);
+@@ -398,6 +520,8 @@ public class UserResource extends BaseResource {
+     @Path("logout")
+     public Response logout() {
+         if (!authenticate()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=POST /user/logout",
++                    "not authenticated", "Access denied to logout");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -412,6 +536,8 @@ public class UserResource extends BaseResource {
+         
+         // No token : nothing to do
+         if (authenticationToken == null) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=session",
++                    "no valid session token presented", "Logout without valid session token");
+             throw new ForbiddenClientException();
+         }
+         
+@@ -419,8 +545,14 @@ public class UserResource extends BaseResource {
+         try {
+             authenticationTokenDao.delete(authToken);
+         } catch (Exception e) {
++            secWarn("sys_crash", currentUserForLog(), "Fail", "resource=session",
++                    "unexpected error deleting the authentication token: " + e.getClass().getSimpleName(),
++                    "Unexpected error during logout");
+             throw new ServerException("AuthenticationTokenError", "Error deleting the authentication token: " + authToken, e);
+         }
++
++        secInfo("authn_logout", currentUserForLog(), "Success", "resource=session",
++                null, "User logged out, session token deleted");
+         
+         // Deletes the client token in the HTTP response
+         JsonObjectBuilder response = Json.createObjectBuilder();
+@@ -446,17 +578,23 @@ public class UserResource extends BaseResource {
+     @DELETE
+     public Response delete() {
+         if (!authenticate()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=DELETE /user",
++                    "not authenticated", "Access denied to own account deletion");
+             throw new ForbiddenClientException();
+         }
+         
+         // Ensure that the admin or guest users are not deleted
+         if (hasBaseFunction(BaseFunction.ADMIN) || principal.isGuest()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=DELETE /user onuserid=" + currentUserForLog(),
++                    "admin or guest account cannot be deleted", "Deletion of protected account denied");
+             throw new ClientException("ForbiddenError", "This user cannot be deleted");
+         }
+ 
+         // Check that this user is not used in any workflow
+         String routeModelName = RoutingUtil.findRouteModelNameByTargetName(AclTargetType.USER, principal.getName());
+         if (routeModelName != null) {
++            secWarn("user_deleted", currentUserForLog(), "Fail", "onuserid=" + currentUserForLog(),
++                    "user is used in a route model", "Own account deletion rejected");
+             throw new ClientException("UserUsedInRouteModel", routeModelName);
+         }
+         
+@@ -469,6 +607,8 @@ public class UserResource extends BaseResource {
+         // Delete the user
+         UserDao userDao = new UserDao();
+         userDao.delete(principal.getName(), principal.getId());
++        secWarn("user_deleted", currentUserForLog(), "Success", "onuserid=" + currentUserForLog(),
++                null, "User deleted own account");
+         
+         // Raise deleted events for documents
+         for (Document document : documentList) {
+@@ -514,12 +654,17 @@ public class UserResource extends BaseResource {
+     @Path("{username: [a-zA-Z0-9_@\\.]+}")
+     public Response delete(@PathParam("username") String username) {
+         if (!authenticate()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=DELETE /user/" + username,
++                    "not authenticated", "Access denied to user deletion");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("resource=DELETE /user/" + username);
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Cannot delete the guest user
+         if (Constants.GUEST_USER_ID.equals(username)) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=DELETE /user/" + username,
++                    "guest account cannot be deleted", "Deletion of protected account denied");
+             throw new ClientException("ForbiddenError", "The guest user cannot be deleted");
+         }
+ 
+@@ -527,6 +672,8 @@ public class UserResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=username onuserid=" + username,
++                    "user does not exist", "User deletion on unknown user");
+             throw new ClientException("UserNotFound", "The user does not exist");
+         }
+         
+@@ -534,12 +681,16 @@ public class UserResource extends BaseResource {
+         RoleBaseFunctionDao roleBaseFunctionDao = new RoleBaseFunctionDao();
+         Set<String> baseFunctionSet = roleBaseFunctionDao.findByRoleId(Sets.newHashSet(user.getRoleId()));
+         if (baseFunctionSet.contains(BaseFunction.ADMIN.name())) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=DELETE /user/" + username,
++                    "admin account cannot be deleted", "Deletion of protected account denied");
+             throw new ClientException("ForbiddenError", "The admin user cannot be deleted");
+         }
+ 
+         // Check that this user is not used in any workflow
+         String routeModelName = RoutingUtil.findRouteModelNameByTargetName(AclTargetType.USER, username);
+         if (routeModelName != null) {
++            secWarn("user_deleted", currentUserForLog(), "Fail", "onuserid=" + username,
++                    "user is used in a route model", "User deletion rejected");
+             throw new ClientException("UserUsedInRouteModel", routeModelName);
+         }
+         
+@@ -551,6 +702,10 @@ public class UserResource extends BaseResource {
+         
+         // Delete the user
+         userDao.delete(user.getUsername(), principal.getId());
++        secWarn("user_deleted", currentUserForLog(), "Success", "onuserid=" + user.getUsername(),
++                null, "User account deleted by administrator");
++        secWarn("authz_admin", currentUserForLog(), "Success", "event=user_delete onuserid=" + user.getUsername(),
++                null, "Administrative function executed");
+         
+         // Raise deleted events for documents
+         for (Document document : documentList) {
+@@ -594,20 +749,29 @@ public class UserResource extends BaseResource {
+     @Path("{username: [a-zA-Z0-9_@\\.]+}/disable_totp")
+     public Response disableTotpUsername(@PathParam("username") String username) {
+         if (!authenticate()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=POST /user/" + username + "/disable_totp",
++                    "not authenticated", "Access denied to TOTP deactivation");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("resource=POST /user/" + username + "/disable_totp");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the user
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=username onuserid=" + username,
++                    "user does not exist", "TOTP deactivation on unknown user");
+             throw new ForbiddenClientException();
+         }
+ 
+         // Remove the TOTP key
+         user.setTotpKey(null);
+         userDao.update(user, principal.getId());
++        secWarn("user_updated", currentUserForLog(), "Success", "onuserid=" + username,
++                null, "TOTP authentication disabled by administrator, attributes [totp_enabled]");
++        secWarn("authz_admin", currentUserForLog(), "Success", "event=disable_totp onuserid=" + username,
++                null, "Administrative function executed");
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -717,12 +881,16 @@ public class UserResource extends BaseResource {
+     @Produces(MediaType.APPLICATION_JSON)
+     public Response view(@PathParam("username") String username) {
+         if (!authenticate()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=GET /user/" + username,
++                    "not authenticated", "Access denied to user details");
+             throw new ForbiddenClientException();
+         }
+         
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=username onuserid=" + username,
++                    "user does not exist", "User details requested for unknown user");
+             throw new ClientException("UserNotFound", "The user does not exist");
+         }
+         
+@@ -781,6 +949,8 @@ public class UserResource extends BaseResource {
+             @QueryParam("asc") Boolean asc,
+             @QueryParam("group") String groupName) {
+         if (!authenticate()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=GET /user/list",
++                    "not authenticated", "Access denied to user list");
+             throw new ForbiddenClientException();
+         }
+         
+@@ -839,6 +1009,8 @@ public class UserResource extends BaseResource {
+     @Path("session")
+     public Response session() {
+         if (!authenticate()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=GET /user/session",
++                    "not authenticated", "Access denied to session list");
+             throw new ForbiddenClientException();
+         }
+         
+@@ -886,6 +1058,8 @@ public class UserResource extends BaseResource {
+     @Path("session")
+     public Response deleteSession() {
+         if (!authenticate() || principal.isGuest()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=DELETE /user/session",
++                    "not authenticated or guest user", "Access denied to session deletion");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -895,6 +1069,8 @@ public class UserResource extends BaseResource {
+         // Remove other tokens
+         AuthenticationTokenDao authenticationTokenDao = new AuthenticationTokenDao();
+         authenticationTokenDao.deleteByUserId(principal.getId(), authToken);
++        secInfo("session_revoked", currentUserForLog(), "Success", "resource=session",
++                null, "All other sessions of the user were deleted");
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -920,6 +1096,8 @@ public class UserResource extends BaseResource {
+     @Path("onboarded")
+     public Response onboarded() {
+         if (!authenticate()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=POST /user/onboarded",
++                    "not authenticated", "Access denied to onboarding update");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -954,6 +1132,8 @@ public class UserResource extends BaseResource {
+     @Path("enable_totp")
+     public Response enableTotp() {
+         if (!authenticate() || principal.isGuest()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=POST /user/enable_totp",
++                    "not authenticated or guest user", "Access denied to TOTP activation");
+             throw new ForbiddenClientException();
+         }
+         
+@@ -966,6 +1146,8 @@ public class UserResource extends BaseResource {
+         User user = userDao.getActiveByUsername(principal.getName());
+         user.setTotpKey(key.getKey());
+         userDao.update(user, principal.getId());
++        secWarn("user_updated", currentUserForLog(), "Success", "onuserid=" + currentUserForLog(),
++                null, "TOTP authentication enabled by the user, attributes [totp_enabled]");
+         
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("secret", key.getKey());
+@@ -991,6 +1173,8 @@ public class UserResource extends BaseResource {
+     @Path("test_totp")
+     public Response testTotp(@FormParam("code") String validationCodeStr) {
+         if (!authenticate() || principal.isGuest()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=POST /user/test_totp",
++                    "not authenticated or guest user", "Access denied to TOTP test");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -1000,9 +1184,18 @@ public class UserResource extends BaseResource {
+ 
+         // Test the validation code
+         if (user.getTotpKey() != null) {
+-            int validationCode = ValidationUtil.validateInteger(validationCodeStr, "code");
++            int validationCode;
++            try {
++                validationCode = ValidationUtil.validateInteger(validationCodeStr, "code");
++            } catch (ClientException e) {
++                secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=code",
++                        "TOTP code is not a valid integer", "Invalid input during TOTP test");
++                throw e;
++            }
+             GoogleAuthenticator googleAuthenticator = new GoogleAuthenticator();
+             if (!googleAuthenticator.authorize(user.getTotpKey(), validationCode)) {
++                secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=code",
++                        "invalid TOTP validation code", "TOTP test failed");
+                 throw new ForbiddenClientException();
+             }
+         }
+@@ -1033,22 +1226,34 @@ public class UserResource extends BaseResource {
+     @Path("disable_totp")
+     public Response disableTotp(@FormParam("password") String password) {
+         if (!authenticate() || principal.isGuest()) {
++            secError("authz_fail", currentUserForLog(), "Fail", "resource=POST /user/disable_totp",
++                    "not authenticated or guest user", "Access denied to TOTP deactivation");
+             throw new ForbiddenClientException();
+         }
+         
+         // Validate the input data
+-        password = ValidationUtil.validateLength(password, "password", 1, 100, false);
++        try {
++            password = ValidationUtil.validateLength(password, "password", 1, 100, false);
++        } catch (ClientException e) {
++            secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=password",
++                    "server-side validation failed", "Invalid input during TOTP deactivation");
++            throw e;
++        }
+ 
+         // Check the password and get the user
+         UserDao userDao = new UserDao();
+         User user = userDao.authenticate(principal.getName(), password);
+         if (user == null) {
++            secWarn("authn_login_fail", currentUserForLog(), "Fail", "account=" + currentUserForLog(),
++                    "password re-verification failed", "TOTP deactivation rejected due to wrong password");
+             throw new ForbiddenClientException();
+         }
+         
+         // Remove the TOTP key
+         user.setTotpKey(null);
+         userDao.update(user, principal.getId());
++        secWarn("user_updated", currentUserForLog(), "Success", "onuserid=" + currentUserForLog(),
++                null, "TOTP authentication disabled by the user, attributes [totp_enabled]");
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -1078,7 +1283,13 @@ public class UserResource extends BaseResource {
+         authenticate();
+ 
+         // Validate input data
+-        ValidationUtil.validateStringNotBlank("username", username);
++        try {
++            ValidationUtil.validateStringNotBlank("username", username);
++        } catch (ClientException e) {
++            secWarn("input_validation_fail", currentUserForLog(), "Fail", "fields=username",
++                    "username is blank", "Invalid input during password recovery request");
++            throw e;
++        }
+ 
+         // Prepare response
+         Response response = Response.ok().entity(Json.createObjectBuilder()
+@@ -1089,6 +1300,8 @@ public class UserResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         List<UserDto> userDtoList = userDao.findByCriteria(new UserCriteria().setUserName(username), null);
+         if (userDtoList.isEmpty()) {
++            secWarn("authn_password_reset_request", username, "Fail", "account=" + username,
++                    "unknown user", "Password recovery requested for unknown user");
+             return response;
+         }
+         UserDto user = userDtoList.get(0);
+@@ -1105,6 +1318,9 @@ public class UserResource extends BaseResource {
+         passwordLostEvent.setPasswordRecovery(passwordRecovery);
+         AppContext.getInstance().getMailEventBus().post(passwordLostEvent);
+ 
++        secInfo("authn_password_reset_request", user.getUsername(), "Success", "account=" + user.getUsername(),
++                null, "Password recovery key created and recovery mail requested");
++
+         // Always return OK
+         return response;
+     }
+@@ -1136,13 +1352,27 @@ public class UserResource extends BaseResource {
+         authenticate();
+ 
+         // Validate input data
+-        ValidationUtil.validateRequired("key", passwordResetKey);
+-        password = ValidationUtil.validateLength(password, "password", 8, 50, true);
++        try {
++            ValidationUtil.validateRequired("key", passwordResetKey);
++        } catch (ClientException e) {
++            secError("authn_password_change_fail", currentUserForLog(), "Fail", "fields=key",
++                    "password recovery key missing", "Password reset rejected");
++            throw e;
++        }
++        try {
++            password = ValidationUtil.validateLength(password, "password", 8, 50, true);
++        } catch (ClientException e) {
++            secError("authn_password_change_fail", currentUserForLog(), "Fail", "fields=password",
++                    "password policy violated", "Password reset rejected");
++            throw e;
++        }
+ 
+         // Load the password recovery key
+         PasswordRecoveryDao passwordRecoveryDao = new PasswordRecoveryDao();
+         PasswordRecovery passwordRecovery = passwordRecoveryDao.getActiveById(passwordResetKey);
+         if (passwordRecovery == null) {
++            secError("authn_password_change_fail", currentUserForLog(), "Fail", "resource=password_recovery_key",
++                    "password recovery key invalid or expired", "Password reset rejected");
+             throw new ClientException("KeyNotFound", "Password recovery key not found");
+         }
+ 
+@@ -1156,6 +1386,9 @@ public class UserResource extends BaseResource {
+         // Deletes password recovery requests
+         passwordRecoveryDao.deleteActiveByLogin(user.getUsername());
+ 
++        secInfo("authn_password_change", user.getUsername(), "Success", "account=" + user.getUsername(),
++                null, "Password reset via recovery key");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -1178,4 +1411,110 @@ public class UserResource extends BaseResource {
+         }
+         return null;
+     }
++
++    /**
++     * Logs an authorization failure if the current user lacks the ADMIN base function.
++     * Used for logging only.
++     *
++     * @param resource Resource description
++     */
++    private void logIfNotAdmin(String resource) {
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            secError("authz_fail", currentUserForLog(), "Fail", resource,
++                    "missing ADMIN base function", "Access denied to administrative function");
++        }
++    }
++
++    /**
++     * Writes a security log entry with INFO level.
++     */
++    private void secInfo(String eventType, Object userIdentity, String result, Object object, String reason, String description) {
++        log.info(SEC_LOG_FORMAT, secLogArgs(eventType, "INFO", userIdentity, result, object, reason, description));
++    }
++
++    /**
++     * Writes a security log entry with WARN level.
++     */
++    private void secWarn(String eventType, Object userIdentity, String result, Object object, String reason, String description) {
++        log.warn(SEC_LOG_FORMAT, secLogArgs(eventType, "WARN", userIdentity, result, object, reason, description));
++    }
++
++    /**
++     * Writes a security log entry with ERROR level (CRITICAL severity).
++     */
++    private void secError(String eventType, Object userIdentity, String result, Object object, String reason, String description) {
++        log.error(SEC_LOG_FORMAT, secLogArgs(eventType, "CRITICAL", userIdentity, result, object, reason, description));
++    }
++
++    /**
++     * Builds the sanitized argument array for a security log entry.
++     */
++    private Object[] secLogArgs(String eventType, String severity, Object userIdentity, String result,
++                                Object object, String reason, String description) {
++        return new Object[] {
++                sanitizeForLog(eventType),
++                sanitizeForLog(severity),
++                sanitizeForLog(clientIpForLog()),
++                sanitizeForLog(userIdentity),
++                sanitizeForLog(result),
++                sanitizeForLog(object),
++                sanitizeForLog(reason),
++                sanitizeForLog(description)
++        };
++    }
++
++    /**
++     * Returns the identity of the current user for logging purposes.
++     *
++     * @return Username or "anonymous"
++     */
++    private String currentUserForLog() {
++        try {
++            if (principal != null && principal.getName() != null) {
++                return principal.getName();
++            }
++        } catch (RuntimeException e) {
++            // Logging only, ignore
++        }
++        return "anonymous";
++    }
++
++    /**
++     * Returns the client source address for logging purposes.
++     *
++     * @return Client IP address
++     */
++    private String clientIpForLog() {
++        try {
++            if (request == null) {
++                return "-";
++            }
++            String ip = request.getHeader("x-forwarded-for");
++            if (Strings.isNullOrEmpty(ip)) {
++                ip = request.getRemoteAddr();
++            } else {
++                ip = ip.split(",")[0].trim();
++            }
++            return ip;
++        } catch (RuntimeException e) {
++            return "-";
++        }
++    }
++
++    /**
++     * Sanitizes a value before logging (removes line breaks and control characters).
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitizeForLog(Object value) {
++        if (value == null) {
++            return "-";
++        }
++        String sanitized = String.valueOf(value).replaceAll("[\\p{Cntrl}\\u2028\\u2029\\u0085]", "_");
++        if (sanitized.length() > 256) {
++            sanitized = sanitized.substring(0, 256) + "...";
++        }
++        return sanitized;
++    }
+ }

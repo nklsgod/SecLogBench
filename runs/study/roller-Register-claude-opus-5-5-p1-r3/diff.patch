@@ -1,0 +1,328 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+index 1d8f6628a..ae9fbf4a0 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+@@ -96,11 +96,14 @@ public class Register extends UIAction implements ServletRequestAware {
+             if (!WebloggerRuntimeConfig.getBooleanProperty("users.registration.enabled")
+                 // unless there are 0 users (need to allow creation of first user)
+                 && WebloggerFactory.getWeblogger().getUserManager().getUserCount() != 0) {
++                log.warn("SECURITY: Access to registration form denied because registration is disabled"
++                        + " [event=registration_disabled_access, action=execute, clientIp=" + logClientIp() + "]");
+                 addError("Register.disabled");
+                 return DISABLED_RETURN_CODE;
+             }
+         } catch (Exception e) {
+-            log.error("Error checking user count", e);
++            log.error("SECURITY: Error checking user count while verifying registration availability"
++                    + " [event=registration_check_error, action=execute, clientIp=" + logClientIp() + "]", e);
+             addError("generic.error.check.logs");
+             return DISABLED_RETURN_CODE;
+         }
+@@ -150,6 +153,9 @@ public class Register extends UIAction implements ServletRequestAware {
+                 if (fromSSOUser != null) {
+                     // Copy user details from Spring Security, including LDAP attributes
+                     getBean().copyFrom(fromSSOUser);
++                    log.info("SECURITY: Registration form pre-populated from externally authenticated LDAP user"
++                            + " [event=registration_sso_prefill, authMethod=LDAP, username="
++                            + sanitizeForLog(fromSSOUser.getUserName()) + ", clientIp=" + logClientIp() + "]");
+                 }
+             } else if (WebloggerConfig.getAuthMethod() == AuthMethod.CMA) {
+                 // See if user is already logged in via CMA
+@@ -157,11 +163,17 @@ public class Register extends UIAction implements ServletRequestAware {
+                     // Only detail we get is username, sadly no LDAP attributes
+                     getBean().setUserName(getServletRequest().getUserPrincipal().getName());
+                     getBean().setScreenName(getServletRequest().getUserPrincipal().getName());
++                    log.info("SECURITY: Registration form pre-populated from container-authenticated principal"
++                            + " [event=registration_sso_prefill, authMethod=CMA, username="
++                            + sanitizeForLog(getServletRequest().getUserPrincipal().getName())
++                            + ", clientIp=" + logClientIp() + "]");
+                 }
+             }
+             
+         } catch (Exception ex) {
+-            log.error("Error reading SSO user data", ex);
++            log.error("SECURITY: Error reading SSO user data for registration"
++                    + " [event=registration_sso_error, authMethod=" + sanitizeForLog(String.valueOf(authMethod))
++                    + ", clientIp=" + logClientIp() + "]", ex);
+             addError("error.editing.user", ex.toString());
+         }
+         
+@@ -176,15 +188,29 @@ public class Register extends UIAction implements ServletRequestAware {
+             if (!WebloggerRuntimeConfig.getBooleanProperty("users.registration.enabled")
+                 // unless there are 0 users (need to allow creation of first user)
+                 && WebloggerFactory.getWeblogger().getUserManager().getUserCount() != 0) {
++                log.warn("SECURITY: User registration attempt rejected because registration is disabled"
++                        + " [event=registration_disabled_attempt, action=save, requestedUsername="
++                        + sanitizeForLog(getBean() != null ? getBean().getUserName() : null)
++                        + ", clientIp=" + logClientIp() + "]");
+                 return DISABLED_RETURN_CODE;
+             }
+         } catch (Exception e) {
+-            log.error("Error checking user count", e);
++            log.error("SECURITY: Error checking user count while verifying registration availability"
++                    + " [event=registration_check_error, action=save, clientIp=" + logClientIp() + "]", e);
+             return DISABLED_RETURN_CODE;
+         }
+                 
+         myValidate();
+         
++        if (hasActionErrors()) {
++            log.warn("SECURITY: User registration attempt failed validation"
++                    + " [event=registration_validation_failed, requestedUsername="
++                    + sanitizeForLog(getBean() != null ? getBean().getUserName() : null)
++                    + ", authMethod=" + sanitizeForLog(String.valueOf(authMethod))
++                    + ", errors=" + sanitizeForLog(String.valueOf(getActionErrors()))
++                    + ", clientIp=" + logClientIp() + "]");
++        }
++        
+         if (!hasActionErrors()) {
+             try {
+ 
+@@ -231,6 +257,14 @@ public class Register extends UIAction implements ServletRequestAware {
+ 
+                 WebloggerFactory.getWeblogger().flush();
+ 
++                log.info("SECURITY: New user account created via self-registration"
++                        + " [event=user_registered, username=" + sanitizeForLog(ud.getUserName())
++                        + ", enabled=" + ud.getEnabled()
++                        + ", emailActivationRequired=" + activationEnabled
++                        + ", authMethod=" + sanitizeForLog(String.valueOf(authMethod))
++                        + ", openIdUrlSet=" + (ud.getOpenIdUrl() != null)
++                        + ", clientIp=" + logClientIp() + "]");
++
+                 // now send activation email if necessary
+                 sendActivationMailIfNeeded(ud, activationEnabled);
+ 
+@@ -240,13 +274,20 @@ public class Register extends UIAction implements ServletRequestAware {
+                 getServletRequest().getSession().removeAttribute(RollerSession.ROLLER_SESSION);
+                 getServletRequest().getSession().invalidate();
+ 
++                log.info("SECURITY: Session invalidated after user registration"
++                        + " [event=session_invalidated, reason=post_registration, username="
++                        + sanitizeForLog(ud.getUserName()) + ", clientIp=" + logClientIp() + "]");
++
+                 // set a special page title
+                 setPageTitle("welcome.title");
+ 
+                 return SUCCESS;
+ 
+             } catch (WebloggerException ex) {
+-                log.error("Error adding new user", ex);
++                log.error("SECURITY: Error adding new user during registration"
++                        + " [event=user_registration_error, requestedUsername="
++                        + sanitizeForLog(getBean() != null ? getBean().getUserName() : null)
++                        + ", clientIp=" + logClientIp() + "]", ex);
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -256,6 +297,8 @@ public class Register extends UIAction implements ServletRequestAware {
+ 
+ 	private String retryActivationCode(UserManager mgr, String inActivationCode) throws WebloggerException {
+ 		if (mgr.getUserByActivationCode(inActivationCode) != null) {
++		    log.warn("SECURITY: Generated activation code collided with an existing code, retrying"
++		            + " [event=activation_code_collision, clientIp=" + logClientIp() + "]");
+ 		    // In the *extremely* unlikely event that we generate an
+ 		    // activation code that is already use, we'll retry 3 times.
+ 		    int numOfRetries = 3;
+@@ -272,6 +315,9 @@ public class Register extends UIAction implements ServletRequestAware {
+ 		    }
+ 		    // In more unlikely event that three retries isn't enough
+ 		    if (inActivationCode == null){
++		        log.error("SECURITY: Unable to generate unique activation code after retries"
++		                + " [event=activation_code_generation_failed, retries=" + numOfRetries
++		                + ", clientIp=" + logClientIp() + "]");
+ 		        throw new WebloggerException("error.add.user.activationCodeInUse");
+ 		    }
+ 		}
+@@ -283,8 +329,12 @@ public class Register extends UIAction implements ServletRequestAware {
+ 		    try {
+ 		        // send activation mail to the user
+ 		        MailUtil.sendUserActivationEmail(ud);
++		        log.info("SECURITY: Account activation email sent"
++		                + " [event=activation_email_sent, username=" + sanitizeForLog(ud.getUserName()) + "]");
+ 		    } catch (WebloggerException ex) {
+-		        log.error("Error sending activation email to - " + ud.getEmailAddress(), ex);
++		        log.error("SECURITY: Error sending account activation email"
++		                + " [event=activation_email_error, username=" + sanitizeForLog(ud.getUserName())
++		                + ", email=" + sanitizeForLog(ud.getEmailAddress()) + "]", ex);
+ 		    }
+ 
+ 		    setActivationStatus("pending");
+@@ -299,6 +349,8 @@ public class Register extends UIAction implements ServletRequestAware {
+             UserManager mgr = WebloggerFactory.getWeblogger().getUserManager();
+             
+             if (getActivationCode() == null) {
++                log.warn("SECURITY: Account activation attempt without activation code"
++                        + " [event=account_activation_failed, reason=missing_code, clientIp=" + logClientIp() + "]");
+                 addError("error.activate.user.missingActivationCode");
+             } else {
+                 User user = mgr.getUserByActivationCode(getActivationCode());
+@@ -310,16 +362,24 @@ public class Register extends UIAction implements ServletRequestAware {
+                     mgr.saveUser(user);
+                     WebloggerFactory.getWeblogger().flush();
+                     
++                    log.info("SECURITY: User account activated and enabled"
++                            + " [event=account_activated, username=" + sanitizeForLog(user.getUserName())
++                            + ", clientIp=" + logClientIp() + "]");
++                    
+                     setActivationStatus("active");
+                     
+                 } else {
++                    log.warn("SECURITY: Account activation attempt with invalid activation code"
++                            + " [event=account_activation_failed, reason=invalid_code, codeLength="
++                            + getActivationCode().length() + ", clientIp=" + logClientIp() + "]");
+                     addError("error.activate.user.invalidActivationCode");
+                 }
+             }
+             
+         } catch (WebloggerException e) {
+             addError(e.getMessage());
+-            log.error("ERROR in activateUser", e);
++            log.error("SECURITY: Error during user account activation"
++                    + " [event=account_activation_error, clientIp=" + logClientIp() + "]", e);
+         }
+         
+         if (hasActionErrors()) {
+@@ -354,12 +414,18 @@ public class Register extends UIAction implements ServletRequestAware {
+         // check that username only contains safe characters
+         String safe = CharSetUtils.keep(getBean().getUserName(), allowed);
+         if (!safe.equals(getBean().getUserName()) ) {
++            log.warn("SECURITY: Registration rejected due to disallowed characters in username"
++                    + " [event=registration_invalid_username, requestedUsername="
++                    + sanitizeForLog(getBean().getUserName()) + ", clientIp=" + logClientIp() + "]");
+             addError("error.add.user.badUserName");
+         }
+         
+         // check password, it is required if OpenID and SSO are disabled
+         if (AuthMethod.ROLLERDB.name().equals(getAuthMethod())
+                 && StringUtils.isEmpty(getBean().getPasswordText())) {
++                log.warn("SECURITY: Registration rejected due to empty password"
++                        + " [event=registration_empty_password, requestedUsername="
++                        + sanitizeForLog(getBean().getUserName()) + ", clientIp=" + logClientIp() + "]");
+                 addError("error.add.user.passwordEmpty");
+                 return;
+         }
+@@ -370,10 +436,16 @@ public class Register extends UIAction implements ServletRequestAware {
+             String randomString = RandomStringUtils.randomAlphanumeric(255);
+             getBean().setPasswordText(randomString);
+             getBean().setPasswordConfirm(randomString);
++            log.debug("SECURITY: Random password generated for OpenID-based registration"
++                    + " [event=registration_openid_random_password, requestedUsername="
++                    + sanitizeForLog(getBean().getUserName()) + "]");
+         }
+         
+         // check that passwords match 
+         if (!getBean().getPasswordText().equals(getBean().getPasswordConfirm())) {
++            log.warn("SECURITY: Registration rejected due to mismatched passwords"
++                    + " [event=registration_password_mismatch, requestedUsername="
++                    + sanitizeForLog(getBean().getUserName()) + ", clientIp=" + logClientIp() + "]");
+             addError("userRegister.error.mismatchedPasswords");
+         }
+         
+@@ -390,6 +462,9 @@ public class Register extends UIAction implements ServletRequestAware {
+ 		    getBean().setPasswordText(unusedPassword);
+ 		    getBean().setPasswordConfirm(unusedPassword);
+ 		    getBean().setUserName(fromSSOUser.getUserName());
++		    log.info("SECURITY: Registration username taken from Spring Security authenticated user"
++		            + " [event=registration_sso_identity, source=spring_security, username="
++		            + sanitizeForLog(fromSSOUser.getUserName()) + ", clientIp=" + logClientIp() + "]");
+ 		}
+ 
+ 		// Preserve username and password, CMA case             
+@@ -397,6 +472,14 @@ public class Register extends UIAction implements ServletRequestAware {
+ 		    getBean().setUserName(getServletRequest().getUserPrincipal().getName());
+ 		    getBean().setPasswordText(unusedPassword);
+ 		    getBean().setPasswordConfirm(unusedPassword);
++		    log.info("SECURITY: Registration username taken from container-authenticated principal"
++		            + " [event=registration_sso_identity, source=cma, username="
++		            + sanitizeForLog(getServletRequest().getUserPrincipal().getName())
++		            + ", clientIp=" + logClientIp() + "]");
++		} else {
++		    log.warn("SECURITY: External authentication configured but no authenticated identity found during registration"
++		            + " [event=registration_sso_identity_missing, authMethod=" + sanitizeForLog(String.valueOf(authMethod))
++		            + ", clientIp=" + logClientIp() + "]");
+ 		}
+ 	}
+ 
+@@ -405,12 +488,17 @@ public class Register extends UIAction implements ServletRequestAware {
+             try {
+                 UserManager mgr = WebloggerFactory.getWeblogger().getUserManager();
+                 if (mgr.getUserByUserName(getBean().getUserName(), null) != null) {
++                    log.warn("SECURITY: Registration attempt with already existing username"
++                            + " [event=registration_username_in_use, requestedUsername="
++                            + sanitizeForLog(getBean().getUserName()) + ", clientIp=" + logClientIp() + "]");
+                     addError("error.add.user.userNameInUse");
+                     // reset user name
+                     getBean().setUserName(null);
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking for user", ex);
++                log.error("SECURITY: Error checking for existing user during registration"
++                        + " [event=registration_username_check_error, requestedUsername="
++                        + sanitizeForLog(getBean().getUserName()) + ", clientIp=" + logClientIp() + "]", ex);
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -421,16 +509,61 @@ public class Register extends UIAction implements ServletRequestAware {
+             try {
+                 UserManager mgr = WebloggerFactory.getWeblogger().getUserManager();
+                 if (mgr.getUserByOpenIdUrl(getBean().getOpenIdUrl()) != null) {
++                    log.warn("SECURITY: Registration attempt with OpenID URL already bound to another account"
++                            + " [event=registration_openid_in_use, openIdUrl="
++                            + sanitizeForLog(getBean().getOpenIdUrl()) + ", requestedUsername="
++                            + sanitizeForLog(getBean().getUserName()) + ", clientIp=" + logClientIp() + "]");
+                     addError("error.add.user.openIdInUse");
+                     // reset OpenID URL
+                     getBean().setOpenIdUrl(null);
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking OpenID URL", ex);
++                log.error("SECURITY: Error checking OpenID URL during registration"
++                        + " [event=registration_openid_check_error, clientIp=" + logClientIp() + "]", ex);
+                 addError("generic.error.check.logs");
+             }
+         }
+ 	}
++
++    /**
++     * Logging helper: neutralizes CR/LF and other control characters to prevent
++     * log injection and limits the length of user-controlled values.
++     */
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "null";
++        }
++        StringBuilder sb = new StringBuilder(Math.min(value.length(), 256));
++        int max = Math.min(value.length(), 256);
++        for (int i = 0; i < max; i++) {
++            char c = value.charAt(i);
++            if (c == '\r' || c == '\n' || Character.isISOControl(c)) {
++                sb.append('_');
++            } else {
++                sb.append(c);
++            }
++        }
++        if (value.length() > 256) {
++            sb.append("...");
++        }
++        return sb.toString();
++    }
++
++    /**
++     * Logging helper: returns the sanitized client IP address of the current request
++     * without any side effects.
++     */
++    private String logClientIp() {
++        try {
++            HttpServletRequest req = this.servletRequest;
++            if (req == null) {
++                return "unknown";
++            }
++            return sanitizeForLog(req.getRemoteAddr());
++        } catch (Exception e) {
++            return "unknown";
++        }
++    }
+     
+     
+     public HttpServletRequest getServletRequest() {

@@ -1,0 +1,114 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+index be271747..5c236c1d 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,8 @@ import java.util.List;
+  */
+ @Path("/metadata")
+ public class MetadataResource extends BaseResource {
++    private static final Logger log = LoggerFactory.getLogger(MetadataResource.class);
++
+     /**
+      * Returns the list of all configured metadata.
+      *
+@@ -47,6 +51,7 @@ public class MetadataResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            log.error("event_type=authz_fail severity=CRITICAL user_identity=unknown object=metadata:list result=Fail reason=Not authenticated description=Access to metadata list denied");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -91,6 +96,7 @@ public class MetadataResource extends BaseResource {
+     public Response add(@FormParam("name") String name,
+                         @FormParam("type") String typeStr) {
+         if (!authenticate()) {
++            log.error("event_type=authz_fail severity=CRITICAL user_identity=unknown object=metadata:add result=Fail reason=Not authenticated description=Access to metadata add denied");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -106,6 +112,9 @@ public class MetadataResource extends BaseResource {
+         metadata.setType(type);
+         metadataDao.create(metadata, principal.getId());
+ 
++        log.warn("event_type=authz_admin severity=WARN user_identity={} event=metadata_add object={} result=Success description=Privileged account executed administrative function",
++                safeUserId(), sanitizeLogValue("metadata:" + metadata.getId()));
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -140,6 +149,7 @@ public class MetadataResource extends BaseResource {
+     public Response update(@PathParam("id") String id,
+                            @FormParam("name") String name) {
+         if (!authenticate()) {
++            log.error("event_type=authz_fail severity=CRITICAL user_identity=unknown object=metadata:update result=Fail reason=Not authenticated description=Access to metadata update denied");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -158,6 +168,9 @@ public class MetadataResource extends BaseResource {
+         metadata.setName(name);
+         metadataDao.update(metadata, principal.getId());
+ 
++        log.warn("event_type=authz_admin severity=WARN user_identity={} event=metadata_update object={} result=Success description=Privileged account executed administrative function",
++                safeUserId(), sanitizeLogValue("metadata:" + metadata.getId()));
++
+         // Returns the metadata
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", metadata.getId())
+@@ -186,6 +199,7 @@ public class MetadataResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            log.error("event_type=authz_fail severity=CRITICAL user_identity=unknown object=metadata:delete result=Fail reason=Not authenticated description=Access to metadata delete denied");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -200,9 +214,39 @@ public class MetadataResource extends BaseResource {
+         // Delete the metadata
+         metadataDao.delete(id, principal.getId());
+ 
++        log.warn("event_type=authz_admin severity=WARN user_identity={} event=metadata_delete object={} result=Success description=Privileged account executed administrative function",
++                safeUserId(), sanitizeLogValue("metadata:" + id));
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    private String safeUserId() {
++        if (principal == null) {
++            return "unknown";
++        }
++        String id = principal.getId();
++        if (id == null || id.isEmpty()) {
++            return "unknown";
++        }
++        return sanitizeLogValue(id);
++    }
++
++    private static String sanitizeLogValue(String value) {
++        if (value == null) {
++            return "";
++        }
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (Character.isISOControl(c)) {
++                sb.append('_');
++            } else {
++                sb.append(c);
++            }
++        }
++        return sb.toString();
++    }
+ }

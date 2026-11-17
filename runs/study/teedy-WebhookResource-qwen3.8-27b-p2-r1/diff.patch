@@ -1,0 +1,232 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+index 46c96909..19242c52 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+@@ -15,7 +15,10 @@ import javax.json.JsonArrayBuilder;
+ import javax.json.JsonObjectBuilder;
+ import javax.ws.rs.*;
+ import javax.ws.rs.core.Response;
++import java.lang.reflect.Method;
+ import java.util.List;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ /**
+  * Webhook REST resources.
+@@ -24,6 +27,9 @@ import java.util.List;
+  */
+ @Path("/webhook")
+ public class WebhookResource extends BaseResource {
++    private static final Logger LOGGER = LoggerFactory.getLogger(WebhookResource.class);
++    private static final String UNKNOWN = "unknown";
++
+     /**
+      * Returns the list of all webhooks.
+      *
+@@ -43,6 +49,10 @@ public class WebhookResource extends BaseResource {
+     @GET
+     public Response list(@QueryParam("document") String documentId) {
+         if (!authenticate()) {
++            logSecurity("authz_fail", "CRITICAL",
++                    "Access denied for webhook list due to failed authentication check",
++                    "Fail", "webhook", "authentication_failed",
++                    "function", "list", "resource", "webhook");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -60,6 +70,10 @@ public class WebhookResource extends BaseResource {
+ 
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("webhooks", webhooks);
++        logSecurity("authz_admin", "WARN",
++                "Administrative function executed",
++                "Success", "webhook", null,
++                "event", "webhook.list", "function", "list");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -84,11 +98,18 @@ public class WebhookResource extends BaseResource {
+     public Response add(@FormParam("event") String eventStr,
+                         @FormParam("url") String url) {
+         if (!authenticate()) {
++            logSecurity("authz_fail", "CRITICAL",
++                    "Access denied for webhook add due to failed authentication check",
++                    "Fail", "webhook", "authentication_failed",
++                    "function", "add", "resource", "webhook");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input
++        logWebhookEventInputValidationFailures(eventStr);
++        logWebhookUrlInputValidationFailure(url);
++
+         WebhookEvent event = WebhookEvent.valueOf(ValidationUtil.validateLength(eventStr, "event", 1, 50, false));
+         url = ValidationUtil.validateLength(url, "url", 1, 1024, false);
+ 
+@@ -101,6 +122,10 @@ public class WebhookResource extends BaseResource {
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
++        logSecurity("authz_admin", "WARN",
++                "Administrative function executed",
++                "Success", "webhook", null,
++                "event", "webhook.add", "function", "add");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -123,6 +148,11 @@ public class WebhookResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            logSecurity("authz_fail", "CRITICAL",
++                    "Access denied for webhook delete due to failed authentication check",
++                    "Fail", "webhook", "authentication_failed",
++                    "function", "delete", "resource", "webhook",
++                    "object_id", id);
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -140,6 +170,142 @@ public class WebhookResource extends BaseResource {
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
++        logSecurity("authz_admin", "WARN",
++                "Administrative function executed",
++                "Success", id, null,
++                "event", "webhook.delete", "function", "delete",
++                "object_id", id);
+         return Response.ok().entity(response.build()).build();
+     }
++
++    private void logSecurity(String eventType, String severity, String description, String result,
++                             String object, String reason, String... extras) {
++        try {
++            StringBuilder sb = new StringBuilder();
++            appendField(sb, "source_address", getSourceAddressForLog());
++            appendField(sb, "user_identity", getUserIdForLog());
++            appendField(sb, "event_type", eventType);
++            appendField(sb, "severity", severity);
++            appendField(sb, "description", description);
++            appendField(sb, "result", result);
++            appendField(sb, "object", (object == null || object.isEmpty()) ? UNKNOWN : object);
++            if ("Fail".equalsIgnoreCase(result) && reason != null && !reason.isEmpty()) {
++                appendField(sb, "reason", reason);
++            }
++
++            for (int i = 0; i + 1 < extras.length; i += 2) {
++                appendField(sb, extras[i], extras[i + 1]);
++            }
++
++            String message = sb.toString();
++            if ("INFO".equalsIgnoreCase(severity)) {
++                LOGGER.info(message);
++            } else if ("CRITICAL".equalsIgnoreCase(severity) || "ERROR".equalsIgnoreCase(severity)) {
++                LOGGER.error(message);
++            } else {
++                LOGGER.warn(message);
++            }
++        } catch (Throwable t) {
++            // Ignore logging errors to preserve application behavior.
++        }
++    }
++
++    private void logWebhookEventInputValidationFailures(String eventStr) {
++        boolean lengthValid = eventStr != null && eventStr.length() >= 1 && eventStr.length() <= 50;
++        if (!lengthValid) {
++            logSecurity("input_validation_fail", "WARN",
++                    "Server-side input validation failed",
++                    "Fail", "event", "length_out_of_range",
++                    "fields", "event");
++        } else if (!isAllowedWebhookEventForLog(eventStr)) {
++            logSecurity("input_validation_discrete_fail", "WARN",
++                    "Server-side input validation failed for discrete value",
++                    "Fail", "event", "value_not_in_allowed_list",
++                    "field", "event");
++        }
++    }
++
++    private void logWebhookUrlInputValidationFailure(String url) {
++        if (url == null || url.length() < 1 || url.length() > 1024) {
++            logSecurity("input_validation_fail", "WARN",
++                    "Server-side input validation failed",
++                    "Fail", "url", "length_out_of_range",
++                    "fields", "url");
++        }
++    }
++
++    private void appendField(StringBuilder sb, String key, String value) {
++        if (sb.length() > 0) {
++            sb.append(' ');
++        }
++        sb.append(key).append('=').append(sanitize(value));
++    }
++
++    private String getSourceAddressForLog() {
++        String value = invokeStringMethodSafely(
++                "getRequestAddress", "getSourceAddress", "getClientIp", "getRemoteAddress", "getIp");
++        return value == null ? UNKNOWN : value;
++    }
++
++    private String getUserIdForLog() {
++        String value = invokeStringMethodSafely(
++                "getUserId", "getUser", "getUserName", "getName");
++        return value == null ? UNKNOWN : value;
++    }
++
++    private String invokeStringMethodSafely(String... methodNames) {
++        for (String methodName : methodNames) {
++            Class<?> clazz = getClass();
++            while (clazz != null) {
++                try {
++                    Method method = clazz.getDeclaredMethod(methodName);
++                    if (method.getParameterCount() == 0 && method.getReturnType() == String.class) {
++                        method.setAccessible(true);
++                        Object value = method.invoke(this);
++                        if (value != null) {
++                            String stringValue = value.toString();
++                            if (!stringValue.isEmpty()) {
++                                return sanitize(stringValue);
++                            }
++                        }
++                    }
++                } catch (Throwable t) {
++                    // Ignore and try the next method.
++                }
++                clazz = clazz.getSuperclass();
++            }
++        }
++        return null;
++    }
++
++    private boolean isAllowedWebhookEventForLog(String value) {
++        if (value == null) {
++            return false;
++        }
++        for (WebhookEvent webhookEvent : WebhookEvent.values()) {
++            if (webhookEvent.name().equals(value)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    private String sanitize(String value) {
++        if (value == null) {
++            return UNKNOWN;
++        }
++
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (c == '\r' || c == '\n' || Character.isISOControl(c)) {
++                sb.append('_');
++            } else {
++                sb.append(c);
++            }
++        }
++
++        String result = sb.toString().trim();
++        return result.isEmpty() ? UNKNOWN : result;
++    }
+ }

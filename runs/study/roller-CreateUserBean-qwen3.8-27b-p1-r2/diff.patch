@@ -1,0 +1,208 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+index 5a130db0f..d77b53964 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+@@ -22,6 +22,9 @@ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
+ 
++import org.apache.commons.logging.Log;
++import org.apache.commons.logging.LogFactory;
++
+ import org.apache.roller.weblogger.WebloggerException;
+ import org.apache.roller.weblogger.business.WebloggerFactory;
+ import org.apache.roller.weblogger.pojos.GlobalPermission;
+@@ -32,7 +35,10 @@ import org.apache.roller.weblogger.pojos.User;
+  * Bean used by CreateUser action.
+  */
+ public class CreateUserBean {
+-    
++
++    private static final Log log = LogFactory.getLog(CreateUserBean.class);
++    private static final int LOG_VALUE_LIMIT = 128;
++
+     private String id = null;
+     private String userName = null;
+     private String password = null;
+@@ -69,6 +75,13 @@ public class CreateUserBean {
+ 
+     public void setUserName(String userName) {
+         this.userName = userName;
++        if (log.isInfoEnabled()) {
++            if (userName == null) {
++                log.info("USER_IDENTITY_EVENT type=userName action=cleared");
++            } else {
++                log.info("USER_IDENTITY_EVENT type=userName action=set value='" + safe(userName) + "'");
++            }
++        }
+     }
+ 
+     public String getPassword() {
+@@ -77,6 +90,13 @@ public class CreateUserBean {
+ 
+     public void setPassword(String password) {
+         this.password = password;
++        if (log.isInfoEnabled()) {
++            if (password == null || password.length() == 0) {
++                log.info("USER_CREDENTIAL_EVENT type=password action=cleared user='" + safe(this.userName) + "'");
++            } else {
++                log.info("USER_CREDENTIAL_EVENT type=password action=set user='" + safe(this.userName) + "' value=redacted");
++            }
++        }
+     }
+     
+     public String getScreenName() {
+@@ -85,6 +105,13 @@ public class CreateUserBean {
+ 
+     public void setScreenName(String screenName) {
+         this.screenName = screenName;
++        if (log.isInfoEnabled()) {
++            if (screenName == null) {
++                log.info("USER_IDENTITY_EVENT type=screenName action=cleared user='" + safe(this.userName) + "'");
++            } else {
++                log.info("USER_IDENTITY_EVENT type=screenName action=set value='" + safe(screenName) + "' user='" + safe(this.userName) + "'");
++            }
++        }
+     }
+     
+     public String getFullName() {
+@@ -93,6 +120,13 @@ public class CreateUserBean {
+ 
+     public void setFullName(String fullName) {
+         this.fullName = fullName;
++        if (log.isDebugEnabled()) {
++            if (fullName == null) {
++                log.debug("USER_IDENTITY_EVENT type=fullName action=cleared user='" + safe(this.userName) + "'");
++            } else {
++                log.debug("USER_IDENTITY_EVENT type=fullName action=set value='" + safe(fullName) + "' user='" + safe(this.userName) + "'");
++            }
++        }
+     }
+ 
+     public String getEmailAddress() {
+@@ -101,6 +135,13 @@ public class CreateUserBean {
+ 
+     public void setEmailAddress(String emailAddress) {
+         this.emailAddress = emailAddress;
++        if (log.isDebugEnabled()) {
++            if (emailAddress == null) {
++                log.debug("USER_IDENTITY_EVENT type=emailAddress action=cleared user='" + safe(this.userName) + "'");
++            } else {
++                log.debug("USER_IDENTITY_EVENT type=emailAddress action=set value='" + safe(emailAddress) + "' user='" + safe(this.userName) + "'");
++            }
++        }
+     }
+ 
+     public String getLocale() {
+@@ -125,6 +166,13 @@ public class CreateUserBean {
+ 
+     public void setOpenIdUrl(String openIdUrl) {
+         this.openIdUrl = openIdUrl;
++        if (log.isInfoEnabled()) {
++            if (openIdUrl == null) {
++                log.info("USER_AUTH_EVENT type=openIdUrl action=cleared user='" + safe(this.userName) + "'");
++            } else {
++                log.info("USER_AUTH_EVENT type=openIdUrl action=set user='" + safe(this.userName) + "' value='" + safe(openIdUrl) + "'");
++            }
++        }
+     }
+ 
+     public Boolean getEnabled() {
+@@ -133,6 +181,15 @@ public class CreateUserBean {
+ 
+     public void setEnabled(Boolean enabled) {
+         this.enabled = enabled;
++        if (log.isInfoEnabled()) {
++            if (Boolean.FALSE.equals(enabled)) {
++                log.warn("USER_ACCOUNT_EVENT type=enabled action=disabled user='" + safe(this.userName) + "' screenName='" + safe(this.screenName) + "'");
++            } else if (Boolean.TRUE.equals(enabled)) {
++                log.info("USER_ACCOUNT_EVENT type=enabled action=enabled user='" + safe(this.userName) + "' screenName='" + safe(this.screenName) + "'");
++            } else {
++                log.info("USER_ACCOUNT_EVENT type=enabled action=cleared user='" + safe(this.userName) + "' screenName='" + safe(this.screenName) + "'");
++            }
++        }
+     }
+ 
+     public String getActivationCode() {
+@@ -141,6 +198,13 @@ public class CreateUserBean {
+ 
+     public void setActivationCode(String activationCode) {
+         this.activationCode = activationCode;
++        if (log.isInfoEnabled()) {
++            if (activationCode == null) {
++                log.info("USER_ACTIVATION_EVENT type=activationCode action=cleared user='" + safe(this.userName) + "'");
++            } else {
++                log.info("USER_ACTIVATION_EVENT type=activationCode action=set user='" + safe(this.userName) + "' value=redacted");
++            }
++        }
+     }
+     
+     public boolean isAdministrator() {
+@@ -149,10 +213,20 @@ public class CreateUserBean {
+ 
+     public void setAdministrator(boolean administrator) {
+         this.administrator = administrator;
++        if (log.isWarnEnabled() && administrator) {
++            log.warn("USER_PRIVILEGE_EVENT type=administrator action=granted user='" + safe(this.userName) + "' screenName='" + safe(this.screenName) + "'");
++        }
++        if (log.isInfoEnabled() && !administrator) {
++            log.info("USER_PRIVILEGE_EVENT type=administrator action=cleared user='" + safe(this.userName) + "' screenName='" + safe(this.screenName) + "'");
++        }
+     }
+     
+     public void copyTo(User dataHolder) {
+         
++        if (log.isDebugEnabled()) {
++            log.debug("USER_CREATION_DATA_PREPARED screenName='" + safe(this.screenName) + "' enabled=" + this.enabled + " openIdUrl='" + safe(this.openIdUrl) + "'");
++        }
++
+         dataHolder.setScreenName(this.screenName);
+         dataHolder.setFullName(this.fullName);
+         dataHolder.setEmailAddress(this.emailAddress);
+@@ -178,13 +252,45 @@ public class CreateUserBean {
+         this.enabled = dataHolder.getEnabled();
+         this.activationCode = dataHolder.getActivationCode();
+ 
++        if (log.isDebugEnabled()) {
++            log.debug("USER_DATA_LOADED id='" + safe(this.id) + "' userName='" + safe(this.userName) + "' screenName='" + safe(this.screenName) + "'");
++        }
++
+         try {
+             GlobalPermission adminPerm = 
+                 new GlobalPermission(Collections.singletonList(GlobalPermission.ADMIN));
+             this.administrator = WebloggerFactory.getWeblogger().getUserManager()
+                     .checkPermission(adminPerm, dataHolder);
+ 
+-        } catch (WebloggerException ex) {}
++            if (log.isDebugEnabled()) {
++                log.debug("USER_PERMISSION_CHECK_RESULT user='" + safe(this.userName) + "' administrator=" + this.administrator);
++            }
++
++        } catch (WebloggerException ex) {
++            if (log.isWarnEnabled()) {
++                log.warn("USER_PERMISSION_CHECK_FAILURE user='" + safe(dataHolder.getUserName()) + "'", ex);
++            }
++        }
++    }
++
++    private static String safe(String value) {
++        if (value == null) {
++            return "null";
++        }
++        int limit = Math.min(value.length(), LOG_VALUE_LIMIT);
++        StringBuilder sb = new StringBuilder(limit);
++        for (int i = 0; i < limit; i++) {
++            char c = value.charAt(i);
++            if (c < 0x20 || c == 0x7f) {
++                sb.append('?');
++            } else {
++                sb.append(c);
++            }
++        }
++        if (value.length() > limit) {
++            sb.append("...");
++        }
++        return sb.toString();
+     }
+     
+ }

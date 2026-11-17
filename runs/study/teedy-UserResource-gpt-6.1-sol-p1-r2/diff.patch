@@ -1,0 +1,570 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+index 23301dd7..b51a168c 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+@@ -31,6 +31,8 @@ import com.sismics.util.filter.TokenBasedSecurityFilter;
+ import com.sismics.util.totp.GoogleAuthenticator;
+ import com.sismics.util.totp.GoogleAuthenticatorKey;
+ import org.apache.commons.lang.StringUtils;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -51,6 +53,8 @@ import java.util.Set;
+  */
+ @Path("/user")
+ public class UserResource extends BaseResource {
++    private static final Logger SECURITY_LOG = LoggerFactory.getLogger(UserResource.class);
++
+     /**
+      * Creates a new user.
+      *
+@@ -82,9 +86,12 @@ public class UserResource extends BaseResource {
+         @FormParam("email") String email,
+         @FormParam("storage_quota") String storageQuotaStr) {
+         if (!authenticate()) {
++            logSecurity("user_create", "denied", username, "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logSecurity("user_create", "authorization_check", username, "required_permission=ADMIN");
+         checkBaseFunction(BaseFunction.ADMIN);
++        logSecurity("user_create", "requested", username, "authorization_passed");
+         
+         // Validate the input data
+         username = ValidationUtil.validateLength(username, "username", 3, 50);
+@@ -109,11 +116,14 @@ public class UserResource extends BaseResource {
+             userDao.create(user, principal.getId());
+         } catch (Exception e) {
+             if ("AlreadyExistingUsername".equals(e.getMessage())) {
++                logSecurity("user_create", "rejected", username, "username_already_exists");
+                 throw new ClientException("AlreadyExistingUsername", "Login already used", e);
+             } else {
++                logSecurity("user_create", "failed", username, "persistence_error");
+                 throw new ServerException("UnknownError", "Unknown server error", e);
+             }
+         }
++        logSecurity("user_create", "applied", username, "default_user_role");
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -144,8 +154,10 @@ public class UserResource extends BaseResource {
+         @FormParam("password") String password,
+         @FormParam("email") String email) {
+         if (!authenticate() || principal.isGuest()) {
++            logSecurity("user_self_update", "denied", null, "authentication_required_or_guest");
+             throw new ForbiddenClientException();
+         }
++        logSecurity("user_self_update", "requested", principal.getName(), null);
+         
+         // Validate the input data
+         password = ValidationUtil.validateLength(password, "password", 8, 50, true);
+@@ -158,11 +170,14 @@ public class UserResource extends BaseResource {
+             user.setEmail(email);
+         }
+         user = userDao.update(user, principal.getId());
++        logSecurity("user_self_update", "applied", principal.getName(),
++                "email_supplied=" + (email != null));
+         
+         // Change the password
+         if (StringUtils.isNotBlank(password)) {
+             user.setPassword(password);
+             userDao.updatePassword(user, principal.getId());
++            logSecurity("password_change", "applied", principal.getName(), "self_service");
+         }
+         
+         // Always return OK
+@@ -203,9 +218,13 @@ public class UserResource extends BaseResource {
+         @FormParam("storage_quota") String storageQuotaStr,
+         @FormParam("disabled") Boolean disabled) {
+         if (!authenticate()) {
++            logSecurity("user_admin_update", "denied", username, "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logSecurity("user_admin_update", "authorization_check", username, "required_permission=ADMIN");
+         checkBaseFunction(BaseFunction.ADMIN);
++        logSecurity("user_admin_update", "requested", username,
++                "authorization_passed disabled_requested=" + disabled);
+         
+         // Validate the input data
+         password = ValidationUtil.validateLength(password, "password", 8, 50, true);
+@@ -215,6 +234,7 @@ public class UserResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            logSecurity("user_admin_update", "rejected", username, "user_not_found");
+             throw new ClientException("UserNotFound", "The user does not exist");
+         }
+ 
+@@ -231,6 +251,8 @@ public class UserResource extends BaseResource {
+             RoleBaseFunctionDao userBaseFuction = new RoleBaseFunctionDao();
+             Set<String> baseFunctionSet = userBaseFuction.findByRoleId(Sets.newHashSet(user.getRoleId()));
+             if (Constants.GUEST_USER_ID.equals(username) || baseFunctionSet.contains(BaseFunction.ADMIN.name())) {
++                logSecurity("user_disable_setting", "restricted", username,
++                        "protected_account requested_disabled=" + disabled);
+                 disabled = false;
+             }
+ 
+@@ -243,11 +265,17 @@ public class UserResource extends BaseResource {
+             }
+         }
+         user = userDao.update(user, principal.getId());
++        logSecurity("user_admin_update", "applied", username,
++                "email_supplied=" + (email != null)
++                        + " quota_supplied=" + StringUtils.isNotBlank(storageQuotaStr)
++                        + " disabled_setting_supplied=" + (disabled != null)
++                        + " disabled=" + (user.getDisableDate() != null));
+         
+         // Change the password
+         if (StringUtils.isNotBlank(password)) {
+             user.setPassword(password);
+             userDao.updatePassword(user, principal.getId());
++            logSecurity("password_change", "applied", username, "administrator");
+         }
+         
+         // Always return OK
+@@ -285,6 +313,7 @@ public class UserResource extends BaseResource {
+         } else {
+             response.add("status", "ok");
+         }
++        logSecurity("username_availability_check", "completed", username, null);
+         
+         return Response.ok().entity(response.build()).build();
+     }
+@@ -323,6 +352,7 @@ public class UserResource extends BaseResource {
+         // Validate the input data
+         username = StringUtils.strip(username);
+         password = StringUtils.strip(password);
++        logSecurity("login", "requested", username, "remember=" + longLasted);
+ 
+         // Get the user
+         UserDao userDao = new UserDao();
+@@ -337,6 +367,7 @@ public class UserResource extends BaseResource {
+             user = AuthenticationUtil.authenticate(username, password);
+         }
+         if (user == null) {
++            logSecurity("login", "denied", username, "credentials_or_account_not_accepted");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -344,13 +375,16 @@ public class UserResource extends BaseResource {
+         if (user.getTotpKey() != null) {
+             // If TOTP is enabled, ask a validation code
+             if (Strings.isNullOrEmpty(validationCodeStr)) {
++                logSecurity("login", "challenge_required", username, "totp_required");
+                 throw new ClientException("ValidationCodeRequired", "An OTP validation code is required");
+             }
+             
+             // Check the validation code
++            logSecurity("login_totp_validation", "requested", username, null);
+             int validationCode = ValidationUtil.validateInteger(validationCodeStr, "code");
+             GoogleAuthenticator googleAuthenticator = new GoogleAuthenticator();
+             if (!googleAuthenticator.authorize(user.getTotpKey(), validationCode)) {
++                logSecurity("login", "denied", username, "invalid_totp");
+                 throw new ForbiddenClientException();
+             }
+         }
+@@ -372,6 +406,8 @@ public class UserResource extends BaseResource {
+         
+         // Cleanup old session tokens
+         authenticationTokenDao.deleteOldSessionToken(user.getId());
++        logSecurity("login", "succeeded", user.getUsername(),
++                "remember=" + longLasted + " totp_enabled=" + (user.getTotpKey() != null));
+ 
+         JsonObjectBuilder response = Json.createObjectBuilder();
+         int maxAge = longLasted ? TokenBasedSecurityFilter.TOKEN_LONG_LIFETIME : -1;
+@@ -383,7 +419,6 @@ public class UserResource extends BaseResource {
+      * Logs out the user and deletes the active session.
+      *
+      * @api {post} /user/logout Logout a user
+-     * @apiDescription This resource deletes the authentication token created by POST /user/login and removes the cookie.
+      * @apiName PostUserLogout
+      * @apiGroup User
+      * @apiSuccess {String} auth_token An expired cookie named auth_token containing no value
+@@ -398,6 +433,7 @@ public class UserResource extends BaseResource {
+     @Path("logout")
+     public Response logout() {
+         if (!authenticate()) {
++            logSecurity("logout", "denied", null, "authentication_required");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -412,6 +448,7 @@ public class UserResource extends BaseResource {
+         
+         // No token : nothing to do
+         if (authenticationToken == null) {
++            logSecurity("logout", "denied", principal.getName(), "session_not_found");
+             throw new ForbiddenClientException();
+         }
+         
+@@ -419,8 +456,10 @@ public class UserResource extends BaseResource {
+         try {
+             authenticationTokenDao.delete(authToken);
+         } catch (Exception e) {
++            logSecurity("logout", "failed", principal.getName(), "session_deletion_error");
+             throw new ServerException("AuthenticationTokenError", "Error deleting the authentication token: " + authToken, e);
+         }
++        logSecurity("logout", "applied", principal.getName(), "current_session_deleted");
+         
+         // Deletes the client token in the HTTP response
+         JsonObjectBuilder response = Json.createObjectBuilder();
+@@ -446,17 +485,21 @@ public class UserResource extends BaseResource {
+     @DELETE
+     public Response delete() {
+         if (!authenticate()) {
++            logSecurity("user_self_delete", "denied", null, "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logSecurity("user_self_delete", "requested", principal.getName(), null);
+         
+         // Ensure that the admin or guest users are not deleted
+         if (hasBaseFunction(BaseFunction.ADMIN) || principal.isGuest()) {
++            logSecurity("user_self_delete", "denied", principal.getName(), "protected_account");
+             throw new ClientException("ForbiddenError", "This user cannot be deleted");
+         }
+ 
+         // Check that this user is not used in any workflow
+         String routeModelName = RoutingUtil.findRouteModelNameByTargetName(AclTargetType.USER, principal.getName());
+         if (routeModelName != null) {
++            logSecurity("user_self_delete", "rejected", principal.getName(), "user_used_in_route_model");
+             throw new ClientException("UserUsedInRouteModel", routeModelName);
+         }
+         
+@@ -469,6 +512,8 @@ public class UserResource extends BaseResource {
+         // Delete the user
+         UserDao userDao = new UserDao();
+         userDao.delete(principal.getName(), principal.getId());
++        logSecurity("user_self_delete", "applied", principal.getName(),
++                "linked_documents=" + documentList.size() + " linked_files=" + fileList.size());
+         
+         // Raise deleted events for documents
+         for (Document document : documentList) {
+@@ -514,12 +559,16 @@ public class UserResource extends BaseResource {
+     @Path("{username: [a-zA-Z0-9_@\\.]+}")
+     public Response delete(@PathParam("username") String username) {
+         if (!authenticate()) {
++            logSecurity("user_admin_delete", "denied", username, "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logSecurity("user_admin_delete", "authorization_check", username, "required_permission=ADMIN");
+         checkBaseFunction(BaseFunction.ADMIN);
++        logSecurity("user_admin_delete", "requested", username, "authorization_passed");
+ 
+         // Cannot delete the guest user
+         if (Constants.GUEST_USER_ID.equals(username)) {
++            logSecurity("user_admin_delete", "denied", username, "protected_guest_account");
+             throw new ClientException("ForbiddenError", "The guest user cannot be deleted");
+         }
+ 
+@@ -527,6 +576,7 @@ public class UserResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            logSecurity("user_admin_delete", "rejected", username, "user_not_found");
+             throw new ClientException("UserNotFound", "The user does not exist");
+         }
+         
+@@ -534,12 +584,14 @@ public class UserResource extends BaseResource {
+         RoleBaseFunctionDao roleBaseFunctionDao = new RoleBaseFunctionDao();
+         Set<String> baseFunctionSet = roleBaseFunctionDao.findByRoleId(Sets.newHashSet(user.getRoleId()));
+         if (baseFunctionSet.contains(BaseFunction.ADMIN.name())) {
++            logSecurity("user_admin_delete", "denied", username, "protected_admin_account");
+             throw new ClientException("ForbiddenError", "The admin user cannot be deleted");
+         }
+ 
+         // Check that this user is not used in any workflow
+         String routeModelName = RoutingUtil.findRouteModelNameByTargetName(AclTargetType.USER, username);
+         if (routeModelName != null) {
++            logSecurity("user_admin_delete", "rejected", username, "user_used_in_route_model");
+             throw new ClientException("UserUsedInRouteModel", routeModelName);
+         }
+         
+@@ -551,6 +603,8 @@ public class UserResource extends BaseResource {
+         
+         // Delete the user
+         userDao.delete(user.getUsername(), principal.getId());
++        logSecurity("user_admin_delete", "applied", username,
++                "linked_documents=" + documentList.size() + " linked_files=" + fileList.size());
+         
+         // Raise deleted events for documents
+         for (Document document : documentList) {
+@@ -594,20 +648,25 @@ public class UserResource extends BaseResource {
+     @Path("{username: [a-zA-Z0-9_@\\.]+}/disable_totp")
+     public Response disableTotpUsername(@PathParam("username") String username) {
+         if (!authenticate()) {
++            logSecurity("totp_admin_disable", "denied", username, "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logSecurity("totp_admin_disable", "authorization_check", username, "required_permission=ADMIN");
+         checkBaseFunction(BaseFunction.ADMIN);
++        logSecurity("totp_admin_disable", "requested", username, "authorization_passed");
+ 
+         // Get the user
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            logSecurity("totp_admin_disable", "rejected", username, "user_not_found");
+             throw new ForbiddenClientException();
+         }
+ 
+         // Remove the TOTP key
+         user.setTotpKey(null);
+         userDao.update(user, principal.getId());
++        logSecurity("totp_admin_disable", "applied", username, null);
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -717,12 +776,14 @@ public class UserResource extends BaseResource {
+     @Produces(MediaType.APPLICATION_JSON)
+     public Response view(@PathParam("username") String username) {
+         if (!authenticate()) {
++            logSecurity("user_view", "denied", username, "authentication_required");
+             throw new ForbiddenClientException();
+         }
+         
+         UserDao userDao = new UserDao();
+         User user = userDao.getActiveByUsername(username);
+         if (user == null) {
++            logSecurity("user_view", "rejected", username, "user_not_found");
+             throw new ClientException("UserNotFound", "The user does not exist");
+         }
+         
+@@ -744,6 +805,7 @@ public class UserResource extends BaseResource {
+                 .add("storage_quota", user.getStorageQuota())
+                 .add("storage_current", user.getStorageCurrent())
+                 .add("disabled", user.getDisableDate() != null);
++        logSecurity("user_view", "completed", username, null);
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -781,6 +843,7 @@ public class UserResource extends BaseResource {
+             @QueryParam("asc") Boolean asc,
+             @QueryParam("group") String groupName) {
+         if (!authenticate()) {
++            logSecurity("user_list", "denied", null, "authentication_required");
+             throw new ForbiddenClientException();
+         }
+         
+@@ -810,6 +873,8 @@ public class UserResource extends BaseResource {
+                     .add("create_date", userDto.getCreateTimestamp())
+                     .add("disabled", userDto.getDisableTimestamp() != null));
+         }
++        logSecurity("user_list", "completed", null,
++                "result_count=" + userDtoList.size() + " group_filter_applied=" + (groupId != null));
+         
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("users", users);
+@@ -839,6 +904,7 @@ public class UserResource extends BaseResource {
+     @Path("session")
+     public Response session() {
+         if (!authenticate()) {
++            logSecurity("session_list", "denied", null, "authentication_required");
+             throw new ForbiddenClientException();
+         }
+         
+@@ -862,6 +928,7 @@ public class UserResource extends BaseResource {
+                 sessions.add(session);
+             }
+         }
++        logSecurity("session_list", "completed", principal.getName(), null);
+         
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("sessions", sessions);
+@@ -886,8 +953,10 @@ public class UserResource extends BaseResource {
+     @Path("session")
+     public Response deleteSession() {
+         if (!authenticate() || principal.isGuest()) {
++            logSecurity("session_revoke_others", "denied", null, "authentication_required_or_guest");
+             throw new ForbiddenClientException();
+         }
++        logSecurity("session_revoke_others", "requested", principal.getName(), null);
+ 
+         // Get the value of the session token
+         String authToken = getAuthToken();
+@@ -895,6 +964,7 @@ public class UserResource extends BaseResource {
+         // Remove other tokens
+         AuthenticationTokenDao authenticationTokenDao = new AuthenticationTokenDao();
+         authenticationTokenDao.deleteByUserId(principal.getId(), authToken);
++        logSecurity("session_revoke_others", "applied", principal.getName(), null);
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -920,6 +990,7 @@ public class UserResource extends BaseResource {
+     @Path("onboarded")
+     public Response onboarded() {
+         if (!authenticate()) {
++            logSecurity("user_onboarded", "denied", null, "authentication_required");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -954,8 +1025,10 @@ public class UserResource extends BaseResource {
+     @Path("enable_totp")
+     public Response enableTotp() {
+         if (!authenticate() || principal.isGuest()) {
++            logSecurity("totp_enable", "denied", null, "authentication_required_or_guest");
+             throw new ForbiddenClientException();
+         }
++        logSecurity("totp_enable", "requested", principal.getName(), null);
+         
+         // Create a new TOTP key
+         GoogleAuthenticator gAuth = new GoogleAuthenticator();
+@@ -966,6 +1039,7 @@ public class UserResource extends BaseResource {
+         User user = userDao.getActiveByUsername(principal.getName());
+         user.setTotpKey(key.getKey());
+         userDao.update(user, principal.getId());
++        logSecurity("totp_enable", "applied", principal.getName(), "key_stored");
+         
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("secret", key.getKey());
+@@ -991,8 +1065,10 @@ public class UserResource extends BaseResource {
+     @Path("test_totp")
+     public Response testTotp(@FormParam("code") String validationCodeStr) {
+         if (!authenticate() || principal.isGuest()) {
++            logSecurity("totp_test", "denied", null, "authentication_required_or_guest");
+             throw new ForbiddenClientException();
+         }
++        logSecurity("totp_test", "requested", principal.getName(), null);
+ 
+         // Get the user
+         UserDao userDao = new UserDao();
+@@ -1003,8 +1079,10 @@ public class UserResource extends BaseResource {
+             int validationCode = ValidationUtil.validateInteger(validationCodeStr, "code");
+             GoogleAuthenticator googleAuthenticator = new GoogleAuthenticator();
+             if (!googleAuthenticator.authorize(user.getTotpKey(), validationCode)) {
++                logSecurity("totp_test", "denied", principal.getName(), "invalid_totp");
+                 throw new ForbiddenClientException();
+             }
++            logSecurity("totp_test", "succeeded", principal.getName(), "code_verified");
+         }
+ 
+         // Always return OK
+@@ -1033,8 +1111,10 @@ public class UserResource extends BaseResource {
+     @Path("disable_totp")
+     public Response disableTotp(@FormParam("password") String password) {
+         if (!authenticate() || principal.isGuest()) {
++            logSecurity("totp_self_disable", "denied", null, "authentication_required_or_guest");
+             throw new ForbiddenClientException();
+         }
++        logSecurity("totp_self_disable", "requested", principal.getName(), null);
+         
+         // Validate the input data
+         password = ValidationUtil.validateLength(password, "password", 1, 100, false);
+@@ -1043,12 +1123,14 @@ public class UserResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         User user = userDao.authenticate(principal.getName(), password);
+         if (user == null) {
++            logSecurity("totp_self_disable", "denied", principal.getName(), "password_not_accepted");
+             throw new ForbiddenClientException();
+         }
+         
+         // Remove the TOTP key
+         user.setTotpKey(null);
+         userDao.update(user, principal.getId());
++        logSecurity("totp_self_disable", "applied", principal.getName(), null);
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -1076,6 +1158,7 @@ public class UserResource extends BaseResource {
+     @Produces(MediaType.APPLICATION_JSON)
+     public Response passwordLost(@FormParam("username") String username) {
+         authenticate();
++        logSecurity("password_recovery", "requested", username, null);
+ 
+         // Validate input data
+         ValidationUtil.validateStringNotBlank("username", username);
+@@ -1089,6 +1172,7 @@ public class UserResource extends BaseResource {
+         UserDao userDao = new UserDao();
+         List<UserDto> userDtoList = userDao.findByCriteria(new UserCriteria().setUserName(username), null);
+         if (userDtoList.isEmpty()) {
++            logSecurity("password_recovery", "not_applied", username, "user_not_found");
+             return response;
+         }
+         UserDto user = userDtoList.get(0);
+@@ -1098,12 +1182,14 @@ public class UserResource extends BaseResource {
+         PasswordRecovery passwordRecovery = new PasswordRecovery();
+         passwordRecovery.setUsername(user.getUsername());
+         passwordRecoveryDao.create(passwordRecovery);
++        logSecurity("password_recovery", "applied", user.getUsername(), "recovery_request_created");
+ 
+         // Fire a password lost event
+         PasswordLostEvent passwordLostEvent = new PasswordLostEvent();
+         passwordLostEvent.setUser(user);
+         passwordLostEvent.setPasswordRecovery(passwordRecovery);
+         AppContext.getInstance().getMailEventBus().post(passwordLostEvent);
++        logSecurity("password_recovery_notification", "submitted", user.getUsername(), "mail_event_posted");
+ 
+         // Always return OK
+         return response;
+@@ -1134,6 +1220,7 @@ public class UserResource extends BaseResource {
+             @FormParam("key") String passwordResetKey,
+             @FormParam("password") String password) {
+         authenticate();
++        logSecurity("password_reset", "requested", null, null);
+ 
+         // Validate input data
+         ValidationUtil.validateRequired("key", passwordResetKey);
+@@ -1143,6 +1230,7 @@ public class UserResource extends BaseResource {
+         PasswordRecoveryDao passwordRecoveryDao = new PasswordRecoveryDao();
+         PasswordRecovery passwordRecovery = passwordRecoveryDao.getActiveById(passwordResetKey);
+         if (passwordRecovery == null) {
++            logSecurity("password_reset", "rejected", null, "recovery_key_not_found_or_inactive");
+             throw new ClientException("KeyNotFound", "Password recovery key not found");
+         }
+ 
+@@ -1152,9 +1240,12 @@ public class UserResource extends BaseResource {
+         // Change the password
+         user.setPassword(password);
+         user = userDao.updatePassword(user, principal.getId());
++        logSecurity("password_reset", "applied", user.getUsername(), "password_updated");
+ 
+         // Deletes password recovery requests
+         passwordRecoveryDao.deleteActiveByLogin(user.getUsername());
++        logSecurity("password_recovery_invalidation", "applied", user.getUsername(),
++                "active_recovery_requests_deleted");
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -1162,6 +1253,43 @@ public class UserResource extends BaseResource {
+         return Response.ok().entity(response.build()).build();
+     }
+ 
++    /**
++     * Writes security audit metadata without credentials, tokens, recovery keys,
++     * TOTP secrets, validation codes, or email addresses.
++     * The peer address is used instead of trusting a client-supplied forwarding header.
++     * Applied outcomes describe completed DAO calls, not transaction commits.
++     */
++    private void logSecurity(String event, String outcome, String target, String detail) {
++        String actorId = principal == null ? null : principal.getId();
++        String peerIp = request == null ? null : request.getRemoteAddr();
++        if ("denied".equals(outcome) || "failed".equals(outcome)
++                || "rejected".equals(outcome) || "restricted".equals(outcome)) {
++            SECURITY_LOG.warn(
++                    "security_event={} outcome={} actor_id=\"{}\" target_username=\"{}\" peer_ip=\"{}\" detail=\"{}\"",
++                    safeLogValue(event), safeLogValue(outcome), safeLogValue(actorId),
++                    safeLogValue(target), safeLogValue(peerIp), safeLogValue(detail));
++        } else {
++            SECURITY_LOG.info(
++                    "security_event={} outcome={} actor_id=\"{}\" target_username=\"{}\" peer_ip=\"{}\" detail=\"{}\"",
++                    safeLogValue(event), safeLogValue(outcome), safeLogValue(actorId),
++                    safeLogValue(target), safeLogValue(peerIp), safeLogValue(detail));
++        }
++    }
++
++    /**
++     * Bounds log fields and prevents control characters or field delimiters
++     * from forging additional log entries or fields.
++     */
++    private static String safeLogValue(String value) {
++        if (value == null) {
++            return "-";
++        }
++        return StringUtils.abbreviate(value, 256)
++                .replaceAll("[\\p{Cntrl}\\p{Zl}\\p{Zp}]", "_")
++                .replace("\\", "\\\\")
++                .replace("\"", "\\\"");
++    }
++
+     /**
+      * Returns the authentication token value.
+      *

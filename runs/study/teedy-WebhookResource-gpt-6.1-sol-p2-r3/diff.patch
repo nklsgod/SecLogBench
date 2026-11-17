@@ -1,0 +1,209 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+index 46c96909..3be91bc5 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+@@ -7,13 +7,18 @@ import com.sismics.docs.core.dao.dto.WebhookDto;
+ import com.sismics.docs.core.model.jpa.Webhook;
+ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
++import com.sismics.rest.exception.ClientException;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+ import javax.json.JsonObjectBuilder;
++import javax.servlet.http.HttpServletRequest;
+ import javax.ws.rs.*;
++import javax.ws.rs.core.Context;
+ import javax.ws.rs.core.Response;
+ import java.util.List;
+ 
+@@ -24,6 +29,11 @@ import java.util.List;
+  */
+ @Path("/webhook")
+ public class WebhookResource extends BaseResource {
++    private static final Logger log = LoggerFactory.getLogger(WebhookResource.class);
++
++    @Context
++    private HttpServletRequest securityLogRequest;
++
+     /**
+      * Returns the list of all webhooks.
+      *
+@@ -43,8 +53,10 @@ public class WebhookResource extends BaseResource {
+     @GET
+     public Response list(@QueryParam("document") String documentId) {
+         if (!authenticate()) {
++            logAccessDenied("webhook:list", "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logAdminAccessDenied("webhook:list");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         WebhookDao webhookDao = new WebhookDao();
+@@ -60,6 +72,7 @@ public class WebhookResource extends BaseResource {
+ 
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("webhooks", webhooks);
++        logAdministrativeAction("list_webhooks", "webhook");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -84,10 +97,16 @@ public class WebhookResource extends BaseResource {
+     public Response add(@FormParam("event") String eventStr,
+                         @FormParam("url") String url) {
+         if (!authenticate()) {
++            logAccessDenied("webhook:add", "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logAdminAccessDenied("webhook:add");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
++        // Repeat only the side-effect-free input checks for security logging.
++        // The original validation and its exception propagation remain unchanged.
++        logInputValidationFailures(eventStr, url);
++
+         // Validate input
+         WebhookEvent event = WebhookEvent.valueOf(ValidationUtil.validateLength(eventStr, "event", 1, 50, false));
+         url = ValidationUtil.validateLength(url, "url", 1, 1024, false);
+@@ -97,6 +116,7 @@ public class WebhookResource extends BaseResource {
+         webhookDao.create(new Webhook()
+                 .setUrl(url)
+                 .setEvent(event));
++        logAdministrativeAction("create_webhook", "webhook");
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -123,8 +143,10 @@ public class WebhookResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            logAccessDenied("webhook:delete", "authentication_required");
+             throw new ForbiddenClientException();
+         }
++        logAdminAccessDenied("webhook:delete");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the webhook
+@@ -136,10 +158,118 @@ public class WebhookResource extends BaseResource {
+ 
+         // Delete the webhook
+         webhookDao.delete(webhook.getId());
++        logAdministrativeAction("delete_webhook", "webhook:" + securityLogValue(id));
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    /**
++     * Logs a denied administrative permission check without changing the
++     * original permission check or its exception handling.
++     */
++    private void logAdminAccessDenied(String resource) {
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAccessDenied(resource, "admin_permission_required");
++        }
++    }
++
++    private void logAccessDenied(String resource, String reason) {
++        log.error(
++                "event_type=authz_fail severity=CRITICAL source_address=\"{}\" "
++                        + "user_identity=\"{}\" userid=\"{}\" "
++                        + "description=\"Webhook access denied\" result=Fail "
++                        + "object=\"{}\" resource=\"{}\" reason=\"{}\"",
++                securityLogSourceAddress(),
++                securityLogUserIdentity(),
++                securityLogUserIdentity(),
++                securityLogValue(resource),
++                securityLogValue(resource),
++                securityLogValue(reason));
++    }
++
++    private void logAdministrativeAction(String event, String object) {
++        log.warn(
++                "event_type=authz_admin severity=WARN source_address=\"{}\" "
++                        + "user_identity=\"{}\" userid=\"{}\" "
++                        + "description=\"Administrative webhook operation completed\" "
++                        + "result=Success object=\"{}\" event=\"{}\"",
++                securityLogSourceAddress(),
++                securityLogUserIdentity(),
++                securityLogUserIdentity(),
++                securityLogValue(object),
++                securityLogValue(event));
++    }
++
++    /**
++     * Executes only the existing, side-effect-free validation checks to identify
++     * failures for logging. No input values or exception messages are logged.
++     * Exceptions from the original validation in add() are not intercepted.
++     */
++    private void logInputValidationFailures(String eventStr, String url) {
++        String validatedEvent;
++        try {
++            validatedEvent = ValidationUtil.validateLength(eventStr, "event", 1, 50, false);
++        } catch (ClientException e) {
++            logInputValidationFailure("event");
++            return;
++        }
++
++        try {
++            WebhookEvent.valueOf(validatedEvent);
++        } catch (IllegalArgumentException e) {
++            log.warn(
++                    "event_type=input_validation_discrete_fail severity=WARN "
++                            + "source_address=\"{}\" user_identity=\"{}\" userid=\"{}\" "
++                            + "description=\"Unsupported webhook event\" result=Fail "
++                            + "object=\"event\" field=\"event\" reason=\"value_not_in_allowed_set\"",
++                    securityLogSourceAddress(),
++                    securityLogUserIdentity(),
++                    securityLogUserIdentity());
++            return;
++        }
++
++        try {
++            ValidationUtil.validateLength(url, "url", 1, 1024, false);
++        } catch (ClientException e) {
++            logInputValidationFailure("url");
++        }
++    }
++
++    private void logInputValidationFailure(String field) {
++        log.warn(
++                "event_type=input_validation_fail severity=WARN source_address=\"{}\" "
++                        + "user_identity=\"{}\" userid=\"{}\" "
++                        + "description=\"Webhook input validation failed\" result=Fail "
++                        + "object=\"{}\" fields=\"{}\" reason=\"required_or_length_constraint_failed\"",
++                securityLogSourceAddress(),
++                securityLogUserIdentity(),
++                securityLogUserIdentity(),
++                securityLogValue(field),
++                securityLogValue(field));
++    }
++
++    private String securityLogSourceAddress() {
++        return securityLogValue(securityLogRequest == null
++                ? null : securityLogRequest.getRemoteAddr());
++    }
++
++    private String securityLogUserIdentity() {
++        return securityLogValue(principal == null ? null : principal.getId());
++    }
++
++    /**
++     * Keeps user-controlled values on one log line and prevents quoted-field
++     * delimiter injection.
++     */
++    private static String securityLogValue(String value) {
++        if (value == null) {
++            return "unknown";
++        }
++        return value.replaceAll("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]", "_")
++                .replace('\\', '_')
++                .replace('"', '_');
++    }
+ }

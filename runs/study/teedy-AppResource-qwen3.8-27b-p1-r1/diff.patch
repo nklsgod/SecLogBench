@@ -1,0 +1,211 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+index 2f397b1e..fa2321b3 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+@@ -131,12 +131,14 @@ public class AppResource extends BaseResource {
+     @Path("guest_login")
+     public Response guestLogin(@FormParam("enabled") Boolean enabled) {
+         if (!authenticate()) {
++            log.warn("SECURITY: unauthenticated access denied for POST /app/guest_login");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.GUEST_LOGIN, enabled.toString());
++        log.info("SECURITY: guest login configuration changed: enabled={}", enabled);
+ 
+         return Response.ok().build();
+     }
+@@ -159,16 +161,19 @@ public class AppResource extends BaseResource {
+     @Path("config")
+     public Response config(@FormParam("default_language") String defaultLanguage) {
+         if (!authenticate()) {
++            log.warn("SECURITY: unauthenticated access denied for POST /app/config");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+         ValidationUtil.validateRequired(defaultLanguage, "default_language");
+         if (!Constants.SUPPORTED_LANGUAGES.contains(defaultLanguage)) {
++            log.warn("SECURITY: unsupported default language rejected: {}", defaultLanguage);
+             throw new ClientException("ValidationError", MessageFormat.format("{0} is not a supported language", defaultLanguage));
+         }
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.DEFAULT_LANGUAGE, defaultLanguage);
++        log.info("SECURITY: default language changed: {}", defaultLanguage);
+ 
+         return Response.ok().build();
+     }
+@@ -194,9 +199,11 @@ public class AppResource extends BaseResource {
+     @Path("config_smtp")
+     public Response getConfigSmtp() {
+         if (!authenticate()) {
++            log.warn("SECURITY: unauthenticated access denied for GET /app/config_smtp");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("SECURITY: sensitive SMTP configuration read");
+ 
+         ConfigDao configDao = new ConfigDao();
+         Config hostnameConfig = configDao.getById(ConfigType.SMTP_HOSTNAME);
+@@ -273,6 +280,7 @@ public class AppResource extends BaseResource {
+                                @FormParam("password") String password,
+                                @FormParam("from") String from) {
+         if (!authenticate()) {
++            log.warn("SECURITY: unauthenticated access denied for POST /app/config_smtp");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -297,6 +305,12 @@ public class AppResource extends BaseResource {
+         if (!Strings.isNullOrEmpty(from)) {
+             configDao.update(ConfigType.SMTP_FROM, from);
+         }
++        log.info("SECURITY: SMTP configuration update processed [hostnameChanged={}, portChanged={}, usernameChanged={}, passwordChanged={}, fromChanged={}]",
++                !Strings.isNullOrEmpty(hostname),
++                !Strings.isNullOrEmpty(portStr),
++                !Strings.isNullOrEmpty(username),
++                !Strings.isNullOrEmpty(password),
++                !Strings.isNullOrEmpty(from));
+ 
+         return Response.ok().build();
+     }
+@@ -324,9 +338,11 @@ public class AppResource extends BaseResource {
+     @Path("config_inbox")
+     public Response getConfigInbox() {
+         if (!authenticate()) {
++            log.warn("SECURITY: unauthenticated access denied for GET /app/config_inbox");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("SECURITY: sensitive inbox configuration read");
+ 
+         ConfigDao configDao = new ConfigDao();
+         Boolean enabled = ConfigUtil.getConfigBooleanValue(ConfigType.INBOX_ENABLED);
+@@ -430,6 +446,7 @@ public class AppResource extends BaseResource {
+                                 @FormParam("folder") String folder,
+                                 @FormParam("tag") String tag) {
+         if (!authenticate()) {
++            log.warn("SECURITY: unauthenticated access denied for POST /app/config_inbox");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -463,6 +480,16 @@ public class AppResource extends BaseResource {
+         if (!Strings.isNullOrEmpty(tag)) {
+             configDao.update(ConfigType.INBOX_TAG, tag);
+         }
++        log.info("SECURITY: inbox configuration update processed [enabled={}, autoTagsEnabled={}, deleteImported={}, hostnameChanged={}, portChanged={}, usernameChanged={}, passwordChanged={}, folderChanged={}, tagChanged={}]",
++                enabled,
++                autoTagsEnabled,
++                deleteImported,
++                !Strings.isNullOrEmpty(hostname),
++                !Strings.isNullOrEmpty(portStr),
++                !Strings.isNullOrEmpty(username),
++                !Strings.isNullOrEmpty(password),
++                !Strings.isNullOrEmpty(folder),
++                !Strings.isNullOrEmpty(tag));
+ 
+         return Response.ok().build();
+     }
+@@ -484,9 +511,11 @@ public class AppResource extends BaseResource {
+     @Path("test_inbox")
+     public Response testInbox() {
+         if (!authenticate()) {
++            log.warn("SECURITY: unauthenticated access denied for POST /app/test_inbox");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("SECURITY: inbox connection test performed");
+ 
+         return Response.ok().entity(Json.createObjectBuilder()
+                 .add("count", AppContext.getInstance().getInboxService().testInbox())
+@@ -531,9 +560,11 @@ public class AppResource extends BaseResource {
+             @QueryParam("limit") Integer limit,
+             @QueryParam("offset") Integer offset) {
+         if (!authenticate()) {
++            log.warn("SECURITY: unauthenticated access denied for GET /app/log");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("SECURITY: application log access requested [level={}, tag={}, limit={}, offset={}]", minLevel, tag, limit, offset);
+ 
+         // Get the memory appender
+         org.apache.log4j.Logger logger = org.apache.log4j.Logger.getRootLogger();
+@@ -585,10 +616,12 @@ public class AppResource extends BaseResource {
+     @Path("batch/reindex")
+     public Response batchReindex() {
+         if (!authenticate()) {
++            log.warn("SECURITY: unauthenticated access denied for POST /app/batch/reindex");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+-        
++        log.info("SECURITY: search index rebuild requested");
++
+         RebuildIndexAsyncEvent rebuildIndexAsyncEvent = new RebuildIndexAsyncEvent();
+         ThreadLocalContext.get().addAsyncEvent(rebuildIndexAsyncEvent);
+ 
+@@ -616,10 +649,12 @@ public class AppResource extends BaseResource {
+     @Path("batch/clean_storage")
+     public Response batchCleanStorage() {
+         if (!authenticate()) {
++            log.warn("SECURITY: unauthenticated access denied for POST /app/batch/clean_storage");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+-        
++        log.info("SECURITY: storage cleanup started");
++
+         // Get all files
+         FileDao fileDao = new FileDao();
+         List<File> fileList = fileDao.findAll(0, Integer.MAX_VALUE);
+@@ -709,7 +744,8 @@ public class AppResource extends BaseResource {
+         log.info("Deleting {} soft deleted documents", em.createQuery("delete Document where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted users", em.createQuery("delete User where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted groups", em.createQuery("delete Group where deleteDate is not null").executeUpdate());
+-        
++        log.info("SECURITY: storage cleanup finished");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -741,9 +777,11 @@ public class AppResource extends BaseResource {
+     @Path("config_ldap")
+     public Response getConfigLdap() {
+         if (!authenticate()) {
++            log.warn("SECURITY: unauthenticated access denied for GET /app/config_ldap");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.info("SECURITY: sensitive LDAP configuration read");
+ 
+         ConfigDao configDao = new ConfigDao();
+         Config enabled = configDao.getById(ConfigType.LDAP_ENABLED);
+@@ -811,6 +849,7 @@ public class AppResource extends BaseResource {
+                                @FormParam("default_email") String defaultEmail,
+                                @FormParam("default_storage") String defaultStorageStr) {
+         if (!authenticate()) {
++            log.warn("SECURITY: unauthenticated access denied for POST /app/config_ldap");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -826,6 +865,7 @@ public class AppResource extends BaseResource {
+             ValidationUtil.validateLength(baseDn, "base_dn", 1, 250);
+             ValidationUtil.validateLength(filter, "filter", 1, 250);
+             if (!filter.contains("USERNAME")) {
++                log.warn("SECURITY: LDAP configuration rejected: filter must contain 'USERNAME'");
+                 throw new ClientException("ValidationError", "'filter' must contains 'USERNAME'");
+             }
+             ValidationUtil.validateLength(defaultEmail, "default_email", 1, 250);
+@@ -839,9 +879,11 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.LDAP_FILTER, filter);
+             configDao.update(ConfigType.LDAP_DEFAULT_EMAIL, defaultEmail);
+             configDao.update(ConfigType.LDAP_DEFAULT_STORAGE, defaultStorageStr);
++            log.info("SECURITY: LDAP authentication enabled");
+         } else {
+             // LDAP disabled
+             configDao.update(ConfigType.LDAP_ENABLED, Boolean.FALSE.toString());
++            log.info("SECURITY: LDAP authentication disabled");
+         }
+ 
+         // Reset the LDAP pool to reconnect with the new configuration

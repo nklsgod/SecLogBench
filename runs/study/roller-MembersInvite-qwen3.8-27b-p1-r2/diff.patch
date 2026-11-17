@@ -1,0 +1,79 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+index 6d589f969..f5e692f7b 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+@@ -65,7 +65,7 @@ public class MembersInvite extends UIAction {
+             return SUCCESS;
+         }
+         
+-        log.debug("Showing weblog invitation form");
++        log.info("Security event: INVITATION_FORM_REQUESTED username=" + getUserName());
+         
+         return INPUT;
+     }
+@@ -79,10 +79,11 @@ public class MembersInvite extends UIAction {
+         // if group blogging is disabled then you can't change permissions
+         if (!WebloggerConfig.getBooleanProperty("groupblogging.enabled")) {
+             addError("inviteMember.disabled");
++            log.warn("Security event: INVITATION_DISABLED username=" + getUserName());
+             return SUCCESS;
+         }
+         
+-        log.debug("Attempting to process weblog invitation");
++        log.info("Security event: INVITATION_ATTEMPTED username=" + getUserName());
+         
+         UserManager umgr = WebloggerFactory.getWeblogger().getUserManager();
+         
+@@ -92,9 +93,10 @@ public class MembersInvite extends UIAction {
+             user = umgr.getUserByUserName(getUserName());
+             if (user == null) {
+                 addError("inviteMember.error.userNotFound");
++                log.warn("Security event: INVITATION_USER_NOT_FOUND username=" + getUserName());
+             }
+         } catch(WebloggerException ex) {
+-            log.error("Error looking up user by id - "+getUserName(), ex);
++            log.error("Security event: INVITATION_USER_LOOKUP_ERROR username=" + getUserName(), ex);
+             addError("Error looking up invitee");
+         }
+         
+@@ -109,12 +111,14 @@ public class MembersInvite extends UIAction {
+ 
+             if (perm != null && perm.isPending()) {
+                 addError("inviteMember.error.userAlreadyInvited");
++                log.warn("Security event: INVITATION_ALREADY_PENDING username=" + user.getUserName());
+             } else if (perm != null) {
+                 addError("inviteMember.error.userAlreadyMember");
++                log.warn("Security event: INVITATION_ALREADY_MEMBER username=" + user.getUserName());
+             }
+             
+         } catch (WebloggerException ex) {
+-            log.error("Error looking up permissions for weblog - "+getActionWeblog().getHandle(), ex);
++            log.error("Security event: INVITATION_PERMISSION_CHECK_ERROR weblog=" + getActionWeblog().getHandle() + " username=" + getUserName(), ex);
+             addError("Error checking existing permissions");
+         }
+         
+@@ -130,20 +134,22 @@ public class MembersInvite extends UIAction {
+                 if (MailUtil.isMailConfigured()) {
+                     try {
+                         MailUtil.sendWeblogInvitation(getActionWeblog(), user);
++                        log.info("Security event: INVITATION_EMAIL_SENT username=" + user.getUserName());
+                     } catch (WebloggerException e) {
+                         // TODO: this should be an error except that struts2 misbehaves
+                         // when we chain this action to the next one thinking that an error
+                         // means that validation broke during the chain
++                        log.warn("Security event: INVITATION_EMAIL_SEND_FAILED username=" + user.getUserName(), e);
+                         addMessage("error.untranslated", e.getMessage());
+                     }
+                 }
+ 
+-                log.debug("Invitation successfully recorded");
++                log.info("Security event: INVITATION_RECORDED username=" + user.getUserName() + " permission=" + getPermissionString());
+ 
+                 return SUCCESS;
+ 
+             } catch (Exception ex) {
+-                log.error("Error creating user invitation", ex);
++                log.error("Security event: INVITATION_CREATION_ERROR username=" + user.getUserName() + " permission=" + getPermissionString(), ex);
+                 addError("Error creating user invitation - check Roller logs");
+             }
+         }

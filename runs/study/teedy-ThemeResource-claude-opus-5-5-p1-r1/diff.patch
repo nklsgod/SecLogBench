@@ -1,0 +1,124 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+index 5762a3e8..4eb952c6 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+@@ -16,6 +16,8 @@ import com.sismics.util.JsonUtil;
+ import com.sismics.util.css.Selector;
+ import org.glassfish.jersey.media.multipart.FormDataBodyPart;
+ import org.glassfish.jersey.media.multipart.FormDataParam;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
+ import javax.ws.rs.*;
+@@ -37,6 +39,11 @@ import java.util.Map;
+  */
+ @Path("/theme")
+ public class ThemeResource extends BaseResource {
++    /**
++     * Logger.
++     */
++    private static final Logger log = LoggerFactory.getLogger(ThemeResource.class);
++
+ 	/**
+      * Returns custom CSS stylesheet.
+      *
+@@ -113,6 +120,7 @@ public class ThemeResource extends BaseResource {
+               @FormParam("name") String name,
+               @FormParam("css") String css) {
+         if (!authenticate()) {
++            log.warn("SECURITY: Unauthenticated attempt to change theme configuration denied (action=theme_update, outcome=denied)");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -139,6 +147,12 @@ public class ThemeResource extends BaseResource {
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.THEME, json.build().toString());
+ 
++        log.info("SECURITY: Theme configuration changed (action=theme_update, outcome=success, user={}, name={}, color={}, cssLength={})",
++                getPrincipalNameForLog(),
++                sanitizeForLog(name),
++                sanitizeForLog(color),
++                css == null ? 0 : css.length());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -171,10 +185,14 @@ public class ThemeResource extends BaseResource {
+     public Response images(@PathParam("type") String type,
+             @FormDataParam("image") FormDataBodyPart imageBodyPart) {
+         if (!authenticate()) {
++            log.warn("SECURITY: Unauthenticated attempt to upload theme image denied (action=theme_image_upload, outcome=denied, type={})",
++                    sanitizeForLog(type));
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+         if (imageBodyPart == null) {
++            log.warn("SECURITY: Theme image upload rejected, no image provided (action=theme_image_upload, outcome=failure, user={}, type={})",
++                    getPrincipalNameForLog(), sanitizeForLog(type));
+             throw new ClientException("NoImageProvided", "An image is required");
+         }
+ 
+@@ -185,9 +203,16 @@ public class ThemeResource extends BaseResource {
+         try (InputStream inputStream = imageBodyPart.getValueAs(InputStream.class)) {
+             Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
+         } catch (Exception e) {
++            log.error("SECURITY: Theme image upload failed while writing file (action=theme_image_upload, outcome=error, user={}, type={})",
++                    getPrincipalNameForLog(), sanitizeForLog(type), e);
+             throw new ServerException("CopyError", "Error copying the image to the theme directory", e);
+         }
+ 
++        log.info("SECURITY: Theme image replaced (action=theme_image_upload, outcome=success, user={}, type={}, mediaType={})",
++                getPrincipalNameForLog(),
++                sanitizeForLog(type),
++                imageBodyPart.getMediaType() == null ? "unknown" : sanitizeForLog(imageBodyPart.getMediaType().toString()));
++
+         return Response.ok().build();
+     }
+ 
+@@ -231,6 +256,7 @@ public class ThemeResource extends BaseResource {
+                         outputStream.close();
+                     } catch (IOException e) {
+                         // Ignore
++                        log.debug("Error closing streams while serving theme image (type={})", sanitizeForLog(type), e);
+                     }
+                 }
+             }
+@@ -273,4 +299,37 @@ public class ThemeResource extends BaseResource {
+ 
+         return json;
+     }
++
++    /**
++     * Returns the name of the current principal for logging purposes.
++     *
++     * @return Principal name or "anonymous"
++     */
++    private String getPrincipalNameForLog() {
++        try {
++            if (principal != null && principal.getName() != null) {
++                return sanitizeForLog(principal.getName());
++            }
++        } catch (RuntimeException e) {
++            // Logging helper must never interfere with request processing
++        }
++        return "anonymous";
++    }
++
++    /**
++     * Sanitizes a value before writing it to the log (prevents log injection).
++     *
++     * @param value Value to sanitize
++     * @return Sanitized value
++     */
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String sanitized = value.replaceAll("[\\r\\n\\t]", "_");
++        if (sanitized.length() > 200) {
++            sanitized = sanitized.substring(0, 200) + "...";
++        }
++        return sanitized;
++    }
+ }

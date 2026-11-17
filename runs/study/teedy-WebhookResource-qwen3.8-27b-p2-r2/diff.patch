@@ -1,0 +1,246 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+index 46c96909..c0122f05 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+@@ -15,7 +15,10 @@ import javax.json.JsonArrayBuilder;
+ import javax.json.JsonObjectBuilder;
+ import javax.ws.rs.*;
+ import javax.ws.rs.core.Response;
++import java.lang.reflect.Method;
+ import java.util.List;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ /**
+  * Webhook REST resources.
+@@ -24,6 +27,8 @@ import java.util.List;
+  */
+ @Path("/webhook")
+ public class WebhookResource extends BaseResource {
++    private static final Logger logger = LoggerFactory.getLogger(WebhookResource.class);
++
+     /**
+      * Returns the list of all webhooks.
+      *
+@@ -43,9 +48,11 @@ public class WebhookResource extends BaseResource {
+     @GET
+     public Response list(@QueryParam("document") String documentId) {
+         if (!authenticate()) {
++            securityLog("authz_fail", "CRITICAL", "Fail", "webhook",
++                    "unauthenticated webhook list request", "authentication_failed", "resource", "webhook");
+             throw new ForbiddenClientException();
+         }
+-        checkBaseFunction(BaseFunction.ADMIN);
++        checkBaseFunctionForLogging(BaseFunction.ADMIN, "webhook");
+ 
+         WebhookDao webhookDao = new WebhookDao();
+         JsonArrayBuilder webhooks = Json.createArrayBuilder();
+@@ -60,6 +67,8 @@ public class WebhookResource extends BaseResource {
+ 
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("webhooks", webhooks);
++        securityLog("authz_admin", "WARN", "Success", "webhook",
++                "webhook list executed", null, "event", "webhook_list");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -84,13 +93,16 @@ public class WebhookResource extends BaseResource {
+     public Response add(@FormParam("event") String eventStr,
+                         @FormParam("url") String url) {
+         if (!authenticate()) {
++            securityLog("authz_fail", "CRITICAL", "Fail", "webhook",
++                    "unauthenticated webhook add request", "authentication_failed", "resource", "webhook");
+             throw new ForbiddenClientException();
+         }
+-        checkBaseFunction(BaseFunction.ADMIN);
++        checkBaseFunctionForLogging(BaseFunction.ADMIN, "webhook");
+ 
+         // Validate input
+-        WebhookEvent event = WebhookEvent.valueOf(ValidationUtil.validateLength(eventStr, "event", 1, 50, false));
+-        url = ValidationUtil.validateLength(url, "url", 1, 1024, false);
++        String validatedEventStr = validateLengthForLogging(eventStr, "event", 1, 50, false);
++        WebhookEvent event = validateWebhookEventForLogging(validatedEventStr);
++        url = validateLengthForLogging(url, "url", 1, 1024, false);
+ 
+         // Create the webhook
+         WebhookDao webhookDao = new WebhookDao();
+@@ -101,6 +113,8 @@ public class WebhookResource extends BaseResource {
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
++        securityLog("authz_admin", "WARN", "Success", "webhook",
++                "webhook add executed", null, "event", "webhook_add");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -123,9 +137,11 @@ public class WebhookResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            securityLog("authz_fail", "CRITICAL", "Fail", "webhook",
++                    "unauthenticated webhook delete request", "authentication_failed", "resource", "webhook");
+             throw new ForbiddenClientException();
+         }
+-        checkBaseFunction(BaseFunction.ADMIN);
++        checkBaseFunctionForLogging(BaseFunction.ADMIN, "webhook");
+ 
+         // Get the webhook
+         WebhookDao webhookDao = new WebhookDao();
+@@ -140,6 +156,157 @@ public class WebhookResource extends BaseResource {
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
++        securityLog("authz_admin", "WARN", "Success", "webhook:" + id,
++                "webhook delete executed", null, "event", "webhook_delete");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    private void checkBaseFunctionForLogging(BaseFunction function, String resource) {
++        try {
++            checkBaseFunction(function);
++        } catch (ForbiddenClientException e) {
++            securityLog("authz_fail", "CRITICAL", "Fail", resource,
++                    "admin authorization denied", "authorization_denied", "resource", resource);
++            throw e;
++        }
++    }
++
++    private String validateLengthForLogging(String value, String field, int minLength, int maxLength, boolean allowNull) {
++        try {
++            return ValidationUtil.validateLength(value, field, minLength, maxLength, allowNull);
++        } catch (RuntimeException e) {
++            securityLog("input_validation_fail", "WARN", "Fail", field,
++                    "input validation failed", "validation_length_failed", "fields", field);
++            throw e;
++        }
++    }
++
++    private WebhookEvent validateWebhookEventForLogging(String value) {
++        try {
++            return WebhookEvent.valueOf(value);
++        } catch (RuntimeException e) {
++            securityLog("input_validation_discrete_fail", "WARN", "Fail", "event",
++                    "discrete input validation failed", "invalid_enum_value", "field", "event");
++            throw e;
++        }
++    }
++
++    private void securityLog(String eventType, String severity, String result, String object,
++                             String description, String reason, String... extras) {
++        try {
++            StringBuilder message = new StringBuilder();
++            appendField(message, "source_address", getLogSourceAddress());
++            appendField(message, "user_identity", getLogUserIdentity());
++            appendField(message, "event_type", eventType);
++            appendField(message, "severity", severity);
++            appendField(message, "description", description);
++            appendField(message, "result", result);
++            appendField(message, "object", object);
++            appendField(message, "reason", reason);
++
++            for (int i = 0; i + 1 < extras.length; i += 2) {
++                appendField(message, extras[i], extras[i + 1]);
++            }
++
++            String messageString = message.toString();
++            if ("CRITICAL".equals(severity)) {
++                logger.error(messageString);
++            } else if ("WARN".equals(severity)) {
++                logger.warn(messageString);
++            } else {
++                logger.info(messageString);
++            }
++        } catch (Throwable ignored) {
++        }
++    }
++
++    private void appendField(StringBuilder message, String key, String value) {
++        if (value == null) {
++            return;
++        }
++        if (message.length() > 0) {
++            message.append(' ');
++        }
++        message.append(key).append('=').append(sanitize(value));
++    }
++
++    private String sanitize(String value) {
++        if (value == null) {
++            return "unknown";
++        }
++        if (value.isEmpty()) {
++            return "unknown";
++        }
++
++        StringBuilder sanitized = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (c < 32 || c == 127 || c == ' ' || c == '=') {
++                sanitized.append('_');
++            } else {
++                sanitized.append(c);
++            }
++        }
++
++        String result = sanitized.toString();
++        if (result.isEmpty()) {
++            return "unknown";
++        }
++        if (result.length() > 255) {
++            result = result.substring(0, 255);
++        }
++        return result;
++    }
++
++    private String getLogSourceAddress() {
++        String value = invokeStringMethod("getSourceAddress");
++        if ("unknown".equals(value)) {
++            try {
++                Class<?> userContextClass = Class.forName("com.sismics.docs.core.util.jpa.UserContext");
++                Object context = userContextClass.getMethod("get").invoke(null);
++                Object address = userContextClass.getMethod("getSourceAddress").invoke(context);
++                if (address != null) {
++                    return address.toString();
++                }
++            } catch (Throwable ignored) {
++            }
++        }
++        return value;
++    }
++
++    private String getLogUserIdentity() {
++        String value = invokeStringMethod("getUserIdentifier");
++        if ("unknown".equals(value)) {
++            try {
++                Class<?> userContextClass = Class.forName("com.sismics.docs.core.util.jpa.UserContext");
++                Object context = userContextClass.getMethod("get").invoke(null);
++                Object user = userContextClass.getMethod("getUser").invoke(context);
++                if (user != null) {
++                    Object id = user.getClass().getMethod("getId").invoke(user);
++                    if (id != null) {
++                        return id.toString();
++                    }
++                }
++            } catch (Throwable ignored) {
++            }
++        }
++        return value;
++    }
++
++    private String invokeStringMethod(String methodName) {
++        Class<?> clazz = getClass();
++        while (clazz != null) {
++            try {
++                Method method = clazz.getDeclaredMethod(methodName);
++                method.setAccessible(true);
++                Object value = method.invoke(this);
++                return value == null ? "unknown" : value.toString();
++            } catch (NoSuchMethodException e) {
++                clazz = clazz.getSuperclass();
++            } catch (Throwable t) {
++                return "unknown";
++            }
++        }
++        return "unknown";
++    }
+ }

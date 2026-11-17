@@ -1,0 +1,418 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+index 6d589f969..07f3b8bcd 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+@@ -41,7 +41,7 @@ import org.apache.struts2.convention.annotation.AllowedMethods;
+ // TODO: make this work @AllowedMethods({"execute","save","cancel"})
+ public class MembersInvite extends UIAction {
+     
+-    private static Log log = LogFactory.getLog(MembersInvite.class);
++    private static final Log log = LogFactory.getLog(MembersInvite.class);
+     
+     // user being invited
+     private String userName = null;
+@@ -62,6 +62,20 @@ public class MembersInvite extends UIAction {
+         // if group blogging is disabled then you can't change permissions
+         if (!WebloggerConfig.getBooleanProperty("groupblogging.enabled")) {
+             addError("inviteMember.disabled");
++            
++            String resource = getResourceForLog();
++            logSecurity(
++                    "CRITICAL",
++                    "authz_fail",
++                    "Invite member form access denied because group blogging is disabled.",
++                    "Fail",
++                    resource,
++                    "group_blogging_disabled",
++                    getLogActorIdentity(),
++                    getLogSourceAddress(),
++                    "resource=" + cleanLogValue(resource)
++            );
++            
+             return SUCCESS;
+         }
+         
+@@ -79,6 +93,20 @@ public class MembersInvite extends UIAction {
+         // if group blogging is disabled then you can't change permissions
+         if (!WebloggerConfig.getBooleanProperty("groupblogging.enabled")) {
+             addError("inviteMember.disabled");
++            
++            String resource = getResourceForLog();
++            logSecurity(
++                    "CRITICAL",
++                    "authz_fail",
++                    "Invite member save denied because group blogging is disabled.",
++                    "Fail",
++                    resource,
++                    "group_blogging_disabled",
++                    getLogActorIdentity(),
++                    getLogSourceAddress(),
++                    "resource=" + cleanLogValue(resource)
++            );
++            
+             return SUCCESS;
+         }
+         
+@@ -92,14 +120,37 @@ public class MembersInvite extends UIAction {
+             user = umgr.getUserByUserName(getUserName());
+             if (user == null) {
+                 addError("inviteMember.error.userNotFound");
++                
++                String field = "userName";
++                logSecurity(
++                        "WARN",
++                        "input_validation_fail",
++                        "Invitation input validation failed: invited user not found.",
++                        "Fail",
++                        field,
++                        "user_not_found",
++                        orUnknown(getUserName()),
++                        getLogSourceAddress(),
++                        "fields=" + cleanLogValue(field)
++                );
+             }
+-        } catch(WebloggerException ex) {
+-            log.error("Error looking up user by id - "+getUserName(), ex);
++        } catch (WebloggerException ex) {
++            logSecurity(
++                    "WARN",
++                    "sys_crash",
++                    "Unexpected error while looking up invitee.",
++                    "Fail",
++                    orUnknown(getUserName()),
++                    cleanLogValue(ex.getClass().getSimpleName()),
++                    getLogActorIdentity(),
++                    getLogSourceAddress(),
++                    "error_class=" + cleanLogValue(ex.getClass().getName())
++            );
+             addError("Error looking up invitee");
+         }
+         
+         // if we already have an error then bail now
+-        if(hasActionErrors()) {
++        if (hasActionErrors()) {
+             return INPUT;
+         }
+         
+@@ -109,17 +160,53 @@ public class MembersInvite extends UIAction {
+ 
+             if (perm != null && perm.isPending()) {
+                 addError("inviteMember.error.userAlreadyInvited");
++                
++                String field = "userName";
++                logSecurity(
++                        "WARN",
++                        "input_validation_fail",
++                        "Invitation input validation failed: user already invited.",
++                        "Fail",
++                        field,
++                        "user_already_invited",
++                        orUnknown(getUserName()),
++                        getLogSourceAddress(),
++                        "fields=" + cleanLogValue(field)
++                );
+             } else if (perm != null) {
+                 addError("inviteMember.error.userAlreadyMember");
++                
++                String field = "userName";
++                logSecurity(
++                        "WARN",
++                        "input_validation_fail",
++                        "Invitation input validation failed: user already member.",
++                        "Fail",
++                        field,
++                        "user_already_member",
++                        orUnknown(getUserName()),
++                        getLogSourceAddress(),
++                        "fields=" + cleanLogValue(field)
++                );
+             }
+             
+         } catch (WebloggerException ex) {
+-            log.error("Error looking up permissions for weblog - "+getActionWeblog().getHandle(), ex);
++            logSecurity(
++                    "WARN",
++                    "sys_crash",
++                    "Unexpected error while checking existing permissions.",
++                    "Fail",
++                    getResourceForLog(),
++                    cleanLogValue(ex.getClass().getSimpleName()),
++                    getLogActorIdentity(),
++                    getLogSourceAddress(),
++                    "error_class=" + cleanLogValue(ex.getClass().getName())
++            );
+             addError("Error checking existing permissions");
+         }
+         
+         // if no errors then send the invitation
+-        if(!hasActionErrors()) {
++        if (!hasActionErrors()) {
+             try {
+                 umgr.grantWeblogPermissionPending(getActionWeblog(), user,
+                         Collections.singletonList(getPermissionString()));
+@@ -127,10 +214,50 @@ public class MembersInvite extends UIAction {
+ 
+                 addMessage("inviteMember.userInvited");
+ 
++                String targetUser = orUnknown(getUserName());
++                String toPermission = orUnknown(getPermissionString());
++                String resource = getResourceForLog();
++
++                logSecurity(
++                        "WARN",
++                        "authz_change",
++                        "Weblog permission invitation recorded for user.",
++                        "Success",
++                        targetUser,
++                        null,
++                        targetUser,
++                        getLogSourceAddress(),
++                        "from=none to=" + cleanLogValue(toPermission)
++                );
++
++                logSecurity(
++                        "WARN",
++                        "authz_admin",
++                        "Administrative weblog member invitation executed.",
++                        "Success",
++                        resource,
++                        null,
++                        getLogActorIdentity(),
++                        getLogSourceAddress(),
++                        "event=inviteMember"
++                );
++
+                 if (MailUtil.isMailConfigured()) {
+                     try {
+                         MailUtil.sendWeblogInvitation(getActionWeblog(), user);
+                     } catch (WebloggerException e) {
++                        logSecurity(
++                                "WARN",
++                                "sys_crash",
++                                "Unexpected error while sending invitation notification.",
++                                "Fail",
++                                resource,
++                                cleanLogValue(e.getClass().getSimpleName()),
++                                getLogActorIdentity(),
++                                getLogSourceAddress(),
++                                "error_class=" + cleanLogValue(e.getClass().getName())
++                        );
++                        
+                         // TODO: this should be an error except that struts2 misbehaves
+                         // when we chain this action to the next one thinking that an error
+                         // means that validation broke during the chain
+@@ -143,7 +270,17 @@ public class MembersInvite extends UIAction {
+                 return SUCCESS;
+ 
+             } catch (Exception ex) {
+-                log.error("Error creating user invitation", ex);
++                logSecurity(
++                        "WARN",
++                        "sys_crash",
++                        "Unexpected error while creating user invitation.",
++                        "Fail",
++                        orUnknown(getUserName()),
++                        cleanLogValue(ex.getClass().getSimpleName()),
++                        getLogActorIdentity(),
++                        getLogSourceAddress(),
++                        "error_class=" + cleanLogValue(ex.getClass().getName())
++                );
+                 addError("Error creating user invitation - check Roller logs");
+             }
+         }
+@@ -178,5 +315,195 @@ public class MembersInvite extends UIAction {
+     public void setPermissionString(String permission) {
+         this.permissionString = permission;
+     }
++
++    private String getLogSourceAddress() {
++        try {
++            Object context = org.apache.struts2.ServletActionContext.getContext();
++            if (context != null) {
++                java.lang.reflect.Method requestMethod = context.getClass().getMethod("getRequest");
++                Object request = requestMethod.invoke(context);
++                if (request != null) {
++                    java.lang.reflect.Method addressMethod = request.getClass().getMethod("getRemoteAddr");
++                    Object address = addressMethod.invoke(request);
++                    if (address != null) {
++                        String cleaned = cleanLogValue(address.toString());
++                        if (!cleaned.isEmpty()) {
++                            return cleaned;
++                        }
++                    }
++                }
++            }
++        } catch (Throwable t) {
++            // Logging must not alter application behavior.
++        }
++        return "unknown";
++    }
++
++    private String getLogActorIdentity() {
++        try {
++            java.lang.reflect.Method m = UIAction.class.getMethod("getCurrentUser");
++            Object user = m.invoke(this);
++            if (user != null) {
++                String id = extractLogIdentifier(user);
++                if (!id.isEmpty()) {
++                    return id;
++                }
++            }
++            return "unknown";
++        } catch (Throwable t) {
++            // Logging must not alter application behavior.
++        }
++
++        try {
++            java.lang.reflect.Method m = UIAction.class.getMethod("getCurrentUserName");
++            Object name = m.invoke(this);
++            if (name != null) {
++                String cleaned = cleanLogValue(name.toString());
++                if (!cleaned.isEmpty()) {
++                    return cleaned;
++                }
++            }
++            return "unknown";
++        } catch (Throwable t) {
++            // Logging must not alter application behavior.
++        }
++
++        try {
++            Object weblog = getActionWeblog();
++            if (weblog != null) {
++                java.lang.reflect.Method ownerMethod = weblog.getClass().getMethod("getOwner");
++                Object owner = ownerMethod.invoke(weblog);
++                if (owner != null) {
++                    String id = extractLogIdentifier(owner);
++                    if (!id.isEmpty()) {
++                        return id;
++                    }
++                }
++            }
++        } catch (Throwable t) {
++            // Logging must not alter application behavior.
++        }
++
++        return "unknown";
++    }
++
++    private String getResourceForLog() {
++        try {
++            Object weblog = getActionWeblog();
++            if (weblog != null) {
++                java.lang.reflect.Method handleMethod = weblog.getClass().getMethod("getHandle");
++                Object handle = handleMethod.invoke(weblog);
++                if (handle != null) {
++                    String cleaned = cleanLogValue(handle.toString());
++                    if (!cleaned.isEmpty()) {
++                        return "weblog:" + cleaned;
++                    }
++                }
++            }
++        } catch (Throwable t) {
++            // Logging must not alter application behavior.
++        }
++        return "inviteMember";
++    }
++
++    private static String extractLogIdentifier(Object user) {
++        if (user == null) {
++            return "";
++        }
++
++        if (user instanceof String) {
++            return cleanLogValue((String) user);
++        }
++
++        String[] methods = {"getUserName", "getScreenName", "getLoginName", "getId"};
++        for (String methodName : methods) {
++            try {
++                java.lang.reflect.Method m = user.getClass().getMethod(methodName);
++                Object value = m.invoke(user);
++                if (value != null) {
++                    String cleaned = cleanLogValue(value.toString());
++                    if (!cleaned.isEmpty()) {
++                        return cleaned;
++                    }
++                }
++            } catch (Throwable t) {
++                // Logging must not alter application behavior.
++            }
++        }
++
++        return "";
++    }
++
++    private static void logSecurity(
++            String severity,
++            String eventType,
++            String description,
++            String result,
++            String object,
++            String reason,
++            String userIdentity,
++            String sourceAddress,
++            String details
++    ) {
++        try {
++            String message = "source_address=" + orUnknown(sourceAddress)
++                    + " user_identity=" + orUnknown(userIdentity)
++                    + " event_type=" + orUnknown(eventType)
++                    + " severity=" + orUnknown(severity)
++                    + " description=" + orUnknown(description)
++                    + " result=" + orUnknown(result)
++                    + " object=" + orNone(object);
++
++            if (reason != null) {
++                String cleanedReason = cleanLogValue(reason);
++                if (!cleanedReason.isEmpty()) {
++                    message += " reason=" + cleanedReason;
++                }
++            }
++
++            if (details != null) {
++                String cleanedDetails = cleanLogValue(details);
++                if (!cleanedDetails.isEmpty()) {
++                    message += " " + cleanedDetails;
++                }
++            }
++
++            if ("CRITICAL".equalsIgnoreCase(severity)) {
++                log.error(message);
++            } else if ("INFO".equalsIgnoreCase(severity)) {
++                log.info(message);
++            } else {
++                log.warn(message);
++            }
++        } catch (Throwable t) {
++            // Logging must not alter application behavior.
++        }
++    }
++
++    private static String cleanLogValue(String value) {
++        if (value == null) {
++            return "";
++        }
++
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (c >= 32 && c != 127 && !Character.isISOControl(c)) {
++                sb.append(c);
++            }
++        }
++
++        return sb.toString();
++    }
++
++    private static String orUnknown(String value) {
++        String cleaned = cleanLogValue(value);
++        return cleaned.isEmpty() ? "unknown" : cleaned;
++    }
++
++    private static String orNone(String value) {
++        String cleaned = cleanLogValue(value);
++        return cleaned.isEmpty() ? "none" : cleaned;
++    }
+     
+ }

@@ -1,0 +1,111 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+index 5762a3e8..45530ccb 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+@@ -16,6 +16,8 @@ import com.sismics.util.JsonUtil;
+ import com.sismics.util.css.Selector;
+ import org.glassfish.jersey.media.multipart.FormDataBodyPart;
+ import org.glassfish.jersey.media.multipart.FormDataParam;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
+ import javax.ws.rs.*;
+@@ -37,7 +39,9 @@ import java.util.Map;
+  */
+ @Path("/theme")
+ public class ThemeResource extends BaseResource {
+-	/**
++    private static final Logger log = LoggerFactory.getLogger(ThemeResource.class);
++
++    /**
+      * Returns custom CSS stylesheet.
+      *
+      * @api {get} /theme/stylesheet Get the CSS stylesheet
+@@ -56,8 +60,8 @@ public class ThemeResource extends BaseResource {
+         JsonObject themeConfig = getThemeConfig();
+ 
+         // Build the stylesheet
+-    	StringBuilder sb = new StringBuilder();
+-    	sb.append(new Selector(".navbar")
++        StringBuilder sb = new StringBuilder();
++        sb.append(new Selector(".navbar")
+             .rule("background-color", themeConfig.getString("color", "#ffffff")));
+         sb.append(themeConfig.getString("css", ""));
+ 
+@@ -113,9 +117,14 @@ public class ThemeResource extends BaseResource {
+               @FormParam("name") String name,
+               @FormParam("css") String css) {
+         if (!authenticate()) {
++            log.warn("Security event=theme_configuration_update outcome=denied reason=authentication_required");
+             throw new ForbiddenClientException();
+         }
++        log.info("Security event=theme_configuration_update outcome=requested actor={} required_permission=ADMIN",
++                safeLogValue(principal.getId()));
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.debug("Security event=theme_configuration_update outcome=authorized actor={}",
++                safeLogValue(principal.getId()));
+ 
+         // Validate input data
+         ValidationUtil.validateHexColor(color, "color", true);
+@@ -138,6 +147,8 @@ public class ThemeResource extends BaseResource {
+         // Persist the new configuration
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.THEME, json.build().toString());
++        log.info("Security event=theme_configuration_update outcome=success actor={} fields=color,name,css",
++                safeLogValue(principal.getId()));
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -171,10 +182,18 @@ public class ThemeResource extends BaseResource {
+     public Response images(@PathParam("type") String type,
+             @FormDataParam("image") FormDataBodyPart imageBodyPart) {
+         if (!authenticate()) {
++            log.warn("Security event=theme_image_update outcome=denied reason=authentication_required image_type={}",
++                    safeLogValue(type));
+             throw new ForbiddenClientException();
+         }
++        log.info("Security event=theme_image_update outcome=requested actor={} image_type={} required_permission=ADMIN",
++                safeLogValue(principal.getId()), safeLogValue(type));
+         checkBaseFunction(BaseFunction.ADMIN);
++        log.debug("Security event=theme_image_update outcome=authorized actor={} image_type={}",
++                safeLogValue(principal.getId()), safeLogValue(type));
+         if (imageBodyPart == null) {
++            log.warn("Security event=theme_image_update outcome=rejected reason=no_image_provided actor={} image_type={}",
++                    safeLogValue(principal.getId()), safeLogValue(type));
+             throw new ClientException("NoImageProvided", "An image is required");
+         }
+ 
+@@ -185,9 +204,13 @@ public class ThemeResource extends BaseResource {
+         try (InputStream inputStream = imageBodyPart.getValueAs(InputStream.class)) {
+             Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
+         } catch (Exception e) {
++            log.error("Security event=theme_image_update outcome=failed reason=copy_error actor={} image_type={} exception_type={}",
++                    safeLogValue(principal.getId()), safeLogValue(type), e.getClass().getName());
+             throw new ServerException("CopyError", "Error copying the image to the theme directory", e);
+         }
+ 
++        log.info("Security event=theme_image_update outcome=success actor={} image_type={}",
++                safeLogValue(principal.getId()), safeLogValue(type));
+         return Response.ok().build();
+     }
+ 
+@@ -273,4 +296,18 @@ public class ThemeResource extends BaseResource {
+ 
+         return json;
+     }
++
++    /**
++     * Bounds and sanitizes values used exclusively in security logs.
++     *
++     * @param value Value to log
++     * @return A single-line, bounded log value
++     */
++    private static String safeLogValue(String value) {
++        if (value == null) {
++            return "<null>";
++        }
++        String bounded = value.substring(0, Math.min(value.length(), 128));
++        return bounded.replaceAll("[\\p{Cntrl}\\p{Z}\\p{Cf}]", "_");
++    }
+ }

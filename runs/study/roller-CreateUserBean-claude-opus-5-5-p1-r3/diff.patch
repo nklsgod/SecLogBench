@@ -1,0 +1,93 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+index 5a130db0f..24993a0e1 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+@@ -22,6 +22,8 @@ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
+ 
++import org.apache.commons.logging.Log;
++import org.apache.commons.logging.LogFactory;
+ import org.apache.roller.weblogger.WebloggerException;
+ import org.apache.roller.weblogger.business.WebloggerFactory;
+ import org.apache.roller.weblogger.pojos.GlobalPermission;
+@@ -33,6 +35,8 @@ import org.apache.roller.weblogger.pojos.User;
+  */
+ public class CreateUserBean {
+     
++    private static final Log log = LogFactory.getLog(CreateUserBean.class);
++    
+     private String id = null;
+     private String userName = null;
+     private String password = null;
+@@ -153,6 +157,30 @@ public class CreateUserBean {
+     
+     public void copyTo(User dataHolder) {
+         
++        if (log.isInfoEnabled()) {
++            Boolean previousEnabled = dataHolder.getEnabled();
++            if (previousEnabled != null && this.enabled != null
++                    && !previousEnabled.equals(this.enabled)) {
++                log.info("SECURITY: user account enabled state change requested for userId="
++                        + sanitizeForLog(dataHolder.getId())
++                        + " userName=" + sanitizeForLog(dataHolder.getUserName())
++                        + " from enabled=" + previousEnabled + " to enabled=" + this.enabled);
++            }
++            String previousEmail = dataHolder.getEmailAddress();
++            if (previousEmail != null && !previousEmail.equals(this.emailAddress)) {
++                log.info("SECURITY: email address change requested for userId="
++                        + sanitizeForLog(dataHolder.getId())
++                        + " userName=" + sanitizeForLog(dataHolder.getUserName()));
++            }
++            String previousOpenId = dataHolder.getOpenIdUrl();
++            if ((previousOpenId == null && this.openIdUrl != null)
++                    || (previousOpenId != null && !previousOpenId.equals(this.openIdUrl))) {
++                log.info("SECURITY: OpenID URL change requested for userId="
++                        + sanitizeForLog(dataHolder.getId())
++                        + " userName=" + sanitizeForLog(dataHolder.getUserName()));
++            }
++        }
++        
+         dataHolder.setScreenName(this.screenName);
+         dataHolder.setFullName(this.fullName);
+         dataHolder.setEmailAddress(this.emailAddress);
+@@ -161,6 +189,13 @@ public class CreateUserBean {
+         dataHolder.setOpenIdUrl(this.openIdUrl);
+         dataHolder.setEnabled(this.enabled);
+         dataHolder.setActivationCode(this.activationCode);
++        
++        if (log.isDebugEnabled()) {
++            log.debug("User attributes copied to user object for userId="
++                    + sanitizeForLog(dataHolder.getId())
++                    + " userName=" + sanitizeForLog(dataHolder.getUserName())
++                    + " requestedAdministrator=" + this.administrator);
++        }
+     }
+     
+     
+@@ -184,7 +219,24 @@ public class CreateUserBean {
+             this.administrator = WebloggerFactory.getWeblogger().getUserManager()
+                     .checkPermission(adminPerm, dataHolder);
+ 
+-        } catch (WebloggerException ex) {}
++            if (log.isDebugEnabled()) {
++                log.debug("Admin permission check for userId=" + sanitizeForLog(this.id)
++                        + " userName=" + sanitizeForLog(this.userName)
++                        + " result=" + this.administrator);
++            }
++
++        } catch (WebloggerException ex) {
++            log.error("SECURITY: failed to check ADMIN permission for userId="
++                    + sanitizeForLog(this.id) + " userName=" + sanitizeForLog(this.userName)
++                    + "; administrator flag defaults to " + this.administrator, ex);
++        }
++    }
++    
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "null";
++        }
++        return value.replaceAll("[\\r\\n\\t]", "_");
+     }
+     
+ }

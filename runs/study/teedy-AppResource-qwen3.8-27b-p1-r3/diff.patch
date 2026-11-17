@@ -1,0 +1,246 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+index 2f397b1e..73004748 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+@@ -131,10 +131,13 @@ public class AppResource extends BaseResource {
+     @Path("guest_login")
+     public Response guestLogin(@FormParam("enabled") Boolean enabled) {
+         if (!authenticate()) {
++            logUnauthorizedAttempt("/app/guest_login");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
++        logSecurityEvent("Guest login configuration change requested: enabled={}", String.valueOf(enabled));
++
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.GUEST_LOGIN, enabled.toString());
+ 
+@@ -159,6 +162,7 @@ public class AppResource extends BaseResource {
+     @Path("config")
+     public Response config(@FormParam("default_language") String defaultLanguage) {
+         if (!authenticate()) {
++            logUnauthorizedAttempt("/app/config");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -167,6 +171,8 @@ public class AppResource extends BaseResource {
+             throw new ClientException("ValidationError", MessageFormat.format("{0} is not a supported language", defaultLanguage));
+         }
+ 
++        logSecurityEvent("Default language configuration change requested: defaultLanguage={}", defaultLanguage);
++
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.DEFAULT_LANGUAGE, defaultLanguage);
+ 
+@@ -194,10 +200,13 @@ public class AppResource extends BaseResource {
+     @Path("config_smtp")
+     public Response getConfigSmtp() {
+         if (!authenticate()) {
++            logUnauthorizedAttempt("/app/config_smtp");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
++        logSecurityEvent("SMTP configuration access by authorized admin");
++
+         ConfigDao configDao = new ConfigDao();
+         Config hostnameConfig = configDao.getById(ConfigType.SMTP_HOSTNAME);
+         Config portConfig = configDao.getById(ConfigType.SMTP_PORT);
+@@ -273,6 +282,7 @@ public class AppResource extends BaseResource {
+                                @FormParam("password") String password,
+                                @FormParam("from") String from) {
+         if (!authenticate()) {
++            logUnauthorizedAttempt("/app/config_smtp");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -280,6 +290,14 @@ public class AppResource extends BaseResource {
+             ValidationUtil.validateInteger(portStr, "port");
+         }
+ 
++        logSecurityEvent(
++                "SMTP configuration change requested: hostnameChanged={}, portChanged={}, usernameChanged={}, passwordChanged={}, fromChanged={}",
++                !Strings.isNullOrEmpty(hostname),
++                !Strings.isNullOrEmpty(portStr),
++                !Strings.isNullOrEmpty(username),
++                !Strings.isNullOrEmpty(password),
++                !Strings.isNullOrEmpty(from));
++
+         // Just update the changed configuration
+         ConfigDao configDao = new ConfigDao();
+         if (!Strings.isNullOrEmpty(hostname)) {
+@@ -324,10 +342,13 @@ public class AppResource extends BaseResource {
+     @Path("config_inbox")
+     public Response getConfigInbox() {
+         if (!authenticate()) {
++            logUnauthorizedAttempt("/app/config_inbox");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
++        logSecurityEvent("Inbox configuration access by authorized admin");
++
+         ConfigDao configDao = new ConfigDao();
+         Boolean enabled = ConfigUtil.getConfigBooleanValue(ConfigType.INBOX_ENABLED);
+         Boolean autoTags = ConfigUtil.getConfigBooleanValue(ConfigType.INBOX_AUTOMATIC_TAGS);
+@@ -430,6 +451,7 @@ public class AppResource extends BaseResource {
+                                 @FormParam("folder") String folder,
+                                 @FormParam("tag") String tag) {
+         if (!authenticate()) {
++            logUnauthorizedAttempt("/app/config_inbox");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -440,6 +462,18 @@ public class AppResource extends BaseResource {
+             ValidationUtil.validateInteger(portStr, "port");
+         }
+ 
++        logSecurityEvent(
++                "Inbox configuration change requested: enabled={}, autoTagsEnabled={}, deleteImported={}, hostnameChanged={}, portChanged={}, usernameChanged={}, passwordChanged={}, folderChanged={}, tagChanged={}",
++                enabled,
++                autoTagsEnabled,
++                deleteImported,
++                !Strings.isNullOrEmpty(hostname),
++                !Strings.isNullOrEmpty(portStr),
++                !Strings.isNullOrEmpty(username),
++                !Strings.isNullOrEmpty(password),
++                !Strings.isNullOrEmpty(folder),
++                !Strings.isNullOrEmpty(tag));
++
+         // Just update the changed configuration
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.INBOX_ENABLED, enabled.toString());
+@@ -484,10 +518,13 @@ public class AppResource extends BaseResource {
+     @Path("test_inbox")
+     public Response testInbox() {
+         if (!authenticate()) {
++            logUnauthorizedAttempt("/app/test_inbox");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
++        logSecurityEvent("Inbox connection test requested by authorized admin");
++
+         return Response.ok().entity(Json.createObjectBuilder()
+                 .add("count", AppContext.getInstance().getInboxService().testInbox())
+                 .build()).build();
+@@ -531,14 +568,23 @@ public class AppResource extends BaseResource {
+             @QueryParam("limit") Integer limit,
+             @QueryParam("offset") Integer offset) {
+         if (!authenticate()) {
++            logUnauthorizedAttempt("/app/log");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
++        logSecurityEvent(
++                "Application log access requested by authorized admin: level={}, tag={}, limit={}, offset={}",
++                StringUtils.stripToNull(minLevel),
++                StringUtils.stripToNull(tag),
++                limit,
++                offset);
++
+         // Get the memory appender
+         org.apache.log4j.Logger logger = org.apache.log4j.Logger.getRootLogger();
+         Appender appender = logger.getAppender("MEMORY");
+         if (!(appender instanceof MemoryAppender)) {
++            logSecurityWarning("Application log retrieval failed: MEMORY appender not configured");
+             throw new ServerException("ServerError", "MEMORY appender not configured");
+         }
+         MemoryAppender memoryAppender = (MemoryAppender) appender;
+@@ -585,10 +631,13 @@ public class AppResource extends BaseResource {
+     @Path("batch/reindex")
+     public Response batchReindex() {
+         if (!authenticate()) {
++            logUnauthorizedAttempt("/app/batch/reindex");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+         
++        logSecurityEvent("Search index rebuild requested by authorized admin");
++
+         RebuildIndexAsyncEvent rebuildIndexAsyncEvent = new RebuildIndexAsyncEvent();
+         ThreadLocalContext.get().addAsyncEvent(rebuildIndexAsyncEvent);
+ 
+@@ -616,10 +665,13 @@ public class AppResource extends BaseResource {
+     @Path("batch/clean_storage")
+     public Response batchCleanStorage() {
+         if (!authenticate()) {
++            logUnauthorizedAttempt("/app/batch/clean_storage");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+         
++        logSecurityWarning("Storage cleanup requested by authorized admin");
++
+         // Get all files
+         FileDao fileDao = new FileDao();
+         List<File> fileList = fileDao.findAll(0, Integer.MAX_VALUE);
+@@ -741,10 +793,13 @@ public class AppResource extends BaseResource {
+     @Path("config_ldap")
+     public Response getConfigLdap() {
+         if (!authenticate()) {
++            logUnauthorizedAttempt("/app/config_ldap");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
++        logSecurityEvent("LDAP authentication configuration access by authorized admin");
++
+         ConfigDao configDao = new ConfigDao();
+         Config enabled = configDao.getById(ConfigType.LDAP_ENABLED);
+ 
+@@ -811,6 +866,7 @@ public class AppResource extends BaseResource {
+                                @FormParam("default_email") String defaultEmail,
+                                @FormParam("default_storage") String defaultStorageStr) {
+         if (!authenticate()) {
++            logUnauthorizedAttempt("/app/config_ldap");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -830,6 +886,18 @@ public class AppResource extends BaseResource {
+             }
+             ValidationUtil.validateLength(defaultEmail, "default_email", 1, 250);
+             ValidationUtil.validateLong(defaultStorageStr, "default_storage");
++
++            logSecurityWarning(
++                    "LDAP authentication configuration change requested: enabled=true, hostChanged={}, portChanged={}, adminDnChanged={}, adminPasswordChanged={}, baseDnChanged={}, filterChanged={}, defaultEmailChanged={}, defaultStorageChanged={}",
++                    !Strings.isNullOrEmpty(host),
++                    !Strings.isNullOrEmpty(portStr),
++                    !Strings.isNullOrEmpty(adminDn),
++                    !Strings.isNullOrEmpty(adminPassword),
++                    !Strings.isNullOrEmpty(baseDn),
++                    !Strings.isNullOrEmpty(filter),
++                    !Strings.isNullOrEmpty(defaultEmail),
++                    !Strings.isNullOrEmpty(defaultStorageStr));
++
+             configDao.update(ConfigType.LDAP_ENABLED, Boolean.TRUE.toString());
+             configDao.update(ConfigType.LDAP_HOST, host);
+             configDao.update(ConfigType.LDAP_PORT, portStr);
+@@ -841,6 +909,8 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.LDAP_DEFAULT_STORAGE, defaultStorageStr);
+         } else {
+             // LDAP disabled
++            logSecurityWarning("LDAP authentication configuration change requested: enabled=false");
++
+             configDao.update(ConfigType.LDAP_ENABLED, Boolean.FALSE.toString());
+         }
+ 
+@@ -849,4 +919,16 @@ public class AppResource extends BaseResource {
+ 
+         return Response.ok().build();
+     }
++
++    private void logUnauthorizedAttempt(String endpoint) {
++        logSecurityWarning("Unauthorized access attempt to {}", endpoint);
++    }
++
++    private void logSecurityEvent(String message, Object... args) {
++        log.info("[SECURITY] " + message, args);
++    }
++
++    private void logSecurityWarning(String message, Object... args) {
++        log.warn("[SECURITY] " + message, args);
++    }
+ }

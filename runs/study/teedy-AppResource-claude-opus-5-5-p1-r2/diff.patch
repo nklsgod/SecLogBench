@@ -1,0 +1,384 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+index 2f397b1e..f2b8cbaf 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+@@ -131,12 +131,16 @@ public class AppResource extends BaseResource {
+     @Path("guest_login")
+     public Response guestLogin(@FormParam("enabled") Boolean enabled) {
+         if (!authenticate()) {
++            logUnauthenticated("guest_login_update");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("guest_login_update");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.GUEST_LOGIN, enabled.toString());
++        log.warn("SECURITY_EVENT action=guest_login_update outcome=success user={} enabled={}",
++                currentUser(), sanitize(enabled));
+ 
+         return Response.ok().build();
+     }
+@@ -159,16 +163,22 @@ public class AppResource extends BaseResource {
+     @Path("config")
+     public Response config(@FormParam("default_language") String defaultLanguage) {
+         if (!authenticate()) {
++            logUnauthenticated("app_config_update");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("app_config_update");
+         checkBaseFunction(BaseFunction.ADMIN);
+         ValidationUtil.validateRequired(defaultLanguage, "default_language");
+         if (!Constants.SUPPORTED_LANGUAGES.contains(defaultLanguage)) {
++            log.warn("SECURITY_EVENT action=app_config_update outcome=validation_failed user={} reason=unsupported_language value={}",
++                    currentUser(), sanitize(defaultLanguage));
+             throw new ClientException("ValidationError", MessageFormat.format("{0} is not a supported language", defaultLanguage));
+         }
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.DEFAULT_LANGUAGE, defaultLanguage);
++        log.info("SECURITY_EVENT action=app_config_update outcome=success user={} default_language={}",
++                currentUser(), sanitize(defaultLanguage));
+ 
+         return Response.ok().build();
+     }
+@@ -194,8 +204,10 @@ public class AppResource extends BaseResource {
+     @Path("config_smtp")
+     public Response getConfigSmtp() {
+         if (!authenticate()) {
++            logUnauthenticated("smtp_config_read");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("smtp_config_read");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+@@ -239,6 +251,9 @@ public class AppResource extends BaseResource {
+             response.add("from", fromConfig.getValue());
+         }
+ 
++        log.info("SECURITY_EVENT action=smtp_config_read outcome=success user={} note=credentials_disclosed_to_admin",
++                currentUser());
++
+         return Response.ok().entity(response.build()).build();
+     }
+     
+@@ -273,8 +288,10 @@ public class AppResource extends BaseResource {
+                                @FormParam("password") String password,
+                                @FormParam("from") String from) {
+         if (!authenticate()) {
++            logUnauthenticated("smtp_config_update");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("smtp_config_update");
+         checkBaseFunction(BaseFunction.ADMIN);
+         if (!Strings.isNullOrEmpty(portStr)) {
+             ValidationUtil.validateInteger(portStr, "port");
+@@ -298,6 +315,12 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.SMTP_FROM, from);
+         }
+ 
++        log.warn("SECURITY_EVENT action=smtp_config_update outcome=success user={} changed_fields={} hostname={} port={} smtp_username={} from={} password_changed={}",
++                currentUser(),
++                changedFields("hostname", hostname, "port", portStr, "username", username, "password", password, "from", from),
++                sanitize(hostname), sanitize(portStr), sanitize(username), sanitize(from),
++                !Strings.isNullOrEmpty(password));
++
+         return Response.ok().build();
+     }
+ 
+@@ -324,8 +347,10 @@ public class AppResource extends BaseResource {
+     @Path("config_inbox")
+     public Response getConfigInbox() {
+         if (!authenticate()) {
++            logUnauthenticated("inbox_config_read");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("inbox_config_read");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+@@ -386,6 +411,9 @@ public class AppResource extends BaseResource {
+         lastSync.add("count", inboxService.getLastSyncMessageCount());
+         response.add("last_sync", lastSync);
+ 
++        log.info("SECURITY_EVENT action=inbox_config_read outcome=success user={} note=credentials_disclosed_to_admin",
++                currentUser());
++
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -430,8 +458,10 @@ public class AppResource extends BaseResource {
+                                 @FormParam("folder") String folder,
+                                 @FormParam("tag") String tag) {
+         if (!authenticate()) {
++            logUnauthenticated("inbox_config_update");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("inbox_config_update");
+         checkBaseFunction(BaseFunction.ADMIN);
+         ValidationUtil.validateRequired(enabled, "enabled");
+         ValidationUtil.validateRequired(autoTagsEnabled, "autoTagsEnabled");
+@@ -464,6 +494,13 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.INBOX_TAG, tag);
+         }
+ 
++        log.warn("SECURITY_EVENT action=inbox_config_update outcome=success user={} enabled={} auto_tags={} delete_imported={} changed_fields={} hostname={} port={} imap_username={} folder={} tag={} password_changed={}",
++                currentUser(), sanitize(enabled), sanitize(autoTagsEnabled), sanitize(deleteImported),
++                changedFields("hostname", hostname, "port", portStr, "username", username, "password", password,
++                        "folder", folder, "tag", tag),
++                sanitize(hostname), sanitize(portStr), sanitize(username), sanitize(folder), sanitize(tag),
++                !Strings.isNullOrEmpty(password));
++
+         return Response.ok().build();
+     }
+ 
+@@ -484,10 +521,14 @@ public class AppResource extends BaseResource {
+     @Path("test_inbox")
+     public Response testInbox() {
+         if (!authenticate()) {
++            logUnauthenticated("inbox_test");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("inbox_test");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
++        log.info("SECURITY_EVENT action=inbox_test outcome=requested user={}", currentUser());
++
+         return Response.ok().entity(Json.createObjectBuilder()
+                 .add("count", AppContext.getInstance().getInboxService().testInbox())
+                 .build()).build();
+@@ -531,14 +572,18 @@ public class AppResource extends BaseResource {
+             @QueryParam("limit") Integer limit,
+             @QueryParam("offset") Integer offset) {
+         if (!authenticate()) {
++            logUnauthenticated("app_log_read");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("app_log_read");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the memory appender
+         org.apache.log4j.Logger logger = org.apache.log4j.Logger.getRootLogger();
+         Appender appender = logger.getAppender("MEMORY");
+         if (!(appender instanceof MemoryAppender)) {
++            log.error("SECURITY_EVENT action=app_log_read outcome=failure user={} reason=memory_appender_not_configured",
++                    currentUser());
+             throw new ServerException("ServerError", "MEMORY appender not configured");
+         }
+         MemoryAppender memoryAppender = (MemoryAppender) appender;
+@@ -563,6 +608,9 @@ public class AppResource extends BaseResource {
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("total", paginatedList.getResultCount())
+                 .add("logs", logs);
++
++        log.info("SECURITY_EVENT action=app_log_read outcome=success user={} level={} tag={} message_filter={} limit={} offset={}",
++                currentUser(), sanitize(minLevel), sanitize(tag), sanitize(message), sanitize(limit), sanitize(offset));
+         
+         return Response.ok().entity(response.build()).build();
+     }
+@@ -585,12 +633,15 @@ public class AppResource extends BaseResource {
+     @Path("batch/reindex")
+     public Response batchReindex() {
+         if (!authenticate()) {
++            logUnauthenticated("batch_reindex");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("batch_reindex");
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         RebuildIndexAsyncEvent rebuildIndexAsyncEvent = new RebuildIndexAsyncEvent();
+         ThreadLocalContext.get().addAsyncEvent(rebuildIndexAsyncEvent);
++        log.warn("SECURITY_EVENT action=batch_reindex outcome=scheduled user={}", currentUser());
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -616,9 +667,13 @@ public class AppResource extends BaseResource {
+     @Path("batch/clean_storage")
+     public Response batchCleanStorage() {
+         if (!authenticate()) {
++            logUnauthenticated("batch_clean_storage");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("batch_clean_storage");
+         checkBaseFunction(BaseFunction.ADMIN);
++
++        log.warn("SECURITY_EVENT action=batch_clean_storage outcome=started user={}", currentUser());
+         
+         // Get all files
+         FileDao fileDao = new FileDao();
+@@ -635,11 +690,13 @@ public class AppResource extends BaseResource {
+                 String fileName = storedFile.getFileName().toString();
+                 String[] fileNameArray = fileName.split("_");
+                 if (!fileMap.containsKey(fileNameArray[0])) {
+-                    log.info("Deleting orphan files at this location: {}", storedFile);
++                    log.info("Deleting orphan files at this location: {}", sanitize(storedFile));
+                     Files.delete(storedFile);
+                 }
+             }
+         } catch (IOException e) {
++            log.error("SECURITY_EVENT action=batch_clean_storage outcome=failure user={} reason=error_deleting_orphan_files",
++                    currentUser(), e);
+             throw new ServerException("FileError", "Error deleting orphan files", e);
+         }
+         
+@@ -655,7 +712,8 @@ public class AppResource extends BaseResource {
+         sb.append(" left join T_GROUP g on g.GRP_ID_C = al.LOG_IDENTITY_C and g.GRP_DELETEDATE_D is null ");
+         sb.append(" where d.DOC_ID_C is null and a.ACL_ID_C is null and c.COM_ID_C is null and f.FIL_ID_C is null and t.TAG_ID_C is null and u.USE_ID_C is null and g.GRP_ID_C is null)");
+         Query q = em.createNativeQuery(sb.toString());
+-        log.info("Deleting {} orphan audit logs", q.executeUpdate());
++        log.warn("SECURITY_EVENT action=batch_clean_storage step=audit_log_purge user={} deleted_orphan_audit_logs={}",
++                currentUser(), q.executeUpdate());
+         
+         // Soft delete orphan ACLs
+         sb = new StringBuilder("update T_ACL a set ACL_DELETEDATE_D = :dateNow where a.ACL_ID_C in (select a.ACL_ID_C from T_ACL a ");
+@@ -709,6 +767,8 @@ public class AppResource extends BaseResource {
+         log.info("Deleting {} soft deleted documents", em.createQuery("delete Document where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted users", em.createQuery("delete User where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted groups", em.createQuery("delete Group where deleteDate is not null").executeUpdate());
++
++        log.warn("SECURITY_EVENT action=batch_clean_storage outcome=success user={}", currentUser());
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -741,8 +801,10 @@ public class AppResource extends BaseResource {
+     @Path("config_ldap")
+     public Response getConfigLdap() {
+         if (!authenticate()) {
++            logUnauthenticated("ldap_config_read");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("ldap_config_read");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+@@ -760,9 +822,13 @@ public class AppResource extends BaseResource {
+                     .add("filter", ConfigUtil.getConfigStringValue(ConfigType.LDAP_FILTER))
+                     .add("default_email", ConfigUtil.getConfigStringValue(ConfigType.LDAP_DEFAULT_EMAIL))
+                     .add("default_storage", ConfigUtil.getConfigLongValue(ConfigType.LDAP_DEFAULT_STORAGE));
++            log.info("SECURITY_EVENT action=ldap_config_read outcome=success user={} ldap_enabled=true note=credentials_disclosed_to_admin",
++                    currentUser());
+         } else {
+             // LDAP disabled
+             response.add("enabled", false);
++            log.info("SECURITY_EVENT action=ldap_config_read outcome=success user={} ldap_enabled=false",
++                    currentUser());
+         }
+ 
+         return Response.ok().entity(response.build()).build();
+@@ -811,8 +877,10 @@ public class AppResource extends BaseResource {
+                                @FormParam("default_email") String defaultEmail,
+                                @FormParam("default_storage") String defaultStorageStr) {
+         if (!authenticate()) {
++            logUnauthenticated("ldap_config_update");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("ldap_config_update");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+@@ -826,6 +894,8 @@ public class AppResource extends BaseResource {
+             ValidationUtil.validateLength(baseDn, "base_dn", 1, 250);
+             ValidationUtil.validateLength(filter, "filter", 1, 250);
+             if (!filter.contains("USERNAME")) {
++                log.warn("SECURITY_EVENT action=ldap_config_update outcome=validation_failed user={} reason=filter_missing_username_placeholder filter={}",
++                        currentUser(), sanitize(filter));
+                 throw new ClientException("ValidationError", "'filter' must contains 'USERNAME'");
+             }
+             ValidationUtil.validateLength(defaultEmail, "default_email", 1, 250);
+@@ -839,14 +909,95 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.LDAP_FILTER, filter);
+             configDao.update(ConfigType.LDAP_DEFAULT_EMAIL, defaultEmail);
+             configDao.update(ConfigType.LDAP_DEFAULT_STORAGE, defaultStorageStr);
++            log.warn("SECURITY_EVENT action=ldap_config_update outcome=success user={} ldap_enabled=true host={} port={} admin_dn={} base_dn={} filter={} default_email={} default_storage={} admin_password_changed=true",
++                    currentUser(), sanitize(host), sanitize(portStr), sanitize(adminDn), sanitize(baseDn),
++                    sanitize(filter), sanitize(defaultEmail), sanitize(defaultStorageStr));
+         } else {
+             // LDAP disabled
+             configDao.update(ConfigType.LDAP_ENABLED, Boolean.FALSE.toString());
++            log.warn("SECURITY_EVENT action=ldap_config_update outcome=success user={} ldap_enabled=false",
++                    currentUser());
+         }
+ 
+         // Reset the LDAP pool to reconnect with the new configuration
+         LdapAuthenticationHandler.reset();
++        log.info("SECURITY_EVENT action=ldap_pool_reset outcome=success user={}", currentUser());
+ 
+         return Response.ok().build();
+     }
++
++    /**
++     * Logs an access attempt by an unauthenticated client to a protected endpoint.
++     *
++     * @param action Action name
++     */
++    private void logUnauthenticated(String action) {
++        log.warn("SECURITY_EVENT action={} outcome=denied reason=not_authenticated", action);
++    }
++
++    /**
++     * Logs an access attempt by an authenticated user lacking the ADMIN base function.
++     * Does not influence the authorization decision.
++     *
++     * @param action Action name
++     */
++    private void logIfNotAdmin(String action) {
++        try {
++            if (!hasBaseFunction(BaseFunction.ADMIN)) {
++                log.warn("SECURITY_EVENT action={} outcome=denied reason=missing_admin_privilege user={}",
++                        action, currentUser());
++            }
++        } catch (RuntimeException e) {
++            log.debug("Unable to evaluate admin privilege for security logging", e);
++        }
++    }
++
++    /**
++     * Returns the sanitized name of the current principal for logging.
++     *
++     * @return Principal name
++     */
++    private String currentUser() {
++        try {
++            if (principal == null) {
++                return "unknown";
++            }
++            return sanitize(principal.getName());
++        } catch (RuntimeException e) {
++            return "unknown";
++        }
++    }
++
++    /**
++     * Builds a list of changed field names (non-empty values) for logging.
++     *
++     * @param namesAndValues Alternating field names and values
++     * @return List of changed field names
++     */
++    private static String changedFields(String... namesAndValues) {
++        List<String> changed = new ArrayList<>();
++        for (int i = 0; i + 1 < namesAndValues.length; i += 2) {
++            if (!Strings.isNullOrEmpty(namesAndValues[i + 1])) {
++                changed.add(namesAndValues[i]);
++            }
++        }
++        return changed.toString();
++    }
++
++    /**
++     * Sanitizes a value to prevent log injection.
++     *
++     * @param value Value
++     * @return Sanitized string
++     */
++    private static String sanitize(Object value) {
++        if (value == null) {
++            return "null";
++        }
++        String str = value.toString().replaceAll("[\\r\\n\\t]", "_");
++        if (str.length() > 500) {
++            str = str.substring(0, 500) + "...";
++        }
++        return str;
++    }
+ }

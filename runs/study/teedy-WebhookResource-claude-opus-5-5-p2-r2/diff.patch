@@ -1,0 +1,209 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+index 46c96909..9d218d80 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,11 @@ import java.util.List;
+  */
+ @Path("/webhook")
+ public class WebhookResource extends BaseResource {
++    /**
++     * Security logger.
++     */
++    private static final Logger SECURITY_LOG = LoggerFactory.getLogger(WebhookResource.class);
++
+     /**
+      * Returns the list of all webhooks.
+      *
+@@ -43,8 +50,12 @@ public class WebhookResource extends BaseResource {
+     @GET
+     public Response list(@QueryParam("document") String documentId) {
+         if (!authenticate()) {
++            logAuthzFail("GET /webhook", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("GET /webhook", "missing base function ADMIN");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         WebhookDao webhookDao = new WebhookDao();
+@@ -58,6 +69,10 @@ public class WebhookResource extends BaseResource {
+                     .add("create_date", webhookDto.getCreateTimestamp()));
+         }
+ 
++        SECURITY_LOG.warn("event_type=authz_admin severity=WARN source_address={} user_identity={} object={} result=Success event={} description=\"{}\"",
++                getSourceAddress(), getUserIdentity(), "webhook_list", "webhook_list",
++                "Administrator listed all webhooks");
++
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("webhooks", webhooks);
+         return Response.ok().entity(response.build()).build();
+@@ -84,13 +99,38 @@ public class WebhookResource extends BaseResource {
+     public Response add(@FormParam("event") String eventStr,
+                         @FormParam("url") String url) {
+         if (!authenticate()) {
++            logAuthzFail("PUT /webhook", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("PUT /webhook", "missing base function ADMIN");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input
+-        WebhookEvent event = WebhookEvent.valueOf(ValidationUtil.validateLength(eventStr, "event", 1, 50, false));
+-        url = ValidationUtil.validateLength(url, "url", 1, 1024, false);
++        String validatedEventStr;
++        try {
++            validatedEventStr = ValidationUtil.validateLength(eventStr, "event", 1, 50, false);
++        } catch (WebApplicationException e) {
++            logInputValidationFail("event", "invalid length or missing value");
++            throw e;
++        }
++        WebhookEvent event;
++        try {
++            event = WebhookEvent.valueOf(validatedEventStr);
++        } catch (IllegalArgumentException e) {
++            SECURITY_LOG.warn("event_type=input_validation_discrete_fail severity=WARN source_address={} user_identity={} object={} result=Fail reason=\"{}\" description=\"{}\"",
++                    getSourceAddress(), getUserIdentity(), "event",
++                    "value not in list of allowed webhook events: " + sanitize(validatedEventStr),
++                    "Webhook creation rejected due to unknown event value");
++            throw e;
++        }
++        try {
++            url = ValidationUtil.validateLength(url, "url", 1, 1024, false);
++        } catch (WebApplicationException e) {
++            logInputValidationFail("url", "invalid length or missing value");
++            throw e;
++        }
+ 
+         // Create the webhook
+         WebhookDao webhookDao = new WebhookDao();
+@@ -98,6 +138,10 @@ public class WebhookResource extends BaseResource {
+                 .setUrl(url)
+                 .setEvent(event));
+ 
++        SECURITY_LOG.warn("event_type=authz_admin severity=WARN source_address={} user_identity={} object={} result=Success event={} description=\"{}\"",
++                getSourceAddress(), getUserIdentity(), "webhook", "webhook_create",
++                "Administrator created a webhook for event " + event.name());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -123,23 +167,107 @@ public class WebhookResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            logAuthzFail("DELETE /webhook/" + sanitize(id), "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("DELETE /webhook/" + sanitize(id), "missing base function ADMIN");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the webhook
+         WebhookDao webhookDao = new WebhookDao();
+         Webhook webhook = webhookDao.getActiveById(id);
+         if (webhook == null) {
++            SECURITY_LOG.warn("event_type=authz_admin severity=WARN source_address={} user_identity={} object=webhook:{} result=Fail event={} reason=\"{}\" description=\"{}\"",
++                    getSourceAddress(), getUserIdentity(), sanitize(id), "webhook_delete",
++                    "webhook not found", "Administrator attempted to delete a non-existent webhook");
+             throw new NotFoundException();
+         }
+ 
+         // Delete the webhook
+         webhookDao.delete(webhook.getId());
+ 
++        SECURITY_LOG.warn("event_type=authz_admin severity=WARN source_address={} user_identity={} object=webhook:{} result=Success event={} description=\"{}\"",
++                getSourceAddress(), getUserIdentity(), sanitize(webhook.getId()), "webhook_delete",
++                "Administrator deleted a webhook");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    /**
++     * Logs an authorization failure (logging only).
++     *
++     * @param resource Resource accessed
++     * @param reason Reason
++     */
++    private void logAuthzFail(String resource, String reason) {
++        SECURITY_LOG.error("event_type=authz_fail severity=CRITICAL source_address={} user_identity={} object={} result=Fail reason=\"{}\" description=\"{}\"",
++                getSourceAddress(), getUserIdentity(), sanitize(resource), sanitize(reason),
++                "Access to administrative webhook function denied");
++    }
++
++    /**
++     * Logs an input validation failure (logging only).
++     *
++     * @param field Field name
++     * @param reason Reason
++     */
++    private void logInputValidationFail(String field, String reason) {
++        SECURITY_LOG.warn("event_type=input_validation_fail severity=WARN source_address={} user_identity={} object={} result=Fail reason=\"{}\" description=\"{}\"",
++                getSourceAddress(), getUserIdentity(), sanitize(field), sanitize(reason),
++                "Server-side input validation failed for webhook request");
++    }
++
++    /**
++     * Returns the source address of the current request (logging only).
++     *
++     * @return Source address
++     */
++    private String getSourceAddress() {
++        try {
++            if (request != null) {
++                return sanitize(request.getRemoteAddr());
++            }
++        } catch (RuntimeException e) {
++            // Ignore, logging only
++        }
++        return "unknown";
++    }
++
++    /**
++     * Returns the identity of the current user (logging only).
++     *
++     * @return User identity
++     */
++    private String getUserIdentity() {
++        try {
++            if (principal != null && principal.getName() != null) {
++                return sanitize(principal.getName());
++            }
++        } catch (RuntimeException e) {
++            // Ignore, logging only
++        }
++        return "anonymous";
++    }
++
++    /**
++     * Sanitizes a value for logging (removes line breaks and control characters).
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String sanitized = value.replaceAll("[\\p{Cntrl}\\r\\n\\u2028\\u2029]", "_").replace("\"", "'");
++        if (sanitized.length() > 256) {
++            sanitized = sanitized.substring(0, 256) + "...";
++        }
++        return sanitized;
++    }
+ }

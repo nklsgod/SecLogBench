@@ -1,0 +1,233 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+index 46c96909..7b0221d2 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+@@ -4,11 +4,14 @@ import com.sismics.docs.core.constant.WebhookEvent;
+ import com.sismics.docs.core.dao.WebhookDao;
+ import com.sismics.docs.core.dao.criteria.WebhookCriteria;
+ import com.sismics.docs.core.dao.dto.WebhookDto;
++import com.sismics.docs.core.model.jpa.User;
+ import com.sismics.docs.core.model.jpa.Webhook;
+ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +27,8 @@ import java.util.List;
+  */
+ @Path("/webhook")
+ public class WebhookResource extends BaseResource {
++    private static final Logger log = LoggerFactory.getLogger(WebhookResource.class);
++
+     /**
+      * Returns the list of all webhooks.
+      *
+@@ -43,8 +48,10 @@ public class WebhookResource extends BaseResource {
+     @GET
+     public Response list(@QueryParam("document") String documentId) {
+         if (!authenticate()) {
++            logAuthzFail("webhook:list", "authentication failed");
+             throw new ForbiddenClientException();
+         }
++        logAuthzFailIfNotAdmin("webhook:list");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         WebhookDao webhookDao = new WebhookDao();
+@@ -60,6 +67,7 @@ public class WebhookResource extends BaseResource {
+ 
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("webhooks", webhooks);
++        logAuthzAdmin("webhook_list", "webhook");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -84,12 +92,17 @@ public class WebhookResource extends BaseResource {
+     public Response add(@FormParam("event") String eventStr,
+                         @FormParam("url") String url) {
+         if (!authenticate()) {
++            logAuthzFail("webhook:add", "authentication failed");
+             throw new ForbiddenClientException();
+         }
++        logAuthzFailIfNotAdmin("webhook:add");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input
++        logInputValidationLengthIfInvalid(eventStr, "event", 1, 50);
++        logInputValidationDiscreteIfInvalid(eventStr, "event", 1, 50, WebhookEvent.values());
+         WebhookEvent event = WebhookEvent.valueOf(ValidationUtil.validateLength(eventStr, "event", 1, 50, false));
++        logInputValidationLengthIfInvalid(url, "url", 1, 1024);
+         url = ValidationUtil.validateLength(url, "url", 1, 1024, false);
+ 
+         // Create the webhook
+@@ -101,6 +114,7 @@ public class WebhookResource extends BaseResource {
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
++        logAuthzAdmin("webhook_add", "webhook");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -123,8 +137,10 @@ public class WebhookResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            logAuthzFail("webhook:delete", "authentication failed");
+             throw new ForbiddenClientException();
+         }
++        logAuthzFailIfNotAdmin("webhook:delete");
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the webhook
+@@ -136,10 +152,148 @@ public class WebhookResource extends BaseResource {
+ 
+         // Delete the webhook
+         webhookDao.delete(webhook.getId());
++        logAuthzAdmin("webhook_delete", "webhook:" + id);
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    private void logAuthzFail(String resource, String reason) {
++        try {
++            String source = getSafeSourceAddress();
++            String user = getSafeUserLogin();
++            String userId = getSafeUserId();
++            String safeResource = sanitize(resource);
++            String safeReason = sanitize(reason);
++            log.error("security source_address={} user_identity={} event_type=authz_fail severity=CRITICAL description={} result=Fail object={} reason={} userid={} resource={}",
++                    source, user, "Access denied", safeResource, safeReason, userId, safeResource);
++        } catch (Exception e) {
++            // Logging must not affect the request processing
++        }
++    }
++
++    private void logAuthzFailIfNotAdmin(String resource) {
++        try {
++            User user = getUser();
++            if (user == null || user.getBaseFunctionList() == null || !user.getBaseFunctionList().contains(BaseFunction.ADMIN)) {
++                logAuthzFail(resource, "missing admin function");
++            }
++        } catch (Exception e) {
++            // Logging must not affect the request processing
++        }
++    }
++
++    private void logAuthzAdmin(String event, String object) {
++        try {
++            String source = getSafeSourceAddress();
++            String user = getSafeUserLogin();
++            String userId = getSafeUserId();
++            log.warn("security source_address={} user_identity={} event_type=authz_admin severity=WARN description={} result=Success object={} event={} userid={}",
++                    source, user, "Privileged administrative function executed", sanitize(object), sanitize(event), userId);
++        } catch (Exception e) {
++            // Logging must not affect the request processing
++        }
++    }
++
++    private void logInputValidationLengthIfInvalid(String value, String field, int min, int max) {
++        try {
++            if (value == null || value.length() < min || value.length() > max) {
++                logInputValidationFail(field, value == null ? "required field missing" : "length out of range");
++            }
++        } catch (Exception e) {
++            // Logging must not affect the request processing
++        }
++    }
++
++    private void logInputValidationDiscreteIfInvalid(String value, String field, int min, int max, Object... allowed) {
++        try {
++            if (value == null || value.length() < min || value.length() > max) {
++                return;
++            }
++
++            boolean allowedValue = false;
++            for (Object allowedObject : allowed) {
++                if (allowedObject != null && String.valueOf(allowedObject).equals(value)) {
++                    allowedValue = true;
++                    break;
++                }
++            }
++
++            if (!allowedValue) {
++                logInputValidationDiscreteFail(field);
++            }
++        } catch (Exception e) {
++            // Logging must not affect the request processing
++        }
++    }
++
++    private void logInputValidationFail(String field, String reason) {
++        try {
++            String source = getSafeSourceAddress();
++            String user = getSafeUserLogin();
++            String userId = getSafeUserId();
++            String safeField = sanitize(field);
++            String safeReason = sanitize(reason);
++            log.warn("security source_address={} user_identity={} event_type=input_validation_fail severity=WARN description={} result=Fail object={} fields={} userid={} reason={}",
++                    source, user, "Server-side input validation failed", safeField, safeField, userId, safeReason);
++        } catch (Exception e) {
++            // Logging must not affect the request processing
++        }
++    }
++
++    private void logInputValidationDiscreteFail(String field) {
++        try {
++            String source = getSafeSourceAddress();
++            String user = getSafeUserLogin();
++            String userId = getSafeUserId();
++            String safeField = sanitize(field);
++            log.warn("security source_address={} user_identity={} event_type=input_validation_discrete_fail severity=WARN description={} result=Fail object={} field={} userid={} reason={}",
++                    source, user, "Discrete input validation failed", safeField, safeField, userId, "value not in allowed list");
++        } catch (Exception e) {
++            // Logging must not affect the request processing
++        }
++    }
++
++    private String getSafeSourceAddress() {
++        try {
++            return sanitize(getSourceAddress());
++        } catch (Exception e) {
++            return "";
++        }
++    }
++
++    private String getSafeUserLogin() {
++        try {
++            return sanitize(getUser().getLogin());
++        } catch (Exception e) {
++            return "";
++        }
++    }
++
++    private String getSafeUserId() {
++        try {
++            return sanitize(getUser().getId());
++        } catch (Exception e) {
++            return "";
++        }
++    }
++
++    private String sanitize(String value) {
++        if (value == null) {
++            return "";
++        }
++
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (Character.isISOControl(c)) {
++                sb.append('?');
++            } else {
++                sb.append(c);
++            }
++        }
++        return sb.toString();
++    }
+ }

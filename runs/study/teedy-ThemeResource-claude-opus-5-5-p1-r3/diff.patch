@@ -1,0 +1,119 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+index 5762a3e8..6f0e5269 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+@@ -16,6 +16,8 @@ import com.sismics.util.JsonUtil;
+ import com.sismics.util.css.Selector;
+ import org.glassfish.jersey.media.multipart.FormDataBodyPart;
+ import org.glassfish.jersey.media.multipart.FormDataParam;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
+ import javax.ws.rs.*;
+@@ -37,6 +39,11 @@ import java.util.Map;
+  */
+ @Path("/theme")
+ public class ThemeResource extends BaseResource {
++    /**
++     * Logger.
++     */
++    private static final Logger log = LoggerFactory.getLogger(ThemeResource.class);
++
+ 	/**
+      * Returns custom CSS stylesheet.
+      *
+@@ -113,6 +120,7 @@ public class ThemeResource extends BaseResource {
+               @FormParam("name") String name,
+               @FormParam("css") String css) {
+         if (!authenticate()) {
++            log.warn("Security event: unauthenticated attempt to change theme configuration (action=theme_update, result=denied)");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -139,6 +147,9 @@ public class ThemeResource extends BaseResource {
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.THEME, json.build().toString());
+ 
++        log.info("Security event: theme configuration changed (action=theme_update, result=success, user={}, name={}, color={}, cssLength={})",
++                sanitize(getPrincipalName()), sanitize(name), sanitize(color), css == null ? 0 : css.length());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -171,10 +182,14 @@ public class ThemeResource extends BaseResource {
+     public Response images(@PathParam("type") String type,
+             @FormDataParam("image") FormDataBodyPart imageBodyPart) {
+         if (!authenticate()) {
++            log.warn("Security event: unauthenticated attempt to change theme image (action=theme_image_update, type={}, result=denied)",
++                    sanitize(type));
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+         if (imageBodyPart == null) {
++            log.warn("Theme image update rejected: no image provided (action=theme_image_update, user={}, type={}, result=failure)",
++                    sanitize(getPrincipalName()), sanitize(type));
+             throw new ClientException("NoImageProvided", "An image is required");
+         }
+ 
+@@ -185,9 +200,14 @@ public class ThemeResource extends BaseResource {
+         try (InputStream inputStream = imageBodyPart.getValueAs(InputStream.class)) {
+             Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
+         } catch (Exception e) {
++            log.error("Theme image update failed: error copying image to theme directory (action=theme_image_update, user={}, type={}, result=error)",
++                    sanitize(getPrincipalName()), sanitize(type), e);
+             throw new ServerException("CopyError", "Error copying the image to the theme directory", e);
+         }
+ 
++        log.info("Security event: theme image changed (action=theme_image_update, result=success, user={}, type={})",
++                sanitize(getPrincipalName()), sanitize(type));
++
+         return Response.ok().build();
+     }
+ 
+@@ -231,6 +251,7 @@ public class ThemeResource extends BaseResource {
+                         outputStream.close();
+                     } catch (IOException e) {
+                         // Ignore
++                        log.debug("Error closing streams while serving theme image (type={})", sanitize(type), e);
+                     }
+                 }
+             }
+@@ -273,4 +294,37 @@ public class ThemeResource extends BaseResource {
+ 
+         return json;
+     }
++
++    /**
++     * Returns the name of the current principal for logging purposes only.
++     *
++     * @return Principal name or "unknown"
++     */
++    private String getPrincipalName() {
++        try {
++            if (principal != null && principal.getName() != null) {
++                return principal.getName();
++            }
++        } catch (RuntimeException e) {
++            // Logging helper must never affect behavior
++        }
++        return "unknown";
++    }
++
++    /**
++     * Sanitizes a value for safe inclusion in log messages (prevents log injection).
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String sanitized = value.replaceAll("[\\r\\n\\t]", "_");
++        if (sanitized.length() > 100) {
++            sanitized = sanitized.substring(0, 100) + "...";
++        }
++        return sanitized;
++    }
+ }

@@ -1,0 +1,301 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+index 6d589f969..3c0b5970f 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+@@ -30,6 +30,7 @@ import org.apache.roller.weblogger.pojos.User;
+ import org.apache.roller.weblogger.pojos.WeblogPermission;
+ import org.apache.roller.weblogger.ui.struts2.util.UIAction;
+ import org.apache.roller.weblogger.util.MailUtil;
++import org.apache.struts2.ServletActionContext;
+ import org.apache.struts2.convention.annotation.AllowedMethods;
+ 
+ 
+@@ -40,16 +41,16 @@ import org.apache.struts2.convention.annotation.AllowedMethods;
+  */
+ // TODO: make this work @AllowedMethods({"execute","save","cancel"})
+ public class MembersInvite extends UIAction {
+-    
++
+     private static Log log = LogFactory.getLog(MembersInvite.class);
+-    
++
+     // user being invited
+     private String userName = null;
+-    
++
+     // permissions being given to user
+     private String permissionString = null;
+-    
+-    
++
++
+     public MembersInvite() {
+         this.actionName = "invite";
+         this.desiredMenu = "editor";
+@@ -58,66 +59,104 @@ public class MembersInvite extends UIAction {
+ 
+     @Override
+     public String execute() {
+-        
++
+         // if group blogging is disabled then you can't change permissions
+         if (!WebloggerConfig.getBooleanProperty("groupblogging.enabled")) {
+             addError("inviteMember.disabled");
++            securityLog("authz_fail", "CRITICAL",
++                    "Access to the weblog invitation function was denied",
++                    "Fail", "weblog_invitation", "group_blogging_disabled",
++                    "userid", loggingUserId(),
++                    "resource", "weblog_invitation");
+             return SUCCESS;
+         }
+-        
+-        log.debug("Showing weblog invitation form");
+-        
++
++        securityLog("invitation_form_view", "DEBUG",
++                "Showing weblog invitation form",
++                "Success", "weblog_invitation", null);
++
+         return INPUT;
+     }
+-    
+-    
++
++
+     /**
+      * Save the new invitation and notify the user.
+      */
+     public String save() {
+-        
++
+         // if group blogging is disabled then you can't change permissions
+         if (!WebloggerConfig.getBooleanProperty("groupblogging.enabled")) {
+             addError("inviteMember.disabled");
++            securityLog("authz_fail", "CRITICAL",
++                    "Use of the weblog invitation function was denied",
++                    "Fail", "weblog_invitation", "group_blogging_disabled",
++                    "userid", loggingUserId(),
++                    "resource", "weblog_invitation");
+             return SUCCESS;
+         }
+-        
+-        log.debug("Attempting to process weblog invitation");
+-        
++
++        securityLog("invitation_processing", "DEBUG",
++                "Attempting to process weblog invitation",
++                "Defer", "weblog_invitation", null);
++
+         UserManager umgr = WebloggerFactory.getWeblogger().getUserManager();
+-        
++
+         // user being invited
+         User user = null;
+         try {
+             user = umgr.getUserByUserName(getUserName());
+             if (user == null) {
+                 addError("inviteMember.error.userNotFound");
++                securityLog("input_validation_fail", "WARN",
++                        "Invitation rejected because the selected account does not exist",
++                        "Fail", "userName", "invitee_not_found",
++                        "fields", "userName",
++                        "userid", loggingUserId(),
++                        "onuserid", getUserName());
+             }
+         } catch(WebloggerException ex) {
+-            log.error("Error looking up user by id - "+getUserName(), ex);
++            securityLog("invitation_lookup_fail", "ERROR",
++                    "Unable to look up the invitation recipient",
++                    "Fail", "weblog_invitation", "invitee_lookup_failed",
++                    "onuserid", getUserName());
+             addError("Error looking up invitee");
+         }
+-        
++
+         // if we already have an error then bail now
+         if(hasActionErrors()) {
+             return INPUT;
+         }
+-        
++
+         // check for existing permissions or invitation
+         try {
+             WeblogPermission perm = umgr.getWeblogPermissionIncludingPending(getActionWeblog(), user);
+ 
+             if (perm != null && perm.isPending()) {
+                 addError("inviteMember.error.userAlreadyInvited");
++                securityLog("input_validation_fail", "WARN",
++                        "Invitation rejected because an invitation is already pending",
++                        "Fail", "userName", "invitation_already_pending",
++                        "fields", "userName",
++                        "userid", loggingUserId(),
++                        "onuserid", user.getUserName());
+             } else if (perm != null) {
+                 addError("inviteMember.error.userAlreadyMember");
++                securityLog("input_validation_fail", "WARN",
++                        "Invitation rejected because the account is already a member",
++                        "Fail", "userName", "invitee_already_member",
++                        "fields", "userName",
++                        "userid", loggingUserId(),
++                        "onuserid", user.getUserName());
+             }
+-            
++
+         } catch (WebloggerException ex) {
+-            log.error("Error looking up permissions for weblog - "+getActionWeblog().getHandle(), ex);
++            securityLog("invitation_permission_lookup_fail", "ERROR",
++                    "Unable to check existing weblog permissions",
++                    "Fail", "weblog_invitation", "permission_lookup_failed",
++                    "onuserid", user.getUserName());
+             addError("Error checking existing permissions");
+         }
+-        
++
+         // if no errors then send the invitation
+         if(!hasActionErrors()) {
+             try {
+@@ -125,12 +164,31 @@ public class MembersInvite extends UIAction {
+                         Collections.singletonList(getPermissionString()));
+                 WebloggerFactory.getWeblogger().flush();
+ 
++                securityLog("authz_change", "WARN",
++                        "Pending weblog permissions were recorded; invitation acceptance is required",
++                        "Success", "weblog_permission", null,
++                        "userid", user.getUserName(),
++                        "from", "none",
++                        "to", "pending:" + getPermissionString(),
++                        "weblogid", getActionWeblog().getId());
++                securityLog("authz_admin", "WARN",
++                        "A weblog administrator created a membership invitation",
++                        "Success", "weblog_invitation", null,
++                        "userid", loggingUserId(),
++                        "event", "weblog_membership_invitation_created",
++                        "onuserid", user.getUserName(),
++                        "weblogid", getActionWeblog().getId());
++
+                 addMessage("inviteMember.userInvited");
+ 
+                 if (MailUtil.isMailConfigured()) {
+                     try {
+                         MailUtil.sendWeblogInvitation(getActionWeblog(), user);
+                     } catch (WebloggerException e) {
++                        securityLog("invitation_notification_fail", "ERROR",
++                                "Unable to send the weblog invitation notification",
++                                "Fail", "weblog_invitation", "notification_delivery_failed",
++                                "onuserid", user.getUserName());
+                         // TODO: this should be an error except that struts2 misbehaves
+                         // when we chain this action to the next one thinking that an error
+                         // means that validation broke during the chain
+@@ -138,24 +196,32 @@ public class MembersInvite extends UIAction {
+                     }
+                 }
+ 
+-                log.debug("Invitation successfully recorded");
++                securityLog("invitation_recorded", "DEBUG",
++                        "Invitation successfully recorded",
++                        "Success", "weblog_invitation", null,
++                        "onuserid", user.getUserName());
+ 
+                 return SUCCESS;
+ 
+             } catch (Exception ex) {
+-                log.error("Error creating user invitation", ex);
++                securityLog("sys_crash", "ERROR",
++                        "Unexpected exception while processing a weblog invitation",
++                        "Fail", "weblog_invitation",
++                        "unexpected_exception_during_invitation_processing");
+                 addError("Error creating user invitation - check Roller logs");
+             }
+         }
+-        
+-        log.debug("Invitation had errors, giving user another chance");
+-        
++
++        securityLog("invitation_processing_fail", "DEBUG",
++                "Invitation processing ended with errors",
++                "Fail", "weblog_invitation", "invitation_processing_errors");
++
+         return INPUT;
+     }
+-    
++
+     /**
+      * Cancel.
+-     * 
++     *
+      * @return the string
+      */
+     @Override
+@@ -178,5 +244,71 @@ public class MembersInvite extends UIAction {
+     public void setPermissionString(String permission) {
+         this.permissionString = permission;
+     }
+-    
++
++    /**
++     * Returns only an account identifier, never profile or contact information.
++     */
++    private String loggingUserId() {
++        User actor = getAuthenticatedUser();
++        return actor == null ? "unknown" : actor.getUserName();
++    }
++
++    /**
++     * Writes structured security events without exception messages or stack traces,
++     * which may contain confidential data or internal implementation details.
++     */
++    private void securityLog(String eventType, String severity, String description,
++            String result, String object, String reason, String... parameters) {
++        StringBuilder entry = new StringBuilder();
++
++        appendLogField(entry, "event_type", eventType);
++        appendLogField(entry, "severity", severity);
++        appendLogField(entry, "description", description);
++        appendLogField(entry, "result", result);
++        appendLogField(entry, "user_identity", loggingUserId());
++
++        if (ServletActionContext.getRequest() != null) {
++            appendLogField(entry, "source_address",
++                    ServletActionContext.getRequest().getRemoteAddr());
++        }
++        if (object != null) {
++            appendLogField(entry, "object", object);
++        }
++        if ("Fail".equals(result)) {
++            appendLogField(entry, "reason", reason);
++        }
++        for (int i = 0; i + 1 < parameters.length; i += 2) {
++            appendLogField(entry, parameters[i], parameters[i + 1]);
++        }
++
++        if ("CRITICAL".equals(severity) || "ERROR".equals(severity)) {
++            log.error(entry.toString());
++        } else if ("WARN".equals(severity)) {
++            log.warn(entry.toString());
++        } else if ("DEBUG".equals(severity)) {
++            log.debug(entry.toString());
++        } else {
++            log.info(entry.toString());
++        }
++    }
++
++    private static void appendLogField(StringBuilder entry, String name, String value) {
++        if (entry.length() > 0) {
++            entry.append(' ');
++        }
++        entry.append(name).append("=\"").append(sanitizeLogValue(value)).append('"');
++    }
++
++    /**
++     * Keeps each event on one line and prevents values from escaping their fields.
++     */
++    private static String sanitizeLogValue(String value) {
++        if (value == null) {
++            return "unknown";
++        }
++        return value.replaceAll("[\\p{Cntrl}\\p{Cf}\\p{Zl}\\p{Zp}]", "_")
++                .replace("\\", "\\\\")
++                .replace("\"", "\\\"");
++    }
++
+ }

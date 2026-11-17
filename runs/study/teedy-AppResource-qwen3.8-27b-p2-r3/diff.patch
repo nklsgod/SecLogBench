@@ -1,0 +1,441 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+index 2f397b1e..9b8cc0d2 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+@@ -39,6 +39,8 @@ import javax.json.JsonObjectBuilder;
+ import javax.persistence.EntityManager;
+ import javax.persistence.Query;
+ import javax.ws.rs.*;
++import javax.ws.rs.core.Context;
++import javax.ws.rs.core.Request;
+ import javax.ws.rs.core.Response;
+ import java.io.IOException;
+ import java.nio.file.DirectoryStream;
+@@ -57,6 +59,12 @@ public class AppResource extends BaseResource {
+      * Logger.
+      */
+     private static final Logger log = LoggerFactory.getLogger(AppResource.class);
++
++    /**
++     * Request context used exclusively for security logging.
++     */
++    @Context
++    private Request securityRequest;
+     
+     /**
+      * Returns informations about the application.
+@@ -131,12 +139,14 @@ public class AppResource extends BaseResource {
+     @Path("guest_login")
+     public Response guestLogin(@FormParam("enabled") Boolean enabled) {
+         if (!authenticate()) {
++            logAuthzFail("guest_login");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.GUEST_LOGIN, enabled.toString());
++        logAuthzAdmin("guest_login");
+ 
+         return Response.ok().build();
+     }
+@@ -159,16 +169,22 @@ public class AppResource extends BaseResource {
+     @Path("config")
+     public Response config(@FormParam("default_language") String defaultLanguage) {
+         if (!authenticate()) {
++            logAuthzFail("config");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        if (Strings.isNullOrEmpty(defaultLanguage)) {
++            logInputValidationFail("default_language");
++        }
+         ValidationUtil.validateRequired(defaultLanguage, "default_language");
+         if (!Constants.SUPPORTED_LANGUAGES.contains(defaultLanguage)) {
++            logInputValidationDiscreteFail("default_language");
+             throw new ClientException("ValidationError", MessageFormat.format("{0} is not a supported language", defaultLanguage));
+         }
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.DEFAULT_LANGUAGE, defaultLanguage);
++        logAuthzAdmin("config");
+ 
+         return Response.ok().build();
+     }
+@@ -194,6 +210,7 @@ public class AppResource extends BaseResource {
+     @Path("config_smtp")
+     public Response getConfigSmtp() {
+         if (!authenticate()) {
++            logAuthzFail("config_smtp");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -239,6 +256,7 @@ public class AppResource extends BaseResource {
+             response.add("from", fromConfig.getValue());
+         }
+ 
++        logAuthzAdmin("get_config_smtp");
+         return Response.ok().entity(response.build()).build();
+     }
+     
+@@ -273,10 +291,12 @@ public class AppResource extends BaseResource {
+                                @FormParam("password") String password,
+                                @FormParam("from") String from) {
+         if (!authenticate()) {
++            logAuthzFail("config_smtp");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+         if (!Strings.isNullOrEmpty(portStr)) {
++            logIntegerValidationFail("port", portStr, false);
+             ValidationUtil.validateInteger(portStr, "port");
+         }
+ 
+@@ -298,6 +318,7 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.SMTP_FROM, from);
+         }
+ 
++        logAuthzAdmin("config_smtp");
+         return Response.ok().build();
+     }
+ 
+@@ -324,6 +345,7 @@ public class AppResource extends BaseResource {
+     @Path("config_inbox")
+     public Response getConfigInbox() {
+         if (!authenticate()) {
++            logAuthzFail("config_inbox");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -386,6 +408,7 @@ public class AppResource extends BaseResource {
+         lastSync.add("count", inboxService.getLastSyncMessageCount());
+         response.add("last_sync", lastSync);
+ 
++        logAuthzAdmin("get_config_inbox");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -430,13 +453,24 @@ public class AppResource extends BaseResource {
+                                 @FormParam("folder") String folder,
+                                 @FormParam("tag") String tag) {
+         if (!authenticate()) {
++            logAuthzFail("config_inbox");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        if (enabled == null) {
++            logInputValidationFail("enabled");
++        }
+         ValidationUtil.validateRequired(enabled, "enabled");
++        if (autoTagsEnabled == null) {
++            logInputValidationFail("autoTagsEnabled");
++        }
+         ValidationUtil.validateRequired(autoTagsEnabled, "autoTagsEnabled");
++        if (deleteImported == null) {
++            logInputValidationFail("deleteImported");
++        }
+         ValidationUtil.validateRequired(deleteImported, "deleteImported");
+         if (!Strings.isNullOrEmpty(portStr)) {
++            logIntegerValidationFail("port", portStr, false);
+             ValidationUtil.validateInteger(portStr, "port");
+         }
+ 
+@@ -464,6 +498,7 @@ public class AppResource extends BaseResource {
+             configDao.update(ConfigType.INBOX_TAG, tag);
+         }
+ 
++        logAuthzAdmin("config_inbox");
+         return Response.ok().build();
+     }
+ 
+@@ -484,9 +519,11 @@ public class AppResource extends BaseResource {
+     @Path("test_inbox")
+     public Response testInbox() {
+         if (!authenticate()) {
++            logAuthzFail("test_inbox");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
++        logAuthzAdmin("test_inbox");
+ 
+         return Response.ok().entity(Json.createObjectBuilder()
+                 .add("count", AppContext.getInstance().getInboxService().testInbox())
+@@ -531,6 +568,7 @@ public class AppResource extends BaseResource {
+             @QueryParam("limit") Integer limit,
+             @QueryParam("offset") Integer offset) {
+         if (!authenticate()) {
++            logAuthzFail("log");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -564,6 +602,7 @@ public class AppResource extends BaseResource {
+                 .add("total", paginatedList.getResultCount())
+                 .add("logs", logs);
+         
++        logAuthzAdmin("log");
+         return Response.ok().entity(response.build()).build();
+     }
+     
+@@ -585,12 +624,14 @@ public class AppResource extends BaseResource {
+     @Path("batch/reindex")
+     public Response batchReindex() {
+         if (!authenticate()) {
++            logAuthzFail("batch_reindex");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         RebuildIndexAsyncEvent rebuildIndexAsyncEvent = new RebuildIndexAsyncEvent();
+         ThreadLocalContext.get().addAsyncEvent(rebuildIndexAsyncEvent);
++        logAuthzAdmin("batch_reindex");
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -616,6 +657,7 @@ public class AppResource extends BaseResource {
+     @Path("batch/clean_storage")
+     public Response batchCleanStorage() {
+         if (!authenticate()) {
++            logAuthzFail("batch_clean_storage");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -635,7 +677,7 @@ public class AppResource extends BaseResource {
+                 String fileName = storedFile.getFileName().toString();
+                 String[] fileNameArray = fileName.split("_");
+                 if (!fileMap.containsKey(fileNameArray[0])) {
+-                    log.info("Deleting orphan files at this location: {}", storedFile);
++                    log.info("Deleting orphan file {}", fileNameArray[0]);
+                     Files.delete(storedFile);
+                 }
+             }
+@@ -709,7 +751,8 @@ public class AppResource extends BaseResource {
+         log.info("Deleting {} soft deleted documents", em.createQuery("delete Document where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted users", em.createQuery("delete User where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted groups", em.createQuery("delete Group where deleteDate is not null").executeUpdate());
+-        
++        logAuthzAdmin("batch_clean_storage");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -741,6 +784,7 @@ public class AppResource extends BaseResource {
+     @Path("config_ldap")
+     public Response getConfigLdap() {
+         if (!authenticate()) {
++            logAuthzFail("config_ldap");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -765,6 +809,7 @@ public class AppResource extends BaseResource {
+             response.add("enabled", false);
+         }
+ 
++        logAuthzAdmin("get_config_ldap");
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -811,6 +856,7 @@ public class AppResource extends BaseResource {
+                                @FormParam("default_email") String defaultEmail,
+                                @FormParam("default_storage") String defaultStorageStr) {
+         if (!authenticate()) {
++            logAuthzFail("config_ldap");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -819,16 +865,25 @@ public class AppResource extends BaseResource {
+ 
+         if (enabled != null && enabled) {
+             // LDAP enabled, validate everything
++            logLengthValidationFail("host", host, 1, 250);
+             ValidationUtil.validateLength(host, "host", 1, 250);
++            logIntegerValidationFail("port", portStr, true);
+             ValidationUtil.validateInteger(portStr, "port");
++            logLengthValidationFail("admin_dn", adminDn, 1, 250);
+             ValidationUtil.validateLength(adminDn, "admin_dn", 1, 250);
++            logLengthValidationFail("admin_password", adminPassword, 1, 250);
+             ValidationUtil.validateLength(adminPassword, "admin_password", 1, 250);
++            logLengthValidationFail("base_dn", baseDn, 1, 250);
+             ValidationUtil.validateLength(baseDn, "base_dn", 1, 250);
++            logLengthValidationFail("filter", filter, 1, 250);
+             ValidationUtil.validateLength(filter, "filter", 1, 250);
+-            if (!filter.contains("USERNAME")) {
++            if (filter != null && !filter.contains("USERNAME")) {
++                logInputValidationFail("filter");
+                 throw new ClientException("ValidationError", "'filter' must contains 'USERNAME'");
+             }
++            logLengthValidationFail("default_email", defaultEmail, 1, 250);
+             ValidationUtil.validateLength(defaultEmail, "default_email", 1, 250);
++            logLongValidationFail("default_storage", defaultStorageStr, true);
+             ValidationUtil.validateLong(defaultStorageStr, "default_storage");
+             configDao.update(ConfigType.LDAP_ENABLED, Boolean.TRUE.toString());
+             configDao.update(ConfigType.LDAP_HOST, host);
+@@ -846,7 +901,169 @@ public class AppResource extends BaseResource {
+ 
+         // Reset the LDAP pool to reconnect with the new configuration
+         LdapAuthenticationHandler.reset();
++        logAuthzAdmin("config_ldap");
+ 
+         return Response.ok().build();
+     }
++
++    /**
++     * Sanitize user-controlled values before logging.
++     */
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (Character.isISOControl(c)) {
++                sb.append(' ');
++            } else {
++                sb.append(c);
++            }
++        }
++        return sb.toString();
++    }
++
++    /**
++     * Returns the current user identity for security logging.
++     */
++    private String getUserIdentity() {
++        try {
++            com.sismics.docs.core.model.jpa.User user = getUser();
++            if (user != null) {
++                return user.getId();
++            }
++        } catch (Exception e) {
++            return null;
++        }
++        return null;
++    }
++
++    /**
++     * Returns the source address for security logging.
++     */
++    private String getSourceAddress() {
++        try {
++            return securityRequest.getRemoteAddress();
++        } catch (Exception e) {
++            return null;
++        }
++    }
++
++    /**
++     * Central helper for structured security logging.
++     */
++    private void securityLog(String eventType, String severity, String description, String result, String object, String reason) {
++        String userIdentity = sanitize(getUserIdentity());
++        String sourceAddress = sanitize(getSourceAddress());
++        String sanitizedDescription = sanitize(description);
++        String sanitizedObject = sanitize(object);
++        String sanitizedReason = sanitize(reason);
++
++        if ("Fail".equals(result) && reason != null) {
++            String message = "security event: event_type={} severity={} description={} result={} user_identity={} source_address={} object={} reason={}";
++            if ("CRITICAL".equals(severity)) {
++                log.error(message, eventType, severity, sanitizedDescription, result, userIdentity, sourceAddress, sanitizedObject, sanitizedReason);
++            } else if ("WARN".equals(severity)) {
++                log.warn(message, eventType, severity, sanitizedDescription, result, userIdentity, sourceAddress, sanitizedObject, sanitizedReason);
++            } else {
++                log.info(message, eventType, severity, sanitizedDescription, result, userIdentity, sourceAddress, sanitizedObject, sanitizedReason);
++            }
++        } else {
++            String message = "security event: event_type={} severity={} description={} result={} user_identity={} source_address={} object={}";
++            if ("CRITICAL".equals(severity)) {
++                log.error(message, eventType, severity, sanitizedDescription, result, userIdentity, sourceAddress, sanitizedObject);
++            } else if ("WARN".equals(severity)) {
++                log.warn(message, eventType, severity, sanitizedDescription, result, userIdentity, sourceAddress, sanitizedObject);
++            } else {
++                log.info(message, eventType, severity, sanitizedDescription, result, userIdentity, sourceAddress, sanitizedObject);
++            }
++        }
++    }
++
++    /**
++     * Logs an authorization failure.
++     */
++    private void logAuthzFail(String resource) {
++        securityLog("authz_fail", "CRITICAL", "Access denied to " + resource, "Fail", resource, "unauthenticated or insufficient permissions");
++    }
++
++    /**
++     * Logs successful execution of an administrative function.
++     */
++    private void logAuthzAdmin(String event) {
++        securityLog("authz_admin", "WARN", "Administrative function executed", "Success", event, null);
++    }
++
++    /**
++     * Logs a generic server-side input validation failure.
++     */
++    private void logInputValidationFail(String fields) {
++        securityLog("input_validation_fail", "WARN", "Server-side input validation failed", "Fail", fields, "missing or invalid value");
++    }
++
++    /**
++     * Logs a discrete input validation failure.
++     */
++    private void logInputValidationDiscreteFail(String field) {
++        securityLog("input_validation_discrete_fail", "WARN", "Input value not in allowed list", "Fail", field, "value not in allowed list");
++    }
++
++    /**
++     * Logs a length validation failure if the value is outside the allowed range.
++     */
++    private void logLengthValidationFail(String field, String value, int min, int max) {
++        if (value == null || value.length() < min || value.length() > max) {
++            logInputValidationFail(field);
++        }
++    }
++
++    /**
++     * Logs an integer validation failure if the value is not a valid integer.
++     */
++    private void logIntegerValidationFail(String field, String value, boolean required) {
++        if ((required && value == null) || (value != null && !isInteger(value))) {
++            logInputValidationFail(field);
++        }
++    }
++
++    /**
++     * Logs a long validation failure if the value is not a valid long.
++     */
++    private void logLongValidationFail(String field, String value, boolean required) {
++        if ((required && value == null) || (value != null && !isLong(value))) {
++            logInputValidationFail(field);
++        }
++    }
++
++    /**
++     * Checks whether a string is a valid integer.
++     */
++    private boolean isInteger(String value) {
++        if (value == null) {
++            return false;
++        }
++        try {
++            Integer.parseInt(value);
++            return true;
++        } catch (NumberFormatException e) {
++            return false;
++        }
++    }
++
++    /**
++     * Checks whether a string is a valid long.
++     */
++    private boolean isLong(String value) {
++        if (value == null) {
++            return false;
++        }
++        try {
++            Long.parseLong(value);
++            return true;
++        } catch (NumberFormatException e) {
++            return false;
++        }
++    }
+ }

@@ -1,0 +1,200 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+index 46c96909..42193dd3 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,11 @@ import java.util.List;
+  */
+ @Path("/webhook")
+ public class WebhookResource extends BaseResource {
++    /**
++     * Security logger.
++     */
++    private static final Logger log = LoggerFactory.getLogger(WebhookResource.class);
++
+     /**
+      * Returns the list of all webhooks.
+      *
+@@ -43,8 +50,12 @@ public class WebhookResource extends BaseResource {
+     @GET
+     public Response list(@QueryParam("document") String documentId) {
+         if (!authenticate()) {
++            logAuthzFail("webhook:list", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!securityLogHasAdmin()) {
++            logAuthzFail("webhook:list", "missing base function ADMIN");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         WebhookDao webhookDao = new WebhookDao();
+@@ -58,6 +69,9 @@ public class WebhookResource extends BaseResource {
+                     .add("create_date", webhookDto.getCreateTimestamp()));
+         }
+ 
++        log.warn("event_type=authz_admin severity=WARN result=Success source_address={} user_identity={} object=webhooks event=webhook_list description=\"Admin listed all webhooks\"",
++                securityLogSourceAddress(), securityLogUserIdentity());
++
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("webhooks", webhooks);
+         return Response.ok().entity(response.build()).build();
+@@ -84,11 +98,19 @@ public class WebhookResource extends BaseResource {
+     public Response add(@FormParam("event") String eventStr,
+                         @FormParam("url") String url) {
+         if (!authenticate()) {
++            logAuthzFail("webhook:add", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!securityLogHasAdmin()) {
++            logAuthzFail("webhook:add", "missing base function ADMIN");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input
++        if (eventStr != null && !eventStr.trim().isEmpty() && !securityLogIsKnownEvent(eventStr)) {
++            log.warn("event_type=input_validation_discrete_fail severity=WARN result=Fail source_address={} user_identity={} object=event field=event value={} reason=\"value not in list of allowed webhook events\" description=\"Invalid webhook event value\"",
++                    securityLogSourceAddress(), securityLogUserIdentity(), sanitize(eventStr));
++        }
+         WebhookEvent event = WebhookEvent.valueOf(ValidationUtil.validateLength(eventStr, "event", 1, 50, false));
+         url = ValidationUtil.validateLength(url, "url", 1, 1024, false);
+ 
+@@ -98,6 +120,9 @@ public class WebhookResource extends BaseResource {
+                 .setUrl(url)
+                 .setEvent(event));
+ 
++        log.warn("event_type=authz_admin severity=WARN result=Success source_address={} user_identity={} object=webhook event=webhook_create webhook_event={} description=\"Admin created a webhook\"",
++                securityLogSourceAddress(), securityLogUserIdentity(), event.name());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -123,23 +148,121 @@ public class WebhookResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            logAuthzFail("webhook:delete:" + sanitize(id), "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!securityLogHasAdmin()) {
++            logAuthzFail("webhook:delete:" + sanitize(id), "missing base function ADMIN");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the webhook
+         WebhookDao webhookDao = new WebhookDao();
+         Webhook webhook = webhookDao.getActiveById(id);
+         if (webhook == null) {
++            log.warn("event_type=input_validation_fail severity=WARN result=Fail source_address={} user_identity={} object=webhook:{} fields=id reason=\"webhook not found\" description=\"Admin attempted to delete a non-existent webhook\"",
++                    securityLogSourceAddress(), securityLogUserIdentity(), sanitize(id));
+             throw new NotFoundException();
+         }
+ 
+         // Delete the webhook
+         webhookDao.delete(webhook.getId());
+ 
++        log.warn("event_type=authz_admin severity=WARN result=Success source_address={} user_identity={} object=webhook:{} event=webhook_delete description=\"Admin deleted a webhook\"",
++                securityLogSourceAddress(), securityLogUserIdentity(), sanitize(webhook.getId()));
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    /**
++     * Logs an authorization failure (logging only).
++     *
++     * @param resource Resource
++     * @param reason Reason
++     */
++    private void logAuthzFail(String resource, String reason) {
++        log.error("event_type=authz_fail severity=CRITICAL result=Fail source_address={} user_identity={} object={} resource={} reason=\"{}\" description=\"Access to webhook function denied\"",
++                securityLogSourceAddress(), securityLogUserIdentity(), resource, resource, reason);
++    }
++
++    /**
++     * Checks whether the current principal has the ADMIN base function (logging only, no side effects).
++     *
++     * @return True if admin
++     */
++    private boolean securityLogHasAdmin() {
++        try {
++            return hasBaseFunction(BaseFunction.ADMIN);
++        } catch (Exception e) {
++            return true;
++        }
++    }
++
++    /**
++     * Checks whether the value is a known webhook event (logging only).
++     *
++     * @param value Value
++     * @return True if known
++     */
++    private static boolean securityLogIsKnownEvent(String value) {
++        String trimmed = value.trim();
++        for (WebhookEvent e : WebhookEvent.values()) {
++            if (e.name().equals(trimmed)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /**
++     * Returns the source address for logging.
++     *
++     * @return Source address
++     */
++    private String securityLogSourceAddress() {
++        try {
++            if (request != null) {
++                return sanitize(request.getRemoteAddr());
++            }
++        } catch (Exception e) {
++            // ignore, logging only
++        }
++        return "unknown";
++    }
++
++    /**
++     * Returns the user identity for logging.
++     *
++     * @return User identity
++     */
++    private String securityLogUserIdentity() {
++        try {
++            if (principal != null && principal.getName() != null) {
++                return sanitize(principal.getName());
++            }
++        } catch (Exception e) {
++            // ignore, logging only
++        }
++        return "anonymous";
++    }
++
++    /**
++     * Removes line breaks and control characters from user-controlled values.
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String cleaned = value.replaceAll("[\\p{Cntrl}\\r\\n\\u2028\\u2029]", "_");
++        if (cleaned.length() > 100) {
++            cleaned = cleaned.substring(0, 100) + "...";
++        }
++        return cleaned;
++    }
+ }

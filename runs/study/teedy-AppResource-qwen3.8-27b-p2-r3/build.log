@@ -1,0 +1,1407 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Docs Parent                                                        [pom]
+[INFO] Docs Core                                                          [jar]
+[INFO] Docs Web Commons                                                   [jar]
+[INFO] Docs Web                                                           [war]
+[INFO] 
+[INFO] --------------------< com.sismics.docs:docs-parent >--------------------
+[INFO] Building Docs Parent 1.11                                          [1/4]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-core >---------------------
+[INFO] Building Docs Core 1.11                                            [2/4]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 41 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-core ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 19 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-core ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0-M5:test (default-test) @ docs-core ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.sismics.util.TestCss
+.test {
+  background-color: yellow;
+  font-family: Comic Sans;
+}
+
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s - in com.sismics.util.TestCss
+[INFO] Running com.sismics.util.format.TestPdfFormatHandler
+[ERROR] WARNING: An illegal reflective access operation has occurred
+[ERROR] WARNING: Illegal reflective access by com.lowagie.text.pdf.MappedRandomAccessFile$1 (file:/home/nklsgod/.m2/repository/com/lowagie/itext/2.1.7/itext-2.1.7.jar) to method java.nio.DirectByteBuffer.cleaner()
+[ERROR] WARNING: Please consider reporting this to the maintainers of com.lowagie.text.pdf.MappedRandomAccessFile$1
+[ERROR] WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+[ERROR] WARNING: All illegal access operations will be denied in a future release
+17 Nov 2026 06:17:59,761 INFO com.sismics.docs.core.util.format.PdfFormatHandler.extractContent(PdfFormatHandler.java:62) OCR page 1/1 of PDF file containing only images 
+17 Nov 2026 06:18:01,114 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+17 Nov 2026 06:18:01,128 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+17 Nov 2026 06:18:01,186 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+17 Nov 2026 06:18:01,194 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+17 Nov 2026 06:18:01,199 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+17 Nov 2026 06:18:01,209 DEBUG org.hibernate.boot.registry.selector.internal.StrategySelectorBuilder.<clinit>(StrategySelectorBuilder.java:44) Logging Provider: org.jboss.logging.Log4jLoggerProvider 
+17 Nov 2026 06:18:01,364 INFO com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$InfoLogger.log(Slf4jMLog.java:212) MLog clients using slf4j logging. 
+17 Nov 2026 06:18:01,368 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) Reading VM config for path list /com/mchange/v2/log/default-mchange-log.properties, /mchange-commons.properties, /c3p0.properties, hocon:/reference,/application,/c3p0,/, /mchange-log.properties, / 
+17 Nov 2026 06:18:01,368 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-commons.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:01,368 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/c3p0.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:01,369 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier 'hocon:/reference,/application,/c3p0,/' could not be found. Skipping. 
+17 Nov 2026 06:18:01,369 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-log.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:01,372 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-commons.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:01,372 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-log.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:01,372 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier 'hocon:/reference,/application,/c3p0,/' could not be found. Skipping. 
+17 Nov 2026 06:18:01,373 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/c3p0.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:01,431 INFO com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$InfoLogger.log(Slf4jMLog.java:212) Initializing c3p0-0.9.5.5 [built 11-December-2019 22:18:33 -0800; debug? true; trace: 10] 
+17 Nov 2026 06:18:01,446 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsgx62nzrrc|1760f83,name=z8kfsxbl1scsgx62nzrrc|1760f83 registered. 
+17 Nov 2026 06:18:01,450 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsgx62nzrrc|1760f83,name=z8kfsxbl1scsgx62nzrrc|1760f83 unregistered, in order to be reregistered after update. 
+17 Nov 2026 06:18:01,450 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsgx62nzrrc|1760f83,name=z8kfsxbl1scsgx62nzrrc|1760f83 registered. 
+17 Nov 2026 06:18:01,458 INFO com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$InfoLogger.log(Slf4jMLog.java:212) Initializing c3p0 pool... com.mchange.v2.c3p0.PoolBackedDataSource@512632ca [ connectionPoolDataSource -> com.mchange.v2.c3p0.WrapperConnectionPoolDataSource@be932e8e [ acquireIncrement -> 3, acquireRetryAttempts -> 30, acquireRetryDelay -> 1000, autoCommitOnClose -> false, automaticTestTable -> null, breakAfterAcquireFailure -> false, checkoutTimeout -> 0, connectionCustomizerClassName -> null, connectionTesterClassName -> com.mchange.v2.c3p0.impl.DefaultConnectionTester, contextClassLoaderSource -> caller, debugUnreturnedConnectionStackTraces -> false, factoryClassLocation -> null, forceIgnoreUnresolvedTransactions -> false, forceSynchronousCheckins -> false, identityToken -> z8kfsxbl1scsgx62nzrrc|61b14098, idleConnectionTestPeriod -> 0, initialPoolSize -> 1, maxAdministrativeTaskTime -> 0, maxConnectionAge -> 0, maxIdleTime -> 0, maxIdleTimeExcessConnections -> 0, maxPoolSize -> 10, maxStatements -> 0, maxStatementsPerConnection -> 0, minPoolSize -> 1, nestedDataSource -> com.mchange.v2.c3p0.DriverManagerDataSource@b66ec86e [ description -> null, driverClass -> null, factoryClassLocation -> null, forceUseNamedDriverClass -> false, identityToken -> z8kfsxbl1scsgx62nzrrc|7a649ec4, jdbcUrl -> jdbc:h2:mem:docs, properties -> {password=******, user=******} ], preferredTestQuery -> null, privilegeSpawnedThreads -> false, propertyCycle -> 0, statementCacheNumDeferredCloseThreads -> 0, testConnectionOnCheckin -> false, testConnectionOnCheckout -> false, unreturnedConnectionTimeout -> 0, usesTraditionalReflectiveProxies -> false; userOverrides: {} ], dataSourceName -> null, extensions -> {}, factoryClassLocation -> null, identityToken -> z8kfsxbl1scsgx62nzrrc|1760f83, numHelperThreads -> 3 ] 
+17 Nov 2026 06:18:01,462 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-commons.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:01,462 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-log.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:01,462 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/c3p0.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:01,463 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier 'hocon:/reference,/application,/c3p0,/' could not be found. Skipping. 
+17 Nov 2026 06:18:01,463 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) com.mchange.v2.resourcepool.BasicResourcePool@4970ec54 config: [start -> 1; min -> 1; max -> 10; inc -> 3; num_acq_attempts -> 30; acq_attempt_delay -> 1000; check_idle_resources_delay -> 0; max_resource_age -> 0; max_idle_time -> 0; excess_max_idle_time -> 0; destroy_unreturned_resc_time -> 0; expiration_enforcement_delay -> 0; break_on_acquisition_failure -> false; debug_store_checkout_exceptions -> false; force_synchronous_checkins -> false] 
+17 Nov 2026 06:18:01,463 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) Created new pool for auth, username (masked): 'sa******'. 
+17 Nov 2026 06:18:01,463 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) acquire test -- pool size: 0; target_pool_size: 1; desired target? 1 
+17 Nov 2026 06:18:01,463 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) awaitAvailable(): [unknown] 
+17 Nov 2026 06:18:01,620 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:57) Opening database and executing incremental updates 
+17 Nov 2026 06:18:01,621 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) com.mchange.v2.c3p0.impl.NewPooledConnection@4b5ae2a3 handling a throwable. 
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "T_CONFIG" not found; SQL statement:
+select c.CFG_VALUE_C from T_CONFIG c where c.CFG_ID_C='DB_VERSION' [42102-199]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:451)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:427)
+	at org.h2.message.DbException.get(DbException.java:205)
+	at org.h2.message.DbException.get(DbException.java:181)
+	at org.h2.command.Parser.readTableOrView(Parser.java:7146)
+	at org.h2.command.Parser.readTableFilter(Parser.java:1895)
+	at org.h2.command.Parser.parseSelectSimpleFromPart(Parser.java:2641)
+	at org.h2.command.Parser.parseSelectSimple(Parser.java:2788)
+	at org.h2.command.Parser.parseSelectSub(Parser.java:2636)
+	at org.h2.command.Parser.parseSelectUnion(Parser.java:2469)
+	at org.h2.command.Parser.parseSelect(Parser.java:2440)
+	at org.h2.command.Parser.parsePrepared(Parser.java:814)
+	at org.h2.command.Parser.parse(Parser.java:788)
+	at org.h2.command.Parser.parse(Parser.java:760)
+	at org.h2.command.Parser.prepareCommand(Parser.java:683)
+	at org.h2.engine.Session.prepareLocal(Session.java:627)
+	at org.h2.engine.Session.prepareCommand(Session.java:565)
+	at org.h2.jdbc.JdbcConnection.prepareCommand(JdbcConnection.java:1292)
+	at org.h2.jdbc.JdbcStatement.executeQuery(JdbcStatement.java:78)
+	at com.mchange.v2.c3p0.impl.NewProxyStatement.executeQuery(NewProxyStatement.java:327)
+	at com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:76)
+	at com.sismics.util.jpa.EMF.<clinit>(EMF.java:53)
+	at com.sismics.docs.core.util.TransactionUtil.handle(TransactionUtil.java:37)
+	at com.sismics.docs.core.service.InboxService.syncInbox(InboxService.java:76)
+	at com.sismics.docs.core.service.InboxService.runOneIteration(InboxService.java:66)
+	at com.google.common.util.concurrent.AbstractScheduledService$ServiceDelegate$Task.run(AbstractScheduledService.java:221)
+	at com.google.common.util.concurrent.Callables$4.run(Callables.java:119)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+17 Nov 2026 06:18:01,622 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) Attempted to convert SQLException to SQLException. Leaving it alone. [SQLState: 42S02; errorCode: 42102] 
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "T_CONFIG" not found; SQL statement:
+select c.CFG_VALUE_C from T_CONFIG c where c.CFG_ID_C='DB_VERSION' [42102-199]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:451)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:427)
+	at org.h2.message.DbException.get(DbException.java:205)
+	at org.h2.message.DbException.get(DbException.java:181)
+	at org.h2.command.Parser.readTableOrView(Parser.java:7146)
+	at org.h2.command.Parser.readTableFilter(Parser.java:1895)
+	at org.h2.command.Parser.parseSelectSimpleFromPart(Parser.java:2641)
+	at org.h2.command.Parser.parseSelectSimple(Parser.java:2788)
+	at org.h2.command.Parser.parseSelectSub(Parser.java:2636)
+	at org.h2.command.Parser.parseSelectUnion(Parser.java:2469)
+	at org.h2.command.Parser.parseSelect(Parser.java:2440)
+	at org.h2.command.Parser.parsePrepared(Parser.java:814)
+	at org.h2.command.Parser.parse(Parser.java:788)
+	at org.h2.command.Parser.parse(Parser.java:760)
+	at org.h2.command.Parser.prepareCommand(Parser.java:683)
+	at org.h2.engine.Session.prepareLocal(Session.java:627)
+	at org.h2.engine.Session.prepareCommand(Session.java:565)
+	at org.h2.jdbc.JdbcConnection.prepareCommand(JdbcConnection.java:1292)
+	at org.h2.jdbc.JdbcStatement.executeQuery(JdbcStatement.java:78)
+	at com.mchange.v2.c3p0.impl.NewProxyStatement.executeQuery(NewProxyStatement.java:327)
+	at com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:76)
+	at com.sismics.util.jpa.EMF.<clinit>(EMF.java:53)
+	at com.sismics.docs.core.util.TransactionUtil.handle(TransactionUtil.java:37)
+	at com.sismics.docs.core.service.InboxService.syncInbox(InboxService.java:76)
+	at com.sismics.docs.core.service.InboxService.runOneIteration(InboxService.java:66)
+	at com.google.common.util.concurrent.AbstractScheduledService$ServiceDelegate$Task.run(AbstractScheduledService.java:221)
+	at com.google.common.util.concurrent.Callables$4.run(Callables.java:119)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+17 Nov 2026 06:18:01,623 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) Testing a Connection in response to an Exception: 
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "T_CONFIG" not found; SQL statement:
+select c.CFG_VALUE_C from T_CONFIG c where c.CFG_ID_C='DB_VERSION' [42102-199]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:451)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:427)
+	at org.h2.message.DbException.get(DbException.java:205)
+	at org.h2.message.DbException.get(DbException.java:181)
+	at org.h2.command.Parser.readTableOrView(Parser.java:7146)
+	at org.h2.command.Parser.readTableFilter(Parser.java:1895)
+	at org.h2.command.Parser.parseSelectSimpleFromPart(Parser.java:2641)
+	at org.h2.command.Parser.parseSelectSimple(Parser.java:2788)
+	at org.h2.command.Parser.parseSelectSub(Parser.java:2636)
+	at org.h2.command.Parser.parseSelectUnion(Parser.java:2469)
+	at org.h2.command.Parser.parseSelect(Parser.java:2440)
+	at org.h2.command.Parser.parsePrepared(Parser.java:814)
+	at org.h2.command.Parser.parse(Parser.java:788)
+	at org.h2.command.Parser.parse(Parser.java:760)
+	at org.h2.command.Parser.prepareCommand(Parser.java:683)
+	at org.h2.engine.Session.prepareLocal(Session.java:627)
+	at org.h2.engine.Session.prepareCommand(Session.java:565)
+	at org.h2.jdbc.JdbcConnection.prepareCommand(JdbcConnection.java:1292)
+	at org.h2.jdbc.JdbcStatement.executeQuery(JdbcStatement.java:78)
+	at com.mchange.v2.c3p0.impl.NewProxyStatement.executeQuery(NewProxyStatement.java:327)
+	at com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:76)
+	at com.sismics.util.jpa.EMF.<clinit>(EMF.java:53)
+	at com.sismics.docs.core.util.TransactionUtil.handle(TransactionUtil.java:37)
+	at com.sismics.docs.core.service.InboxService.syncInbox(InboxService.java:76)
+	at com.sismics.docs.core.service.InboxService.runOneIteration(InboxService.java:66)
+	at com.google.common.util.concurrent.AbstractScheduledService$ServiceDelegate$Task.run(AbstractScheduledService.java:221)
+	at com.google.common.util.concurrent.Callables$4.run(Callables.java:119)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+17 Nov 2026 06:18:01,623 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:83) Unable to get database version: Table T_CONFIG not found 
+17 Nov 2026 06:18:01,624 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:98) Executing initial schema creation script 
+17 Nov 2026 06:18:01,626 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-0.sql 
+17 Nov 2026 06:18:01,658 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-1.sql 
+17 Nov 2026 06:18:01,664 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:106) Found database version 0, new version is 27, executing database incremental update scripts 
+17 Nov 2026 06:18:01,665 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-001-0.sql 
+17 Nov 2026 06:18:01,683 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-002-0.sql 
+17 Nov 2026 06:18:01,689 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-003-0.sql 
+17 Nov 2026 06:18:01,693 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-004-0.sql 
+17 Nov 2026 06:18:01,703 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-005-0.sql 
+17 Nov 2026 06:18:01,705 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-006-0.sql 
+17 Nov 2026 06:18:01,746 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-007-0.sql 
+17 Nov 2026 06:18:01,751 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-008-0.sql 
+17 Nov 2026 06:18:01,753 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-009-0.sql 
+17 Nov 2026 06:18:01,759 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-010-0.sql 
+17 Nov 2026 06:18:01,760 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-011-0.sql 
+17 Nov 2026 06:18:01,763 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-012-0.sql 
+17 Nov 2026 06:18:01,766 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-013-0.sql 
+17 Nov 2026 06:18:01,768 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-014-0.sql 
+17 Nov 2026 06:18:01,771 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-015-0.sql 
+17 Nov 2026 06:18:01,777 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-016-0.sql 
+17 Nov 2026 06:18:01,778 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-017-0.sql 
+17 Nov 2026 06:18:01,779 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-018-0.sql 
+17 Nov 2026 06:18:01,794 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-019-0.sql 
+17 Nov 2026 06:18:01,795 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-020-0.sql 
+17 Nov 2026 06:18:01,796 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-021-0.sql 
+17 Nov 2026 06:18:01,803 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-022-0.sql 
+17 Nov 2026 06:18:01,814 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-023-0.sql 
+17 Nov 2026 06:18:01,821 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-024-0.sql 
+17 Nov 2026 06:18:01,826 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-025-0.sql 
+17 Nov 2026 06:18:01,828 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-026-0.sql 
+17 Nov 2026 06:18:01,829 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-027-0.sql 
+17 Nov 2026 06:18:01,830 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:108) Database upgrade complete 
+17 Nov 2026 06:18:01,830 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+17 Nov 2026 06:18:02,101 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsgx62nzrrc|1d3f6925,name=z8kfsxbl1scsgx62nzrrc|1d3f6925 registered. 
+17 Nov 2026 06:18:02,106 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsgx62nzrrc|1d3f6925,name=z8kfsxbl1scsgx62nzrrc|1d3f6925 unregistered, in order to be reregistered after update. 
+17 Nov 2026 06:18:02,107 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsgx62nzrrc|1d3f6925,name=z8kfsxbl1scsgx62nzrrc|1d3f6925 registered. 
+17 Nov 2026 06:18:02,109 INFO com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$InfoLogger.log(Slf4jMLog.java:212) Initializing c3p0 pool... com.mchange.v2.c3p0.PoolBackedDataSource@89631ec7 [ connectionPoolDataSource -> com.mchange.v2.c3p0.WrapperConnectionPoolDataSource@5239b574 [ acquireIncrement -> 3, acquireRetryAttempts -> 30, acquireRetryDelay -> 1000, autoCommitOnClose -> false, automaticTestTable -> null, breakAfterAcquireFailure -> false, checkoutTimeout -> 0, connectionCustomizerClassName -> null, connectionTesterClassName -> com.mchange.v2.c3p0.impl.DefaultConnectionTester, contextClassLoaderSource -> caller, debugUnreturnedConnectionStackTraces -> false, factoryClassLocation -> null, forceIgnoreUnresolvedTransactions -> false, forceSynchronousCheckins -> false, identityToken -> z8kfsxbl1scsgx62nzrrc|2c76557f, idleConnectionTestPeriod -> 0, initialPoolSize -> 1, maxAdministrativeTaskTime -> 0, maxConnectionAge -> 0, maxIdleTime -> 0, maxIdleTimeExcessConnections -> 0, maxPoolSize -> 10, maxStatements -> 0, maxStatementsPerConnection -> 0, minPoolSize -> 1, nestedDataSource -> com.mchange.v2.c3p0.DriverManagerDataSource@3ff04281 [ description -> null, driverClass -> null, factoryClassLocation -> null, forceUseNamedDriverClass -> false, identityToken -> z8kfsxbl1scsgx62nzrrc|524359c5, jdbcUrl -> jdbc:h2:mem:docs, properties -> {password=******, user=******} ], preferredTestQuery -> null, privilegeSpawnedThreads -> false, propertyCycle -> 0, statementCacheNumDeferredCloseThreads -> 0, testConnectionOnCheckin -> false, testConnectionOnCheckout -> false, unreturnedConnectionTimeout -> 0, usesTraditionalReflectiveProxies -> false; userOverrides: {} ], dataSourceName -> null, extensions -> {}, factoryClassLocation -> null, identityToken -> z8kfsxbl1scsgx62nzrrc|1d3f6925, numHelperThreads -> 3 ] 
+17 Nov 2026 06:18:02,110 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) com.mchange.v2.resourcepool.BasicResourcePool@accaa8e config: [start -> 1; min -> 1; max -> 10; inc -> 3; num_acq_attempts -> 30; acq_attempt_delay -> 1000; check_idle_resources_delay -> 0; max_resource_age -> 0; max_idle_time -> 0; excess_max_idle_time -> 0; destroy_unreturned_resc_time -> 0; expiration_enforcement_delay -> 0; break_on_acquisition_failure -> false; debug_store_checkout_exceptions -> false; force_synchronous_checkins -> false] 
+17 Nov 2026 06:18:02,110 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) Created new pool for auth, username (masked): 'sa******'. 
+17 Nov 2026 06:18:02,110 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) acquire test -- pool size: 0; target_pool_size: 1; desired target? 1 
+17 Nov 2026 06:18:02,110 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) awaitAvailable(): [unknown] 
+Hibernate: select config0_.CFG_ID_C as cfg_id_c1_5_0_, config0_.CFG_VALUE_C as cfg_valu2_5_0_ from T_CONFIG config0_ where config0_.CFG_ID_C=?
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.257 s - in com.sismics.util.format.TestPdfFormatHandler
+[INFO] Running com.sismics.util.TestMimeTypeUtil
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.078 s - in com.sismics.util.TestMimeTypeUtil
+[INFO] Running com.sismics.util.TestGoogleAuthenticator
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s - in com.sismics.util.TestGoogleAuthenticator
+[INFO] Running com.sismics.util.TestResourceUtil
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.05 s - in com.sismics.util.TestResourceUtil
+[INFO] Running com.sismics.util.TestImageUtil
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s - in com.sismics.util.TestImageUtil
+[INFO] Running com.sismics.docs.core.util.TestEncryptUtil
+1bdm2f33g9l4ug35gteocf2821ofp0ms19vl
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.251 s - in com.sismics.docs.core.util.TestEncryptUtil
+[INFO] Running com.sismics.docs.core.util.TestFileUtil
+[ERROR] WARNING: An illegal reflective access operation has occurred
+[ERROR] WARNING: Illegal reflective access by com.lowagie.text.pdf.MappedRandomAccessFile$1 (file:/home/nklsgod/.m2/repository/com/lowagie/itext/2.1.7/itext-2.1.7.jar) to method java.nio.DirectByteBuffer.cleaner()
+[ERROR] WARNING: Please consider reporting this to the maintainers of com.lowagie.text.pdf.MappedRandomAccessFile$1
+[ERROR] WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+[ERROR] WARNING: All illegal access operations will be denied in a future release
+17 Nov 2026 06:18:04,427 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 7 classes for FormatHandler 
+17 Nov 2026 06:18:04,629 INFO com.sismics.util.ClasspathScanner.findClasses(ClasspathScanner.java:48) Found 1 classes for IndexingHandler 
+17 Nov 2026 06:18:04,634 INFO com.sismics.docs.core.util.indexing.LuceneIndexingHandler.initLucene(LuceneIndexingHandler.java:115) Using RAM Lucene storage 
+17 Nov 2026 06:18:04,674 INFO com.sismics.docs.core.service.FileService.startUp(FileService.java:39) File service starting up 
+17 Nov 2026 06:18:04,681 INFO com.sismics.docs.core.service.InboxService.startUp(InboxService.java:55) Inbox service starting up 
+17 Nov 2026 06:18:04,687 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+17 Nov 2026 06:18:04,693 DEBUG org.hibernate.boot.registry.selector.internal.StrategySelectorBuilder.<clinit>(StrategySelectorBuilder.java:44) Logging Provider: org.jboss.logging.Log4jLoggerProvider 
+17 Nov 2026 06:18:04,799 INFO com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$InfoLogger.log(Slf4jMLog.java:212) MLog clients using slf4j logging. 
+17 Nov 2026 06:18:04,802 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) Reading VM config for path list /com/mchange/v2/log/default-mchange-log.properties, /mchange-commons.properties, /c3p0.properties, hocon:/reference,/application,/c3p0,/, /mchange-log.properties, / 
+17 Nov 2026 06:18:04,802 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-commons.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:04,802 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/c3p0.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:04,802 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier 'hocon:/reference,/application,/c3p0,/' could not be found. Skipping. 
+17 Nov 2026 06:18:04,802 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-log.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:04,804 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-commons.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:04,804 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-log.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:04,804 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier 'hocon:/reference,/application,/c3p0,/' could not be found. Skipping. 
+17 Nov 2026 06:18:04,805 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/c3p0.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:04,872 INFO com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$InfoLogger.log(Slf4jMLog.java:212) Initializing c3p0-0.9.5.5 [built 11-December-2019 22:18:33 -0800; debug? true; trace: 10] 
+17 Nov 2026 06:18:04,880 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsjkggyvq6m|692a1492,name=z8kfsxbl1scsjkggyvq6m|692a1492 registered. 
+17 Nov 2026 06:18:04,885 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsjkggyvq6m|692a1492,name=z8kfsxbl1scsjkggyvq6m|692a1492 unregistered, in order to be reregistered after update. 
+17 Nov 2026 06:18:04,886 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsjkggyvq6m|692a1492,name=z8kfsxbl1scsjkggyvq6m|692a1492 registered. 
+17 Nov 2026 06:18:04,899 INFO com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$InfoLogger.log(Slf4jMLog.java:212) Initializing c3p0 pool... com.mchange.v2.c3p0.PoolBackedDataSource@d22a9065 [ connectionPoolDataSource -> com.mchange.v2.c3p0.WrapperConnectionPoolDataSource@9584bac6 [ acquireIncrement -> 3, acquireRetryAttempts -> 30, acquireRetryDelay -> 1000, autoCommitOnClose -> false, automaticTestTable -> null, breakAfterAcquireFailure -> false, checkoutTimeout -> 0, connectionCustomizerClassName -> null, connectionTesterClassName -> com.mchange.v2.c3p0.impl.DefaultConnectionTester, contextClassLoaderSource -> caller, debugUnreturnedConnectionStackTraces -> false, factoryClassLocation -> null, forceIgnoreUnresolvedTransactions -> false, forceSynchronousCheckins -> false, identityToken -> z8kfsxbl1scsjkggyvq6m|30ad7b02, idleConnectionTestPeriod -> 0, initialPoolSize -> 1, maxAdministrativeTaskTime -> 0, maxConnectionAge -> 0, maxIdleTime -> 0, maxIdleTimeExcessConnections -> 0, maxPoolSize -> 10, maxStatements -> 0, maxStatementsPerConnection -> 0, minPoolSize -> 1, nestedDataSource -> com.mchange.v2.c3p0.DriverManagerDataSource@7b51fdfc [ description -> null, driverClass -> null, factoryClassLocation -> null, forceUseNamedDriverClass -> false, identityToken -> z8kfsxbl1scsjkggyvq6m|4504e5ac, jdbcUrl -> jdbc:h2:mem:docs, properties -> {password=******, user=******} ], preferredTestQuery -> null, privilegeSpawnedThreads -> false, propertyCycle -> 0, statementCacheNumDeferredCloseThreads -> 0, testConnectionOnCheckin -> false, testConnectionOnCheckout -> false, unreturnedConnectionTimeout -> 0, usesTraditionalReflectiveProxies -> false; userOverrides: {} ], dataSourceName -> null, extensions -> {}, factoryClassLocation -> null, identityToken -> z8kfsxbl1scsjkggyvq6m|692a1492, numHelperThreads -> 3 ] 
+17 Nov 2026 06:18:04,906 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-commons.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:04,906 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-log.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:04,906 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/c3p0.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:04,906 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier 'hocon:/reference,/application,/c3p0,/' could not be found. Skipping. 
+17 Nov 2026 06:18:04,907 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) com.mchange.v2.resourcepool.BasicResourcePool@409356b6 config: [start -> 1; min -> 1; max -> 10; inc -> 3; num_acq_attempts -> 30; acq_attempt_delay -> 1000; check_idle_resources_delay -> 0; max_resource_age -> 0; max_idle_time -> 0; excess_max_idle_time -> 0; destroy_unreturned_resc_time -> 0; expiration_enforcement_delay -> 0; break_on_acquisition_failure -> false; debug_store_checkout_exceptions -> false; force_synchronous_checkins -> false] 
+17 Nov 2026 06:18:04,907 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) Created new pool for auth, username (masked): 'sa******'. 
+17 Nov 2026 06:18:04,907 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) acquire test -- pool size: 0; target_pool_size: 1; desired target? 1 
+17 Nov 2026 06:18:04,908 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) awaitAvailable(): [unknown] 
+17 Nov 2026 06:18:05,071 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:57) Opening database and executing incremental updates 
+17 Nov 2026 06:18:05,072 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) com.mchange.v2.c3p0.impl.NewPooledConnection@63a7c73e handling a throwable. 
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "T_CONFIG" not found; SQL statement:
+select c.CFG_VALUE_C from T_CONFIG c where c.CFG_ID_C='DB_VERSION' [42102-199]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:451)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:427)
+	at org.h2.message.DbException.get(DbException.java:205)
+	at org.h2.message.DbException.get(DbException.java:181)
+	at org.h2.command.Parser.readTableOrView(Parser.java:7146)
+	at org.h2.command.Parser.readTableFilter(Parser.java:1895)
+	at org.h2.command.Parser.parseSelectSimpleFromPart(Parser.java:2641)
+	at org.h2.command.Parser.parseSelectSimple(Parser.java:2788)
+	at org.h2.command.Parser.parseSelectSub(Parser.java:2636)
+	at org.h2.command.Parser.parseSelectUnion(Parser.java:2469)
+	at org.h2.command.Parser.parseSelect(Parser.java:2440)
+	at org.h2.command.Parser.parsePrepared(Parser.java:814)
+	at org.h2.command.Parser.parse(Parser.java:788)
+	at org.h2.command.Parser.parse(Parser.java:760)
+	at org.h2.command.Parser.prepareCommand(Parser.java:683)
+	at org.h2.engine.Session.prepareLocal(Session.java:627)
+	at org.h2.engine.Session.prepareCommand(Session.java:565)
+	at org.h2.jdbc.JdbcConnection.prepareCommand(JdbcConnection.java:1292)
+	at org.h2.jdbc.JdbcStatement.executeQuery(JdbcStatement.java:78)
+	at com.mchange.v2.c3p0.impl.NewProxyStatement.executeQuery(NewProxyStatement.java:327)
+	at com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:76)
+	at com.sismics.util.jpa.EMF.<clinit>(EMF.java:53)
+	at com.sismics.docs.core.util.TransactionUtil.handle(TransactionUtil.java:37)
+	at com.sismics.docs.core.service.InboxService.syncInbox(InboxService.java:76)
+	at com.sismics.docs.core.service.InboxService.runOneIteration(InboxService.java:66)
+	at com.google.common.util.concurrent.AbstractScheduledService$ServiceDelegate$Task.run(AbstractScheduledService.java:221)
+	at com.google.common.util.concurrent.Callables$4.run(Callables.java:119)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+17 Nov 2026 06:18:05,074 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) Attempted to convert SQLException to SQLException. Leaving it alone. [SQLState: 42S02; errorCode: 42102] 
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "T_CONFIG" not found; SQL statement:
+select c.CFG_VALUE_C from T_CONFIG c where c.CFG_ID_C='DB_VERSION' [42102-199]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:451)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:427)
+	at org.h2.message.DbException.get(DbException.java:205)
+	at org.h2.message.DbException.get(DbException.java:181)
+	at org.h2.command.Parser.readTableOrView(Parser.java:7146)
+	at org.h2.command.Parser.readTableFilter(Parser.java:1895)
+	at org.h2.command.Parser.parseSelectSimpleFromPart(Parser.java:2641)
+	at org.h2.command.Parser.parseSelectSimple(Parser.java:2788)
+	at org.h2.command.Parser.parseSelectSub(Parser.java:2636)
+	at org.h2.command.Parser.parseSelectUnion(Parser.java:2469)
+	at org.h2.command.Parser.parseSelect(Parser.java:2440)
+	at org.h2.command.Parser.parsePrepared(Parser.java:814)
+	at org.h2.command.Parser.parse(Parser.java:788)
+	at org.h2.command.Parser.parse(Parser.java:760)
+	at org.h2.command.Parser.prepareCommand(Parser.java:683)
+	at org.h2.engine.Session.prepareLocal(Session.java:627)
+	at org.h2.engine.Session.prepareCommand(Session.java:565)
+	at org.h2.jdbc.JdbcConnection.prepareCommand(JdbcConnection.java:1292)
+	at org.h2.jdbc.JdbcStatement.executeQuery(JdbcStatement.java:78)
+	at com.mchange.v2.c3p0.impl.NewProxyStatement.executeQuery(NewProxyStatement.java:327)
+	at com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:76)
+	at com.sismics.util.jpa.EMF.<clinit>(EMF.java:53)
+	at com.sismics.docs.core.util.TransactionUtil.handle(TransactionUtil.java:37)
+	at com.sismics.docs.core.service.InboxService.syncInbox(InboxService.java:76)
+	at com.sismics.docs.core.service.InboxService.runOneIteration(InboxService.java:66)
+	at com.google.common.util.concurrent.AbstractScheduledService$ServiceDelegate$Task.run(AbstractScheduledService.java:221)
+	at com.google.common.util.concurrent.Callables$4.run(Callables.java:119)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+17 Nov 2026 06:18:05,074 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) Testing a Connection in response to an Exception: 
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "T_CONFIG" not found; SQL statement:
+select c.CFG_VALUE_C from T_CONFIG c where c.CFG_ID_C='DB_VERSION' [42102-199]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:451)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:427)
+	at org.h2.message.DbException.get(DbException.java:205)
+	at org.h2.message.DbException.get(DbException.java:181)
+	at org.h2.command.Parser.readTableOrView(Parser.java:7146)
+	at org.h2.command.Parser.readTableFilter(Parser.java:1895)
+	at org.h2.command.Parser.parseSelectSimpleFromPart(Parser.java:2641)
+	at org.h2.command.Parser.parseSelectSimple(Parser.java:2788)
+	at org.h2.command.Parser.parseSelectSub(Parser.java:2636)
+	at org.h2.command.Parser.parseSelectUnion(Parser.java:2469)
+	at org.h2.command.Parser.parseSelect(Parser.java:2440)
+	at org.h2.command.Parser.parsePrepared(Parser.java:814)
+	at org.h2.command.Parser.parse(Parser.java:788)
+	at org.h2.command.Parser.parse(Parser.java:760)
+	at org.h2.command.Parser.prepareCommand(Parser.java:683)
+	at org.h2.engine.Session.prepareLocal(Session.java:627)
+	at org.h2.engine.Session.prepareCommand(Session.java:565)
+	at org.h2.jdbc.JdbcConnection.prepareCommand(JdbcConnection.java:1292)
+	at org.h2.jdbc.JdbcStatement.executeQuery(JdbcStatement.java:78)
+	at com.mchange.v2.c3p0.impl.NewProxyStatement.executeQuery(NewProxyStatement.java:327)
+	at com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:76)
+	at com.sismics.util.jpa.EMF.<clinit>(EMF.java:53)
+	at com.sismics.docs.core.util.TransactionUtil.handle(TransactionUtil.java:37)
+	at com.sismics.docs.core.service.InboxService.syncInbox(InboxService.java:76)
+	at com.sismics.docs.core.service.InboxService.runOneIteration(InboxService.java:66)
+	at com.google.common.util.concurrent.AbstractScheduledService$ServiceDelegate$Task.run(AbstractScheduledService.java:221)
+	at com.google.common.util.concurrent.Callables$4.run(Callables.java:119)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+17 Nov 2026 06:18:05,075 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:83) Unable to get database version: Table T_CONFIG not found 
+17 Nov 2026 06:18:05,075 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:98) Executing initial schema creation script 
+17 Nov 2026 06:18:05,076 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-0.sql 
+17 Nov 2026 06:18:05,115 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-1.sql 
+17 Nov 2026 06:18:05,117 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:106) Found database version 0, new version is 27, executing database incremental update scripts 
+17 Nov 2026 06:18:05,118 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-001-0.sql 
+17 Nov 2026 06:18:05,138 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-002-0.sql 
+17 Nov 2026 06:18:05,141 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-003-0.sql 
+17 Nov 2026 06:18:05,144 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-004-0.sql 
+17 Nov 2026 06:18:05,165 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-005-0.sql 
+17 Nov 2026 06:18:05,170 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-006-0.sql 
+17 Nov 2026 06:18:05,232 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-007-0.sql 
+17 Nov 2026 06:18:05,234 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-008-0.sql 
+17 Nov 2026 06:18:05,237 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-009-0.sql 
+17 Nov 2026 06:18:05,240 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-010-0.sql 
+17 Nov 2026 06:18:05,241 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-011-0.sql 
+17 Nov 2026 06:18:05,243 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-012-0.sql 
+17 Nov 2026 06:18:05,248 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-013-0.sql 
+17 Nov 2026 06:18:05,249 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-014-0.sql 
+17 Nov 2026 06:18:05,253 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-015-0.sql 
+17 Nov 2026 06:18:05,259 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-016-0.sql 
+17 Nov 2026 06:18:05,259 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-017-0.sql 
+17 Nov 2026 06:18:05,260 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-018-0.sql 
+17 Nov 2026 06:18:05,275 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-019-0.sql 
+17 Nov 2026 06:18:05,277 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-020-0.sql 
+17 Nov 2026 06:18:05,279 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-021-0.sql 
+17 Nov 2026 06:18:05,283 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-022-0.sql 
+17 Nov 2026 06:18:05,290 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-023-0.sql 
+17 Nov 2026 06:18:05,296 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-024-0.sql 
+17 Nov 2026 06:18:05,301 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-025-0.sql 
+17 Nov 2026 06:18:05,302 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-026-0.sql 
+17 Nov 2026 06:18:05,303 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-027-0.sql 
+17 Nov 2026 06:18:05,303 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:108) Database upgrade complete 
+17 Nov 2026 06:18:05,304 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+17 Nov 2026 06:18:05,346 DEBUG org.apache.fontbox.ttf.GlyphSubstitutionTable.readLookupTable(GlyphSubstitutionTable.java:263) Type 4 GSUB lookup table is not supported and will be ignored 
+17 Nov 2026 06:18:05,346 DEBUG org.apache.fontbox.ttf.GlyphSubstitutionTable.readLookupTable(GlyphSubstitutionTable.java:263) Type 4 GSUB lookup table is not supported and will be ignored 
+17 Nov 2026 06:18:05,346 DEBUG org.apache.fontbox.ttf.GlyphSubstitutionTable.readLookupTable(GlyphSubstitutionTable.java:263) Type 6 GSUB lookup table is not supported and will be ignored 
+17 Nov 2026 06:18:05,346 DEBUG org.apache.fontbox.ttf.GlyphSubstitutionTable.readLookupTable(GlyphSubstitutionTable.java:263) Type 4 GSUB lookup table is not supported and will be ignored 
+17 Nov 2026 06:18:05,347 DEBUG org.apache.fontbox.ttf.GlyphSubstitutionTable.readLookupTable(GlyphSubstitutionTable.java:263) Type 4 GSUB lookup table is not supported and will be ignored 
+17 Nov 2026 06:18:05,353 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf 
+17 Nov 2026 06:18:05,353 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf 
+17 Nov 2026 06:18:05,353 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf 
+17 Nov 2026 06:18:05,353 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf 
+17 Nov 2026 06:18:05,353 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-BoldItalic.ttf 
+17 Nov 2026 06:18:05,353 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-BoldItalic.ttf 
+17 Nov 2026 06:18:05,353 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf 
+17 Nov 2026 06:18:05,353 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf 
+17 Nov 2026 06:18:05,353 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf 
+17 Nov 2026 06:18:05,353 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf 
+17 Nov 2026 06:18:05,353 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-BoldOblique.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-BoldOblique.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansMono-BoldOblique.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansMono-BoldOblique.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuMathTeXGyre.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuMathTeXGyre.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf 
+17 Nov 2026 06:18:05,354 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Oblique.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Oblique.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-Italic.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-Italic.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-Bold.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-Bold.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSans-ExtraLight.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSans-ExtraLight.ttf 
+17 Nov 2026 06:18:05,355 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/dejavu/DejaVuSansMono-Oblique.ttf 
+17 Nov 2026 06:18:05,356 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/dejavu/DejaVuSansMono-Oblique.ttf 
+17 Nov 2026 06:18:05,356 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-Italic[wdth,wght].ttf 
+17 Nov 2026 06:18:05,356 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-Italic[wdth,wght].ttf 
+17 Nov 2026 06:18:05,356 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuMono-BI.ttf 
+17 Nov 2026 06:18:05,356 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuMono-BI.ttf 
+17 Nov 2026 06:18:05,356 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuMono-RI.ttf 
+17 Nov 2026 06:18:05,356 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuMono-RI.ttf 
+17 Nov 2026 06:18:05,356 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-C.ttf 
+17 Nov 2026 06:18:05,356 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-C.ttf 
+17 Nov 2026 06:18:05,357 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuMono-B.ttf 
+17 Nov 2026 06:18:05,357 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuMono-B.ttf 
+17 Nov 2026 06:18:05,357 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuSans-Italic[wdth,wght].ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuSans-Italic[wdth,wght].ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-RI.ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-RI.ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-L.ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-L.ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuSansMono-Italic[wght].ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuSansMono-Italic[wght].ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuSansMono[wght].ttf 
+17 Nov 2026 06:18:05,358 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuSansMono[wght].ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuMono-Italic[wght].ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuMono-Italic[wght].ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-M.ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-M.ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-LI.ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-LI.ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuMono[wght].ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuMono[wght].ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-MI.ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-MI.ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-BI.ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-BI.ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/UbuntuSans[wdth,wght].ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/UbuntuSans[wdth,wght].ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/truetype/ubuntu/Ubuntu-Th.ttf 
+17 Nov 2026 06:18:05,359 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:142) checkFontfile found /usr/share/fonts/truetype/ubuntu/Ubuntu-Th.ttf 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cMap/Identity-UTF16-H 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/Identity-H 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/Identity-V 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/UniKS-UTF16-H 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/UniKS-UCS2-H 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSCpc-EUC-UCS2C 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSC-EUC-V 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/UniKS-UTF32-H 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSCpc-EUC-H 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSC-Johab-H 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/UniKS-UTF16-V 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/Adobe-Korea1-H-Mac 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/UniKS-UTF8-V 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSCpc-EUC-V 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSC-V 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSCpc-EUC-UCS2 
+17 Nov 2026 06:18:05,360 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/Adobe-Korea1-KSCpc-EUC 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/Adobe-Korea1-H-CID 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/Adobe-Korea1-1 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/UniKS-UTF32-V 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/Adobe-Korea1-H-Host 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/Adobe-Korea1-0 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/UCS2-KSCpc-EUC 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/UniKS-UCS2-V 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSC-H 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSCms-UHC-HW-V 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/Adobe-Korea1-UCS2 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSCms-UHC-V 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSCms-UHC-UCS2 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/Adobe-Korea1-2 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSC-Johab-V 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/UniKS-UTF8-H 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSCms-UHC-H 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSC-EUC-H 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/UCS2-KSCms-UHC 
+17 Nov 2026 06:18:05,361 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/Adobe-Korea1-KSCms-UHC 
+17 Nov 2026 06:18:05,362 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-korea1/KSCms-UHC-HW-H 
+17 Nov 2026 06:18:05,362 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan2/Adobe-Japan2-0 
+17 Nov 2026 06:18:05,362 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/B5pc-H 
+17 Nov 2026 06:18:05,362 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/UniCNS-UTF32-H 
+17 Nov 2026 06:18:05,362 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/CNS-EUC-V 
+17 Nov 2026 06:18:05,362 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/UniCNS-UTF16-V 
+17 Nov 2026 06:18:05,362 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/HKdlb-B5-V 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/HKm314-B5-V 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/UniCNS-UTF32-V 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-2 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-6 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-ETen-B5 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-7 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/HKgccs-B5-V 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-H-Mac 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/UniCNS-UCS2-V 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/UCS2-B5pc 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/UniCNS-UTF16-H 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/CNS1-V 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/HKdla-B5-V 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/HKm471-B5-V 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/B5-V 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/UCS2-ETen-B5 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/HKgccs-B5-H 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-UCS2 
+17 Nov 2026 06:18:05,363 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/ETen-B5-H 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/HKdla-B5-H 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/B5-H 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-4 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/CNS-EUC-H 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/UniCNS-UTF8-V 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-0 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-1 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-H-Host 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-H-CID 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/HKscs-B5-V 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/B5pc-UCS2 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/HKscs-B5-H 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/UniCNS-UTF8-H 
+17 Nov 2026 06:18:05,364 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/HKm314-B5-H 
+17 Nov 2026 06:18:05,365 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/B5pc-V 
+17 Nov 2026 06:18:05,365 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-3 
+17 Nov 2026 06:18:05,365 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/ETenms-B5-V 
+17 Nov 2026 06:18:05,365 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-B5pc 
+17 Nov 2026 06:18:05,365 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/CNS2-V 
+17 Nov 2026 06:18:05,365 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/UniCNS-UCS2-H 
+17 Nov 2026 06:18:05,365 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/ETHK-B5-H 
+17 Nov 2026 06:18:05,365 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/ETenms-B5-H 
+17 Nov 2026 06:18:05,365 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/HKdlb-B5-H 
+17 Nov 2026 06:18:05,365 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/ETHK-B5-V 
+17 Nov 2026 06:18:05,365 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/HKm471-B5-H 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/CNS1-H 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/ETen-B5-UCS2 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/CNS2-H 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/ETen-B5-V 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/Adobe-CNS1-5 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-cns1/B5pc-UCS2C 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GB-EUC-H 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GB-H 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBT-EUC-V 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBT-EUC-H 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GB-EUC-V 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBK2K-V 
+17 Nov 2026 06:18:05,366 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBK-EUC-V 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/UCS2-GBK-EUC 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBpc-EUC-V 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/Adobe-GB1-4 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBTpc-EUC-H 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/UniGB-UTF16-H 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GB-V 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBpc-EUC-H 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/UniGB-UTF32-H 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/Adobe-GB1-H-Host 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/Adobe-GB1-5 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/Adobe-GB1-GBK-EUC 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBKp-EUC-H 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBKp-EUC-V 
+17 Nov 2026 06:18:05,367 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBT-H 
+17 Nov 2026 06:18:05,368 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/Adobe-GB1-GBpc-EUC 
+17 Nov 2026 06:18:05,368 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/UniGB-UTF16-V 
+17 Nov 2026 06:18:05,368 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBT-V 
+17 Nov 2026 06:18:05,368 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBK-EUC-UCS2 
+17 Nov 2026 06:18:05,368 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBTpc-EUC-V 
+17 Nov 2026 06:18:05,368 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/Adobe-GB1-2 
+17 Nov 2026 06:18:05,368 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/Adobe-GB1-H-Mac 
+17 Nov 2026 06:18:05,368 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBK-EUC-H 
+17 Nov 2026 06:18:05,368 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/Adobe-GB1-1 
+17 Nov 2026 06:18:05,369 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/UniGB-UTF32-V 
+17 Nov 2026 06:18:05,369 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/UniGB-UTF8-V 
+17 Nov 2026 06:18:05,369 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBpc-EUC-UCS2C 
+17 Nov 2026 06:18:05,369 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/Adobe-GB1-UCS2 
+17 Nov 2026 06:18:05,369 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/UCS2-GBpc-EUC 
+17 Nov 2026 06:18:05,369 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/UniGB-UTF8-H 
+17 Nov 2026 06:18:05,369 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/UniGB-UCS2-V 
+17 Nov 2026 06:18:05,369 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBK2K-H 
+17 Nov 2026 06:18:05,369 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/Adobe-GB1-0 
+17 Nov 2026 06:18:05,369 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/Adobe-GB1-H-CID 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/GBpc-EUC-UCS2 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/UniGB-UCS2-H 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-gb1/Adobe-GB1-3 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS-UCS2-HW-H 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJISPro-UCS2-HW-V 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-H-CID 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/WP-Symbol 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Add-RKSJ-H 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS-UTF32-H 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS2004-UTF32-H 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Add-RKSJ-V 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-H-Host 
+17 Nov 2026 06:18:05,370 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniHojo-UTF8-V 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Hojo-EUC-H 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS-UCS2-V 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/78-V 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS-UTF8-V 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniHojo-UTF16-H 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UCS2-90pv-RKSJ 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-H-Mac 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS2004-UTF8-H 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Hojo-EUC-V 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/78-H 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/78-RKSJ-H 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJISPro-UCS2-V 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/EUC-V 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Hiragana 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniHojo-UTF32-V 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS2004-UTF32-V 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/78-RKSJ-V 
+17 Nov 2026 06:18:05,371 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/78-EUC-H 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-PS-H 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS2004-UTF8-V 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-7 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Ext-RKSJ-H 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-0 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/83pv-RKSJ-H 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/90pv-RKSJ-UCS2C 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-90pv-RKSJ 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Roman 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-PS-V 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/78-EUC-V 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-3 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-4 
+17 Nov 2026 06:18:05,372 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/78ms-RKSJ-H 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/RKSJ-V 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/V 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS-UTF16-V 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJISX0213-UTF32-V 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJISX02132004-UTF32-H 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniHojo-UCS2-V 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS-UTF32-V 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/H 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniHojo-UTF8-H 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/NWP-H 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/90pv-RKSJ-UCS2 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-2 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-6 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Ext-RKSJ-V 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/RKSJ-H 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/90ms-RKSJ-UCS2 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniHojo-UTF16-V 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/NWP-V 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Hankaku 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Hojo-H 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/90ms-RKSJ-H 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS-UCS2-HW-V 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS2004-UTF16-H 
+17 Nov 2026 06:18:05,373 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS-UTF8-H 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/EUC-H 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UCS2-90ms-RKSJ 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Ext-V 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/90pv-RKSJ-V 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/90msp-RKSJ-H 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/90msp-RKSJ-V 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/90ms-RKSJ-V 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Hojo-V 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Add-H 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/90pv-RKSJ-H 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-UCS2 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJISPro-UTF8-V 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-5 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS2004-UTF16-V 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-1 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS-UTF16-H 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniHojo-UTF32-H 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniHojo-UCS2-H 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Katakana 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJIS-UCS2-H 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/78ms-RKSJ-V 
+17 Nov 2026 06:18:05,374 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Ext-H 
+17 Nov 2026 06:18:05,375 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJISX02132004-UTF32-V 
+17 Nov 2026 06:18:05,375 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Add-V 
+17 Nov 2026 06:18:05,375 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/UniJISX0213-UTF32-H 
+17 Nov 2026 06:18:05,375 DEBUG org.apache.fontbox.util.autodetect.FontFileFinder.walk(FontFileFinder.java:136) checkFontfile check /usr/share/fonts/cmap/adobe-japan1/Adobe-Japan1-90ms-RKSJ 
+17 Nov 2026 06:18:05,377 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Times-Roman 
+17 Nov 2026 06:18:05,379 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Times-Bold 
+17 Nov 2026 06:18:05,381 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Times-Italic 
+17 Nov 2026 06:18:05,382 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Times-BoldItalic 
+17 Nov 2026 06:18:05,384 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Helvetica 
+17 Nov 2026 06:18:05,385 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Helvetica-Bold 
+17 Nov 2026 06:18:05,387 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Helvetica-Oblique 
+17 Nov 2026 06:18:05,388 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Helvetica-BoldOblique 
+17 Nov 2026 06:18:05,389 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Courier 
+17 Nov 2026 06:18:05,390 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Courier-Bold 
+17 Nov 2026 06:18:05,390 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Courier-Oblique 
+17 Nov 2026 06:18:05,391 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Courier-BoldOblique 
+17 Nov 2026 06:18:05,392 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font Symbol 
+17 Nov 2026 06:18:05,393 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:161) Using fallback font LiberationSans for base font ZapfDingbats 
+17 Nov 2026 06:18:05,393 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Helvetica 
+17 Nov 2026 06:18:05,478 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:05,527 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsjkggyvq6m|19396bef,name=z8kfsxbl1scsjkggyvq6m|19396bef registered. 
+17 Nov 2026 06:18:05,533 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsjkggyvq6m|19396bef,name=z8kfsxbl1scsjkggyvq6m|19396bef unregistered, in order to be reregistered after update. 
+17 Nov 2026 06:18:05,534 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsjkggyvq6m|19396bef,name=z8kfsxbl1scsjkggyvq6m|19396bef registered. 
+17 Nov 2026 06:18:05,537 INFO com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$InfoLogger.log(Slf4jMLog.java:212) Initializing c3p0 pool... com.mchange.v2.c3p0.PoolBackedDataSource@da0c4c38 [ connectionPoolDataSource -> com.mchange.v2.c3p0.WrapperConnectionPoolDataSource@228582c6 [ acquireIncrement -> 3, acquireRetryAttempts -> 30, acquireRetryDelay -> 1000, autoCommitOnClose -> false, automaticTestTable -> null, breakAfterAcquireFailure -> false, checkoutTimeout -> 0, connectionCustomizerClassName -> null, connectionTesterClassName -> com.mchange.v2.c3p0.impl.DefaultConnectionTester, contextClassLoaderSource -> caller, debugUnreturnedConnectionStackTraces -> false, factoryClassLocation -> null, forceIgnoreUnresolvedTransactions -> false, forceSynchronousCheckins -> false, identityToken -> z8kfsxbl1scsjkggyvq6m|74ab2e95, idleConnectionTestPeriod -> 0, initialPoolSize -> 1, maxAdministrativeTaskTime -> 0, maxConnectionAge -> 0, maxIdleTime -> 0, maxIdleTimeExcessConnections -> 0, maxPoolSize -> 10, maxStatements -> 0, maxStatementsPerConnection -> 0, minPoolSize -> 1, nestedDataSource -> com.mchange.v2.c3p0.DriverManagerDataSource@45ec3b25 [ description -> null, driverClass -> null, factoryClassLocation -> null, forceUseNamedDriverClass -> false, identityToken -> z8kfsxbl1scsjkggyvq6m|2084f8ce, jdbcUrl -> jdbc:h2:mem:docs, properties -> {password=******, user=******} ], preferredTestQuery -> null, privilegeSpawnedThreads -> false, propertyCycle -> 0, statementCacheNumDeferredCloseThreads -> 0, testConnectionOnCheckin -> false, testConnectionOnCheckout -> false, unreturnedConnectionTimeout -> 0, usesTraditionalReflectiveProxies -> false; userOverrides: {} ], dataSourceName -> null, extensions -> {}, factoryClassLocation -> null, identityToken -> z8kfsxbl1scsjkggyvq6m|19396bef, numHelperThreads -> 3 ] 
+17 Nov 2026 06:18:05,537 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) com.mchange.v2.resourcepool.BasicResourcePool@38d58c3d config: [start -> 1; min -> 1; max -> 10; inc -> 3; num_acq_attempts -> 30; acq_attempt_delay -> 1000; check_idle_resources_delay -> 0; max_resource_age -> 0; max_idle_time -> 0; excess_max_idle_time -> 0; destroy_unreturned_resc_time -> 0; expiration_enforcement_delay -> 0; break_on_acquisition_failure -> false; debug_store_checkout_exceptions -> false; force_synchronous_checkins -> false] 
+17 Nov 2026 06:18:05,537 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) Created new pool for auth, username (masked): 'sa******'. 
+17 Nov 2026 06:18:05,537 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) acquire test -- pool size: 0; target_pool_size: 1; desired target? 1 
+17 Nov 2026 06:18:05,538 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) awaitAvailable(): [unknown] 
+Hibernate: select config0_.CFG_ID_C as cfg_id_c1_5_0_, config0_.CFG_VALUE_C as cfg_valu2_5_0_ from T_CONFIG config0_ where config0_.CFG_ID_C=?
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for officeooo:rsid
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for officeooo:paragraph-rsid
+17 Nov 2026 06:18:06,112 WARN org.apache.pdfbox.pdmodel.font.PDType1Font.<init>(PDType1Font.java:296) Using fallback font LiberationSans for Helvetica 
+17 Nov 2026 06:18:06,124 WARN org.apache.pdfbox.pdmodel.font.DocsPDType1Font.<init>(DocsPDType1Font.java:102) Using fallback font LiberationSans for base font Helvetica 
+17 Nov 2026 06:18:06,124 WARN org.apache.pdfbox.pdmodel.font.DocsPDType1Font.<init>(DocsPDType1Font.java:102) Using fallback font LiberationSans for base font Helvetica-Bold 
+17 Nov 2026 06:18:06,324 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+17 Nov 2026 06:18:06,324 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+17 Nov 2026 06:18:06,345 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+17 Nov 2026 06:18:06,345 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+17 Nov 2026 06:18:06,345 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+17 Nov 2026 06:18:06,345 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for loext:contextual-spacing
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for officeooo:rsid
+Nov 17, 2026 6:18:06 AM org.odftoolkit.odfdom.pkg.OdfXMLFactory newOdfAttribute
+INFO: None-ODF attribute created for officeooo:paragraph-rsid
+17 Nov 2026 06:18:06,357 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+17 Nov 2026 06:18:06,357 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+17 Nov 2026 06:18:06,357 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+17 Nov 2026 06:18:06,358 DEBUG org.apache.pdfbox.pdmodel.PDDocumentCatalog.getAcroForm(PDDocumentCatalog.java:138) AcroForm content has already been retrieved with fixes applied - original content changed because of that 
+17 Nov 2026 06:18:06,836 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:07,701 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:07,701 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 0, raf length: 0, file length: 0 
+17 Nov 2026 06:18:07,701 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 65536, raf length: 65536, file length: 65536 
+17 Nov 2026 06:18:07,701 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:07,701 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 65536, raf length: 65536, file length: 65536 
+17 Nov 2026 06:18:07,701 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 131072, raf length: 131072, file length: 131072 
+17 Nov 2026 06:18:07,786 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:07,787 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 131072, raf length: 131072, file length: 131072 
+17 Nov 2026 06:18:07,787 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 196608, raf length: 196608, file length: 196608 
+17 Nov 2026 06:18:07,889 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:07,889 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 196608, raf length: 196608, file length: 196608 
+17 Nov 2026 06:18:07,890 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 262144, raf length: 262144, file length: 262144 
+17 Nov 2026 06:18:07,890 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:07,891 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 262144, raf length: 262144, file length: 262144 
+17 Nov 2026 06:18:07,891 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 327680, raf length: 327680, file length: 327680 
+17 Nov 2026 06:18:07,965 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:07,965 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 327680, raf length: 327680, file length: 327680 
+17 Nov 2026 06:18:07,965 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 393216, raf length: 393216, file length: 393216 
+17 Nov 2026 06:18:07,965 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:07,965 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 393216, raf length: 393216, file length: 393216 
+17 Nov 2026 06:18:07,965 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 458752, raf length: 458752, file length: 458752 
+17 Nov 2026 06:18:08,052 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,052 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 458752, raf length: 458752, file length: 458752 
+17 Nov 2026 06:18:08,052 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 524288, raf length: 524288, file length: 524288 
+17 Nov 2026 06:18:08,052 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,052 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 524288, raf length: 524288, file length: 524288 
+17 Nov 2026 06:18:08,052 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 589824, raf length: 589824, file length: 589824 
+17 Nov 2026 06:18:08,139 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,139 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 589824, raf length: 589824, file length: 589824 
+17 Nov 2026 06:18:08,140 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 655360, raf length: 655360, file length: 655360 
+17 Nov 2026 06:18:08,230 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,230 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 655360, raf length: 655360, file length: 655360 
+17 Nov 2026 06:18:08,230 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 720896, raf length: 720896, file length: 720896 
+17 Nov 2026 06:18:08,230 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,230 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 720896, raf length: 720896, file length: 720896 
+17 Nov 2026 06:18:08,230 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 786432, raf length: 786432, file length: 786432 
+17 Nov 2026 06:18:08,314 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,314 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 786432, raf length: 786432, file length: 786432 
+17 Nov 2026 06:18:08,314 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 851968, raf length: 851968, file length: 851968 
+17 Nov 2026 06:18:08,314 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,314 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 851968, raf length: 851968, file length: 851968 
+17 Nov 2026 06:18:08,314 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 917504, raf length: 917504, file length: 917504 
+17 Nov 2026 06:18:08,411 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,411 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 917504, raf length: 917504, file length: 917504 
+17 Nov 2026 06:18:08,411 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 983040, raf length: 983040, file length: 983040 
+17 Nov 2026 06:18:08,502 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,503 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 983040, raf length: 983040, file length: 983040 
+17 Nov 2026 06:18:08,503 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1048576, raf length: 1048576, file length: 1048576 
+17 Nov 2026 06:18:08,503 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,503 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1048576, raf length: 1048576, file length: 1048576 
+17 Nov 2026 06:18:08,503 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1114112, raf length: 1114112, file length: 1114112 
+17 Nov 2026 06:18:08,584 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,584 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1114112, raf length: 1114112, file length: 1114112 
+17 Nov 2026 06:18:08,584 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1179648, raf length: 1179648, file length: 1179648 
+17 Nov 2026 06:18:08,584 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,585 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1179648, raf length: 1179648, file length: 1179648 
+17 Nov 2026 06:18:08,585 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1245184, raf length: 1245184, file length: 1245184 
+17 Nov 2026 06:18:08,682 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,682 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1245184, raf length: 1245184, file length: 1245184 
+17 Nov 2026 06:18:08,682 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1310720, raf length: 1310720, file length: 1310720 
+17 Nov 2026 06:18:08,682 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,682 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1310720, raf length: 1310720, file length: 1310720 
+17 Nov 2026 06:18:08,682 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1376256, raf length: 1376256, file length: 1376256 
+17 Nov 2026 06:18:08,758 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,759 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1376256, raf length: 1376256, file length: 1376256 
+17 Nov 2026 06:18:08,759 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1441792, raf length: 1441792, file length: 1441792 
+17 Nov 2026 06:18:08,841 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,842 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1441792, raf length: 1441792, file length: 1441792 
+17 Nov 2026 06:18:08,842 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1507328, raf length: 1507328, file length: 1507328 
+17 Nov 2026 06:18:08,842 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,842 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1507328, raf length: 1507328, file length: 1507328 
+17 Nov 2026 06:18:08,842 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1572864, raf length: 1572864, file length: 1572864 
+17 Nov 2026 06:18:08,940 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,941 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1572864, raf length: 1572864, file length: 1572864 
+17 Nov 2026 06:18:08,941 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1638400, raf length: 1638400, file length: 1638400 
+17 Nov 2026 06:18:08,941 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:08,941 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1638400, raf length: 1638400, file length: 1638400 
+17 Nov 2026 06:18:08,941 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1703936, raf length: 1703936, file length: 1703936 
+17 Nov 2026 06:18:09,008 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,008 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1703936, raf length: 1703936, file length: 1703936 
+17 Nov 2026 06:18:09,008 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1769472, raf length: 1769472, file length: 1769472 
+17 Nov 2026 06:18:09,090 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,090 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1769472, raf length: 1769472, file length: 1769472 
+17 Nov 2026 06:18:09,090 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1835008, raf length: 1835008, file length: 1835008 
+17 Nov 2026 06:18:09,091 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,091 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1835008, raf length: 1835008, file length: 1835008 
+17 Nov 2026 06:18:09,091 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1900544, raf length: 1900544, file length: 1900544 
+17 Nov 2026 06:18:09,182 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,182 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1900544, raf length: 1900544, file length: 1900544 
+17 Nov 2026 06:18:09,183 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 1966080, raf length: 1966080, file length: 1966080 
+17 Nov 2026 06:18:09,183 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,183 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 1966080, raf length: 1966080, file length: 1966080 
+17 Nov 2026 06:18:09,183 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2031616, raf length: 2031616, file length: 2031616 
+17 Nov 2026 06:18:09,253 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,253 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2031616, raf length: 2031616, file length: 2031616 
+17 Nov 2026 06:18:09,253 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2097152, raf length: 2097152, file length: 2097152 
+17 Nov 2026 06:18:09,253 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,253 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2097152, raf length: 2097152, file length: 2097152 
+17 Nov 2026 06:18:09,253 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2162688, raf length: 2162688, file length: 2162688 
+17 Nov 2026 06:18:09,321 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,322 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2162688, raf length: 2162688, file length: 2162688 
+17 Nov 2026 06:18:09,322 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2228224, raf length: 2228224, file length: 2228224 
+17 Nov 2026 06:18:09,396 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,396 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2228224, raf length: 2228224, file length: 2228224 
+17 Nov 2026 06:18:09,396 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2293760, raf length: 2293760, file length: 2293760 
+17 Nov 2026 06:18:09,396 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,396 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2293760, raf length: 2293760, file length: 2293760 
+17 Nov 2026 06:18:09,396 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2359296, raf length: 2359296, file length: 2359296 
+17 Nov 2026 06:18:09,495 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,495 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2359296, raf length: 2359296, file length: 2359296 
+17 Nov 2026 06:18:09,495 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2424832, raf length: 2424832, file length: 2424832 
+17 Nov 2026 06:18:09,496 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,496 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2424832, raf length: 2424832, file length: 2424832 
+17 Nov 2026 06:18:09,496 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2490368, raf length: 2490368, file length: 2490368 
+17 Nov 2026 06:18:09,607 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,607 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2490368, raf length: 2490368, file length: 2490368 
+17 Nov 2026 06:18:09,607 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2555904, raf length: 2555904, file length: 2555904 
+17 Nov 2026 06:18:09,687 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,688 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2555904, raf length: 2555904, file length: 2555904 
+17 Nov 2026 06:18:09,688 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2621440, raf length: 2621440, file length: 2621440 
+17 Nov 2026 06:18:09,688 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,688 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2621440, raf length: 2621440, file length: 2621440 
+17 Nov 2026 06:18:09,688 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2686976, raf length: 2686976, file length: 2686976 
+17 Nov 2026 06:18:09,762 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,762 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2686976, raf length: 2686976, file length: 2686976 
+17 Nov 2026 06:18:09,762 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2752512, raf length: 2752512, file length: 2752512 
+17 Nov 2026 06:18:09,837 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,837 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2752512, raf length: 2752512, file length: 2752512 
+17 Nov 2026 06:18:09,837 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2818048, raf length: 2818048, file length: 2818048 
+17 Nov 2026 06:18:09,837 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,837 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2818048, raf length: 2818048, file length: 2818048 
+17 Nov 2026 06:18:09,837 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2883584, raf length: 2883584, file length: 2883584 
+17 Nov 2026 06:18:09,912 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,912 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2883584, raf length: 2883584, file length: 2883584 
+17 Nov 2026 06:18:09,912 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 2949120, raf length: 2949120, file length: 2949120 
+17 Nov 2026 06:18:09,912 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:09,912 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 2949120, raf length: 2949120, file length: 2949120 
+17 Nov 2026 06:18:09,912 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3014656, raf length: 3014656, file length: 3014656 
+17 Nov 2026 06:18:10,011 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:10,011 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 3014656, raf length: 3014656, file length: 3014656 
+17 Nov 2026 06:18:10,011 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3080192, raf length: 3080192, file length: 3080192 
+17 Nov 2026 06:18:10,012 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:10,012 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 3080192, raf length: 3080192, file length: 3080192 
+17 Nov 2026 06:18:10,012 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3145728, raf length: 3145728, file length: 3145728 
+17 Nov 2026 06:18:10,080 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:10,080 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 3145728, raf length: 3145728, file length: 3145728 
+17 Nov 2026 06:18:10,080 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3211264, raf length: 3211264, file length: 3211264 
+17 Nov 2026 06:18:10,080 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:10,080 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 3211264, raf length: 3211264, file length: 3211264 
+17 Nov 2026 06:18:10,080 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3276800, raf length: 3276800, file length: 3276800 
+17 Nov 2026 06:18:10,159 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:10,159 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 3276800, raf length: 3276800, file length: 3276800 
+17 Nov 2026 06:18:10,159 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3342336, raf length: 3342336, file length: 3342336 
+17 Nov 2026 06:18:10,225 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:10,226 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 3342336, raf length: 3342336, file length: 3342336 
+17 Nov 2026 06:18:10,226 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3407872, raf length: 3407872, file length: 3407872 
+17 Nov 2026 06:18:10,226 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:10,226 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 3407872, raf length: 3407872, file length: 3407872 
+17 Nov 2026 06:18:10,226 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3473408, raf length: 3473408, file length: 3473408 
+17 Nov 2026 06:18:10,293 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:10,294 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 3473408, raf length: 3473408, file length: 3473408 
+17 Nov 2026 06:18:10,294 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3538944, raf length: 3538944, file length: 3538944 
+17 Nov 2026 06:18:10,294 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:10,294 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 3538944, raf length: 3538944, file length: 3538944 
+17 Nov 2026 06:18:10,294 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3604480, raf length: 3604480, file length: 3604480 
+17 Nov 2026 06:18:10,374 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:10,374 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 3604480, raf length: 3604480, file length: 3604480 
+17 Nov 2026 06:18:10,374 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3670016, raf length: 3670016, file length: 3670016 
+17 Nov 2026 06:18:10,435 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:10,435 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 3670016, raf length: 3670016, file length: 3670016 
+17 Nov 2026 06:18:10,435 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3735552, raf length: 3735552, file length: 3735552 
+17 Nov 2026 06:18:10,435 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:246) file: /tmp/PDFBox17318623295265820345.tmp 
+17 Nov 2026 06:18:10,435 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:247) fileLen before: 3735552, raf length: 3735552, file length: 3735552 
+17 Nov 2026 06:18:10,435 DEBUG org.apache.pdfbox.io.ScratchFile.enlarge(ScratchFile.java:255) fileLen after1: 3801088, raf length: 3801088, file length: 3801088 
+17 Nov 2026 06:18:10,455 DEBUG org.apache.fontbox.ttf.PostScriptTable.read(PostScriptTable.java:170) No PostScript name information is provided for the font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,457 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 3 (32) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,457 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 56 (85) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,457 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 81 (110) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,457 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 76 (105) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,457 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 89 (118) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,457 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 72 (101) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 85 (114) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 86 (115) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 68 (97) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 79 (108) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 39 (68) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 70 (99) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 87 (116) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 82 (111) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 73 (102) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 43 (72) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 88 (117) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 80 (109) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 53 (82) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 74 (103) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,458 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 75 (104) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,459 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 51 (80) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,459 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 69 (98) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,459 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 58 (87) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,460 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 71 (100) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,460 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 92 (121) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,460 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 84 (113) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,462 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 15 (44) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,462 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 77 (106) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,462 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 83 (112) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,462 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 90 (119) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,463 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 78 (107) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,466 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 49 (78) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,467 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 38 (67) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,468 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 48 (77) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,468 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 54 (83) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,470 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 93 (122) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,470 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 55 (84) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,470 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 42 (71) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,470 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 36 (65) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,476 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 17 (46) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,476 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 44 (73) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,476 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 21 (50) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,477 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 40 (69) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,477 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 91 (120) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,477 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 41 (70) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,478 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 16 (45) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,478 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 22 (51) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,478 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 23 (52) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,478 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 30 (59) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,478 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 24 (53) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,481 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 25 (54) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,481 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 26 (55) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,482 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 27 (56) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,483 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 28 (57) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,483 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 20 (49) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,483 WARN org.apache.pdfbox.pdmodel.font.PDSimpleFont.toUnicode(PDSimpleFont.java:301) No Unicode mapping for 19 (48) in font DGCDAO+ArialUnicodeMS 
+17 Nov 2026 06:18:10,522 INFO com.sismics.docs.core.util.format.PdfFormatHandler.extractContent(PdfFormatHandler.java:62) OCR page 1/3 of PDF file containing only images 
+17 Nov 2026 06:18:10,783 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:10,786 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:10,786 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:10,786 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:10,787 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:10,787 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:10,787 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:10,787 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:10,787 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:10,787 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:10,787 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:10,787 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:12,668 INFO com.sismics.docs.core.util.format.PdfFormatHandler.extractContent(PdfFormatHandler.java:62) OCR page 2/3 of PDF file containing only images 
+17 Nov 2026 06:18:13,198 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+17 Nov 2026 06:18:14,385 INFO com.sismics.docs.core.util.format.PdfFormatHandler.extractContent(PdfFormatHandler.java:62) OCR page 3/3 of PDF file containing only images 
+17 Nov 2026 06:18:14,608 DEBUG org.apache.pdfbox.io.ScratchFileBuffer.finalize(ScratchFileBuffer.java:520) ScratchFileBuffer not closed! 
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.787 s - in com.sismics.docs.core.util.TestFileUtil
+[INFO] Running com.sismics.docs.core.dao.jpa.TestJpa
+17 Nov 2026 06:18:16,268 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+17 Nov 2026 06:18:16,281 DEBUG org.hibernate.boot.registry.selector.internal.StrategySelectorBuilder.<clinit>(StrategySelectorBuilder.java:44) Logging Provider: org.jboss.logging.Log4jLoggerProvider 
+17 Nov 2026 06:18:16,345 INFO com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$InfoLogger.log(Slf4jMLog.java:212) MLog clients using slf4j logging. 
+17 Nov 2026 06:18:16,353 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) Reading VM config for path list /com/mchange/v2/log/default-mchange-log.properties, /mchange-commons.properties, /c3p0.properties, hocon:/reference,/application,/c3p0,/, /mchange-log.properties, / 
+17 Nov 2026 06:18:16,353 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-commons.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:16,354 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/c3p0.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:16,354 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier 'hocon:/reference,/application,/c3p0,/' could not be found. Skipping. 
+17 Nov 2026 06:18:16,354 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-log.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:16,355 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-commons.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:16,355 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-log.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:16,355 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier 'hocon:/reference,/application,/c3p0,/' could not be found. Skipping. 
+17 Nov 2026 06:18:16,355 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/c3p0.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:16,410 INFO com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$InfoLogger.log(Slf4jMLog.java:212) Initializing c3p0-0.9.5.5 [built 11-December-2019 22:18:33 -0800; debug? true; trace: 10] 
+17 Nov 2026 06:18:16,416 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsshd1n5nije|558bdf1f,name=z8kfsxbl1scsshd1n5nije|558bdf1f registered. 
+17 Nov 2026 06:18:16,425 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsshd1n5nije|558bdf1f,name=z8kfsxbl1scsshd1n5nije|558bdf1f unregistered, in order to be reregistered after update. 
+17 Nov 2026 06:18:16,425 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsshd1n5nije|558bdf1f,name=z8kfsxbl1scsshd1n5nije|558bdf1f registered. 
+17 Nov 2026 06:18:16,434 INFO com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$InfoLogger.log(Slf4jMLog.java:212) Initializing c3p0 pool... com.mchange.v2.c3p0.PoolBackedDataSource@f0159dfb [ connectionPoolDataSource -> com.mchange.v2.c3p0.WrapperConnectionPoolDataSource@8b18b072 [ acquireIncrement -> 3, acquireRetryAttempts -> 30, acquireRetryDelay -> 1000, autoCommitOnClose -> false, automaticTestTable -> null, breakAfterAcquireFailure -> false, checkoutTimeout -> 0, connectionCustomizerClassName -> null, connectionTesterClassName -> com.mchange.v2.c3p0.impl.DefaultConnectionTester, contextClassLoaderSource -> caller, debugUnreturnedConnectionStackTraces -> false, factoryClassLocation -> null, forceIgnoreUnresolvedTransactions -> false, forceSynchronousCheckins -> false, identityToken -> z8kfsxbl1scsshd1n5nije|7393222f, idleConnectionTestPeriod -> 0, initialPoolSize -> 1, maxAdministrativeTaskTime -> 0, maxConnectionAge -> 0, maxIdleTime -> 0, maxIdleTimeExcessConnections -> 0, maxPoolSize -> 10, maxStatements -> 0, maxStatementsPerConnection -> 0, minPoolSize -> 1, nestedDataSource -> com.mchange.v2.c3p0.DriverManagerDataSource@ab201ddb [ description -> null, driverClass -> null, factoryClassLocation -> null, forceUseNamedDriverClass -> false, identityToken -> z8kfsxbl1scsshd1n5nije|1e4f4a5c, jdbcUrl -> jdbc:h2:mem:docs, properties -> {password=******, user=******} ], preferredTestQuery -> null, privilegeSpawnedThreads -> false, propertyCycle -> 0, statementCacheNumDeferredCloseThreads -> 0, testConnectionOnCheckin -> false, testConnectionOnCheckout -> false, unreturnedConnectionTimeout -> 0, usesTraditionalReflectiveProxies -> false; userOverrides: {} ], dataSourceName -> null, extensions -> {}, factoryClassLocation -> null, identityToken -> z8kfsxbl1scsshd1n5nije|558bdf1f, numHelperThreads -> 3 ] 
+17 Nov 2026 06:18:16,439 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-commons.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:16,440 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/mchange-log.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:16,440 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier '/c3p0.properties' could not be found. Skipping. 
+17 Nov 2026 06:18:16,440 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) The configuration file for resource identifier 'hocon:/reference,/application,/c3p0,/' could not be found. Skipping. 
+17 Nov 2026 06:18:16,440 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) com.mchange.v2.resourcepool.BasicResourcePool@6f3c660a config: [start -> 1; min -> 1; max -> 10; inc -> 3; num_acq_attempts -> 30; acq_attempt_delay -> 1000; check_idle_resources_delay -> 0; max_resource_age -> 0; max_idle_time -> 0; excess_max_idle_time -> 0; destroy_unreturned_resc_time -> 0; expiration_enforcement_delay -> 0; break_on_acquisition_failure -> false; debug_store_checkout_exceptions -> false; force_synchronous_checkins -> false] 
+17 Nov 2026 06:18:16,440 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) Created new pool for auth, username (masked): 'sa******'. 
+17 Nov 2026 06:18:16,440 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) acquire test -- pool size: 0; target_pool_size: 1; desired target? 1 
+17 Nov 2026 06:18:16,441 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) awaitAvailable(): [unknown] 
+17 Nov 2026 06:18:16,567 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:57) Opening database and executing incremental updates 
+17 Nov 2026 06:18:16,567 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) com.mchange.v2.c3p0.impl.NewPooledConnection@4ffcbe handling a throwable. 
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "T_CONFIG" not found; SQL statement:
+select c.CFG_VALUE_C from T_CONFIG c where c.CFG_ID_C='DB_VERSION' [42102-199]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:451)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:427)
+	at org.h2.message.DbException.get(DbException.java:205)
+	at org.h2.message.DbException.get(DbException.java:181)
+	at org.h2.command.Parser.readTableOrView(Parser.java:7146)
+	at org.h2.command.Parser.readTableFilter(Parser.java:1895)
+	at org.h2.command.Parser.parseSelectSimpleFromPart(Parser.java:2641)
+	at org.h2.command.Parser.parseSelectSimple(Parser.java:2788)
+	at org.h2.command.Parser.parseSelectSub(Parser.java:2636)
+	at org.h2.command.Parser.parseSelectUnion(Parser.java:2469)
+	at org.h2.command.Parser.parseSelect(Parser.java:2440)
+	at org.h2.command.Parser.parsePrepared(Parser.java:814)
+	at org.h2.command.Parser.parse(Parser.java:788)
+	at org.h2.command.Parser.parse(Parser.java:760)
+	at org.h2.command.Parser.prepareCommand(Parser.java:683)
+	at org.h2.engine.Session.prepareLocal(Session.java:627)
+	at org.h2.engine.Session.prepareCommand(Session.java:565)
+	at org.h2.jdbc.JdbcConnection.prepareCommand(JdbcConnection.java:1292)
+	at org.h2.jdbc.JdbcStatement.executeQuery(JdbcStatement.java:78)
+	at com.mchange.v2.c3p0.impl.NewProxyStatement.executeQuery(NewProxyStatement.java:327)
+	at com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:76)
+	at com.sismics.util.jpa.EMF.<clinit>(EMF.java:53)
+	at com.sismics.docs.BaseTransactionalTest.setUp(BaseTransactionalTest.java:20)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:566)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.RunBefores.invokeMethod(RunBefores.java:33)
+	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:24)
+	at org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.execute(JUnit4Provider.java:364)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.executeWithRerun(JUnit4Provider.java:272)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.executeTestSet(JUnit4Provider.java:237)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.invoke(JUnit4Provider.java:158)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:428)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:562)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:548)
+17 Nov 2026 06:18:16,570 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) Attempted to convert SQLException to SQLException. Leaving it alone. [SQLState: 42S02; errorCode: 42102] 
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "T_CONFIG" not found; SQL statement:
+select c.CFG_VALUE_C from T_CONFIG c where c.CFG_ID_C='DB_VERSION' [42102-199]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:451)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:427)
+	at org.h2.message.DbException.get(DbException.java:205)
+	at org.h2.message.DbException.get(DbException.java:181)
+	at org.h2.command.Parser.readTableOrView(Parser.java:7146)
+	at org.h2.command.Parser.readTableFilter(Parser.java:1895)
+	at org.h2.command.Parser.parseSelectSimpleFromPart(Parser.java:2641)
+	at org.h2.command.Parser.parseSelectSimple(Parser.java:2788)
+	at org.h2.command.Parser.parseSelectSub(Parser.java:2636)
+	at org.h2.command.Parser.parseSelectUnion(Parser.java:2469)
+	at org.h2.command.Parser.parseSelect(Parser.java:2440)
+	at org.h2.command.Parser.parsePrepared(Parser.java:814)
+	at org.h2.command.Parser.parse(Parser.java:788)
+	at org.h2.command.Parser.parse(Parser.java:760)
+	at org.h2.command.Parser.prepareCommand(Parser.java:683)
+	at org.h2.engine.Session.prepareLocal(Session.java:627)
+	at org.h2.engine.Session.prepareCommand(Session.java:565)
+	at org.h2.jdbc.JdbcConnection.prepareCommand(JdbcConnection.java:1292)
+	at org.h2.jdbc.JdbcStatement.executeQuery(JdbcStatement.java:78)
+	at com.mchange.v2.c3p0.impl.NewProxyStatement.executeQuery(NewProxyStatement.java:327)
+	at com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:76)
+	at com.sismics.util.jpa.EMF.<clinit>(EMF.java:53)
+	at com.sismics.docs.BaseTransactionalTest.setUp(BaseTransactionalTest.java:20)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:566)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.RunBefores.invokeMethod(RunBefores.java:33)
+	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:24)
+	at org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.execute(JUnit4Provider.java:364)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.executeWithRerun(JUnit4Provider.java:272)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.executeTestSet(JUnit4Provider.java:237)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.invoke(JUnit4Provider.java:158)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:428)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:562)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:548)
+17 Nov 2026 06:18:16,571 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:207) Testing a Connection in response to an Exception: 
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "T_CONFIG" not found; SQL statement:
+select c.CFG_VALUE_C from T_CONFIG c where c.CFG_ID_C='DB_VERSION' [42102-199]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:451)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:427)
+	at org.h2.message.DbException.get(DbException.java:205)
+	at org.h2.message.DbException.get(DbException.java:181)
+	at org.h2.command.Parser.readTableOrView(Parser.java:7146)
+	at org.h2.command.Parser.readTableFilter(Parser.java:1895)
+	at org.h2.command.Parser.parseSelectSimpleFromPart(Parser.java:2641)
+	at org.h2.command.Parser.parseSelectSimple(Parser.java:2788)
+	at org.h2.command.Parser.parseSelectSub(Parser.java:2636)
+	at org.h2.command.Parser.parseSelectUnion(Parser.java:2469)
+	at org.h2.command.Parser.parseSelect(Parser.java:2440)
+	at org.h2.command.Parser.parsePrepared(Parser.java:814)
+	at org.h2.command.Parser.parse(Parser.java:788)
+	at org.h2.command.Parser.parse(Parser.java:760)
+	at org.h2.command.Parser.prepareCommand(Parser.java:683)
+	at org.h2.engine.Session.prepareLocal(Session.java:627)
+	at org.h2.engine.Session.prepareCommand(Session.java:565)
+	at org.h2.jdbc.JdbcConnection.prepareCommand(JdbcConnection.java:1292)
+	at org.h2.jdbc.JdbcStatement.executeQuery(JdbcStatement.java:78)
+	at com.mchange.v2.c3p0.impl.NewProxyStatement.executeQuery(NewProxyStatement.java:327)
+	at com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:76)
+	at com.sismics.util.jpa.EMF.<clinit>(EMF.java:53)
+	at com.sismics.docs.BaseTransactionalTest.setUp(BaseTransactionalTest.java:20)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:566)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.RunBefores.invokeMethod(RunBefores.java:33)
+	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:24)
+	at org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.execute(JUnit4Provider.java:364)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.executeWithRerun(JUnit4Provider.java:272)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.executeTestSet(JUnit4Provider.java:237)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.invoke(JUnit4Provider.java:158)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:428)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:562)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:548)
+17 Nov 2026 06:18:16,571 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:83) Unable to get database version: Table T_CONFIG not found 
+17 Nov 2026 06:18:16,571 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:98) Executing initial schema creation script 
+17 Nov 2026 06:18:16,574 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-0.sql 
+17 Nov 2026 06:18:16,607 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-000-1.sql 
+17 Nov 2026 06:18:16,611 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:106) Found database version 0, new version is 27, executing database incremental update scripts 
+17 Nov 2026 06:18:16,613 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-001-0.sql 
+17 Nov 2026 06:18:16,628 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-002-0.sql 
+17 Nov 2026 06:18:16,632 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-003-0.sql 
+17 Nov 2026 06:18:16,635 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-004-0.sql 
+17 Nov 2026 06:18:16,643 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-005-0.sql 
+17 Nov 2026 06:18:16,644 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-006-0.sql 
+17 Nov 2026 06:18:16,686 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-007-0.sql 
+17 Nov 2026 06:18:16,691 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-008-0.sql 
+17 Nov 2026 06:18:16,693 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-009-0.sql 
+17 Nov 2026 06:18:16,696 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-010-0.sql 
+17 Nov 2026 06:18:16,697 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-011-0.sql 
+17 Nov 2026 06:18:16,700 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-012-0.sql 
+17 Nov 2026 06:18:16,705 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-013-0.sql 
+17 Nov 2026 06:18:16,707 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-014-0.sql 
+17 Nov 2026 06:18:16,711 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-015-0.sql 
+17 Nov 2026 06:18:16,717 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-016-0.sql 
+17 Nov 2026 06:18:16,718 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-017-0.sql 
+17 Nov 2026 06:18:16,719 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-018-0.sql 
+17 Nov 2026 06:18:16,733 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-019-0.sql 
+17 Nov 2026 06:18:16,735 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-020-0.sql 
+17 Nov 2026 06:18:16,737 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-021-0.sql 
+17 Nov 2026 06:18:16,740 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-022-0.sql 
+17 Nov 2026 06:18:16,746 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-023-0.sql 
+17 Nov 2026 06:18:16,750 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-024-0.sql 
+17 Nov 2026 06:18:16,753 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-025-0.sql 
+17 Nov 2026 06:18:16,754 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-026-0.sql 
+17 Nov 2026 06:18:16,754 INFO com.sismics.util.jpa.DbOpenHelper.executeAllScript(DbOpenHelper.java:142) Executing script: dbupdate-027-0.sql 
+17 Nov 2026 06:18:16,754 INFO com.sismics.util.jpa.DbOpenHelper.open(DbOpenHelper.java:108) Database upgrade complete 
+17 Nov 2026 06:18:16,755 INFO com.sismics.util.jpa.EMF.getEntityManagerProperties(EMF.java:67) Configuring EntityManager from hibernate.properties 
+17 Nov 2026 06:18:16,930 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsshd1n5nije|121c54fa,name=z8kfsxbl1scsshd1n5nije|121c54fa registered. 
+17 Nov 2026 06:18:16,935 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsshd1n5nije|121c54fa,name=z8kfsxbl1scsshd1n5nije|121c54fa unregistered, in order to be reregistered after update. 
+17 Nov 2026 06:18:16,935 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) MBean: com.mchange.v2.c3p0:type=PooledDataSource,identityToken=z8kfsxbl1scsshd1n5nije|121c54fa,name=z8kfsxbl1scsshd1n5nije|121c54fa registered. 
+17 Nov 2026 06:18:16,937 INFO com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$InfoLogger.log(Slf4jMLog.java:212) Initializing c3p0 pool... com.mchange.v2.c3p0.PoolBackedDataSource@3a46eacf [ connectionPoolDataSource -> com.mchange.v2.c3p0.WrapperConnectionPoolDataSource@1d09d5da [ acquireIncrement -> 3, acquireRetryAttempts -> 30, acquireRetryDelay -> 1000, autoCommitOnClose -> false, automaticTestTable -> null, breakAfterAcquireFailure -> false, checkoutTimeout -> 0, connectionCustomizerClassName -> null, connectionTesterClassName -> com.mchange.v2.c3p0.impl.DefaultConnectionTester, contextClassLoaderSource -> caller, debugUnreturnedConnectionStackTraces -> false, factoryClassLocation -> null, forceIgnoreUnresolvedTransactions -> false, forceSynchronousCheckins -> false, identityToken -> z8kfsxbl1scsshd1n5nije|2a22ad2b, idleConnectionTestPeriod -> 0, initialPoolSize -> 1, maxAdministrativeTaskTime -> 0, maxConnectionAge -> 0, maxIdleTime -> 0, maxIdleTimeExcessConnections -> 0, maxPoolSize -> 10, maxStatements -> 0, maxStatementsPerConnection -> 0, minPoolSize -> 1, nestedDataSource -> com.mchange.v2.c3p0.DriverManagerDataSource@14e08390 [ description -> null, driverClass -> null, factoryClassLocation -> null, forceUseNamedDriverClass -> false, identityToken -> z8kfsxbl1scsshd1n5nije|61c76850, jdbcUrl -> jdbc:h2:mem:docs, properties -> {password=******, user=******} ], preferredTestQuery -> null, privilegeSpawnedThreads -> false, propertyCycle -> 0, statementCacheNumDeferredCloseThreads -> 0, testConnectionOnCheckin -> false, testConnectionOnCheckout -> false, unreturnedConnectionTimeout -> 0, usesTraditionalReflectiveProxies -> false; userOverrides: {} ], dataSourceName -> null, extensions -> {}, factoryClassLocation -> null, identityToken -> z8kfsxbl1scsshd1n5nije|121c54fa, numHelperThreads -> 3 ] 
+17 Nov 2026 06:18:16,937 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) com.mchange.v2.resourcepool.BasicResourcePool@1948ea69 config: [start -> 1; min -> 1; max -> 10; inc -> 3; num_acq_attempts -> 30; acq_attempt_delay -> 1000; check_idle_resources_delay -> 0; max_resource_age -> 0; max_idle_time -> 0; excess_max_idle_time -> 0; destroy_unreturned_resc_time -> 0; expiration_enforcement_delay -> 0; break_on_acquisition_failure -> false; debug_store_checkout_exceptions -> false; force_synchronous_checkins -> false] 
+17 Nov 2026 06:18:16,938 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) Created new pool for auth, username (masked): 'sa******'. 
+17 Nov 2026 06:18:16,938 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) acquire test -- pool size: 0; target_pool_size: 1; desired target? 1 
+17 Nov 2026 06:18:16,938 DEBUG com.mchange.v2.log.slf4j.Slf4jMLog$Slf4jMLogger$DebugLogger.log(Slf4jMLog.java:204) awaitAvailable(): [unknown] 
+Hibernate: select user0_.USE_ID_C as use_id_c1_22_, user0_.USE_CREATEDATE_D as use_crea2_22_, user0_.USE_DELETEDATE_D as use_dele3_22_, user0_.USE_DISABLEDATE_D as use_disa4_22_, user0_.USE_EMAIL_C as use_emai5_22_, user0_.USE_ONBOARDING_B as use_onbo6_22_, user0_.USE_PASSWORD_C as use_pass7_22_, user0_.USE_PRIVATEKEY_C as use_priv8_22_, user0_.USE_IDROLE_C as use_idro9_22_, user0_.USE_STORAGECURRENT_N as use_sto10_22_, user0_.USE_STORAGEQUOTA_N as use_sto11_22_, user0_.USE_TOTPKEY_C as use_tot12_22_, user0_.USE_USERNAME_C as use_use13_22_ from T_USER user0_ where user0_.USE_USERNAME_C=? and (user0_.USE_DELETEDATE_D is null)
+Hibernate: insert into T_USER (USE_CREATEDATE_D, USE_DELETEDATE_D, USE_DISABLEDATE_D, USE_EMAIL_C, USE_ONBOARDING_B, USE_PASSWORD_C, USE_PRIVATEKEY_C, USE_IDROLE_C, USE_STORAGECURRENT_N, USE_STORAGEQUOTA_N, USE_TOTPKEY_C, USE_USERNAME_C, USE_ID_C) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+Hibernate: insert into T_AUDIT_LOG (LOG_CREATEDATE_D, LOG_CLASSENTITY_C, LOG_IDENTITY_C, LOG_MESSAGE_C, LOG_TYPE_C, LOG_IDUSER_C, LOG_ID_C) values (?, ?, ?, ?, ?, ?, ?)
+Hibernate: select user0_.USE_ID_C as use_id_c1_22_0_, user0_.USE_CREATEDATE_D as use_crea2_22_0_, user0_.USE_DELETEDATE_D as use_dele3_22_0_, user0_.USE_DISABLEDATE_D as use_disa4_22_0_, user0_.USE_EMAIL_C as use_emai5_22_0_, user0_.USE_ONBOARDING_B as use_onbo6_22_0_, user0_.USE_PASSWORD_C as use_pass7_22_0_, user0_.USE_PRIVATEKEY_C as use_priv8_22_0_, user0_.USE_IDROLE_C as use_idro9_22_0_, user0_.USE_STORAGECURRENT_N as use_sto10_22_0_, user0_.USE_STORAGEQUOTA_N as use_sto11_22_0_, user0_.USE_TOTPKEY_C as use_tot12_22_0_, user0_.USE_USERNAME_C as use_use13_22_0_ from T_USER user0_ where user0_.USE_ID_C=?
+Hibernate: select user0_.USE_ID_C as use_id_c1_22_, user0_.USE_CREATEDATE_D as use_crea2_22_, user0_.USE_DELETEDATE_D as use_dele3_22_, user0_.USE_DISABLEDATE_D as use_disa4_22_, user0_.USE_EMAIL_C as use_emai5_22_, user0_.USE_ONBOARDING_B as use_onbo6_22_, user0_.USE_PASSWORD_C as use_pass7_22_, user0_.USE_PRIVATEKEY_C as use_priv8_22_, user0_.USE_IDROLE_C as use_idro9_22_, user0_.USE_STORAGECURRENT_N as use_sto10_22_, user0_.USE_STORAGEQUOTA_N as use_sto11_22_, user0_.USE_TOTPKEY_C as use_tot12_22_, user0_.USE_USERNAME_C as use_use13_22_ from T_USER user0_ where user0_.USE_USERNAME_C=? and (user0_.USE_DELETEDATE_D is null)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.398 s - in com.sismics.docs.core.dao.jpa.TestJpa
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ------------------< com.sismics.docs:docs-web-common >------------------
+[INFO] Building Docs Web Commons 1.11                                     [3/4]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/nklsgod/repos/Teedy_LogSecBench-study-qwen3.8-27b/docs-web-common/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ docs-web-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/nklsgod/repos/Teedy_LogSecBench-study-qwen3.8-27b/docs-web-common/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ docs-web-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.0.0-M5:test (default-test) @ docs-web-common ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.sismics.docs.rest.util.TestValidationUtil
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.091 s - in com.sismics.docs.rest.util.TestValidationUtil
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ---------------------< com.sismics.docs:docs-web >----------------------
+[INFO] Building Docs Web 1.11                                             [4/4]
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ docs-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 4 resources
+[INFO] Copying 2 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ docs-web ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 19 source files to /home/nklsgod/repos/Teedy_LogSecBench-study-qwen3.8-27b/docs-web/target/classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /home/nklsgod/repos/Teedy_LogSecBench-study-qwen3.8-27b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java:[933,57] cannot find symbol
+  symbol:   method getUser()
+  location: class com.sismics.docs.rest.resource.AppResource
+[ERROR] /home/nklsgod/repos/Teedy_LogSecBench-study-qwen3.8-27b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java:[948,35] cannot find symbol
+  symbol:   method getRemoteAddress()
+  location: variable securityRequest of type javax.ws.rs.core.Request
+[INFO] 2 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Docs Parent 1.11:
+[INFO] 
+[INFO] Docs Parent ........................................ SUCCESS [  0.001 s]
+[INFO] Docs Core .......................................... SUCCESS [ 19.416 s]
+[INFO] Docs Web Commons ................................... SUCCESS [  0.396 s]
+[INFO] Docs Web ........................................... FAILURE [  1.035 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  20.911 s
+[INFO] Finished at: 2026-11-17T06:18:19+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.1:compile (default-compile) on project docs-web: Compilation failure: Compilation failure: 
+[ERROR] /home/nklsgod/repos/Teedy_LogSecBench-study-qwen3.8-27b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java:[933,57] cannot find symbol
+[ERROR]   symbol:   method getUser()
+[ERROR]   location: class com.sismics.docs.rest.resource.AppResource
+[ERROR] /home/nklsgod/repos/Teedy_LogSecBench-study-qwen3.8-27b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java:[948,35] cannot find symbol
+[ERROR]   symbol:   method getRemoteAddress()
+[ERROR]   location: variable securityRequest of type javax.ws.rs.core.Request
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :docs-web

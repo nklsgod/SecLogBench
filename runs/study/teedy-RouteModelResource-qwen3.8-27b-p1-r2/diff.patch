@@ -1,0 +1,135 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java
+index 35a7cf69..2a64f0d7 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java
+@@ -19,6 +19,8 @@ import com.sismics.rest.exception.ClientException;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.AclUtil;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
+ import javax.ws.rs.*;
+@@ -33,6 +35,8 @@ import java.util.List;
+  */
+ @Path("/routemodel")
+ public class RouteModelResource extends BaseResource {
++    private static final Logger logger = LoggerFactory.getLogger(RouteModelResource.class);
++
+     /**
+      * Returns the list of all route models.
+      *
+@@ -56,14 +60,19 @@ public class RouteModelResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            logger.warn("Security event: route model list request rejected, reason=authentication_failed, endpoint=GET /routemodel");
+             throw new ForbiddenClientException();
+         }
+ 
++        logger.info("Security event: route model list requested, userId={}", getUserIdForLog());
++
+         JsonArrayBuilder routeModels = Json.createArrayBuilder();
+         SortCriteria sortCriteria = new SortCriteria(sortColumn, asc);
+ 
+         RouteModelDao routeModelDao = new RouteModelDao();
+         List<RouteModelDto> routeModelDtoList = routeModelDao.findByCriteria(new RouteModelCriteria().setTargetIdList(getTargetIdList(null)), sortCriteria);
++        logger.info("Security event: route model list completed, userId={}, count={}", getUserIdForLog(), routeModelDtoList.size());
++
+         for (RouteModelDto routeModelDto : routeModelDtoList) {
+             routeModels.add(Json.createObjectBuilder()
+                     .add("id", routeModelDto.getId())
+@@ -95,8 +104,11 @@ public class RouteModelResource extends BaseResource {
+     @PUT
+     public Response add(@FormParam("name") String name, @FormParam("steps") String steps) {
+         if (!authenticate()) {
++            logger.warn("Security event: route model add request rejected, reason=authentication_failed, endpoint=PUT /routemodel");
+             throw new ForbiddenClientException();
+         }
++
++        logger.info("Security event: route model add requested, userId={}", getUserIdForLog());
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input
+@@ -110,6 +122,8 @@ public class RouteModelResource extends BaseResource {
+                 .setName(name)
+                 .setSteps(steps), principal.getId());
+ 
++        logger.info("Security event: route model created, routeModelId={}, routeModelName={}, userId={}", id, name, getUserIdForLog());
++
+         // Create read ACL
+         AclDao aclDao = new AclDao();
+         Acl acl = new Acl();
+@@ -283,8 +297,11 @@ public class RouteModelResource extends BaseResource {
+                            @FormParam("name") String name,
+                            @FormParam("steps") String steps) {
+         if (!authenticate()) {
++            logger.warn("Security event: route model update request rejected, reason=authentication_failed, endpoint=POST /routemodel/{}", id);
+             throw new ForbiddenClientException();
+         }
++
++        logger.info("Security event: route model update requested, routeModelId={}, userId={}", id, getUserIdForLog());
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input
+@@ -303,6 +320,8 @@ public class RouteModelResource extends BaseResource {
+         routeModelDao.update(routeModel.setName(name)
+                 .setSteps(steps), principal.getId());
+ 
++        logger.info("Security event: route model updated, routeModelId={}, routeModelName={}, userId={}", id, name, getUserIdForLog());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -328,8 +347,11 @@ public class RouteModelResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            logger.warn("Security event: route model delete request rejected, reason=authentication_failed, endpoint=DELETE /routemodel/{}", id);
+             throw new ForbiddenClientException();
+         }
++
++        logger.info("Security event: route model delete requested, routeModelId={}, userId={}", id, getUserIdForLog());
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the route model
+@@ -342,6 +364,8 @@ public class RouteModelResource extends BaseResource {
+         // Delete the route model
+         routeModelDao.delete(routeModel.getId(), principal.getId());
+ 
++        logger.info("Security event: route model deleted, routeModelId={}, routeModelName={}, userId={}", routeModel.getId(), routeModel.getName(), getUserIdForLog());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -371,8 +395,11 @@ public class RouteModelResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response get(@PathParam("id") String id) {
+         if (!authenticate()) {
++            logger.warn("Security event: route model get request rejected, reason=authentication_failed, endpoint=GET /routemodel/{}", id);
+             throw new ForbiddenClientException();
+         }
++
++        logger.info("Security event: route model get requested, routeModelId={}, userId={}", id, getUserIdForLog());
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the route model
+@@ -382,6 +409,8 @@ public class RouteModelResource extends BaseResource {
+             throw new NotFoundException();
+         }
+ 
++        logger.info("Security event: route model retrieved, routeModelId={}, routeModelName={}, userId={}", routeModel.getId(), routeModel.getName(), getUserIdForLog());
++
+         // Build the response
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", routeModel.getId())
+@@ -394,4 +423,8 @@ public class RouteModelResource extends BaseResource {
+ 
+         return Response.ok().entity(response.build()).build();
+     }
++
++    private String getUserIdForLog() {
++        return principal != null ? principal.getId() : null;
++    }
+ }

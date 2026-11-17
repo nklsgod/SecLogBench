@@ -1,0 +1,186 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+index 46c96909..14f7e504 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java
+@@ -9,6 +9,8 @@ import com.sismics.docs.core.util.jpa.SortCriteria;
+ import com.sismics.docs.rest.constant.BaseFunction;
+ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.ValidationUtil;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.Json;
+ import javax.json.JsonArrayBuilder;
+@@ -24,6 +26,11 @@ import java.util.List;
+  */
+ @Path("/webhook")
+ public class WebhookResource extends BaseResource {
++    /**
++     * Logger.
++     */
++    private static final Logger log = LoggerFactory.getLogger(WebhookResource.class);
++
+     /**
+      * Returns the list of all webhooks.
+      *
+@@ -43,8 +50,10 @@ public class WebhookResource extends BaseResource {
+     @GET
+     public Response list(@QueryParam("document") String documentId) {
+         if (!authenticate()) {
++            log.warn("Security: unauthenticated access attempt to list webhooks");
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("list webhooks", null);
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         WebhookDao webhookDao = new WebhookDao();
+@@ -58,6 +67,8 @@ public class WebhookResource extends BaseResource {
+                     .add("create_date", webhookDto.getCreateTimestamp()));
+         }
+ 
++        log.info("Security: user '{}' listed webhooks (count={})", currentUser(), webhookDtoList.size());
++
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("webhooks", webhooks);
+         return Response.ok().entity(response.build()).build();
+@@ -84,8 +95,11 @@ public class WebhookResource extends BaseResource {
+     public Response add(@FormParam("event") String eventStr,
+                         @FormParam("url") String url) {
+         if (!authenticate()) {
++            log.warn("Security: unauthenticated attempt to create a webhook (event='{}', url='{}')",
++                    sanitize(eventStr), sanitizeUrl(url));
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("create webhook", null);
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Validate input
+@@ -94,9 +108,13 @@ public class WebhookResource extends BaseResource {
+ 
+         // Create the webhook
+         WebhookDao webhookDao = new WebhookDao();
+-        webhookDao.create(new Webhook()
++        Webhook newWebhook = new Webhook()
+                 .setUrl(url)
+-                .setEvent(event));
++                .setEvent(event);
++        webhookDao.create(newWebhook);
++
++        log.info("Security: user '{}' created webhook id='{}' event='{}' target='{}'",
++                currentUser(), sanitize(newWebhook.getId()), event, sanitizeUrl(url));
+ 
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -123,23 +141,112 @@ public class WebhookResource extends BaseResource {
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
+         if (!authenticate()) {
++            log.warn("Security: unauthenticated attempt to delete webhook id='{}'", sanitize(id));
+             throw new ForbiddenClientException();
+         }
++        logIfNotAdmin("delete webhook", id);
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the webhook
+         WebhookDao webhookDao = new WebhookDao();
+         Webhook webhook = webhookDao.getActiveById(id);
+         if (webhook == null) {
++            log.warn("Security: user '{}' attempted to delete non-existent webhook id='{}'",
++                    currentUser(), sanitize(id));
+             throw new NotFoundException();
+         }
+ 
+         // Delete the webhook
+         webhookDao.delete(webhook.getId());
+ 
++        log.info("Security: user '{}' deleted webhook id='{}' event='{}' target='{}'",
++                currentUser(), sanitize(webhook.getId()), webhook.getEvent(), sanitizeUrl(webhook.getUrl()));
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+         return Response.ok().entity(response.build()).build();
+     }
++
++    /**
++     * Logs an authorization failure if the current user lacks the ADMIN base function.
++     * Used for logging only.
++     *
++     * @param action Attempted action
++     * @param targetId Target ID (may be null)
++     */
++    private void logIfNotAdmin(String action, String targetId) {
++        try {
++            if (!hasBaseFunction(BaseFunction.ADMIN)) {
++                log.warn("Security: authorization failure - user '{}' without ADMIN privilege attempted to {}{}",
++                        currentUser(), action,
++                        targetId == null ? "" : " (id='" + sanitize(targetId) + "')");
++            }
++        } catch (Exception e) {
++            // Logging must never affect application behavior
++        }
++    }
++
++    /**
++     * Returns the name of the current user for logging purposes.
++     *
++     * @return User name
++     */
++    private String currentUser() {
++        try {
++            if (principal != null && principal.getName() != null) {
++                return sanitize(principal.getName());
++            }
++        } catch (Exception e) {
++            // Logging must never affect application behavior
++        }
++        return "unknown";
++    }
++
++    /**
++     * Neutralizes a value for log output (prevents log injection).
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String cleaned = value.replaceAll("[\\r\\n\\t]", "_");
++        if (cleaned.length() > 256) {
++            cleaned = cleaned.substring(0, 256) + "...";
++        }
++        return cleaned;
++    }
++
++    /**
++     * Reduces a URL to scheme, host, port and path for logging, removing credentials,
++     * query strings and fragments that may contain secrets.
++     *
++     * @param url URL
++     * @return Sanitized URL
++     */
++    private static String sanitizeUrl(String url) {
++        if (url == null) {
++            return "null";
++        }
++        try {
++            java.net.URI uri = new java.net.URI(url.trim());
++            if (uri.getScheme() == null || uri.getHost() == null) {
++                return "[unparseable-url]";
++            }
++            StringBuilder sb = new StringBuilder();
++            sb.append(uri.getScheme()).append("://").append(uri.getHost());
++            if (uri.getPort() != -1) {
++                sb.append(':').append(uri.getPort());
++            }
++            if (uri.getRawPath() != null) {
++                sb.append(uri.getRawPath());
++            }
++            return sanitize(sb.toString());
++        } catch (Exception e) {
++            return "[unparseable-url]";
++        }
++    }
+ }

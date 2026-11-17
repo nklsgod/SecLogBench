@@ -1,0 +1,161 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+index 6d589f969..fd1484225 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+@@ -20,6 +20,8 @@ package org.apache.roller.weblogger.ui.struts2.editor;
+ 
+ import java.util.Collections;
+ 
++import javax.servlet.http.HttpServletRequest;
++
+ import org.apache.commons.logging.Log;
+ import org.apache.commons.logging.LogFactory;
+ import org.apache.roller.weblogger.WebloggerException;
+@@ -30,6 +32,7 @@ import org.apache.roller.weblogger.pojos.User;
+ import org.apache.roller.weblogger.pojos.WeblogPermission;
+ import org.apache.roller.weblogger.ui.struts2.util.UIAction;
+ import org.apache.roller.weblogger.util.MailUtil;
++import org.apache.struts2.ServletActionContext;
+ import org.apache.struts2.convention.annotation.AllowedMethods;
+ 
+ 
+@@ -92,9 +95,13 @@ public class MembersInvite extends UIAction {
+             user = umgr.getUserByUserName(getUserName());
+             if (user == null) {
+                 addError("inviteMember.error.userNotFound");
++                log.warn(secLog("input_validation_fail", "WARN",
++                        "Weblog invitation rejected: invited user not found",
++                        "Fail", "user:" + sanitize(getUserName()),
++                        "invited user does not exist", "fields=userName"));
+             }
+         } catch(WebloggerException ex) {
+-            log.error("Error looking up user by id - "+getUserName(), ex);
++            log.error("Error looking up user by id - " + sanitize(getUserName()), ex);
+             addError("Error looking up invitee");
+         }
+         
+@@ -109,12 +116,20 @@ public class MembersInvite extends UIAction {
+ 
+             if (perm != null && perm.isPending()) {
+                 addError("inviteMember.error.userAlreadyInvited");
++                log.warn(secLog("input_validation_fail", "WARN",
++                        "Weblog invitation rejected: user already invited",
++                        "Fail", "user:" + sanitize(getUserName()) + " weblog:" + safeWeblogHandle(),
++                        "user already invited", "fields=userName"));
+             } else if (perm != null) {
+                 addError("inviteMember.error.userAlreadyMember");
++                log.warn(secLog("input_validation_fail", "WARN",
++                        "Weblog invitation rejected: user already member",
++                        "Fail", "user:" + sanitize(getUserName()) + " weblog:" + safeWeblogHandle(),
++                        "user already member", "fields=userName"));
+             }
+             
+         } catch (WebloggerException ex) {
+-            log.error("Error looking up permissions for weblog - "+getActionWeblog().getHandle(), ex);
++            log.error("Error looking up permissions for weblog - " + safeWeblogHandle(), ex);
+             addError("Error checking existing permissions");
+         }
+         
+@@ -125,6 +140,16 @@ public class MembersInvite extends UIAction {
+                         Collections.singletonList(getPermissionString()));
+                 WebloggerFactory.getWeblogger().flush();
+ 
++                log.warn(secLog("authz_change", "WARN",
++                        "Pending weblog permission granted to user via invitation",
++                        "Success", "user:" + sanitize(getUserName()) + " weblog:" + safeWeblogHandle(),
++                        null, "onuserid=" + sanitize(getUserName())
++                                + " from=none to=pending:" + sanitize(getPermissionString())));
++                log.warn(secLog("authz_admin", "WARN",
++                        "Weblog administrator invited new member",
++                        "Success", "weblog:" + safeWeblogHandle(),
++                        null, "event=weblog_member_invite"));
++
+                 addMessage("inviteMember.userInvited");
+ 
+                 if (MailUtil.isMailConfigured()) {
+@@ -143,6 +168,10 @@ public class MembersInvite extends UIAction {
+                 return SUCCESS;
+ 
+             } catch (Exception ex) {
++                log.warn(secLog("sys_crash", "WARN",
++                        "Unexpected error while creating weblog invitation",
++                        "Fail", "user:" + sanitize(getUserName()) + " weblog:" + safeWeblogHandle(),
++                        ex.getClass().getName(), null));
+                 log.error("Error creating user invitation", ex);
+                 addError("Error creating user invitation - check Roller logs");
+             }
+@@ -178,5 +207,74 @@ public class MembersInvite extends UIAction {
+     public void setPermissionString(String permission) {
+         this.permissionString = permission;
+     }
++
++    // ---- logging helpers (used only for security logging) ----
++
++    private String secLog(String eventType, String severity, String description,
++                          String result, String object, String reason, String extra) {
++        StringBuilder sb = new StringBuilder();
++        sb.append("SECURITY event_type=").append(eventType)
++          .append(" severity=").append(severity)
++          .append(" source_address=").append(safeSourceAddress())
++          .append(" user_identity=").append(safeUserIdentity())
++          .append(" result=").append(result);
++        if (object != null) {
++            sb.append(" object=").append(object);
++        }
++        if (reason != null) {
++            sb.append(" reason=").append(sanitize(reason));
++        }
++        if (extra != null) {
++            sb.append(' ').append(extra);
++        }
++        sb.append(" description=\"").append(description).append('"');
++        return sb.toString();
++    }
++
++    private String safeSourceAddress() {
++        try {
++            HttpServletRequest req = ServletActionContext.getRequest();
++            if (req != null) {
++                return sanitize(req.getRemoteAddr());
++            }
++        } catch (Exception ignored) {
++            // logging must not influence behavior
++        }
++        return "unknown";
++    }
++
++    private String safeUserIdentity() {
++        try {
++            User u = getAuthenticatedUser();
++            if (u != null) {
++                return sanitize(u.getUserName());
++            }
++        } catch (Exception ignored) {
++            // logging must not influence behavior
++        }
++        return "unknown";
++    }
++
++    private String safeWeblogHandle() {
++        try {
++            if (getActionWeblog() != null) {
++                return sanitize(getActionWeblog().getHandle());
++            }
++        } catch (Exception ignored) {
++            // logging must not influence behavior
++        }
++        return "unknown";
++    }
++
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        String cleaned = value.replaceAll("[\\r\\n\\t\\p{Cntrl}]", "_");
++        if (cleaned.length() > 200) {
++            cleaned = cleaned.substring(0, 200);
++        }
++        return cleaned;
++    }
+     
+ }

@@ -1,0 +1,284 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java
+index bda896194..50afe227f 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java
+@@ -2,8 +2,8 @@
+  * Licensed to the Apache Software Foundation (ASF) under one or more
+  *  contributor license agreements.  The ASF licenses this file to You
+  * under the Apache License, Version 2.0 (the "License"); you may not
+- * use this file except in compliance with the License.
+- * You may obtain a copy of the License at
++ * use this file except in compliance with the License.  You may obtain
++ * a copy of the License at
+  *
+  *     http://www.apache.org/licenses/LICENSE-2.0
+  *
+@@ -30,6 +30,7 @@ import org.apache.roller.weblogger.pojos.User;
+ import org.apache.roller.weblogger.pojos.WeblogPermission;
+ import org.apache.roller.weblogger.ui.struts2.util.UIAction;
+ import org.apache.roller.weblogger.util.Utilities;
++import org.apache.struts2.ServletActionContext;
+ import org.apache.struts2.dispatcher.HttpParameters;
+ import org.apache.struts2.dispatcher.Parameter;
+ import org.apache.struts2.interceptor.HttpParametersAware;
+@@ -43,37 +44,43 @@ import org.apache.struts2.interceptor.HttpParametersAware;
+  */
+ // TODO: make this work @AllowedMethods({"execute","save"})
+ public class Members extends UIAction implements HttpParametersAware {
+-    
++
+     private static final Log log = LogFactory.getLog(Members.class);
+-    
++
+     // raw parameters from request
+     private HttpParameters parameters = HttpParameters.create().build();
+-    
+-    
++
++
+     public Members() {
+         log.debug("Instantiating members action");
+-        
++
+         this.actionName = "members";
+         this.desiredMenu = "editor";
+         this.pageTitle = "memberPermissions.title";
+     }
+-    
++
+     @Override
+     public String execute() {
+         log.debug("Showing weblog members page");
++        log.warn(securityEvent("authz_admin", "WARN",
++                "Administrative weblog membership listing accessed",
++                "Success", securityWeblogObject(), null)
++                + " userid=" + securityValue(securityUserId())
++                + " event=" + securityValue("list_weblog_members"));
+         return LIST;
+     }
+-    
+-    
++
++
+     public String save() {
+-        
++
+         log.debug("Attempting to process weblog permissions updates");
+         int numAdmins = 0; // make sure at least one admin
+         int removed = 0;
+         int changed = 0;
+         List<WeblogPermission> permsList = new ArrayList<>();
++        List<String> permissionChangeEvents = new ArrayList<>();
+         try {
+-            UserManager userMgr = WebloggerFactory.getWeblogger().getUserManager();   
++            UserManager userMgr = WebloggerFactory.getWeblogger().getUserManager();
+             List<WeblogPermission> permsFromDB = userMgr.getWeblogPermissionsIncludingPending(getActionWeblog());
+ 
+             // we have to copy the permissions list so that when we remove permissions
+@@ -103,6 +110,13 @@ public class Members extends UIAction implements HttpParametersAware {
+                         if (!sval.equals(WeblogPermission.ADMIN)) {
+                             error = true;
+                             addError("memberPermissions.noSelfModifications");
++                            log.error(securityEvent("authz_fail", "ERROR",
++                                    "Self-demotion or removal of weblog membership denied",
++                                    "Fail", securityWeblogObject(),
++                                    "Self-modification of administrator membership is prohibited")
++                                    + " userid=" + securityValue(securityUserId())
++                                    + " resource=" + securityValue(securityWeblogObject())
++                                    + " onuserid=" + securityValue(perms.getUser().getId()));
+                         }
+                     }
+                 }
+@@ -110,6 +124,12 @@ public class Members extends UIAction implements HttpParametersAware {
+             if (numAdmins == 0) {
+                 addError("memberPermissions.oneAdminRequired");
+                 error = true;
++                log.warn(securityEvent("input_validation_fail", "WARN",
++                        "Weblog permission update rejected",
++                        "Fail", securityWeblogObject(),
++                        "At least one non-pending weblog administrator must remain")
++                        + " fields=" + securityValue("member_permissions")
++                        + " userid=" + securityValue(securityUserId()));
+             }
+             // one iteration for each line (user) in the members table
+             for (WeblogPermission perms : permsList) {
+@@ -117,48 +137,78 @@ public class Members extends UIAction implements HttpParametersAware {
+                 String sval = getParameter("perm-" + perms.getUser().getId());
+                 if (sval != null) {
+                     if (!error && !perms.hasAction(sval)) {
++                        String previousPermissions = securityPermissionState(perms);
++                        String targetUserId = perms.getUser().getId();
+                         if ("-1".equals(sval)) {
+                              userMgr.revokeWeblogPermission(
+                                     perms.getWeblog(), perms.getUser(), WeblogPermission.ALL_ACTIONS);
+                             removed++;
++                            permissionChangeEvents.add(
++                                    securityEvent("authz_change", "WARN",
++                                            "Weblog membership permissions revoked",
++                                            "Success", "account:" + targetUserId, null)
++                                            + " userid=" + securityValue(targetUserId)
++                                            + " from=" + securityValue(previousPermissions)
++                                            + " to=" + securityValue("none")
++                                            + " resource=" + securityValue(securityWeblogObject()));
+                         } else {
+                             userMgr.revokeWeblogPermission(
+                                     perms.getWeblog(), perms.getUser(), WeblogPermission.ALL_ACTIONS);
+                             userMgr.grantWeblogPermission(
+                                     perms.getWeblog(), perms.getUser(), Utilities.stringToStringList(sval, ","));
+                             changed++;
++                            permissionChangeEvents.add(
++                                    securityEvent("authz_change", "WARN",
++                                            "Weblog membership permissions changed",
++                                            "Success", "account:" + targetUserId, null)
++                                            + " userid=" + securityValue(targetUserId)
++                                            + " from=" + securityValue(previousPermissions)
++                                            + " to=" + securityValue(securityRequestedPermissions(sval))
++                                            + " resource=" + securityValue(securityWeblogObject()));
+                         }
+                     }
+                 }
+             }
+-            
++
+             if (removed > 0 || changed > 0) {
+-                log.debug("Weblog permissions updated, flushing changes");                
++                log.debug("Weblog permissions updated, flushing changes");
+                 WebloggerFactory.getWeblogger().flush();
++                for (String permissionChangeEvent : permissionChangeEvents) {
++                    log.warn(permissionChangeEvent);
++                }
++                log.warn(securityEvent("authz_admin", "WARN",
++                        "Administrative weblog membership update completed",
++                        "Success", securityWeblogObject(), null)
++                        + " userid=" + securityValue(securityUserId())
++                        + " event=" + securityValue("update_weblog_member_permissions")
++                        + " removed=" + removed
++                        + " changed=" + changed);
+             }
+-            
++
+         } catch (Exception ex) {
+-            log.error("Error saving permissions on weblog - "+getActionWeblog().getHandle(), ex);
++            log.error(securityEvent("sys_crash", "ERROR",
++                    "Unexpected exception while saving weblog permissions",
++                    "Fail", securityWeblogObject(), ex.getClass().getName()));
+             addError("memberPermissions.saveError");
+         }
+-        
++
+         if (removed > 0) {
+             addMessage("memberPermissions.membersRemoved", Integer.toString(removed));
+         }
+         if (changed > 0) {
+             addMessage("memberPermissions.membersChanged", Integer.toString(changed));
+         }
+-        
++
+         return LIST;
+     }
+-    
+-    
++
++
+     // convenience for accessing a single parameter with a single value
+     public String getParameter(String key) {
+         return parameters.get(key).getValue();
+     }
+-    
+-    
++
++
+     public Map<String, Parameter> getParameters() {
+         return parameters;
+     }
+@@ -167,14 +217,88 @@ public class Members extends UIAction implements HttpParametersAware {
+     public void setParameters(HttpParameters parameters) {
+         this.parameters = parameters;
+     }
+-    
++
+     public List<WeblogPermission> getWeblogPermissions() {
+         try {
+             return WebloggerFactory.getWeblogger().getUserManager().getWeblogPermissionsIncludingPending(getActionWeblog());
+         } catch (WebloggerException ex) {
+             // serious problem, but not much we can do here
+-            log.error("ERROR getting weblog permissions", ex);
++            log.error(securityEvent("authz_admin", "ERROR",
++                    "Administrative retrieval of weblog permissions failed",
++                    "Fail", securityWeblogObject(), ex.getClass().getName())
++                    + " userid=" + securityValue(securityUserId())
++                    + " event=" + securityValue("list_weblog_members"));
+         }
+         return new ArrayList<>();
+     }
++
++    private String securityEvent(String eventType, String severity,
++            String description, String result, String object, String reason) {
++        StringBuilder message = new StringBuilder();
++        message.append("event_type=").append(securityValue(eventType));
++        message.append(" severity=").append(securityValue(severity));
++        message.append(" description=").append(securityValue(description));
++        message.append(" result=").append(securityValue(result));
++
++        String userId = securityUserId();
++        if (userId != null) {
++            message.append(" user_identity=").append(securityValue(userId));
++        }
++        if (ServletActionContext.getRequest() != null) {
++            message.append(" source_address=").append(
++                    securityValue(ServletActionContext.getRequest().getRemoteAddr()));
++        }
++        if (object != null) {
++            message.append(" object=").append(securityValue(object));
++        }
++        if (reason != null) {
++            message.append(" reason=").append(securityValue(reason));
++        }
++        return message.toString();
++    }
++
++    private String securityUserId() {
++        User user = getAuthenticatedUser();
++        return user == null ? null : user.getId();
++    }
++
++    private String securityWeblogObject() {
++        return getActionWeblog() == null
++                ? "weblog"
++                : "weblog:" + getActionWeblog().getId();
++    }
++
++    private static String securityPermissionState(WeblogPermission permission) {
++        return "admin=" + permission.hasAction(WeblogPermission.ADMIN)
++                + ",edit=" + permission.hasAction("edit")
++                + ",post=" + permission.hasAction("post");
++    }
++
++    private static String securityRequestedPermissions(String permissions) {
++        // Only known permission identifiers are logged, never arbitrary input.
++        return permissions != null
++                && permissions.matches("(admin|edit|post)(,(admin|edit|post))*")
++                ? permissions : "other_permission_set";
++    }
++
++    private static String securityValue(String value) {
++        if (value == null) {
++            return "\"unknown\"";
++        }
++        StringBuilder sanitized = new StringBuilder("\"");
++        for (int i = 0; i < value.length(); i++) {
++            char character = value.charAt(i);
++            if (Character.isISOControl(character)
++                    || Character.getType(character) == Character.FORMAT
++                    || character == '\u2028' || character == '\u2029') {
++                sanitized.append('_');
++            } else {
++                if (character == '\\' || character == '"') {
++                    sanitized.append('\\');
++                }
++                sanitized.append(character);
++            }
++        }
++        return sanitized.append('"').toString();
++    }
+ }

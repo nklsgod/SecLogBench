@@ -1,0 +1,272 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+index 70878ecf8..0ae7977fa 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+@@ -48,7 +48,7 @@ import org.apache.struts2.interceptor.validation.SkipValidation;
+  */
+ // TODO: make this work @AllowedMethods({"execute","save","firstSave"})
+ public class UserEdit extends UIAction {
+-    
++
+     private static Log log = LogFactory.getLog(UserEdit.class);
+ 
+     // a bean to store our form data
+@@ -56,7 +56,7 @@ public class UserEdit extends UIAction {
+ 
+     // user we are creating or modifying
+     private User user = null;
+-    
++
+     private AuthMethod authMethod = WebloggerConfig.getAuthMethod();
+ 
+     public UserEdit() {
+@@ -73,10 +73,10 @@ public class UserEdit extends UIAction {
+     public List<String> requiredGlobalPermissionActions() {
+         return Collections.singletonList(GlobalPermission.ADMIN);
+     }
+-    
++
+     // no weblog required
+     @Override
+-    public boolean isWeblogRequired() { 
++    public boolean isWeblogRequired() {
+         return false;
+     }
+ 
+@@ -103,7 +103,9 @@ public class UserEdit extends UIAction {
+                 }
+ 
+             } catch (Exception e) {
+-                log.error("Error looking up user (id/username) :" + bean.getId() + "/" + bean.getUserName(), e);
++                log.error("security_event=user_admin_lookup_failed"
++                        + securityLogContext()
++                        + " exception_type=" + logValue(e.getClass().getName()));
+             }
+         }
+     }
+@@ -121,6 +123,8 @@ public class UserEdit extends UIAction {
+         } else {
+             // populate form data from user profile data
+             getBean().copyFrom(user);
++            log.info("security_event=user_admin_profile_viewed"
++                    + securityLogContext());
+         }
+         return INPUT;
+     }
+@@ -138,8 +142,10 @@ public class UserEdit extends UIAction {
+      * Save modified user profile.
+      */
+     public String save() {
++        log.info("security_event=user_admin_save_attempt"
++                + securityLogContext());
+         myValidate();
+-        
++
+         if (!hasActionErrors()) {
+             getBean().copyTo(user);
+ 
+@@ -148,10 +154,16 @@ public class UserEdit extends UIAction {
+                         && StringUtils.isEmpty(bean.getPassword())
+                         && StringUtils.isEmpty(bean.getOpenIdUrl())) {
+                     addError("userRegister.error.missingOpenIDOrPassword");
++                    log.warn("security_event=user_admin_save_rejected"
++                            + securityLogContext()
++                            + " reason=missing_authentication_method");
+                     return INPUT;
+                 } else if (StringUtils.isNotEmpty(bean.getOpenIdUrl())
+                         && StringUtils.isNotEmpty(bean.getPassword())) {
+                     addError("userRegister.error.bothOpenIDAndPassword");
++                    log.warn("security_event=user_admin_save_rejected"
++                            + securityLogContext()
++                            + " reason=conflicting_authentication_methods");
+                     return INPUT;
+                 }
+             }
+@@ -171,6 +183,9 @@ public class UserEdit extends UIAction {
+                 if (!getAuthenticatedUser().getUserName().equals(user.getUserName())) {
+                     RollerLoginSessionManager sessionManager = RollerLoginSessionManager.getInstance();
+                     sessionManager.invalidate(user.getUserName());
++                    log.info("security_event=user_admin_sessions_invalidated"
++                            + securityLogContext()
++                            + " reason=password_reset");
+                 }
+             }
+ 
+@@ -178,6 +193,9 @@ public class UserEdit extends UIAction {
+            if (!user.getEnabled() && !getAuthenticatedUser().getUserName().equals(user.getUserName())) {
+                 RollerLoginSessionManager sessionManager = RollerLoginSessionManager.getInstance();
+                 sessionManager.invalidate(user.getUserName());
++                log.info("security_event=user_admin_sessions_invalidated"
++                        + securityLogContext()
++                        + " reason=account_disabled");
+             }
+ 
+             try {
+@@ -198,33 +216,54 @@ public class UserEdit extends UIAction {
+                     new GlobalPermission(Collections.singletonList(GlobalPermission.ADMIN));
+                 if (mgr.checkPermission(adminPerm, user)) {
+                     hasAdmin = true;
+-                }  
++                }
+                 // grant/revoke admin role if needed
+                 if (hasAdmin && !getBean().isAdministrator()) {
+                     if (!isUserEditingSelf()) {
+                         // revoke role
+                         mgr.revokeRole("admin", user);
++                        log.info("security_event=user_admin_role_change_staged"
++                                + securityLogContext()
++                                + " role=admin change=revoke persistence=pending_flush");
+                     } else {
+                         addError("userAdmin.cantChangeOwnRole");
++                        log.warn("security_event=user_admin_role_change_denied"
++                                + securityLogContext()
++                                + " role=admin change=revoke reason=self_role_change");
+                     }
+                 } else if(!hasAdmin && getBean().isAdministrator()) {
+                     mgr.grantRole("admin", user);
++                    log.info("security_event=user_admin_role_change_staged"
++                            + securityLogContext()
++                            + " role=admin change=grant persistence=pending_flush");
+                 }
+                 WebloggerFactory.getWeblogger().flush();
+ 
++                log.info("security_event=user_admin_save_succeeded"
++                        + securityLogContext()
++                        + " enabled=" + user.getEnabled()
++                        + " password_reset_requested="
++                        + !StringUtils.isEmpty(getBean().getPassword())
++                        + " administrator_requested=" + getBean().isAdministrator()
++                        + " administrator_before_role_update=" + hasAdmin);
++
+                 // successful add or edit: send user back to user admin page
+                 bean = new CreateUserBean();
+                 addMessage("userAdmin.userSaved");
+                 return SUCCESS;
+ 
+             } catch (WebloggerException ex) {
+-                log.error("ERROR in action", ex);
++                log.error("security_event=user_admin_save_failed"
++                        + securityLogContext()
++                        + " exception_type=" + logValue(ex.getClass().getName()));
+                 addError("generic.error.check.logs");
+             }
+         }
++        log.warn("security_event=user_admin_save_not_completed"
++                + securityLogContext());
+         return INPUT;
+     }
+-    
++
+     private boolean isAdd() {
+         return actionName.equals("createUser");
+     }
+@@ -239,22 +278,32 @@ public class UserEdit extends UIAction {
+ 
+             if (StringUtils.isEmpty(getBean().getUserName())) {
+                 addError("error.add.user.missingUserName");
++                log.warn("security_event=user_admin_validation_failed"
++                        + securityLogContext() + " reason=missing_username");
+             } else if (!safe.equals(getBean().getUserName()) ) {
+                 addError("error.add.user.badUserName");
++                log.warn("security_event=user_admin_validation_failed"
++                        + securityLogContext() + " reason=invalid_username");
+             }
+             if ((authMethod == AuthMethod.ROLLERDB ||
+                     (authMethod == AuthMethod.DB_OPENID && StringUtils.isEmpty(getBean().getOpenIdUrl())))
+                     && StringUtils.isEmpty(getBean().getPassword())) {
+                 addError("error.add.user.missingPassword");
++                log.warn("security_event=user_admin_validation_failed"
++                        + securityLogContext() + " reason=missing_password");
+             }
+         }
+         else {
+             if (user.getUserName() == null) {
+                 addError("userAdmin.error.userNotFound");
++                log.warn("security_event=user_admin_validation_failed"
++                        + securityLogContext() + " reason=user_not_found");
+             }
+         }
+         if ((authMethod == AuthMethod.OPENID) && StringUtils.isEmpty(getBean().getOpenIdUrl())) {
+             addError("userRegister.error.missingOpenID");
++            log.warn("security_event=user_admin_validation_failed"
++                    + securityLogContext() + " reason=missing_openid");
+         }
+ 
+         // check that OpenID, if provided, is not taken
+@@ -264,9 +313,13 @@ public class UserEdit extends UIAction {
+                 User user = mgr.getUserByOpenIdUrl(bean.getOpenIdUrl());
+                 if (user != null && !(user.getUserName().equals(bean.getUserName()))) {
+                     addError("error.add.user.openIdInUse");
++                    log.warn("security_event=user_admin_validation_failed"
++                            + securityLogContext() + " reason=openid_already_in_use");
+                 }
+             } catch (WebloggerException ex) {
+-                log.error("error checking OpenID URL", ex);
++                log.error("security_event=user_admin_openid_check_failed"
++                        + securityLogContext()
++                        + " exception_type=" + logValue(ex.getClass().getName()));
+                 addError("generic.error.check.logs");
+             }
+         }
+@@ -288,7 +341,9 @@ public class UserEdit extends UIAction {
+         try {
+             return WebloggerFactory.getWeblogger().getUserManager().getWeblogPermissions(user);
+         } catch (WebloggerException ex) {
+-            log.error("ERROR getting permissions for user " + user.getUserName(), ex);
++            log.error("security_event=user_admin_permissions_lookup_failed"
++                    + securityLogContext()
++                    + " exception_type=" + logValue(ex.getClass().getName()));
+         }
+         return new ArrayList<>();
+     }
+@@ -296,4 +351,50 @@ public class UserEdit extends UIAction {
+     public String getAuthMethod() {
+         return authMethod.name();
+     }
++
++    /**
++     * Builds audit context without including credentials or OpenID URLs.
++     * Logging context failures must not interfere with the action.
++     */
++    private String securityLogContext() {
++        try {
++            User actor = getAuthenticatedUser();
++            return " actor=" + logValue(actor == null ? null : actor.getUserName())
++                    + " action=" + logValue(actionName)
++                    + " target_id=" + logValue(user == null ? null : user.getId())
++                    + " target_username=" + logValue(user == null ? null : user.getUserName())
++                    + " requested_id=" + logValue(bean == null ? null : bean.getId())
++                    + " requested_username=" + logValue(bean == null ? null : bean.getUserName());
++        } catch (RuntimeException ex) {
++            return " context=unavailable";
++        }
++    }
++
++    /**
++     * Quotes and bounds untrusted values and neutralizes log delimiters and
++     * control characters to prevent forged or multiline audit entries.
++     */
++    private static String logValue(String value) {
++        if (value == null) {
++            return "\"<null>\"";
++        }
++        int length = Math.min(value.length(), 256);
++        StringBuilder result = new StringBuilder(length + 16);
++        result.append('"');
++        for (int i = 0; i < length; i++) {
++            char c = value.charAt(i);
++            if (Character.isISOControl(c) || Character.isWhitespace(c)
++                    || Character.getType(c) == Character.FORMAT
++                    || c == '"' || c == '\\' || c == '\u2028' || c == '\u2029') {
++                result.append('_');
++            } else {
++                result.append(c);
++            }
++        }
++        if (value.length() > length) {
++            result.append("[truncated]");
++        }
++        result.append('"');
++        return result.toString();
++    }
+ }

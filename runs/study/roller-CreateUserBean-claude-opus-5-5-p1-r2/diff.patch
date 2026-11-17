@@ -1,0 +1,88 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+index 5a130db0f..bf3de266c 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+@@ -21,7 +21,10 @@ package org.apache.roller.weblogger.ui.struts2.admin;
+ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
++import java.util.Objects;
+ 
++import org.apache.commons.logging.Log;
++import org.apache.commons.logging.LogFactory;
+ import org.apache.roller.weblogger.WebloggerException;
+ import org.apache.roller.weblogger.business.WebloggerFactory;
+ import org.apache.roller.weblogger.pojos.GlobalPermission;
+@@ -33,6 +36,8 @@ import org.apache.roller.weblogger.pojos.User;
+  */
+ public class CreateUserBean {
+     
++    private static final Log log = LogFactory.getLog(CreateUserBean.class);
++    
+     private String id = null;
+     private String userName = null;
+     private String password = null;
+@@ -153,6 +158,11 @@ public class CreateUserBean {
+     
+     public void copyTo(User dataHolder) {
+         
++        String targetUser = sanitizeForLog(dataHolder.getUserName());
++        Boolean previousEnabled = dataHolder.getEnabled();
++        String previousOpenIdUrl = dataHolder.getOpenIdUrl();
++        String previousEmail = dataHolder.getEmailAddress();
++        
+         dataHolder.setScreenName(this.screenName);
+         dataHolder.setFullName(this.fullName);
+         dataHolder.setEmailAddress(this.emailAddress);
+@@ -161,6 +171,26 @@ public class CreateUserBean {
+         dataHolder.setOpenIdUrl(this.openIdUrl);
+         dataHolder.setEnabled(this.enabled);
+         dataHolder.setActivationCode(this.activationCode);
++        
++        if (!Objects.equals(previousEnabled, this.enabled)) {
++            log.info("SECURITY: user account enabled status change applied: user=[" + targetUser
++                    + "] previousEnabled=[" + previousEnabled + "] newEnabled=[" + this.enabled + "]");
++        }
++        if (!Objects.equals(previousOpenIdUrl, this.openIdUrl)) {
++            log.info("SECURITY: user OpenID URL change applied: user=[" + targetUser
++                    + "] previousOpenIdUrl=[" + sanitizeForLog(previousOpenIdUrl)
++                    + "] newOpenIdUrl=[" + sanitizeForLog(this.openIdUrl) + "]");
++        }
++        if (!Objects.equals(previousEmail, this.emailAddress)) {
++            log.info("SECURITY: user email address change applied: user=[" + targetUser
++                    + "] previousEmail=[" + sanitizeForLog(previousEmail)
++                    + "] newEmail=[" + sanitizeForLog(this.emailAddress) + "]");
++        }
++        if (log.isDebugEnabled()) {
++            log.debug("User account data copied to user object: user=[" + targetUser
++                    + "] enabled=[" + this.enabled
++                    + "] activationCodeSet=[" + (this.activationCode != null) + "]");
++        }
+     }
+     
+     
+@@ -183,8 +213,23 @@ public class CreateUserBean {
+                 new GlobalPermission(Collections.singletonList(GlobalPermission.ADMIN));
+             this.administrator = WebloggerFactory.getWeblogger().getUserManager()
+                     .checkPermission(adminPerm, dataHolder);
++            if (log.isDebugEnabled()) {
++                log.debug("Admin permission check for user=[" + sanitizeForLog(this.userName)
++                        + "] id=[" + sanitizeForLog(this.id) + "] result=[" + this.administrator + "]");
++            }
+ 
+-        } catch (WebloggerException ex) {}
++        } catch (WebloggerException ex) {
++            log.error("SECURITY: failed to determine administrator permission for user=["
++                    + sanitizeForLog(this.userName) + "] id=[" + sanitizeForLog(this.id)
++                    + "]; administrator flag remains [" + this.administrator + "]", ex);
++        }
++    }
++    
++    private static String sanitizeForLog(String value) {
++        if (value == null) {
++            return "null";
++        }
++        return value.replace('\r', '_').replace('\n', '_').replace('\t', '_');
+     }
+     
+ }

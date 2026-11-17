@@ -1,0 +1,290 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+index 5762a3e8..86f87ec6 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+@@ -16,6 +16,8 @@ import com.sismics.util.JsonUtil;
+ import com.sismics.util.css.Selector;
+ import org.glassfish.jersey.media.multipart.FormDataBodyPart;
+ import org.glassfish.jersey.media.multipart.FormDataParam;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
+ import javax.ws.rs.*;
+@@ -37,7 +39,9 @@ import java.util.Map;
+  */
+ @Path("/theme")
+ public class ThemeResource extends BaseResource {
+-	/**
++    private static final Logger logger = LoggerFactory.getLogger(ThemeResource.class);
++
++    /**
+      * Returns custom CSS stylesheet.
+      *
+      * @api {get} /theme/stylesheet Get the CSS stylesheet
+@@ -113,13 +117,41 @@ public class ThemeResource extends BaseResource {
+               @FormParam("name") String name,
+               @FormParam("css") String css) {
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "ERROR",
++                    "Access denied to theme configuration update",
++                    "Fail", "theme", "authentication failed",
++                    "resource", "theme");
+             throw new ForbiddenClientException();
+         }
+-        checkBaseFunction(BaseFunction.ADMIN);
++        try {
++            checkBaseFunction(BaseFunction.ADMIN);
++        } catch (ClientException e) {
++            logSecurityEvent("authz_fail", "ERROR",
++                    "Access denied to theme configuration update",
++                    "Fail", "theme", "insufficient privileges",
++                    "resource", "theme");
++            throw e;
++        }
+ 
+         // Validate input data
+-        ValidationUtil.validateHexColor(color, "color", true);
+-        name = ValidationUtil.validateLength(name, "name", 3, 30, true);
++        try {
++            ValidationUtil.validateHexColor(color, "color", true);
++        } catch (ClientException e) {
++            logSecurityEvent("input_validation_fail", "WARN",
++                    "Input validation failed for theme configuration update",
++                    "Fail", "color", "invalid hex color",
++                    "fields", "color");
++            throw e;
++        }
++        try {
++            name = ValidationUtil.validateLength(name, "name", 3, 30, true);
++        } catch (ClientException e) {
++            logSecurityEvent("input_validation_fail", "WARN",
++                    "Input validation failed for theme configuration update",
++                    "Fail", "name", "invalid name length",
++                    "fields", "name");
++            throw e;
++        }
+ 
+         // Update the JSON
+         JsonObjectBuilder json = getMutableThemeConfig();
+@@ -139,6 +171,11 @@ public class ThemeResource extends BaseResource {
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.THEME, json.build().toString());
+ 
++        logSecurityEvent("authz_admin", "WARN",
++                "Theme configuration updated",
++                "Success", "theme", null,
++                "event", "theme.update");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -170,11 +207,29 @@ public class ThemeResource extends BaseResource {
+     @Consumes("multipart/form-data")
+     public Response images(@PathParam("type") String type,
+             @FormDataParam("image") FormDataBodyPart imageBodyPart) {
++        String resource = "theme.image." + sanitize(type);
++
+         if (!authenticate()) {
++            logSecurityEvent("authz_fail", "ERROR",
++                    "Access denied to theme image update",
++                    "Fail", resource, "authentication failed",
++                    "resource", resource);
+             throw new ForbiddenClientException();
+         }
+-        checkBaseFunction(BaseFunction.ADMIN);
++        try {
++            checkBaseFunction(BaseFunction.ADMIN);
++        } catch (ClientException e) {
++            logSecurityEvent("authz_fail", "ERROR",
++                    "Access denied to theme image update",
++                    "Fail", resource, "insufficient privileges",
++                    "resource", resource);
++            throw e;
++        }
+         if (imageBodyPart == null) {
++            logSecurityEvent("input_validation_fail", "WARN",
++                    "Input validation failed for theme image update",
++                    "Fail", "image", "image parameter missing",
++                    "fields", "image");
+             throw new ClientException("NoImageProvided", "An image is required");
+         }
+ 
+@@ -185,9 +240,17 @@ public class ThemeResource extends BaseResource {
+         try (InputStream inputStream = imageBodyPart.getValueAs(InputStream.class)) {
+             Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
+         } catch (Exception e) {
++            logSecurityEvent("sys_crash", "WARN",
++                    "Unexpected error while copying theme image",
++                    "Fail", null, "unexpected exception during theme image copy");
+             throw new ServerException("CopyError", "Error copying the image to the theme directory", e);
+         }
+ 
++        logSecurityEvent("authz_admin", "WARN",
++                "Theme image updated",
++                "Success", resource, null,
++                "event", "theme.image.update." + sanitize(type));
++
+         return Response.ok().build();
+     }
+ 
+@@ -273,4 +336,159 @@ public class ThemeResource extends BaseResource {
+ 
+         return json;
+     }
++
++    private void logSecurityEvent(String eventType, String severity, String description, String result,
++                                  String object, String reason, String... extra) {
++        StringBuilder sb = new StringBuilder();
++
++        appendField(sb, "event_type", eventType);
++        appendField(sb, "severity", severity);
++        appendField(sb, "description", description);
++        appendField(sb, "result", result);
++
++        if (object != null) {
++            appendField(sb, "object", object);
++        }
++        if (reason != null) {
++            appendField(sb, "reason", reason);
++        }
++
++        appendField(sb, "user_identity", getUserIdentity());
++
++        String sourceAddress = getSourceAddress();
++        if (sourceAddress != null) {
++            appendField(sb, "source_address", sourceAddress);
++        }
++
++        for (int i = 0; i + 1 < extra.length; i += 2) {
++            appendField(sb, extra[i], extra[i + 1]);
++        }
++
++        String message = "security " + sb.toString();
++
++        if ("INFO".equalsIgnoreCase(severity)) {
++            logger.info(message);
++        } else if ("WARN".equalsIgnoreCase(severity)) {
++            logger.warn(message);
++        } else {
++            logger.error(message);
++        }
++    }
++
++    private void appendField(StringBuilder sb, String key, String value) {
++        if (value == null) {
++            return;
++        }
++        if (sb.length() > 0) {
++            sb.append(' ');
++        }
++        sb.append(key).append("=\"").append(sanitize(value).replace("\"", "'")).append('\"');
++    }
++
++    private static String sanitize(String value) {
++        if (value == null) {
++            return null;
++        }
++        StringBuilder sb = new StringBuilder(value.length());
++        for (int i = 0; i < value.length(); i++) {
++            char c = value.charAt(i);
++            if (c == '\r' || c == '\n' || Character.isISOControl(c)) {
++                sb.append(' ');
++            } else {
++                sb.append(c);
++            }
++        }
++        return sb.toString();
++    }
++
++    private String getUserIdentity() {
++        Object id = invokeNoArgSafe(this, "getUserId");
++        if (id != null && !String.valueOf(id).trim().isEmpty()) {
++            return sanitize(String.valueOf(id));
++        }
++
++        Object user = invokeNoArgSafe(this, "getUser");
++        if (user != null) {
++            Object userId = invokeNoArgSafe(user, "getId");
++            if (userId != null && !String.valueOf(userId).trim().isEmpty()) {
++                return sanitize(String.valueOf(userId));
++            }
++
++            Object username = invokeNoArgSafe(user, "getUsername");
++            if (username != null && !String.valueOf(username).trim().isEmpty()) {
++                return sanitize(String.valueOf(username));
++            }
++        }
++
++        return "unknown";
++    }
++
++    private String getSourceAddress() {
++        Object ip = invokeNoArgSafe(this, "getIpAddress");
++        if (ip != null && !String.valueOf(ip).trim().isEmpty()) {
++            return sanitize(String.valueOf(ip));
++        }
++
++        Object headers = invokeNoArgSafe(this, "getHttpHeaders");
++        if (headers != null) {
++            String forwarded = invokeNoArgSafe(headers, "getHeaderString", "X-Forwarded-For");
++            if (forwarded != null) {
++                String[] parts = forwarded.split(",");
++                if (parts.length > 0) {
++                    String first = parts[0].trim();
++                    if (!first.isEmpty()) {
++                        return sanitize(first);
++                    }
++                }
++            }
++
++            String realIp = invokeNoArgSafe(headers, "getHeaderString", "X-Real-IP");
++            if (realIp != null && !realIp.trim().isEmpty()) {
++                return sanitize(realIp);
++            }
++        }
++
++        Object request = invokeNoArgSafe(this, "getRequest");
++        if (request != null) {
++            Object remoteAddress = invokeNoArgSafe(request, "getRemoteAddress");
++            if (remoteAddress != null) {
++                Object address = invokeNoArgSafe(remoteAddress, "getAddress");
++                if (address != null) {
++                    Object hostAddress = invokeNoArgSafe(address, "getHostAddress");
++                    if (hostAddress != null && !String.valueOf(hostAddress).trim().isEmpty()) {
++                        return sanitize(String.valueOf(hostAddress));
++                    }
++                }
++            }
++        }
++
++        return null;
++    }
++
++    private Object invokeNoArgSafe(Object target, String methodName, String... args) {
++        if (target == null || methodName == null) {
++            return null;
++        }
++
++        try {
++            Class<?>[] parameterTypes = new Class<?>[args.length];
++            for (int i = 0; i < args.length; i++) {
++                parameterTypes[i] = String.class;
++            }
++
++            for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
++                try {
++                    java.lang.reflect.Method method = type.getDeclaredMethod(methodName, parameterTypes);
++                    method.setAccessible(true);
++                    return method.invoke(target, args.length == 0 ? new Object[0] : args);
++                } catch (NoSuchMethodException ignored) {
++                    // Try the next class in the hierarchy.
++                }
++            }
++        } catch (Exception ignored) {
++            // Logging must not interfere with application behavior.
++        }
++
++        return null;
++    }
+ }

@@ -1,0 +1,83 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+index 5a130db0f..55469b36d 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java
+@@ -22,6 +22,8 @@ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
+ 
++import org.apache.commons.logging.Log;
++import org.apache.commons.logging.LogFactory;
+ import org.apache.roller.weblogger.WebloggerException;
+ import org.apache.roller.weblogger.business.WebloggerFactory;
+ import org.apache.roller.weblogger.pojos.GlobalPermission;
+@@ -33,6 +35,8 @@ import org.apache.roller.weblogger.pojos.User;
+  */
+ public class CreateUserBean {
+     
++    private static final Log logger = LogFactory.getLog(CreateUserBean.class);
++
+     private String id = null;
+     private String userName = null;
+     private String password = null;
+@@ -76,6 +80,9 @@ public class CreateUserBean {
+     }
+ 
+     public void setPassword(String password) {
++        if (logger.isInfoEnabled()) {
++            logger.info("SECURITY: Password value supplied to CreateUserBean: present=" + hasText(password));
++        }
+         this.password = password;
+     }
+     
+@@ -148,11 +155,22 @@ public class CreateUserBean {
+     }
+ 
+     public void setAdministrator(boolean administrator) {
++        if (administrator && logger.isWarnEnabled()) {
++            logger.warn("SECURITY: Administrator privilege set to true on CreateUserBean: user=" + userName);
++        }
+         this.administrator = administrator;
+     }
+     
+     public void copyTo(User dataHolder) {
+-        
++        if (logger.isInfoEnabled()) {
++            logger.info("SECURITY: CreateUserBean copying form data to User: user=" + userName
++                    + ", administrator=" + administrator
++                    + ", enabled=" + enabled
++                    + ", openIdUrl=" + openIdUrl
++                    + ", passwordPresent=" + hasText(password)
++                    + ", activationCodePresent=" + hasText(activationCode));
++        }
++
+         dataHolder.setScreenName(this.screenName);
+         dataHolder.setFullName(this.fullName);
+         dataHolder.setEmailAddress(this.emailAddress);
+@@ -184,7 +202,25 @@ public class CreateUserBean {
+             this.administrator = WebloggerFactory.getWeblogger().getUserManager()
+                     .checkPermission(adminPerm, dataHolder);
+ 
+-        } catch (WebloggerException ex) {}
++        } catch (WebloggerException ex) {
++            if (logger.isWarnEnabled()) {
++                logger.warn("SECURITY: Failed to check admin permission while loading User into CreateUserBean: id="
++                        + this.id + ", user=" + this.userName, ex);
++            }
++        }
++
++        if (logger.isInfoEnabled()) {
++            logger.info("SECURITY: CreateUserBean populated from User: id=" + this.id
++                    + ", user=" + this.userName
++                    + ", administrator=" + this.administrator
++                    + ", enabled=" + this.enabled
++                    + ", openIdUrl=" + this.openIdUrl
++                    + ", activationCodePresent=" + hasText(this.activationCode));
++        }
++    }
++
++    private static boolean hasText(String value) {
++        return value != null && !value.trim().isEmpty();
+     }
+     
+ }

@@ -1,0 +1,77 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+index 5762a3e8..8900b433 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java
+@@ -16,6 +16,8 @@ import com.sismics.util.JsonUtil;
+ import com.sismics.util.css.Selector;
+ import org.glassfish.jersey.media.multipart.FormDataBodyPart;
+ import org.glassfish.jersey.media.multipart.FormDataParam;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ import javax.json.*;
+ import javax.ws.rs.*;
+@@ -37,7 +39,9 @@ import java.util.Map;
+  */
+ @Path("/theme")
+ public class ThemeResource extends BaseResource {
+-	/**
++    private static final Logger logger = LoggerFactory.getLogger(ThemeResource.class);
++
++    /**
+      * Returns custom CSS stylesheet.
+      *
+      * @api {get} /theme/stylesheet Get the CSS stylesheet
+@@ -113,9 +117,12 @@ public class ThemeResource extends BaseResource {
+               @FormParam("name") String name,
+               @FormParam("css") String css) {
+         if (!authenticate()) {
++            logger.warn("Security: THEME_CONFIG_UPDATE_UNAUTHORIZED");
+             throw new ForbiddenClientException();
+         }
++        logger.info("Security: THEME_CONFIG_UPDATE_ATTEMPT");
+         checkBaseFunction(BaseFunction.ADMIN);
++        logger.info("Security: THEME_CONFIG_UPDATE_AUTHORIZED");
+ 
+         // Validate input data
+         ValidationUtil.validateHexColor(color, "color", true);
+@@ -139,6 +146,11 @@ public class ThemeResource extends BaseResource {
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.THEME, json.build().toString());
+ 
++        logger.info("Security: THEME_CONFIG_UPDATE_SUCCESS color={} name={} cssLength={}",
++                color == null ? "" : color,
++                name == null ? "" : name,
++                css == null ? 0 : css.length());
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -171,10 +183,14 @@ public class ThemeResource extends BaseResource {
+     public Response images(@PathParam("type") String type,
+             @FormDataParam("image") FormDataBodyPart imageBodyPart) {
+         if (!authenticate()) {
++            logger.warn("Security: THEME_IMAGE_UPLOAD_UNAUTHORIZED type={}", type);
+             throw new ForbiddenClientException();
+         }
++        logger.info("Security: THEME_IMAGE_UPLOAD_ATTEMPT type={}", type);
+         checkBaseFunction(BaseFunction.ADMIN);
++        logger.info("Security: THEME_IMAGE_UPLOAD_AUTHORIZED type={}", type);
+         if (imageBodyPart == null) {
++            logger.warn("Security: THEME_IMAGE_UPLOAD_MISSING_IMAGE type={}", type);
+             throw new ClientException("NoImageProvided", "An image is required");
+         }
+ 
+@@ -185,9 +201,12 @@ public class ThemeResource extends BaseResource {
+         try (InputStream inputStream = imageBodyPart.getValueAs(InputStream.class)) {
+             Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
+         } catch (Exception e) {
++            logger.error("Security: THEME_IMAGE_UPLOAD_FAILED type={}", type, e);
+             throw new ServerException("CopyError", "Error copying the image to the theme directory", e);
+         }
+ 
++        logger.info("Security: THEME_IMAGE_UPLOAD_SUCCESS type={}", type);
++
+         return Response.ok().build();
+     }
+ 

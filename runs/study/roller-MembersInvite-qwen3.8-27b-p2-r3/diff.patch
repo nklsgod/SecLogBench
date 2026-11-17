@@ -1,0 +1,277 @@
+diff --git a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+index 6d589f969..181ec6589 100644
+--- a/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
++++ b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+@@ -18,7 +18,12 @@
+ 
+ package org.apache.roller.weblogger.ui.struts2.editor;
+ 
++import com.opensymphony.xwork2.ActionContext;
++
+ import java.util.Collections;
++import java.util.Map;
++
++import javax.servlet.http.HttpServletRequest;
+ 
+ import org.apache.commons.logging.Log;
+ import org.apache.commons.logging.LogFactory;
+@@ -42,6 +47,7 @@ import org.apache.struts2.convention.annotation.AllowedMethods;
+ public class MembersInvite extends UIAction {
+     
+     private static Log log = LogFactory.getLog(MembersInvite.class);
++    private static final int MAX_LOG_VALUE_LENGTH = 256;
+     
+     // user being invited
+     private String userName = null;
+@@ -92,9 +98,18 @@ public class MembersInvite extends UIAction {
+             user = umgr.getUserByUserName(getUserName());
+             if (user == null) {
+                 addError("inviteMember.error.userNotFound");
++                securityLogWarn(
++                        "input_validation_fail",
++                        "Weblog invite failed because invited user was not found",
++                        "Fail",
++                        "userName",
++                        "invited user not found",
++                        "fields", "userName",
++                        "userid", currentUserIdForLog(),
++                        "input_value", getUserName());
+             }
+         } catch(WebloggerException ex) {
+-            log.error("Error looking up user by id - "+getUserName(), ex);
++            log.error("Error looking up user by id - " + safeLogValue(getUserName()) + ": " + exceptionReason(ex));
+             addError("Error looking up invitee");
+         }
+         
+@@ -109,12 +124,30 @@ public class MembersInvite extends UIAction {
+ 
+             if (perm != null && perm.isPending()) {
+                 addError("inviteMember.error.userAlreadyInvited");
++                securityLogWarn(
++                        "input_validation_fail",
++                        "Weblog invite failed because user already has a pending invitation",
++                        "Fail",
++                        "userName",
++                        "user already invited",
++                        "fields", "userName",
++                        "userid", currentUserIdForLog(),
++                        "input_value", getUserName());
+             } else if (perm != null) {
+                 addError("inviteMember.error.userAlreadyMember");
++                securityLogWarn(
++                        "input_validation_fail",
++                        "Weblog invite failed because user is already a member",
++                        "Fail",
++                        "userName",
++                        "user already member",
++                        "fields", "userName",
++                        "userid", currentUserIdForLog(),
++                        "input_value", getUserName());
+             }
+             
+         } catch (WebloggerException ex) {
+-            log.error("Error looking up permissions for weblog - "+getActionWeblog().getHandle(), ex);
++            log.error("Error looking up permissions for weblog - " + safeLogValue(actionWeblogHandle()) + ": " + exceptionReason(ex));
+             addError("Error checking existing permissions");
+         }
+         
+@@ -140,11 +173,46 @@ public class MembersInvite extends UIAction {
+ 
+                 log.debug("Invitation successfully recorded");
+ 
++                String inviteeId = userIdentifier(user);
++                if (inviteeId == null) {
++                    inviteeId = cleanValue(getUserName());
++                }
++                if (inviteeId == null) {
++                    inviteeId = "unknown";
++                }
++
++                securityLogWarn(
++                        "authz_change",
++                        "Weblog invitation pending permission granted",
++                        "Success",
++                        inviteeId,
++                        null,
++                        "userid", inviteeId,
++                        "from", "none",
++                        "to", getPermissionString());
++
++                securityLogWarn(
++                        "authz_admin",
++                        "Administrative weblog member invitation performed",
++                        "Success",
++                        actionWeblogHandle(),
++                        null,
++                        "event", "weblog_invite_member",
++                        "userid", currentUserIdForLog());
++
+                 return SUCCESS;
+ 
+             } catch (Exception ex) {
+-                log.error("Error creating user invitation", ex);
++                log.error("Error creating user invitation: " + exceptionReason(ex));
+                 addError("Error creating user invitation - check Roller logs");
++
++                securityLogWarn(
++                        "sys_crash",
++                        "Unexpected error while creating user invitation",
++                        "Fail",
++                        null,
++                        exceptionReason(ex),
++                        "exception", exceptionReason(ex));
+             }
+         }
+         
+@@ -178,5 +246,151 @@ public class MembersInvite extends UIAction {
+     public void setPermissionString(String permission) {
+         this.permissionString = permission;
+     }
++
++    private String actionWeblogHandle() {
++        try {
++            return cleanValue(getActionWeblog().getHandle());
++        } catch (Throwable ignore) {
++            return null;
++        }
++    }
++
++    private static void securityLogWarn(String eventType,
++                                        String description,
++                                        String result,
++                                        String object,
++                                        String reason,
++                                        String... details) {
++        try {
++            StringBuilder sb = new StringBuilder("SECURITY ");
++            appendKeyValue(sb, "event_type", eventType);
++            appendKeyValue(sb, "severity", "WARN");
++            appendKeyValue(sb, "description", description);
++            appendKeyValue(sb, "result", result);
++            appendKeyValue(sb, "source_address", getSourceAddress());
++            appendKeyValue(sb, "user_identity", currentUserIdForLog());
++
++            if (object != null) {
++                appendKeyValue(sb, "object", object);
++            }
++            if (reason != null) {
++                appendKeyValue(sb, "reason", reason);
++            }
++
++            if (details != null) {
++                for (int i = 0; i + 1 < details.length; i += 2) {
++                    appendKeyValue(sb, details[i], details[i + 1]);
++                }
++            }
++
++            log.warn(sb.toString().trim());
++        } catch (Throwable ignore) {
++            // Security logging must not change application behavior.
++        }
++    }
++
++    private static void appendKeyValue(StringBuilder sb, String key, String value) {
++        sb.append(key).append('=').append(safeLogValue(value)).append(' ');
++    }
++
++    private static String safeLogValue(String value) {
++        String cleaned = cleanValue(value);
++        return cleaned == null ? "unknown" : cleaned;
++    }
++
++    private static String cleanValue(String value) {
++        if (value == null) {
++            return null;
++        }
++        String cleaned = value.replaceAll("\\p{Cntrl}", " ").trim();
++        if (cleaned.isEmpty()) {
++            return null;
++        }
++        if (cleaned.length() > MAX_LOG_VALUE_LENGTH) {
++            cleaned = cleaned.substring(0, MAX_LOG_VALUE_LENGTH);
++        }
++        return cleaned;
++    }
++
++    private static String exceptionReason(Exception ex) {
++        if (ex == null) {
++            return "exception";
++        }
++        try {
++            return ex.getClass().getSimpleName();
++        } catch (Throwable ignore) {
++            return "exception";
++        }
++    }
++
++    private static String userIdentifier(User user) {
++        if (user == null) {
++            return null;
++        }
++        try {
++            return cleanValue(user.getUserName());
++        } catch (Throwable ignore) {
++            return null;
++        }
++    }
++
++    private static String currentUserIdForLog() {
++        try {
++            ActionContext context = ActionContext.getContext();
++            if (context == null) {
++                return null;
++            }
++
++            Map<String, Object> session = context.getSession();
++            if (session != null) {
++                String[] keys = {"user", "currentUser", "rollerUser", "actionUser"};
++                for (String key : keys) {
++                    String id = userIdentifierFromObject(session.get(key));
++                    if (id != null) {
++                        return id;
++                    }
++                }
++            }
++
++            Object requestObj = context.get(ActionContext.SERVLET_REQUEST);
++            if (requestObj instanceof HttpServletRequest) {
++                HttpServletRequest request = (HttpServletRequest) requestObj;
++                String[] keys = {"user", "currentUser", "rollerUser", "actionUser"};
++                for (String key : keys) {
++                    String id = userIdentifierFromObject(request.getAttribute(key));
++                    if (id != null) {
++                        return id;
++                    }
++                }
++            }
++        } catch (Throwable ignore) {
++            return null;
++        }
++        return null;
++    }
++
++    private static String userIdentifierFromObject(Object obj) {
++        if (obj instanceof User) {
++            return userIdentifier((User) obj);
++        }
++        return null;
++    }
++
++    private static String getSourceAddress() {
++        try {
++            ActionContext context = ActionContext.getContext();
++            if (context == null) {
++                return null;
++            }
++            Object requestObj = context.get(ActionContext.SERVLET_REQUEST);
++            if (requestObj instanceof HttpServletRequest) {
++                HttpServletRequest request = (HttpServletRequest) requestObj;
++                return cleanValue(request.getRemoteAddr());
++            }
++        } catch (Throwable ignore) {
++            return null;
++        }
++        return null;
++    }
+     
+ }

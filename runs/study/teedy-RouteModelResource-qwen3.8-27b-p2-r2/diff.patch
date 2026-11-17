@@ -1,0 +1,346 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java
+index 35a7cf69..e7d3250b 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java
+@@ -20,10 +20,14 @@ import com.sismics.rest.exception.ForbiddenClientException;
+ import com.sismics.rest.util.AclUtil;
+ import com.sismics.rest.util.ValidationUtil;
+ 
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++
+ import javax.json.*;
+ import javax.ws.rs.*;
+ import javax.ws.rs.core.Response;
+ import java.io.StringReader;
++import java.lang.reflect.Method;
+ import java.util.List;
+ 
+ /**
+@@ -33,6 +37,8 @@ import java.util.List;
+  */
+ @Path("/routemodel")
+ public class RouteModelResource extends BaseResource {
++    private static final Logger logger = LoggerFactory.getLogger(RouteModelResource.class);
++
+     /**
+      * Returns the list of all route models.
+      *
+@@ -56,6 +62,7 @@ public class RouteModelResource extends BaseResource {
+             @QueryParam("sort_column") Integer sortColumn,
+             @QueryParam("asc") Boolean asc) {
+         if (!authenticate()) {
++            logAuthzFail("routemodel list", "authentication required");
+             throw new ForbiddenClientException();
+         }
+ 
+@@ -95,6 +102,7 @@ public class RouteModelResource extends BaseResource {
+     @PUT
+     public Response add(@FormParam("name") String name, @FormParam("steps") String steps) {
+         if (!authenticate()) {
++            logAuthzFail("routemodel create", "authentication required");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -127,6 +135,8 @@ public class RouteModelResource extends BaseResource {
+         acl.setTargetId(principal.getId());
+         aclDao.create(acl, principal.getId());
+ 
++        logAuthzAdmin("routemodel create", "routemodel.create");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("id", id);
+@@ -145,11 +155,13 @@ public class RouteModelResource extends BaseResource {
+         try (JsonReader reader = Json.createReader(new StringReader(steps))) {
+             JsonArray stepsJson = reader.readArray();
+             if (stepsJson.isEmpty()) {
++                logInputValidationFail("steps", "at least one step required");
+                 throw new ClientException("ValidationError", "At least one step is required");
+             }
+             for (int i = 0; i < stepsJson.size(); i++) {
+                 JsonObject step = stepsJson.getJsonObject(i);
+                 if (step.size() != 4) {
++                    logInputValidationFail("step", "unexpected step structure");
+                     throw new ClientException("ValidationError", "Steps data not valid");
+                 }
+ 
+@@ -162,12 +174,14 @@ public class RouteModelResource extends BaseResource {
+                 try {
+                     type = RouteStepType.valueOf(typeStr);
+                 } catch (IllegalArgumentException e) {
++                    logInputValidationDiscreteFail("step.type", "invalid route step type");
+                     throw new ClientException("ValidationError", typeStr + "is not a valid route step type");
+                 }
+ 
+                 // Target
+                 JsonObject target = step.getJsonObject("target");
+                 if (target.size() != 2) {
++                    logInputValidationFail("step.target", "unexpected target structure");
+                     throw new ClientException("ValidationError", "Step target is not valid");
+                 }
+                 AclTargetType targetType;
+@@ -178,18 +192,21 @@ public class RouteModelResource extends BaseResource {
+                 try {
+                     targetType = AclTargetType.valueOf(targetTypeStr);
+                 } catch (IllegalArgumentException e) {
++                    logInputValidationDiscreteFail("step.target.type", "invalid ACL target type");
+                     throw new ClientException("ValidationError", targetTypeStr + " is not a valid ACL target type");
+                 }
+                 switch (targetType) {
+                     case USER:
+                         User user = userDao.getActiveByUsername(targetName);
+                         if (user == null) {
++                            logInputValidationFail("step.target.name", "unknown user target");
+                             throw new ClientException("ValidationError", targetName + " is not a valid user");
+                         }
+                         break;
+                     case GROUP:
+                         Group group = groupDao.getActiveByName(targetName);
+                         if (group == null) {
++                            logInputValidationFail("step.target.name", "unknown group target");
+                             throw new ClientException("ValidationError", targetName + " is not a valid group");
+                         }
+                         break;
+@@ -200,11 +217,13 @@ public class RouteModelResource extends BaseResource {
+                 JsonArray transitions = step.getJsonArray("transitions");
+                 if (type == RouteStepType.VALIDATE) {
+                     if (transitions.size() != 1) {
++                        logInputValidationFail("step.transitions", "VALIDATE step requires one transition");
+                         throw new ClientException("ValidationError", "VALIDATE steps should have one transition");
+                     }
+                     transitionsNames.add(RouteStepTransition.VALIDATED);
+                 } else if (type == RouteStepType.APPROVE) {
+                     if (transitions.size() != 2) {
++                        logInputValidationFail("step.transitions", "APPROVE step requires two transitions");
+                         throw new ClientException("ValidationError", "APPROVE steps should have two transition");
+                     }
+                     transitionsNames.add(RouteStepTransition.APPROVED);
+@@ -215,6 +234,7 @@ public class RouteModelResource extends BaseResource {
+                     // Transition
+                     JsonObject transition = transitions.getJsonObject(j);
+                     if (transition.size() != 2) {
++                        logInputValidationFail("step.transitions", "unexpected transition structure");
+                         throw new ClientException("ValidationError", "Transition data is not valid");
+                     }
+ 
+@@ -225,9 +245,11 @@ public class RouteModelResource extends BaseResource {
+                     try {
+                         routeStepTransition = RouteStepTransition.valueOf(routeStepTransitionStr);
+                     } catch (IllegalArgumentException e) {
++                        logInputValidationDiscreteFail("step.transitions.name", "invalid route step transition type");
+                         throw new ClientException("ValidationError", routeStepTransitionStr + " is not a valid route step transition type");
+                     }
+                     if (!transitionsNames.contains(routeStepTransition)) {
++                        logInputValidationFail("step.transitions.name", "transition not allowed for this step type");
+                         throw new ClientException("ValidationError", routeStepTransitionStr + " is not allowed for this step type");
+                     }
+ 
+@@ -243,6 +265,7 @@ public class RouteModelResource extends BaseResource {
+                         try {
+                             actionType = ActionType.valueOf(actionTypeStr);
+                         } catch (IllegalArgumentException e) {
++                            logInputValidationDiscreteFail("step.transitions.actions.type", "invalid action type");
+                             throw new ClientException("ValidationError", actionTypeStr + " is not a valid action type");
+                         }
+ 
+@@ -250,12 +273,14 @@ public class RouteModelResource extends BaseResource {
+                         try {
+                             ActionUtil.validateAction(actionType, action);
+                         } catch (Exception e) {
++                            logInputValidationFail("step.transitions.actions", "action validation failed");
+                             throw new ClientException("ValidationError", e.getMessage());
+                         }
+                     }
+                 }
+             }
+         } catch (JsonException e) {
++            logInputValidationFail("steps", "invalid steps JSON");
+             throw new ClientException("ValidationError", "Steps data not valid");
+         }
+     }
+@@ -282,7 +307,10 @@ public class RouteModelResource extends BaseResource {
+     public Response update(@PathParam("id") String id,
+                            @FormParam("name") String name,
+                            @FormParam("steps") String steps) {
++        String resource = "routemodel " + sanitize(id);
++
+         if (!authenticate()) {
++            logAuthzFail(resource, "authentication required");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -303,6 +331,8 @@ public class RouteModelResource extends BaseResource {
+         routeModelDao.update(routeModel.setName(name)
+                 .setSteps(steps), principal.getId());
+ 
++        logAuthzAdmin(resource, "routemodel.update");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -327,7 +357,10 @@ public class RouteModelResource extends BaseResource {
+     @DELETE
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response delete(@PathParam("id") String id) {
++        String resource = "routemodel " + sanitize(id);
++
+         if (!authenticate()) {
++            logAuthzFail(resource, "authentication required");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -342,6 +375,8 @@ public class RouteModelResource extends BaseResource {
+         // Delete the route model
+         routeModelDao.delete(routeModel.getId(), principal.getId());
+ 
++        logAuthzAdmin(resource, "routemodel.delete");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -357,7 +392,7 @@ public class RouteModelResource extends BaseResource {
+      * @apiParam {String} id Route model ID
+      * @apiSuccess {String} id Route model ID
+      * @apiSuccess {String} name Route model name
+-     * @apiSuccess {String} create_date Create date (timestamp)
++     * @apiSuccess {Number} create_date Create date (timestamp)
+      * @apiSuccess {String} steps Steps data in JSON
+      * @apiError (client) ForbiddenError Access denied
+      * @apiError (client) NotFound Route model not found
+@@ -370,7 +405,10 @@ public class RouteModelResource extends BaseResource {
+     @GET
+     @Path("{id: [a-z0-9\\-]+}")
+     public Response get(@PathParam("id") String id) {
++        String resource = "routemodel " + sanitize(id);
++
+         if (!authenticate()) {
++            logAuthzFail(resource, "authentication required");
+             throw new ForbiddenClientException();
+         }
+         checkBaseFunction(BaseFunction.ADMIN);
+@@ -392,6 +430,124 @@ public class RouteModelResource extends BaseResource {
+         // Add ACL
+         AclUtil.addAcls(response, id, getTargetIdList(null));
+ 
++        logAuthzAdmin(resource, "routemodel.get");
++
+         return Response.ok().entity(response.build()).build();
+     }
++
++    private void logAuthzFail(String resource, String reason) {
++        logEvent("authz_fail", "CRITICAL", "Access denied", "Fail", resource, reason, "resource", resource);
++    }
++
++    private void logAuthzAdmin(String resource, String event) {
++        logEvent("authz_admin", "WARN", "Administrative operation executed", "Success", resource, null, "event", event);
++    }
++
++    private void logInputValidationFail(String fields, String reason) {
++        logEvent("input_validation_fail", "WARN", "Input validation failed", "Fail", fields, reason, "fields", fields);
++    }
++
++    private void logInputValidationDiscreteFail(String field, String reason) {
++        logEvent("input_validation_discrete_fail", "WARN", "Input value outside allowed list", "Fail", field, reason, "field", field);
++    }
++
++    private void logEvent(
++            String eventType,
++            String severity,
++            String description,
++            String result,
++            String object,
++            String reason,
++            String extraKey,
++            String extraValue) {
++
++        StringBuilder message = new StringBuilder();
++
++        message.append("event_type=").append(sanitize(eventType));
++        message.append(" severity=").append(sanitize(severity));
++        message.append(" user_identity=").append(getUserIdentity());
++
++        String sourceAddress = getSourceAddress();
++        if (sourceAddress != null) {
++            message.append(" source_address=").append(sourceAddress);
++        }
++
++        message.append(" result=").append(sanitize(result));
++
++        if (object != null) {
++            message.append(" object=").append(sanitize(object));
++        }
++
++        if (reason != null) {
++            message.append(" reason=").append(sanitize(reason));
++        }
++
++        if (extraKey != null) {
++            message.append(' ').append(sanitize(extraKey)).append('=').append(sanitize(extraValue));
++        }
++
++        message.append(" description=").append(sanitize(description));
++
++        if ("INFO".equals(severity)) {
++            logger.info(message.toString());
++        } else if ("WARN".equals(severity)) {
++            logger.warn(message.toString());
++        } else if ("CRITICAL".equals(severity)) {
++            logger.error(message.toString());
++        } else {
++            logger.warn(message.toString());
++        }
++    }
++
++    private String getUserIdentity() {
++        if (principal != null && principal.getId() != null) {
++            return sanitize(principal.getId());
++        }
++        return "unknown";
++    }
++
++    private String getSourceAddress() {
++        try {
++            Class<?> clazz = this.getClass();
++            while (clazz != null) {
++                try {
++                    Method method = clazz.getDeclaredMethod("getRemoteAddress");
++                    method.setAccessible(true);
++                    Object value = method.invoke(this);
++
++                    if (value == null) {
++                        return null;
++                    }
++
++                    String address = value.toString();
++                    int slash = address.lastIndexOf('/');
++                    if (slash >= 0 && slash < address.length() - 1) {
++                        address = address.substring(slash + 1);
++                    }
++
++                    return sanitize(address);
++                } catch (NoSuchMethodException e) {
++                    clazz = clazz.getSuperclass();
++                }
++            }
++        } catch (Throwable t) {
++            return null;
++        }
++
++        return null;
++    }
++
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++
++        String sanitized = value.replaceAll("[\\p{Cntrl}]", " ").trim();
++
++        if (sanitized.length() > 256) {
++            sanitized = sanitized.substring(0, 256);
++        }
++
++        return sanitized;
++    }
+ }

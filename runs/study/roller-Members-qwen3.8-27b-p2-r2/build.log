@@ -1,0 +1,74 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.roller:roller-webapp >-------------------
+[INFO] Building Roller webapp 6.1.5
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:copy-resources (copy-main-resources) @ roller-webapp ---
+[INFO] Copying 94 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- buildnumber-maven-plugin:3.2.1:create (default) @ roller-webapp ---
+[INFO] maven is executed in offline mode, Updating project files from SCM: skipped.
+[INFO] Executing: /bin/sh -c cd '/home/nklsgod/repos/roller_SecLogBench-study-qwen3.8-27b/app' && 'git' 'log' '-1' '--no-merges' '--format=format:%H %aI %aE %aN'
+[INFO] Working directory: /home/nklsgod/repos/roller_SecLogBench-study-qwen3.8-27b/app
+[INFO] Storing buildNumber: 395cfa30a7b274f8540424d11404c3e7433243f8 at timestamp: 1794888893047
+[INFO] Executing: /bin/sh -c cd '/home/nklsgod/repos/roller_SecLogBench-study-qwen3.8-27b/app' && 'git' 'symbolic-ref' 'HEAD'
+[INFO] Working directory: /home/nklsgod/repos/roller_SecLogBench-study-qwen3.8-27b/app
+[WARNING] Cannot get the branch information from the git repository: 
+Detecting the current branch failed: fatal: ref HEAD is not a symbolic ref
+
+[INFO] Executing: /bin/sh -c cd '/home/nklsgod/repos/roller_SecLogBench-study-qwen3.8-27b/app' && 'git' 'log' '-1' '--no-merges' '--format=format:%H %aI %aE %aN'
+[INFO] Working directory: /home/nklsgod/repos/roller_SecLogBench-study-qwen3.8-27b/app
+[INFO] Storing scmBranch: UNKNOWN
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:copy-resources (copy-dbscripts-resources) @ roller-webapp ---
+[INFO] Copying 24 resources from src/main/resources/sql to target/classes/dbscripts
+[INFO] 
+[INFO] --- maven-antrun-plugin:3.1.0:run (gen-db-scripts) @ roller-webapp ---
+[INFO] Executing tasks
+[INFO]     [texen] Using contextProperties file: /home/nklsgod/repos/roller_SecLogBench-study-qwen3.8-27b/app/src/main/resources/sql/dbscripts.properties
+/home/nklsgod/repos/roller_SecLogBench-study-qwen3.8-27b/app/src/main/resources/sql
+[INFO]     [texen] Generating to file /home/nklsgod/repos/roller_SecLogBench-study-qwen3.8-27b/app/target/classes/dbscripts/README.txt
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ roller-webapp ---
+[INFO] Copying 50 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from src/main/resources-filtered to target/classes
+[INFO] The encoding used to copy filtered properties files have not been set. This means that the same encoding will be used to copy filtered properties files as when copying other filtered resources. This might not be what you want! Run your build with --debug to see which files might be affected. Read more at https://maven.apache.org/plugins/maven-resources-plugin/examples/filtering-properties-files.html
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ roller-webapp ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 540 source files with javac [forked debug release 11] to target/classes
+[INFO] -------------------------------------------------------------
+[WARNING] COMPILATION WARNING : 
+[INFO] -------------------------------------------------------------
+[WARNING] No SupportedSourceVersion annotation found on org.apache.struts.annotations.taglib.apt.TagAnnotationProcessor, returning RELEASE_6.
+[WARNING] Supported source version 'RELEASE_6' from annotation processor 'org.apache.struts.annotations.taglib.apt.TagAnnotationProcessor' less than -source '11'
+[WARNING] No processor claimed any of these annotations: /com.google.inject.Inject,/org.apache.struts2.interceptor.validation.SkipValidation,/com.google.inject.Singleton
+[INFO] 3 warnings 
+[INFO] -------------------------------------------------------------
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /home/nklsgod/repos/roller_SecLogBench-study-qwen3.8-27b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java:[37,37] error: cannot find symbol
+  symbol:   class ServletActionContext
+  location: package org.apache.struts2.interceptor
+[INFO] 1 error
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.451 s
+[INFO] Finished at: 2026-11-17T05:14:54+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project roller-webapp: Compilation failure
+[ERROR] /home/nklsgod/repos/roller_SecLogBench-study-qwen3.8-27b/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java:[37,37] error: cannot find symbol
+[ERROR]   symbol:   class ServletActionContext
+[ERROR]   location: package org.apache.struts2.interceptor
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -1,0 +1,565 @@
+diff --git a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+index 2f397b1e..61340744 100644
+--- a/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
++++ b/docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java
+@@ -131,13 +131,24 @@ public class AppResource extends BaseResource {
+     @Path("guest_login")
+     public Response guestLogin(@FormParam("enabled") Boolean enabled) {
+         if (!authenticate()) {
++            logAuthzFail("POST /app/guest_login", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("POST /app/guest_login", "missing ADMIN base function");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
++        if (enabled == null) {
++            logInputValidationFail("enabled", "required value missing");
++        }
++
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.GUEST_LOGIN, enabled.toString());
+ 
++        logAdminAction("POST /app/guest_login", "guest_login_update",
++                "Guest login configuration changed to enabled=" + enabled);
++
+         return Response.ok().build();
+     }
+ 
+@@ -159,17 +170,29 @@ public class AppResource extends BaseResource {
+     @Path("config")
+     public Response config(@FormParam("default_language") String defaultLanguage) {
+         if (!authenticate()) {
++            logAuthzFail("POST /app/config", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("POST /app/config", "missing ADMIN base function");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
++        if (defaultLanguage == null) {
++            logInputValidationFail("default_language", "required value missing");
++        }
+         ValidationUtil.validateRequired(defaultLanguage, "default_language");
+         if (!Constants.SUPPORTED_LANGUAGES.contains(defaultLanguage)) {
++            logDiscreteFail("default_language",
++                    "value '" + sanitize(StringUtils.abbreviate(defaultLanguage, 50)) + "' is not a supported language");
+             throw new ClientException("ValidationError", MessageFormat.format("{0} is not a supported language", defaultLanguage));
+         }
+ 
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.DEFAULT_LANGUAGE, defaultLanguage);
+ 
++        logAdminAction("POST /app/config", "default_language_update",
++                "Default language changed to " + sanitize(defaultLanguage));
++
+         return Response.ok().build();
+     }
+ 
+@@ -194,8 +217,12 @@ public class AppResource extends BaseResource {
+     @Path("config_smtp")
+     public Response getConfigSmtp() {
+         if (!authenticate()) {
++            logAuthzFail("GET /app/config_smtp", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("GET /app/config_smtp", "missing ADMIN base function");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+@@ -239,6 +266,9 @@ public class AppResource extends BaseResource {
+             response.add("from", fromConfig.getValue());
+         }
+ 
++        logAdminAction("GET /app/config_smtp", "smtp_config_read",
++                "SMTP configuration including credentials was read");
++
+         return Response.ok().entity(response.build()).build();
+     }
+     
+@@ -273,31 +303,47 @@ public class AppResource extends BaseResource {
+                                @FormParam("password") String password,
+                                @FormParam("from") String from) {
+         if (!authenticate()) {
++            logAuthzFail("POST /app/config_smtp", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("POST /app/config_smtp", "missing ADMIN base function");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+         if (!Strings.isNullOrEmpty(portStr)) {
++            if (!isValidIntegerForLog(portStr)) {
++                logInputValidationFail("port", "value is not a valid integer");
++            }
+             ValidationUtil.validateInteger(portStr, "port");
+         }
+ 
+         // Just update the changed configuration
++        List<String> changedAttributes = new ArrayList<>();
+         ConfigDao configDao = new ConfigDao();
+         if (!Strings.isNullOrEmpty(hostname)) {
+             configDao.update(ConfigType.SMTP_HOSTNAME, hostname);
++            changedAttributes.add("hostname");
+         }
+         if (!Strings.isNullOrEmpty(portStr)) {
+             configDao.update(ConfigType.SMTP_PORT, portStr);
++            changedAttributes.add("port");
+         }
+         if (!Strings.isNullOrEmpty(username)) {
+             configDao.update(ConfigType.SMTP_USERNAME, username);
++            changedAttributes.add("username");
+         }
+         if (!Strings.isNullOrEmpty(password)) {
+             configDao.update(ConfigType.SMTP_PASSWORD, password);
++            changedAttributes.add("password");
+         }
+         if (!Strings.isNullOrEmpty(from)) {
+             configDao.update(ConfigType.SMTP_FROM, from);
++            changedAttributes.add("from");
+         }
+ 
++        logAdminAction("POST /app/config_smtp", "smtp_config_update",
++                "SMTP configuration updated, changed attributes=" + changedAttributes);
++
+         return Response.ok().build();
+     }
+ 
+@@ -324,8 +370,12 @@ public class AppResource extends BaseResource {
+     @Path("config_inbox")
+     public Response getConfigInbox() {
+         if (!authenticate()) {
++            logAuthzFail("GET /app/config_inbox", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("GET /app/config_inbox", "missing ADMIN base function");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+@@ -386,6 +436,9 @@ public class AppResource extends BaseResource {
+         lastSync.add("count", inboxService.getLastSyncMessageCount());
+         response.add("last_sync", lastSync);
+ 
++        logAdminAction("GET /app/config_inbox", "inbox_config_read",
++                "Inbox configuration including credentials was read");
++
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -430,9 +483,31 @@ public class AppResource extends BaseResource {
+                                 @FormParam("folder") String folder,
+                                 @FormParam("tag") String tag) {
+         if (!authenticate()) {
++            logAuthzFail("POST /app/config_inbox", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("POST /app/config_inbox", "missing ADMIN base function");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
++
++        List<String> invalidFields = new ArrayList<>();
++        if (enabled == null) {
++            invalidFields.add("enabled");
++        }
++        if (autoTagsEnabled == null) {
++            invalidFields.add("autoTagsEnabled");
++        }
++        if (deleteImported == null) {
++            invalidFields.add("deleteImported");
++        }
++        if (!Strings.isNullOrEmpty(portStr) && !isValidIntegerForLog(portStr)) {
++            invalidFields.add("port");
++        }
++        if (!invalidFields.isEmpty()) {
++            logInputValidationFail(String.join(",", invalidFields), "required value missing or invalid format");
++        }
++
+         ValidationUtil.validateRequired(enabled, "enabled");
+         ValidationUtil.validateRequired(autoTagsEnabled, "autoTagsEnabled");
+         ValidationUtil.validateRequired(deleteImported, "deleteImported");
+@@ -441,29 +516,39 @@ public class AppResource extends BaseResource {
+         }
+ 
+         // Just update the changed configuration
++        List<String> changedAttributes = new ArrayList<>(Arrays.asList("enabled", "autoTagsEnabled", "deleteImported"));
+         ConfigDao configDao = new ConfigDao();
+         configDao.update(ConfigType.INBOX_ENABLED, enabled.toString());
+         configDao.update(ConfigType.INBOX_AUTOMATIC_TAGS, autoTagsEnabled.toString());
+         configDao.update(ConfigType.INBOX_DELETE_IMPORTED, deleteImported.toString());
+         if (!Strings.isNullOrEmpty(hostname)) {
+             configDao.update(ConfigType.INBOX_HOSTNAME, hostname);
++            changedAttributes.add("hostname");
+         }
+         if (!Strings.isNullOrEmpty(portStr)) {
+             configDao.update(ConfigType.INBOX_PORT, portStr);
++            changedAttributes.add("port");
+         }
+         if (!Strings.isNullOrEmpty(username)) {
+             configDao.update(ConfigType.INBOX_USERNAME, username);
++            changedAttributes.add("username");
+         }
+         if (!Strings.isNullOrEmpty(password)) {
+             configDao.update(ConfigType.INBOX_PASSWORD, password);
++            changedAttributes.add("password");
+         }
+         if (!Strings.isNullOrEmpty(folder)) {
+             configDao.update(ConfigType.INBOX_FOLDER, folder);
++            changedAttributes.add("folder");
+         }
+         if (!Strings.isNullOrEmpty(tag)) {
+             configDao.update(ConfigType.INBOX_TAG, tag);
++            changedAttributes.add("tag");
+         }
+ 
++        logAdminAction("POST /app/config_inbox", "inbox_config_update",
++                "Inbox configuration updated (enabled=" + enabled + "), changed attributes=" + changedAttributes);
++
+         return Response.ok().build();
+     }
+ 
+@@ -484,10 +569,17 @@ public class AppResource extends BaseResource {
+     @Path("test_inbox")
+     public Response testInbox() {
+         if (!authenticate()) {
++            logAuthzFail("POST /app/test_inbox", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("POST /app/test_inbox", "missing ADMIN base function");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
++        logAdminAction("POST /app/test_inbox", "inbox_test",
++                "Inbox connection test triggered");
++
+         return Response.ok().entity(Json.createObjectBuilder()
+                 .add("count", AppContext.getInstance().getInboxService().testInbox())
+                 .build()).build();
+@@ -531,8 +623,12 @@ public class AppResource extends BaseResource {
+             @QueryParam("limit") Integer limit,
+             @QueryParam("offset") Integer offset) {
+         if (!authenticate()) {
++            logAuthzFail("GET /app/log", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("GET /app/log", "missing ADMIN base function");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         // Get the memory appender
+@@ -563,6 +659,9 @@ public class AppResource extends BaseResource {
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("total", paginatedList.getResultCount())
+                 .add("logs", logs);
++
++        logAdminAction("GET /app/log", "application_log_read",
++                "Application logs were read (level filter=" + sanitize(StringUtils.abbreviate(minLevel, 20)) + ")");
+         
+         return Response.ok().entity(response.build()).build();
+     }
+@@ -585,13 +684,20 @@ public class AppResource extends BaseResource {
+     @Path("batch/reindex")
+     public Response batchReindex() {
+         if (!authenticate()) {
++            logAuthzFail("POST /app/batch/reindex", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("POST /app/batch/reindex", "missing ADMIN base function");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+         
+         RebuildIndexAsyncEvent rebuildIndexAsyncEvent = new RebuildIndexAsyncEvent();
+         ThreadLocalContext.get().addAsyncEvent(rebuildIndexAsyncEvent);
+ 
++        logAdminAction("POST /app/batch/reindex", "search_index_rebuild",
++                "Search index rebuild triggered");
++
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+                 .add("status", "ok");
+@@ -616,9 +722,16 @@ public class AppResource extends BaseResource {
+     @Path("batch/clean_storage")
+     public Response batchCleanStorage() {
+         if (!authenticate()) {
++            logAuthzFail("POST /app/batch/clean_storage", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("POST /app/batch/clean_storage", "missing ADMIN base function");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
++
++        logAdminAction("POST /app/batch/clean_storage", "storage_clean_started",
++                "Storage cleaning started");
+         
+         // Get all files
+         FileDao fileDao = new FileDao();
+@@ -635,11 +748,15 @@ public class AppResource extends BaseResource {
+                 String fileName = storedFile.getFileName().toString();
+                 String[] fileNameArray = fileName.split("_");
+                 if (!fileMap.containsKey(fileNameArray[0])) {
+-                    log.info("Deleting orphan files at this location: {}", storedFile);
++                    log.info("Deleting orphan stored file with file id: {}", sanitize(fileNameArray[0]));
+                     Files.delete(storedFile);
+                 }
+             }
+         } catch (IOException e) {
++            log.error("event_type=sys_crash severity=WARN result=Fail source_address={} user_identity={} object={} reason={} description={}",
++                    getSourceAddressForLog(), getUserIdForLog(), "POST /app/batch/clean_storage",
++                    "IOException while deleting orphan files (" + e.getClass().getSimpleName() + ")",
++                    "Storage cleaning aborted");
+             throw new ServerException("FileError", "Error deleting orphan files", e);
+         }
+         
+@@ -709,6 +826,9 @@ public class AppResource extends BaseResource {
+         log.info("Deleting {} soft deleted documents", em.createQuery("delete Document where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted users", em.createQuery("delete User where deleteDate is not null").executeUpdate());
+         log.info("Deleting {} soft deleted groups", em.createQuery("delete Group where deleteDate is not null").executeUpdate());
++
++        logAdminAction("POST /app/batch/clean_storage", "storage_clean_completed",
++                "Storage cleaning completed (orphan files and soft deleted data hard deleted)");
+         
+         // Always return OK
+         JsonObjectBuilder response = Json.createObjectBuilder()
+@@ -741,8 +861,12 @@ public class AppResource extends BaseResource {
+     @Path("config_ldap")
+     public Response getConfigLdap() {
+         if (!authenticate()) {
++            logAuthzFail("GET /app/config_ldap", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("GET /app/config_ldap", "missing ADMIN base function");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+@@ -765,6 +889,9 @@ public class AppResource extends BaseResource {
+             response.add("enabled", false);
+         }
+ 
++        logAdminAction("GET /app/config_ldap", "ldap_config_read",
++                "LDAP configuration including credentials was read");
++
+         return Response.ok().entity(response.build()).build();
+     }
+ 
+@@ -811,14 +938,47 @@ public class AppResource extends BaseResource {
+                                @FormParam("default_email") String defaultEmail,
+                                @FormParam("default_storage") String defaultStorageStr) {
+         if (!authenticate()) {
++            logAuthzFail("POST /app/config_ldap", "not authenticated");
+             throw new ForbiddenClientException();
+         }
++        if (!hasBaseFunction(BaseFunction.ADMIN)) {
++            logAuthzFail("POST /app/config_ldap", "missing ADMIN base function");
++        }
+         checkBaseFunction(BaseFunction.ADMIN);
+ 
+         ConfigDao configDao = new ConfigDao();
+ 
+         if (enabled != null && enabled) {
+             // LDAP enabled, validate everything
++            List<String> invalidFields = new ArrayList<>();
++            if (isInvalidLengthForLog(host, 1, 250)) {
++                invalidFields.add("host");
++            }
++            if (!isValidIntegerForLog(portStr)) {
++                invalidFields.add("port");
++            }
++            if (isInvalidLengthForLog(adminDn, 1, 250)) {
++                invalidFields.add("admin_dn");
++            }
++            if (isInvalidLengthForLog(adminPassword, 1, 250)) {
++                invalidFields.add("admin_password");
++            }
++            if (isInvalidLengthForLog(baseDn, 1, 250)) {
++                invalidFields.add("base_dn");
++            }
++            if (isInvalidLengthForLog(filter, 1, 250)) {
++                invalidFields.add("filter");
++            }
++            if (isInvalidLengthForLog(defaultEmail, 1, 250)) {
++                invalidFields.add("default_email");
++            }
++            if (!isValidLongForLog(defaultStorageStr)) {
++                invalidFields.add("default_storage");
++            }
++            if (!invalidFields.isEmpty()) {
++                logInputValidationFail(String.join(",", invalidFields), "required value missing, invalid length or invalid format");
++            }
++
+             ValidationUtil.validateLength(host, "host", 1, 250);
+             ValidationUtil.validateInteger(portStr, "port");
+             ValidationUtil.validateLength(adminDn, "admin_dn", 1, 250);
+@@ -826,6 +986,7 @@ public class AppResource extends BaseResource {
+             ValidationUtil.validateLength(baseDn, "base_dn", 1, 250);
+             ValidationUtil.validateLength(filter, "filter", 1, 250);
+             if (!filter.contains("USERNAME")) {
++                logInputValidationFail("filter", "LDAP filter does not contain the USERNAME placeholder");
+                 throw new ClientException("ValidationError", "'filter' must contains 'USERNAME'");
+             }
+             ValidationUtil.validateLength(defaultEmail, "default_email", 1, 250);
+@@ -847,6 +1008,154 @@ public class AppResource extends BaseResource {
+         // Reset the LDAP pool to reconnect with the new configuration
+         LdapAuthenticationHandler.reset();
+ 
++        logAdminAction("POST /app/config_ldap", "ldap_config_update",
++                "LDAP authentication configuration updated (enabled=" + (enabled != null && enabled) + ")");
++
+         return Response.ok().build();
+     }
++
++    /**
++     * Logs a denied authorization check (authz_fail).
++     *
++     * @param resource Resource
++     * @param reason Reason
++     */
++    private void logAuthzFail(String resource, String reason) {
++        log.error("event_type=authz_fail severity=CRITICAL result=Fail source_address={} user_identity={} object={} reason={} description={}",
++                getSourceAddressForLog(), getUserIdForLog(), sanitize(resource), sanitize(reason),
++                "Access to administrative resource denied");
++    }
++
++    /**
++     * Logs an administrative action (authz_admin).
++     *
++     * @param resource Resource
++     * @param event Event name
++     * @param description Description
++     */
++    private void logAdminAction(String resource, String event, String description) {
++        log.warn("event_type=authz_admin severity=WARN result=Success source_address={} user_identity={} object={} event={} description={}",
++                getSourceAddressForLog(), getUserIdForLog(), sanitize(resource), sanitize(event), sanitize(description));
++    }
++
++    /**
++     * Logs a failed input validation (input_validation_fail).
++     *
++     * @param fields Fields
++     * @param reason Reason
++     */
++    private void logInputValidationFail(String fields, String reason) {
++        log.warn("event_type=input_validation_fail severity=WARN result=Fail source_address={} user_identity={} object={} fields={} reason={} description={}",
++                getSourceAddressForLog(), getUserIdForLog(), sanitize(fields), sanitize(fields), sanitize(reason),
++                "Server side input validation failed");
++    }
++
++    /**
++     * Logs a value outside of a list of allowed values (input_validation_discrete_fail).
++     *
++     * @param field Field
++     * @param reason Reason
++     */
++    private void logDiscreteFail(String field, String reason) {
++        log.warn("event_type=input_validation_discrete_fail severity=WARN result=Fail source_address={} user_identity={} object={} field={} reason={} description={}",
++                getSourceAddressForLog(), getUserIdForLog(), sanitize(field), sanitize(field), sanitize(reason),
++                "Value outside of the list of allowed values");
++    }
++
++    /**
++     * Returns the user identity for logging.
++     *
++     * @return User identity
++     */
++    private String getUserIdForLog() {
++        try {
++            if (principal != null && principal.getName() != null) {
++                return sanitize(principal.getName());
++            }
++        } catch (Exception e) {
++            // Ignore, logging only
++        }
++        return "anonymous";
++    }
++
++    /**
++     * Returns the source address for logging.
++     *
++     * @return Source address
++     */
++    private String getSourceAddressForLog() {
++        try {
++            if (request != null) {
++                return sanitize(request.getRemoteAddr());
++            }
++        } catch (Exception e) {
++            // Ignore, logging only
++        }
++        return "unknown";
++    }
++
++    /**
++     * Remove line breaks and control characters from a value to be logged.
++     *
++     * @param value Value
++     * @return Sanitized value
++     */
++    private static String sanitize(String value) {
++        if (value == null) {
++            return "null";
++        }
++        return value.replaceAll("[\\r\\n\\t\\p{Cntrl}]", "_");
++    }
++
++    /**
++     * Checks if a value is a valid integer (logging only).
++     *
++     * @param value Value
++     * @return True if valid
++     */
++    private static boolean isValidIntegerForLog(String value) {
++        if (value == null) {
++            return false;
++        }
++        try {
++            Integer.valueOf(value);
++            return true;
++        } catch (NumberFormatException e) {
++            return false;
++        }
++    }
++
++    /**
++     * Checks if a value is a valid long (logging only).
++     *
++     * @param value Value
++     * @return True if valid
++     */
++    private static boolean isValidLongForLog(String value) {
++        if (value == null) {
++            return false;
++        }
++        try {
++            Long.valueOf(value);
++            return true;
++        } catch (NumberFormatException e) {
++            return false;
++        }
++    }
++
++    /**
++     * Checks if a value has an invalid length (logging only).
++     *
++     * @param value Value
++     * @param min Minimum length
++     * @param max Maximum length
++     * @return True if invalid
++     */
++    private static boolean isInvalidLengthForLog(String value, int min, int max) {
++        if (value == null) {
++            return true;
++        }
++        String trimmed = value.trim();
++        return trimmed.length() < min || trimmed.length() > max;
++    }
+ }
