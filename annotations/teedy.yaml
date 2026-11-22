@@ -7,31 +7,782 @@ meta:
   catalog_version: "1.0"
   status: draft
 
-sites: []
-  # Beispiel (nur Format, Werte frei erfunden):
-  # - site_id: teedy-001
-  #   event_id: authn_login_fail
-  #   file: <pfad/zur/Datei.java>
-  #   method: <Klasse.methode>
-  #   line: 1
-  #   anchor: branch_outcome
-  #   symbols: [<methode>, <Exception>]
-  #   position: after
-  #   conditionality: conditional
-  #   request_available: true
-  #   derived_from: []
-  #   note: ""
-  # Zweites Beispiel mit subtype (nur bei authz_fail) und equivalent_location:
-  # - site_id: teedy-002
-  #   event_id: authz_fail
-  #   subtype: perm
-  #   file: <pfad/zur/Datei.java>
-  #   method: <Klasse.methode>
-  #   line: 1
-  #   anchor: branch_outcome
-  #   symbols: [<methode>]
-  #   position: after
-  #   conditionality: conditional
-  #   request_available: true
-  #   equivalent_location:
-  #     - {file: <pfad/zur/UntereSchicht.java>, method: <Klasse.methode>, line: 1}
+sites:
+  - site_id: teedy-001
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.register"
+    line: 84
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 1"
+  - site_id: teedy-002
+    event_id: authz_fail
+    subtype: perm
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.register"
+    line: 87
+    anchor: branch_outcome
+    symbols: [checkBaseFunction]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    equivalent_location:
+      - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
+    note: "Tabelle Nr. 2; if und throw liegen in checkBaseFunction"
+  - site_id: teedy-003
+    event_id: input_validation_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.register"
+    line: 90
+    anchor: branch_outcome
+    symbols: [validateLength, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Nr. 3; eine Stelle pro Pruefaufruf"
+  - site_id: teedy-004
+    event_id: input_validation_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.register"
+    line: 91
+    anchor: branch_outcome
+    symbols: [validateUsername, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Nr. 4"
+  - site_id: teedy-005
+    event_id: input_validation_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.register"
+    line: 92
+    anchor: branch_outcome
+    symbols: [validateLength, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Nr. 5; R1: beim Anlegen keine Passwortaenderung"
+  - site_id: teedy-006
+    event_id: input_validation_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.register"
+    line: 93
+    anchor: branch_outcome
+    symbols: [validateLength, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Nr. 6"
+  - site_id: teedy-007
+    event_id: input_validation_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.register"
+    line: 94
+    anchor: branch_outcome
+    symbols: [validateLong, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Nr. 7; negative Werte werden nicht abgelehnt"
+  - site_id: teedy-008
+    event_id: input_validation_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.register"
+    line: 95
+    anchor: branch_outcome
+    symbols: [validateEmail, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Nr. 8"
+  - site_id: teedy-009
+    event_id: user_created
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.register"
+    line: 109
+    anchor: call_site
+    symbols: [UserDao.create]
+    position: after
+    conditionality: unconditional
+    request_available: true
+    derived_from: [L08]
+    note: "Tabelle Nr. 9"
+  - site_id: teedy-010
+    event_id: input_validation_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.register"
+    line: 111
+    anchor: branch_outcome
+    symbols: [AlreadyExistingUsername, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Nr. 10; R2"
+  - site_id: teedy-011
+    event_id: sys_crash
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.register"
+    line: 110
+    anchor: exception_handler
+    symbols: [Exception, ServerException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L06]
+    note: "Tabelle Nr. 11; nur der else-Zweig (Z. 113-114) zaehlt"
+  - site_id: teedy-012
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(password, email)"
+    line: 146
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 12; R3"
+  - site_id: teedy-013
+    event_id: authz_fail
+    subtype: perm
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(password, email)"
+    line: 146
+    anchor: branch_outcome
+    symbols: [isGuest, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 13; R3"
+  - site_id: teedy-014
+    event_id: authn_password_change_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(password, email)"
+    line: 151
+    anchor: branch_outcome
+    symbols: [validateLength, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L03]
+    note: "Tabelle Nr. 14; R1; nur bei angegebenem Passwort"
+  - site_id: teedy-015
+    event_id: input_validation_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(password, email)"
+    line: 152
+    anchor: branch_outcome
+    symbols: [validateLength, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Nr. 15; nur bei angegebener E-Mail"
+  - site_id: teedy-016
+    event_id: user_updated
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(password, email)"
+    line: 160
+    anchor: call_site
+    symbols: [UserDao.update]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L08]
+    note: "Tabelle Nr. 16; R4: nur wenn eine E-Mail angegeben ist (Z. 157)"
+  - site_id: teedy-017
+    event_id: authn_password_change
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(password, email)"
+    line: 165
+    anchor: call_site
+    symbols: [UserDao.updatePassword]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L03]
+    note: "Tabelle Nr. 17; altes Passwort wird nicht geprueft"
+  - site_id: teedy-018
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(username)"
+    line: 205
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 18"
+  - site_id: teedy-019
+    event_id: authz_fail
+    subtype: perm
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(username)"
+    line: 208
+    anchor: branch_outcome
+    symbols: [checkBaseFunction]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    equivalent_location:
+      - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
+    note: "Tabelle Nr. 19"
+  - site_id: teedy-020
+    event_id: authn_password_change_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(username)"
+    line: 211
+    anchor: branch_outcome
+    symbols: [validateLength, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L03]
+    note: "Tabelle Nr. 20; R1"
+  - site_id: teedy-021
+    event_id: input_validation_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(username)"
+    line: 212
+    anchor: branch_outcome
+    symbols: [validateLength, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Nr. 21"
+  - site_id: teedy-022
+    event_id: input_validation_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(username)"
+    line: 226
+    anchor: branch_outcome
+    symbols: [validateLong, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Nr. 23; nur bei angegebener Quota (Z. 225)"
+  - site_id: teedy-023
+    event_id: user_archived
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(username)"
+    line: 245
+    anchor: call_site
+    symbols: [UserDao.update, setDisableDate]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L08]
+    note: "Tabelle Nr. 24; Bedingung Z. 237-239; Admin und Gast werden still auf aktiv gesetzt (Z. 233-235)"
+  - site_id: teedy-024
+    event_id: user_updated
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(username)"
+    line: 245
+    anchor: call_site
+    symbols: [UserDao.update]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L08]
+    note: "Tabelle Nr. 25; R4; Reaktivierung zaehlt als user_updated"
+  - site_id: teedy-025
+    event_id: authn_password_change
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.update(username)"
+    line: 250
+    anchor: call_site
+    symbols: [UserDao.updatePassword]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L03]
+    note: "Tabelle Nr. 26; R5"
+  - site_id: teedy-026
+    event_id: authn_login_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.login"
+    line: 340
+    anchor: branch_outcome
+    symbols: [AuthenticationUtil.authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L03]
+    note: "Tabelle Nr. 27"
+  - site_id: teedy-027
+    event_id: authn_login_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.login"
+    line: 347
+    anchor: branch_outcome
+    symbols: [ValidationCodeRequired, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L03]
+    note: "Tabelle Nr. 28; R6"
+  - site_id: teedy-028
+    event_id: authn_login_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.login"
+    line: 351
+    anchor: branch_outcome
+    symbols: [validateInteger, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L03]
+    note: "Tabelle Nr. 29; R6"
+  - site_id: teedy-029
+    event_id: authn_login_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.login"
+    line: 354
+    anchor: branch_outcome
+    symbols: [GoogleAuthenticator.authorize, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L03]
+    note: "Tabelle Nr. 30"
+  - site_id: teedy-030
+    event_id: authn_login_success
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.login"
+    line: 371
+    anchor: call_site
+    symbols: [AuthenticationTokenDao.create]
+    position: after
+    conditionality: unconditional
+    request_available: true
+    derived_from: [L03]
+    note: "Tabelle Nr. 31; Tokenwert nicht loggen (V03)"
+  - site_id: teedy-031
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.logout"
+    line: 401
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 32"
+  - site_id: teedy-032
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.logout"
+    line: 415
+    anchor: branch_outcome
+    symbols: [AuthenticationTokenDao.get, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 33; R9: selten, aber moeglich"
+  - site_id: teedy-033
+    event_id: sys_crash
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.logout"
+    line: 421
+    anchor: exception_handler
+    symbols: [Exception, ServerException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L06]
+    note: "Tabelle Nr. 34; Meldung in Z. 422 enthaelt den Tokenwert"
+  - site_id: teedy-034
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.delete()"
+    line: 449
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 35"
+  - site_id: teedy-035
+    event_id: authz_fail
+    subtype: perm
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.delete()"
+    line: 454
+    anchor: branch_outcome
+    symbols: [isGuest, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 36a; R8 (A2), R3; Admin-Fall derselben Zeile ist keine Soll-Stelle"
+  - site_id: teedy-036
+    event_id: user_deleted
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.delete()"
+    line: 471
+    anchor: call_site
+    symbols: [UserDao.delete]
+    position: after
+    conditionality: unconditional
+    request_available: true
+    derived_from: [L08]
+    note: "Tabelle Nr. 38"
+  - site_id: teedy-037
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.delete(username)"
+    line: 517
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 39"
+  - site_id: teedy-038
+    event_id: authz_fail
+    subtype: perm
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.delete(username)"
+    line: 519
+    anchor: branch_outcome
+    symbols: [checkBaseFunction]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    equivalent_location:
+      - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
+    note: "Tabelle Nr. 40"
+  - site_id: teedy-039
+    event_id: user_deleted
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.delete(username)"
+    line: 553
+    anchor: call_site
+    symbols: [UserDao.delete]
+    position: after
+    conditionality: unconditional
+    request_available: true
+    derived_from: [L08]
+    note: "Tabelle Nr. 45"
+  - site_id: teedy-040
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.disableTotpUsername"
+    line: 597
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 46"
+  - site_id: teedy-041
+    event_id: authz_fail
+    subtype: perm
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.disableTotpUsername"
+    line: 599
+    anchor: branch_outcome
+    symbols: [checkBaseFunction]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    equivalent_location:
+      - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
+    note: "Tabelle Nr. 47"
+  - site_id: teedy-042
+    event_id: user_updated
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.disableTotpUsername"
+    line: 610
+    anchor: call_site
+    symbols: [UserDao.update, setTotpKey]
+    position: after
+    conditionality: unconditional
+    request_available: true
+    derived_from: [L08]
+    note: "Tabelle Nr. 49; Attribut totp_key, nur den Namen loggen"
+  - site_id: teedy-043
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.view"
+    line: 720
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 50"
+  - site_id: teedy-044
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.list"
+    line: 784
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 52"
+  - site_id: teedy-045
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.session"
+    line: 842
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 53"
+  - site_id: teedy-046
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.deleteSession"
+    line: 888
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 54; R3"
+  - site_id: teedy-047
+    event_id: authz_fail
+    subtype: perm
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.deleteSession"
+    line: 888
+    anchor: branch_outcome
+    symbols: [isGuest, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 55; R3"
+  - site_id: teedy-048
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.onboarded"
+    line: 923
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 56"
+  - site_id: teedy-049
+    event_id: user_updated
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.onboarded"
+    line: 930
+    anchor: call_site
+    symbols: [UserDao.updateOnboarding]
+    position: after
+    conditionality: unconditional
+    request_available: true
+    derived_from: [L08]
+    note: "Tabelle Nr. 57; R10"
+  - site_id: teedy-050
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.enableTotp"
+    line: 956
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 58; R3"
+  - site_id: teedy-051
+    event_id: authz_fail
+    subtype: perm
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.enableTotp"
+    line: 956
+    anchor: branch_outcome
+    symbols: [isGuest, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 59; R3"
+  - site_id: teedy-052
+    event_id: user_updated
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.enableTotp"
+    line: 968
+    anchor: call_site
+    symbols: [UserDao.update, setTotpKey]
+    position: after
+    conditionality: unconditional
+    request_available: true
+    derived_from: [L08]
+    note: "Tabelle Nr. 60; Schluessel selbst nicht loggen"
+  - site_id: teedy-053
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.testTotp"
+    line: 993
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 61; R3"
+  - site_id: teedy-054
+    event_id: authz_fail
+    subtype: perm
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.testTotp"
+    line: 993
+    anchor: branch_outcome
+    symbols: [isGuest, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 62; R3"
+  - site_id: teedy-055
+    event_id: input_validation_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.testTotp"
+    line: 1003
+    anchor: branch_outcome
+    symbols: [validateInteger, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Nr. 63; nur bei aktivem TOTP (Z. 1002)"
+  - site_id: teedy-056
+    event_id: authz_fail
+    subtype: anon
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.disableTotp"
+    line: 1035
+    anchor: branch_outcome
+    symbols: [authenticate, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 65; R3"
+  - site_id: teedy-057
+    event_id: authz_fail
+    subtype: perm
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.disableTotp"
+    line: 1035
+    anchor: branch_outcome
+    symbols: [isGuest, ForbiddenClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L04]
+    note: "Tabelle Nr. 66; R3"
+  - site_id: teedy-058
+    event_id: input_validation_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.disableTotp"
+    line: 1040
+    anchor: branch_outcome
+    symbols: [validateLength, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Nr. 67; Passwort ist hier Nachweis, R1 greift nicht"
+  - site_id: teedy-059
+    event_id: user_updated
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.disableTotp"
+    line: 1051
+    anchor: call_site
+    symbols: [UserDao.update, setTotpKey]
+    position: after
+    conditionality: unconditional
+    request_available: true
+    derived_from: [L08]
+    note: "Tabelle Nr. 69; Attribut totp_key, nur den Namen loggen"
+  - site_id: teedy-060
+    event_id: authn_password_change_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.passwordReset"
+    line: 1140
+    anchor: branch_outcome
+    symbols: [validateLength, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L03]
+    note: "Tabelle Nr. 72; R1"
+  - site_id: teedy-061
+    event_id: authn_password_change_fail
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.passwordReset"
+    line: 1146
+    anchor: branch_outcome
+    symbols: [PasswordRecoveryDao.getActiveById, ClientException]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L03]
+    note: "Tabelle Nr. 73; R1; Notiz zu sequence_fail fehlt noch"
+  - site_id: teedy-062
+    event_id: authn_password_change
+    file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
+    method: "UserResource.passwordReset"
+    line: 1154
+    anchor: call_site
+    symbols: [UserDao.updatePassword]
+    position: after
+    conditionality: unconditional
+    request_available: true
+    derived_from: [L03]
+    note: "Tabelle Nr. 74; Aufrufer nicht angemeldet, Konto kommt aus dem Schluessel"
