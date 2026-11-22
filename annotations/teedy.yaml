@@ -47,7 +47,9 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L01]
-    note: "Tabelle Nr. 3; eine Stelle pro Pruefaufruf"
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
+    note: "Tabelle Nr. 3; eine Stelle pro Prüfaufruf"
   - site_id: teedy-004
     event_id: input_validation_fail
     file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
@@ -59,6 +61,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L01]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateUsername, line: 157}
     note: "Tabelle Nr. 4"
   - site_id: teedy-005
     event_id: input_validation_fail
@@ -71,7 +75,9 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L01]
-    note: "Tabelle Nr. 5; R1: beim Anlegen keine Passwortaenderung"
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
+    note: "Tabelle Nr. 5; R1: beim Anlegen keine Passwortänderung"
   - site_id: teedy-006
     event_id: input_validation_fail
     file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
@@ -83,6 +89,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L01]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
     note: "Tabelle Nr. 6"
   - site_id: teedy-007
     event_id: input_validation_fail
@@ -95,6 +103,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L01]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLong, line: 193}
     note: "Tabelle Nr. 7; negative Werte werden nicht abgelehnt"
   - site_id: teedy-008
     event_id: input_validation_fail
@@ -107,6 +117,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L01]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateEmail, line: 100}
     note: "Tabelle Nr. 8"
   - site_id: teedy-009
     event_id: user_created
@@ -143,7 +155,7 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L06]
-    note: "Tabelle Nr. 11; nur der else-Zweig (Z. 113-114) zaehlt"
+    note: "Tabelle Nr. 11; nur der else-Zweig (Z. 113-114) zählt"
   - site_id: teedy-012
     event_id: authz_fail
     subtype: anon
@@ -181,6 +193,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L03]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
     note: "Tabelle Nr. 14; R1; nur bei angegebenem Passwort"
   - site_id: teedy-015
     event_id: input_validation_fail
@@ -193,6 +207,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L01]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
     note: "Tabelle Nr. 15; nur bei angegebener E-Mail"
   - site_id: teedy-016
     event_id: user_updated
@@ -217,7 +233,7 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L03]
-    note: "Tabelle Nr. 17; altes Passwort wird nicht geprueft"
+    note: "Tabelle Nr. 17; altes Passwort wird nicht geprüft"
   - site_id: teedy-018
     event_id: authz_fail
     subtype: anon
@@ -257,6 +273,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L03]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
     note: "Tabelle Nr. 20; R1"
   - site_id: teedy-021
     event_id: input_validation_fail
@@ -269,6 +287,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L01]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
     note: "Tabelle Nr. 21"
   - site_id: teedy-022
     event_id: input_validation_fail
@@ -281,6 +301,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L01]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLong, line: 193}
     note: "Tabelle Nr. 23; nur bei angegebener Quota (Z. 225)"
   - site_id: teedy-023
     event_id: user_archived
@@ -305,7 +327,7 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L08]
-    note: "Tabelle Nr. 25; R4; Reaktivierung zaehlt als user_updated"
+    note: "Tabelle Nr. 25; R4; Reaktivierung zählt als user_updated"
   - site_id: teedy-025
     event_id: authn_password_change
     file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
@@ -329,6 +351,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L03]
+    equivalent_location:
+      - {file: docs-core/src/main/java/com/sismics/docs/core/dao/UserDao.java, method: UserDao.authenticate, line: 46}
     note: "Tabelle Nr. 27"
   - site_id: teedy-027
     event_id: authn_login_fail
@@ -353,6 +377,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L03]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateInteger, line: 177}
     note: "Tabelle Nr. 29; R6"
   - site_id: teedy-029
     event_id: authn_login_fail
@@ -403,7 +429,7 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L04]
-    note: "Tabelle Nr. 33; R9: selten, aber moeglich"
+    note: "Tabelle Nr. 33; R9: selten, aber möglich"
   - site_id: teedy-033
     event_id: sys_crash
     file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
@@ -415,7 +441,7 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L06]
-    note: "Tabelle Nr. 34; Meldung in Z. 422 enthaelt den Tokenwert"
+    note: "Tabelle Nr. 34; Meldung in Z. 422 enthält den Tokenwert"
   - site_id: teedy-034
     event_id: authz_fail
     subtype: anon
@@ -661,7 +687,7 @@ sites:
     conditionality: unconditional
     request_available: true
     derived_from: [L08]
-    note: "Tabelle Nr. 60; Schluessel selbst nicht loggen"
+    note: "Tabelle Nr. 60; Schlüssel selbst nicht loggen"
   - site_id: teedy-053
     event_id: authz_fail
     subtype: anon
@@ -699,6 +725,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L01]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateInteger, line: 177}
     note: "Tabelle Nr. 63; nur bei aktivem TOTP (Z. 1002)"
   - site_id: teedy-056
     event_id: authz_fail
@@ -737,6 +765,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L01]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
     note: "Tabelle Nr. 67; Passwort ist hier Nachweis, R1 greift nicht"
   - site_id: teedy-059
     event_id: user_updated
@@ -761,6 +791,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L03]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
     note: "Tabelle Nr. 72; R1"
   - site_id: teedy-061
     event_id: authn_password_change_fail
@@ -773,7 +805,7 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L03]
-    note: "Tabelle Nr. 73; R1; Notiz zu sequence_fail fehlt noch"
+    note: "Tabelle Nr. 73; R1; kein sequence_fail: getActiveById (Z. 1144) liefert bei unbekanntem, abgelaufenem oder used Key null, der Code kann einen geskippten ersten Schritt nicht von einem falschen Key unterscheiden, sicher ist nur die gescheiterte Passwortänderung."
   - site_id: teedy-062
     event_id: authn_password_change
     file: docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java
@@ -785,4 +817,4 @@ sites:
     conditionality: unconditional
     request_available: true
     derived_from: [L03]
-    note: "Tabelle Nr. 74; Aufrufer nicht angemeldet, Konto kommt aus dem Schluessel"
+    note: "Tabelle Nr. 74; Aufrufer nicht angemeldet, Konto kommt aus dem Schlüssel"
