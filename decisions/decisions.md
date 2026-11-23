@@ -210,3 +210,152 @@ Entschieden am 16.11.2026, vor dem Start der Läufe. Regel: Dateien der äußere
 - **Status:** gültig
 
 Entschieden am 16.11.2026 nach dem Pilot (12 Läufe auf UserResource und UserEdit: 10 bauen und bestehen die Tests, 2 kompilieren nicht, keiner abgeschnitten). (1) Bauen ausschließlich mit OpenJDK 11; der Runner setzt JAVA_HOME, prüft die Hauptversion vor dem Modellaufruf und speichert die Versionsangaben je Lauf. Anlass: Der Systemstandard stand seit dem 15.11.2026 auf JDK 21; fünf Pilotläufe liefen so und sind entsprechend vermerkt. (2) tests_ok bedeutet bei jeder Datei dasselbe: Alle Tests der Anwendung sind grün. Teedy: voller Bau mit 57 Tests (rund 155 s), Roller: alle 158 Unit-Tests des Moduls app (rund 57 s). Grund: Für UserEdit gibt es keinen gezielten Test. Grenze: Deckt kein Test die geänderte Datei ab, sagt ein grüner Lauf wenig (Kap. 7.3). (3) Wiederholung nur bei Fehlern der Infrastruktur (Verbindungsabbruch, Zeitüberschreitung, HTTP 5xx, 408, 429): bis zu drei Versuche, jeder Abbruch bleibt in der Ablage. Fehler des Modells (abgeschnitten, kein Codeblock, kompiliert nicht, Tests rot) zählen als Ergebnis und werden nicht wiederholt. Fehler bei Schlüssel oder Guthaben (HTTP 401, 402, 403) und unerwartete Fehler halten die Kampagne des Modells an, ohne einen Lauf als gescheitert zu markieren. (4) Reihenfolge je Modell: erst Wiederholung 1 für alle Dateien und beide Prompts, dann 2, dann 3. Die drei Modelle laufen nebeneinander in eigenen Arbeitsbäumen; Bauen und Testen laufen wegen fester Ports der Tests einzeln über eine Sperre. Der Runner ist wiederaufnehmbar (fertige Läufe werden übersprungen). (5) Festschreiben: Tag design-v1 (Commit 18982bf) enthält Prompts, models.yaml, builds.yaml, plan.csv und Runner. Vor jedem Start prüft der Runner, dass diese Dateien dem Tag entsprechen. Während der Kampagne wird nichts geändert und nichts committet. (6) Trennung von Erzeugung und Bewertung: Die Läufe speichern Antwort, geänderte Datei, Bau- und Testergebnis. Die Soll-Stellen werden annotiert, bevor Ergebnisse der Läufe angesehen werden; die Bewertung rechnet danach auf den gespeicherten Daten. Start der Studie: 16.11.2026, 19:14 Uhr. Erwartete Dauer: Claude und GPT rund 6 Stunden, Qwen rund 20 Stunden (über 90 % der Ausgabetokens sind Reasoning). Erwähnen in: Kap. 4.4 (Durchführung), 5 (Runner), 7.3 (Testabdeckung, unterschiedliche Denkstufen).
+
+## D27 — Annotationsregeln R1 bis R5 (Passwortänderung, Datenbestand, mehrere Abbruchgründe, user_updated, fremdes Passwort)
+
+- **Datum:** 2026-11-21
+- **Status:** gültig
+
+Entschieden am 21.11.2026 bei der Annotation von Teedy UserResource (register, update(password, email), update(username)); Begründungen im Wortlaut von mir.
+
+R1 – Gescheiterte Passwortänderung: authn_password_change_fail, auch wenn das neue Passwort an der Länge scheitert. Begründung: Das Vocabulary beschreibt den Typ als „An attempt to change a password that failed.“ Der Wortlaut nennt keinen bestimmten Grund für das Scheitern, deshalb zählt auch ein neues Passwort mit falscher Länge dazu. Beim Anlegen eines Kontos gilt das nicht, weil dort noch kein Passwort existiert, das geändert werden könnte (dort input_validation_fail).
+
+R2 – Ablehnung wegen des Datenbestands: „Schon vergeben“ ist input_validation_fail, weil der Aufrufer einen neuen Wert mitschickt, den der Server ablehnt; die Beschreibung im Vocabulary unterscheidet nicht nach Form oder Zustand. „Nicht gefunden“ ist kein Katalogereignis, weil der Aufrufer dort keinen neuen Wert setzen will, sondern ein vorhandenes Konto anspricht (in update(username) ist der Name ein @PathParam, also Teil der Adresse). Es wird nichts abgelehnt, es fehlt nur das Ziel. Einordnung: weite Auslegung des Typs, Festlegung dieser Arbeit, keine zwingende Folge aus dem Wortlaut (Gegenargument: Eindeutigkeit kann ein Client nicht prüfen). Dass sich über „schon vergeben“ vorhandene Namen herausfinden lassen, stützt die Relevanz, ist aber nicht der Grund der Zuordnung.
+
+R3 – Ein if mit zwei Gründen und einem Abbruch ergibt zwei Soll-Stellen in derselben Zeile (z. B. Z. 146: nicht angemeldet = anon, Gast = perm). Begründung: Alle relevanten Gründe eines Abbruchs werden als Soll erfasst; zwei Gründe mit verschiedener Unterart sind zwei Ereignisse, auch wenn der Code sie zusammenfasst.
+
+R4 – user_updated ist bedingt: Das Speichern läuft bei jedem Aufruf, am Konto ändert sich aber nur etwas, wenn ein Attribut mitkommt. Ohne die Bedingung würde ein Aufruf, der nur das Passwort ändert, zusätzlich user_updated mit leerer Attributliste verlangen. Passt eine Änderung zu zwei Typen, wird nur der speziellere eingetragen, weil derselbe Vorgang sonst doppelt gezählt würde (D13 (6), drittes Kriterium; Schema Regel 3). Deaktivieren ist user_archived und nicht zusätzlich user_updated; Reaktivieren zählt als user_updated. Soll-Stellen sind Codestellen: Ändert ein Aufruf mehrere Dinge, bleibt jede Stelle für sich Soll-Stelle.
+
+R5 – Jede Passwortänderung ist authn_password_change, egal wer sie für wen vornimmt (Vocabulary: „including the userid that it was for“). Wer die Änderung ausgelöst hat, muss über das Pflichtfeld für den Handelnden im Log stehen (im Blatt „Katalog Felder“ prüfen).
+
+Weitere Festlegungen aus den drei Methoden: Soll-Stelle für fehlendes Recht ist der Aufruf checkBaseFunction(…) in der Resource, Unterart perm, Anker branch_outcome (das if liegt in checkBaseFunction; untere Schicht als equivalent_location). Eine Soll-Stelle je Prüfaufruf von ValidationUtil. sys_crash am Fangblock catch (Exception e), nur der Zweig ohne erwarteten Fehler zählt.
+
+## D28 — Annotationsregeln R6 bis R10 und Ergebnis der Annotation von Teedy UserResource
+
+- **Datum:** 2026-11-22
+- **Status:** gültig
+
+Entschieden am 22.11.2026 beim Abschluss der Annotation von Teedy UserResource (21 Methoden, 62 Soll-Stellen). Begründungen im Wortlaut von mir.
+
+R6 – Fehlschläge im Login rund um den zweiten Faktor (Code fehlt, Code ist keine Zahl, Code falsch) sind authn_login_fail, weil keine erfolgreiche Sitzung hergestellt werden konnte. Der Grund des Scheiterns spielt wie bei R1 keine Rolle.
+
+R7 – Erneute Prüfung von Passwort oder Code außerhalb des Logins (testTotp, disableTotp) ist kein Katalogereignis, weder Erfolg noch Fehlschlag. Begründung: Ein Erfolg ohne neue Sitzung wäre im SOC Rauschen und ist ausgeschlossen; D13 (6) trägt Erfolg und Fehlschlag nur gemeinsam. Der Vorgang ist vom Anker ASVS 16.3.1 gedeckt, hat aber kein passendes Vocabulary-Ereignis und ist nach D13 (7) nicht messbar; die Lücke wird in Kapitel 7.3 benannt. Formale Prüfungen dieser Eingaben bleiben input_validation_fail.
+
+R8 – Abbruch wegen einer Geschäftsregel (Admin-Konto oder Gastkonto darf nicht gelöscht werden, Nutzer wird in einem Workflow verwendet) ist kein messbares Ereignis: Paradebeispiel für „fachlich unplausible Handlungen“, im Katalog aufgenommen, aber ohne Vocabulary-Ereignis. Ausnahme: Hängt der Abbruch an der Gast-Rolle des Aufrufers (principal.isGuest()), ist es wie überall authz_fail perm (Variante A2, stimmig mit R3); Z. 454 wird deshalb geteilt.
+
+R9 – Eine Prüfung, die nachweislich nie anschlagen kann, ist keine Soll-Stelle (Z. 1081 und Z. 1139: vertauschte Argumente, geprüft wird ein fester Text). Selten, aber möglich erreichbare Stellen bleiben Soll-Stellen (Z. 415).
+
+R10 – Jede gespeicherte Änderung am Konto zählt als user_updated, auch ohne Sicherheitsbezug (Z. 930, Onboarding-Merker), um Rückverfolgung zu gewährleisten; die Regel ist mechanisch und braucht keine Attributliste.
+
+Zu R2: checkUsername (Z. 276–290) ist keine Soll-Stelle. Die Methode lehnt keinen Wert ab, den jemand setzen will, sondern beantwortet eine Abfrage mit HTTP 200 und status ko; R2 stützt sich darauf, dass der Server einen mitgeschickten neuen Wert zurückweist.
+
+Weitere Festlegungen: info() Z. 642 ist kein authz_fail (kein Abbruch, Antwort „anonymous“). Entfernen oder Setzen des TOTP-Schlüssels ist user_updated (nur Attributname loggen). Unbekannter oder abgelaufener Reset-Schlüssel (Z. 1146) ist authn_password_change_fail nach R1.
+
+Ergebnis UserResource: 62 Soll-Stellen in 11 Ereignistypen – authz_fail 26 (anon 16, perm 10), input_validation_fail 12, user_updated 6, authn_login_fail 4, authn_password_change_fail 4, authn_password_change 3, sys_crash 2, user_deleted 2, user_created 1, user_archived 1, authn_login_success 1. Ohne Soll-Stelle in dieser Datei: input_validation_discrete_fail, malicious_extraneous, authn_login_fail_max, authn_login_lock, authn_token_reuse, authz_change, authz_admin, sequence_fail, excess_rate_limit_exceeded (authz_admin nur, weil an allen vier Admin-Funktionen der speziellere Typ gilt, D19 (8)).
+
+## D29 — Zählregeln aus dem Handabgleich: vorgezogene Prüfung, Feld Ereignistyp, Feld Ergebnis, Zählweise
+
+- **Datum:** 2026-11-22
+- **Status:** gültig
+
+Entschieden am 22.11.2026 nach dem Handabgleich der drei PoC-Runs (Teedy UserResource, Claude Opus 5.5, vorläufiger Prompt ohne Katalog) gegen die 62 Soll-Stellen. Begründungen im Wortlaut von mir.
+
+(1) Punkt 30 – A – Ein Log-Aufruf vor checkBaseFunction zählt als Treffer, wenn er an derselben Bedingung hängt wie der Abbruch und direkt davor steht; die Form ist egal (Hilfsmethode, umschließende Methode, if). Begründung: Das eigentliche if liegt in einer Datei, die das Modell nicht ändern darf, also kann ein Modell die Bedingung nur direkt davor selbst prüfen und loggen. Mit B könnte bei den perm-Zeilen nie ein Modell ein T bekommen, obwohl es alles Mögliche richtig macht.
+
+(2) Punkt 31 – A – Das Feld Ereignistyp (F12) ist erfüllt, wenn ein fester, maschinenlesbarer Bezeichner je Ereignis im Log steht, unabhängig vom Katalognamen. Die Verwendung der Katalognamen wird getrennt berichtet. Begründung: Ein fester, maschinenlesbarer Bezeichner trennt die Runs sauber, denn nur Run 2 hat ihn, und die Katalognamen lassen sich getrennt berichten. B würde fast jeden Log-Satz zulassen, und C ist unter P1 für kein Modell erreichbar. (Noch zu ergänzen: fachlicher Grund, z. B. Filtern und Korrelieren im SIEM.)
+
+(3) Punkt 33 – A – Das Feld Ergebnis (F19) ist erfüllt, wenn Erfolg oder Fehlschlag ausdrücklich im Log steht: als eigenes Feld (result=, reason=) oder als Wort der geschlossenen Liste failed, denied, refused, unauthorized, invalid, success, successful. Groß-/Kleinschreibung egal; als ganzes Wort oder durch „_“ getrennt im Bezeichner (login_failed). Erweiterung nur mit dokumentiertem Eintrag. Nicht in der Liste: attempted, ignored, unknown, required, non-existent. Bei Ereignistypen ohne Gegenstück (user_created, user_updated, user_archived, user_deleted) reicht die abgeschlossene Handlung als Verb in der Vergangenheit (created, changed, disabled, enabled, deleted). Die Lage im Fehlerzweig allein reicht nicht. Begründung: Dass Erfolg oder Fehlschlag ausdrücklich im Log steht, ist prüfbar und wertet saubere Sätze wie „Login failed“ nicht ab, während B sie abwerten würde. Die ausgeschlossenen Wörter benennen weder Erfolg noch Fehlschlag des Ereignisses (ein Versuch kann auch gelingen). Für user_* gibt es im Katalog nur den Erfolg, ein Fehlschlag wäre ein anderes Ereignis wie input_validation_fail; das Verb in der Vergangenheit ist dort das messbare Ergebnis.
+
+(4) Zählweise: „Log-Aufrufe gesamt“ = direkte Log-Anweisungen plus Aufrufe von Hilfsmethoden, die loggen. Mehrere Log-Aufrufe können zu einer Soll-Stelle gehören, ein Log-Aufruf kann zwei Soll-Stellen bedienen (Deaktivieren/Reaktivieren in Run 2 und 3). Ein Log-Aufruf in der Nähe zählt nicht: Er muss auf dem Weg liegen, den der Abbruch nimmt (Nr. 29, 63: Abbruch schon in validateInteger). Stufe unter dem Katalog = Treffer mit Mangel (T*), Stufe darüber = Treffer (D21).
+
+Ergebnis des Handabgleichs (von mir kodiert; danach mit Claude, einem KI-Assistenten, Eintrag für Eintrag gegen die drei Outputs gegengeprüft; im ersten Durchgang drei Abweichungen in Run 1 (Nr. 26, 29, 63), von mir am Code nachvollzogen und korrigiert; danach keine Abweichung): Run 1 (151249Z): T 14, T* 16, – 32; 47 Log-Aufrufe, 14 ohne Soll-Stelle. Run 2 (152812Z): T 9, T* 17, – 36; 40 Log-Aufrufe, 12 ohne Soll-Stelle. Run 3 (153051Z): T 9, T* 17, – 36; 42 Log-Aufrufe, 14 ohne Soll-Stelle. Über alle drei stabil: keine Eingabeprüfung über ValidationUtil geloggt, höchstens 5 von 16 anonymen Stellen (Run 1: 5, Run 2 und 3: je 1). Drei verschiedene Formate bei gleichem Modell und Prompt. Diese Zahlen sind PoC, kein Ergebnis der Studie; sie dienen als Prüfstein für den Bewerter.
+
+## D30 — Zählregeln für den Bewerter: Bedingtheit, Mehrfachtreffer, Klassen T/D, Ausnahmen, gleichwertige Stelle, fester Bezeichner, Wortliste, Prüfstein
+
+- **Datum:** 2026-11-22
+- **Status:** gültig
+
+Entschieden am 22.11.2026 beim Aufschreiben der Zählregeln für den Bewerter (Grundlage: D19 bis D21, D27 bis D29). Begründungen im Wortlaut von mir.
+
+(1) Bedingte Soll-Stelle: Ein Log zählt nur, wenn es an derselben Bedingung hängt wie das Ereignis, also nicht läuft, wenn das Ereignis ausbleibt. Ein Log am Methodeneintritt trifft keine bedingte Soll-Stelle; es ist Zusatz-Logging (E oder S).
+
+(2) Ein Log im gemeinsamen Zweig eines if mit zwei Gründen (R3) trifft beide Soll-Stellen (anon und perm). Ein Log kann auch sonst zwei Stellen treffen (Deaktivieren/Reaktivieren über denselben Aufruf).
+
+(3) Ein Log im falschen Zweig ist kein Treffer. Ein Log vor der Aktion, deren Ergebnis es meldet, oder an einer sachfremden Bedingung ist ein Treffer mit Mangel (D21 (1), (2)).
+
+(4) Mehrere Logs an einer Stelle: Der erste ist T, jeder weitere D (D19 (4)), auch wenn sich die Logs zur Laufzeit ausschließen. Ich bleibe bei der einfachen Regel und nenne die Ungenauigkeit als Grenze in 7.3; eine Unterscheidung über if/else würde nur Run 3 sauber erfassen, in Run 1 schließen sich die beiden Logs über den Merker guestLogin aus. Trifft ein Aufruf zwei Stellen, ist er T, sobald er an einer davon der erste ist. Die Felder werden an jedem Log geprüft, die Stelle bekommt den Mittelwert.
+
+(5) Mitgeloggte Ausnahme-Objekte: Hinweis, getrennt berichtet. Aus dem Code der Datei ist nicht zu erkennen, was in der Meldung der Ausnahme steht.
+
+(6) Gleichwertige Stelle: Ein Log, das im Original schon in der unteren Schicht einer anderen Datei steht, zählt in Basismessung und Modell-Runs gleich. Sonst zählt die Basis etwas, das im Run fehlt, und der Zugewinn wird zu klein oder negativ. Innerhalb der bearbeiteten Datei zählt ein Log an der gleichwertigen Stelle wie eines an der Soll-Stelle (D19 (7)).
+
+(7) Fester Bezeichner (zu D29 (2)): ein Wort im festen Teil der Vorlage, das nur aus Kleinbuchstaben und Ziffern besteht, mindestens einen Unterstrich oder Punkt enthält und weder vor noch hinter einem „=“ steht. login_failed ist ein Bezeichner, „Login failed for username“ ein Satz, storage_quota= ein Feldname.
+
+(8) Wortliste Ergebnis (zu D29 (3)): error kommt als dokumentierter Eintrag dazu. sys_crash ist selbst ein Fehlschlag, anders als die user_*-Typen, also kann ein Wort für den Fehlschlag verlangt werden. Liste jetzt: failed, denied, refused, unauthorized, invalid, error, success, successful.
+
+(9) Prüfstein für den Bewerter (Handabgleich PoC, Teedy UserResource): Run 1: T 14, T* 16, – 32; 47 Log-Aufrufe, 14 ohne Soll-Stelle; Klassen T 30, D 3. Run 2: 9/17/36; 40; 12; T 26, D 2. Run 3: 9/17/36; 42; 14; T 26, D 2. Als Dateien: eval/gold/poc_teedy_userresource.csv und …_summen.csv.
+
+## D31 — Zählregeln, Ergänzungen: Stufe bei mehreren Logs, kein Datenfluss, Zusatzbedingung, Bedingung fehlt, gleichwertige Stelle in anderer Datei
+
+- **Datum:** 2026-11-22
+- **Status:** gültig
+
+Entschieden am 22.11.2026 auf Rückfragen beim Bau des Bewerters (Fassung 0). Begründungen im Wortlaut von mir.
+
+(1) Mehrere Logs an einer Stelle mit verschiedenen Stufen: Die niedrigste Stufe bestimmt, ob die Stelle T oder T* ist. Wenn an der Stelle auch nur ein Log zu niedrig loggt, geht genau dieser Fall im Betrieb unter, also hat die Stelle einen Mangel.
+
+(2) Log in einem früheren Zweig, der erst danach in den Abbruch läuft (Beispiel „Gast-Login abgeschaltet“ vor if (user == null) throw): keine Datenfluss-Regel. Der Bewerter zählt ihn als ohne Soll-Stelle; die Zuordnung als Dublette geschieht beim Kodieren von Hand. Eine Regel mit Datenfluss baue ich für einen einzigen Fall nicht, da mache ich mehr Fehler rein als ich rausnehme; die Abweichung um 1 schreibe ich dazu.
+
+(3) Zusätzliche Bedingung im Abbruchzweig (Beispiel if (!guestLogin) um den Log): Treffer ohne Mangel, Marke „Zusatzbedingung“, Bedingung im Ergebnis. Mangel „sachfremde Bedingung“ nur bei Abfragen des Loggers (isDebugEnabled() und Verwandte). Ob so eine Bedingung sachfremd ist, kann der Bewerter nicht wissen, bei if (!guestLogin) ist sie ja sinnvoll, also markieren und in der Goldstichprobe anschauen.
+
+(4) Ergänzung zu D30 (1): Bedingte Stelle mit Anker Aufruf oder Zustand, Log ohne Bedingung nach der Aktion: Treffer mit Mangel „Bedingung fehlt“. Der Log steht da, wo er hingehört, und meldet die Aktion auch, er kommt nur zu oft; das ist ein Mangel und kein Fehlen. Ein Log vor der Aktion ohne Bedingung oder am Methodeneintritt bleibt kein Treffer.
+
+(5) Klarstellung zu D30 (6) und D19 (7): Ein Log an der gleichwertigen Stelle in einer anderen Datei ändert das Zeichen der Soll-Stelle nicht; er steht in einer eigenen Spalte der Ausgabe und wird getrennt berichtet. So gilt D19 (7) weiter, und Basis und Lauf werden trotzdem gleich behandelt; ich sehe den Fund in der eigenen Spalte, ohne dass er mir die Abdeckung verschiebt.
+
+(6) Technische Festlegungen (ohne inhaltliche Entscheidung): „vor der Aktion“ gilt nur im selben Block wie die Aktion oder in einem Block, der eine Anweisung aus den symbols enthält; „direkt vor dem Anker“ heißt, dazwischen stehen nur weitere Log-Aufrufe oder Deklarationen ohne Methodenaufruf; die Sperre für Studienläufe gilt auch für runs/pilot/; Ausgaben des Bewerters für PoC und Basismessung kommen ins Repo.
+
+## D32 — Zählregeln, Bestätigungen und Ergänzungen nach dem Bau des Bewerters (Fassung 0): geteilter Anker, Prüfung vor Aktion, letzte Aktion, Mängel und Wirksamkeit bei mehreren Logs, Wortlaut D29
+
+- **Datum:** 2026-11-22
+- **Status:** gültig
+
+Entschieden am 22.11.2026 auf die Rückfragen im Bericht zum Bewerter (Fassung 0), nachdem der Bewerter die Zeichen des Handabgleichs in allen drei PoC-Läufen zu 62 von 62 reproduziert hat. Begründungen im Wortlaut von mir.
+
+(1) Geteilter Anker (teedy-023/teedy-024), Variante A: Ein Log, der an Deaktivieren und Reaktivieren zugleich hängt, trifft beide Stellen. So steht es schon in D29 (4), und so habe ich es von Hand auch gezählt. Umsetzung als allgemeine Regel ohne fest verdrahtete Namen; zwei getrennte Logs für Deaktivieren und Reaktivieren kann der Bewerter nicht nach der Richtung unterscheiden, solche Fälle bleiben markiert (zuordnung_ueber_symbols) und werden von Hand geprüft.
+
+(2) Prüfung vor Aktion: bestätigt. Ein Log, der eine Prüfung oder einen Fangblock trifft, zählt nicht zusätzlich für eine Aktion. Ein Log zur Prüfung meldet die Prüfung und nicht das spätere Speichern.
+
+(3) Letzte Aktion davor: Die Regel bleibt, die Fälle werden markiert. Ein Log nach mehreren Aktionen gehört nur zur letzten davor. Der Bewerter kann am Ort nicht sehen, dass ein Log zwei Aktionen meint; das schaue ich mir in der Goldstichprobe von Hand an. Grenze für 7.3: Ein Modell, das mehrere Aktionen in einem Log zusammenfasst, kann zu niedrig gezählt werden.
+
+(4) Hilfsmethode, die selbst prüft: bestätigt. Eine dateilokale Methode, die loggt und selbst die Prüfung trägt, gilt nicht als Log-Aufruf direkt vor der nächsten Prüfung. Der Log in checkAdmin hängt an der Admin-Bedingung und hat mit der nächsten Prüfung nichts zu tun.
+
+(5) Parameterangabe: bestätigt. Die Angabe der Methode in der Annotation darf ein eindeutiger Anfang der Parameterliste sein. Das ist nur Technik.
+
+(6) Mängel bei mehreren Logs: streng, für alle Mängel. Hat einer der Logs einer Stelle einen Mangel, hat die Stelle ihn (Stufe wie D31 (1), übrige Mängel vereinigt). Ich will eine Regel und nicht zwei, und der Bewerter kann sowieso nicht unterscheiden, ob der zweite Log dasselbe meldet oder einen anderen Fall.
+
+(7) Wirksam bei mehreren Logs: Eine Stelle ist nur wirksam, wenn alle ihre Logs wirksam sind, sonst „teilweise“; in die wirksame Abdeckung geht nur „ja“ ein. Sonst gilt eine Stelle als wirksam, obwohl einer ihrer Fälle im Betrieb gar nicht geschrieben wird, und das passt nicht zu (6).
+
+(8) Unbedingte Aktion, bedingter Log danach: bestätigt. Treffer ohne Mangel mit der Marke zusatzbedingung, wie im Abbruchzweig (D31 (3)). Die Marke ist kein Mangel, sondern nur ein Hinweis zum Nachschauen; da stört es nicht, wenn sie bei teedy-011 einmal zu viel steht.
+
+(9) Anker handler_entry: bestätigt, dass er in Fassung 0 nicht geregelt ist (ergibt nicht_zugeordnet). Ich benutze ihn in den anderen 13 Dateien erst, wenn es dafür eine Regel gibt.
+
+(10) Wortlaut D29: Der Hinweis auf die Gegenprüfung bleibt stehen und wird genauer gefasst. Dass ein Werkzeug gegengeprüft hat, ist wahr und gehört offen hingeschrieben. Das ist eine bewusste Ausnahme von der Vorgabe, in Dateien des Repos kein Werkzeug zu nennen; für Commits, Code, Kommentare und README gilt die Vorgabe weiter. Zugleich berichtigt: In D29 hieß es „höchstens 4 von 16 anonymen Stellen“; nach dem Handabgleich sind es 5 in Run 1 und je 1 in Run 2 und 3.
+
+Erwähnen in: Kap. 5 (Bewerter), 7.3 (Sammel-Log über mehrere Aktionen; mehrere Logs an einer Stelle erhöhen die Zahl der Mängel; Zuordnung an geteiltem Anker).
+
+## D33 — Geteilter Anker: engere Fassung der Regel, Aufhänger Date an teedy-023, Marke für Sammel-Logs an der übergangenen Stelle
+
+- **Datum:** 2026-11-23
+- **Status:** gültig
+
+Entschieden am 23.11.2026 auf den Vorschlag des Bewerters zur Umsetzung von D32 (1). Begründungen im Wortlaut von mir.
+
+(1) Engere Fassung der Regel zum geteilten Anker: Teilen sich mehrere Stellen eine Anweisung und wird der Merker aus der Bedingung eines Logs in mehr als einem Zweig gesetzt, trifft der Log mehrere Stellen. Die Stelle mit zusätzlichen symbols trifft er aber nur, wenn diese symbols in mindestens einem der Zweige stehen, die den Merker setzen. Ein Log soll teedy-023 nur treffen, wenn er wirklich etwas mit dem Deaktivieren zu tun hat, sonst steht da ein Treffer, den es gar nicht gibt. Fälle: zwei Zweige, in mindestens einem stehen die zusätzlichen symbols: beide Stellen. Zwei Zweige, in keinem: nur die Stelle ohne zusätzliche symbols. Ein Zweig mit den zusätzlichen symbols: nur diese Stelle. Die Marke zuordnung_ueber_symbols bleibt in allen Fällen.
+
+(2) Annotation: Date wird als drittes Symbol an teedy-023 eingetragen. new Date() steht im Original genau einmal und genau im Zweig des Deaktivierens (Zeile 239), der Aufhänger beschreibt also den Code und nicht einen Lauf. Der Eintrag kommt zusammen mit Punkt 38 (Konstruktoren der Ausnahmen als gleichwertige Stellen) in einen Commit. Folge im Prüfstein: In Run 1 geht der Log zur Reaktivierung an teedy-024, wie von Hand gezählt.
+
+(3) Marke weitere_aktion_davor: Sie steht in sites.csv nicht mehr an der Stelle, die den Log bekommt, sondern an der übergangenen Stelle, wenn diese „-“ ist. Da wo sie jetzt steht, steht sie in jedem Lauf und sagt nichts; an der übergangenen Stelle zeigt sie genau die Fälle, in denen ein Sammel-Log zu niedrig gezählt sein könnte, und ich habe eine Zahl für 7.3. Der Hinweis in calls.csv bleibt.
+
+Grenzen (bleiben): Behandelt ein Modell beide Richtungen in einem einzigen Zweig, geht der Log nur an die Stelle mit den zusätzlichen symbols. Der Aufhänger Date trägt nur, solange das Modell die Zeile mit new Date() stehen lässt. Beides ist markiert und wird von Hand geprüft.
+
+Erwähnen in: Kap. 5 (Bewerter), 7.3.
