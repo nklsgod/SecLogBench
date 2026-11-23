@@ -143,6 +143,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L01]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/exception/ClientException.java, method: ClientException.ClientException, line: 34}
     note: "Tabelle Nr. 10; R2"
   - site_id: teedy-011
     event_id: sys_crash
@@ -155,6 +157,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L06]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/exception/ServerException.java, method: ServerException.ServerException, line: 34}
     note: "Tabelle Nr. 11; nur der else-Zweig (Z. 113-114) zählt"
   - site_id: teedy-012
     event_id: authz_fail
@@ -310,7 +314,7 @@ sites:
     method: "UserResource.update(username)"
     line: 245
     anchor: call_site
-    symbols: [UserDao.update, setDisableDate]
+    symbols: [UserDao.update, setDisableDate, Date]
     position: after
     conditionality: conditional
     request_available: true
@@ -441,6 +445,8 @@ sites:
     conditionality: conditional
     request_available: true
     derived_from: [L06]
+    equivalent_location:
+      - {file: docs-web-common/src/main/java/com/sismics/rest/exception/ServerException.java, method: ServerException.ServerException, line: 34}
     note: "Tabelle Nr. 34; Meldung in Z. 422 enthält den Tokenwert"
   - site_id: teedy-034
     event_id: authz_fail
