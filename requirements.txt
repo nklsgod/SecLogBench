@@ -3,5 +3,8 @@ ruamel.yaml
 pytest
 # Modellaufrufe (pipeline/runner.py)
 anthropic==2.8.0
+# Bewerter (evaluator/)
+tree-sitter==0.26.1
+tree-sitter-java==0.23.5
 # optional, nur für catalog_tool.py --xlsx
 openpyxl

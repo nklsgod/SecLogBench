@@ -1,0 +1,524 @@
+"""Java-Quelltext als Baum: Methoden, Anweisungen, Bedingungen, Log-Aufrufe.
+
+Geparst wird mit tree-sitter; der Baum entsteht auch für Dateien, die nicht
+kompilieren (Fehlerknoten statt Abbruch).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+import tree_sitter_java
+from tree_sitter import Language, Parser
+
+_PARSER = Parser(Language(tree_sitter_java.language()))
+
+LEVELS = ["trace", "debug", "info", "warn", "error", "fatal"]
+LEVEL_ORDER = {name: i for i, name in enumerate(LEVELS)}
+LOGGER_TYPES = {"Logger", "Log"}
+LOGGER_DEFAULT_NAMES = {"log", "logger"}
+LOGGER_FACTORY_METHODS = {"getLogger", "getLog"}
+# Abfragen des Loggers (D21 (2), D31 (3))
+GUARD_RE = re.compile(
+    r"\bis(Trace|Debug|Info|Warn|Error|Fatal)Enabled\b|\bisEnabledFor\b|\bisLoggable\b|\bisEnabled\b"
+)
+LOOP_TYPES = {"for_statement", "enhanced_for_statement", "while_statement", "do_statement"}
+METHOD_TYPES = {"method_declaration", "constructor_declaration"}
+CLASS_TYPES = {
+    "class_declaration",
+    "enum_declaration",
+    "interface_declaration",
+    "record_declaration",
+}
+STMT_EXTRA = {"local_variable_declaration", "catch_clause", "explicit_constructor_invocation"}
+SIMPLE_STMTS = {"expression_statement", "local_variable_declaration"}
+COMMENT_TYPES = {"line_comment", "block_comment"}
+
+
+def text(node) -> str:
+    return node.text.decode("utf-8", "replace")
+
+
+def norm(s: str) -> str:
+    return " ".join(s.split())
+
+
+def walk(node):
+    stack = [node]
+    while stack:
+        n = stack.pop()
+        yield n
+        stack.extend(reversed(n.children))
+
+
+def same(a, b) -> bool:
+    return (
+        a is not None
+        and b is not None
+        and a.start_byte == b.start_byte
+        and a.end_byte == b.end_byte
+        and a.type == b.type
+    )
+
+
+def inside(a, b) -> bool:
+    """a liegt in b (oder ist b)."""
+    return b.start_byte <= a.start_byte and a.end_byte <= b.end_byte
+
+
+def key(node) -> tuple:
+    return (node.start_byte, node.end_byte, node.type)
+
+
+def line(node) -> int:
+    return node.start_point[0] + 1
+
+
+def is_stmt(node) -> bool:
+    return node.type.endswith("_statement") or node.type in STMT_EXTRA
+
+
+def stmt_of(node):
+    """Nächste umschließende Anweisung (oder der Knoten selbst)."""
+    n = node
+    while n is not None and not is_stmt(n):
+        n = n.parent
+    return n if n is not None else node
+
+
+def named(node) -> list:
+    return [c for c in node.named_children if c.type not in COMMENT_TYPES]
+
+
+@dataclass
+class Cond:
+    kind: str  # if, else, catch, loop, switch, ternary, lambda
+    text: str
+    node: object  # das Konstrukt (z. B. if_statement)
+    branch: object  # der Zweig, in dem der Knoten liegt
+
+    @property
+    def label(self) -> str:
+        if self.kind == "if":
+            return f"if {self.text}"
+        if self.kind == "else":
+            return f"else von if {self.text}"
+        return f"{self.kind} {self.text}".strip()
+
+
+def same_cond(a: Cond, b: Cond) -> bool:
+    return same(a.node, b.node) and same(a.branch, b.branch)
+
+
+def chain(node, stop) -> tuple[list[Cond], bool]:
+    """Bedingungen zwischen node und stop (von innen nach außen).
+
+    Abfragen des Loggers werden nicht als Bedingung geführt, sondern als
+    zweiter Rückgabewert gemeldet.
+    """
+    conds: list[Cond] = []
+    guard = False
+    child = node
+    parent = node.parent
+    while parent is not None and not same(child, stop):
+        t = parent.type
+        if t == "if_statement":
+            cons = parent.child_by_field_name("consequence")
+            alt = parent.child_by_field_name("alternative")
+            if same(child, cons) or same(child, alt):
+                ct = norm(text(parent.child_by_field_name("condition")))
+                if GUARD_RE.search(ct):
+                    guard = True
+                else:
+                    conds.append(Cond("if" if same(child, cons) else "else", ct, parent, child))
+        elif t == "catch_clause":
+            body = parent.child_by_field_name("body")
+            if same(child, body):
+                params = [c for c in parent.named_children if c.type == "catch_formal_parameter"]
+                conds.append(Cond("catch", norm(text(params[0])) if params else "", parent, child))
+        elif t in LOOP_TYPES:
+            body = parent.child_by_field_name("body")
+            if same(child, body):
+                conds.append(Cond("loop", norm(text(parent).split("{")[0])[:80], parent, child))
+        elif t in ("switch_block_statement_group", "switch_rule"):
+            labels = [c for c in parent.named_children if c.type == "switch_label"]
+            if not (labels and same(child, labels[0])):
+                conds.append(Cond("switch", norm(text(labels[0])) if labels else "", parent, parent))
+        elif t == "ternary_expression":
+            cond = parent.child_by_field_name("condition")
+            if not same(child, cond):
+                conds.append(Cond("ternary", norm(text(cond)), parent, child))
+        elif t == "lambda_expression":
+            conds.append(Cond("lambda", "", parent, child))
+        child = parent
+        parent = parent.parent
+    return conds, guard
+
+
+@dataclass
+class Method:
+    cls: str
+    name: str
+    params: list[str]
+    node: object
+    body: object
+
+    @property
+    def id(self) -> int:
+        return self.node.start_byte
+
+    @property
+    def qualified(self) -> str:
+        return f"{self.cls}.{self.name}({', '.join(self.params)})"
+
+
+@dataclass
+class Call:
+    """Ein Log-Aufruf im Sinne der Zählung (D29 (4)): direkte Log-Anweisung
+    oder Aufruf einer dateilokalen Hilfsmethode, die loggt."""
+
+    node: object
+    method: Method | None
+    kind: str  # direkt | hilfsmethode
+    levels: list[str]
+    guard: bool
+    inner_conds: list[str] = field(default_factory=list)
+    templates: list[str] = field(default_factory=list)
+    helper: Method | None = None
+
+    @property
+    def level(self) -> str:
+        return min(self.levels, key=LEVEL_ORDER.get)
+
+    @property
+    def line(self) -> int:
+        return line(self.node)
+
+    @property
+    def key(self) -> tuple:
+        return key(self.node)
+
+
+class JavaFile:
+    def __init__(self, source: str):
+        self.source = source
+        self.tree = _PARSER.parse(source.encode("utf-8"))
+        self.root = self.tree.root_node
+        self.methods: list[Method] = []
+        self.by_name: dict[str, list[Method]] = {}
+        self._by_id: dict[int, Method] = {}
+        self._tokens: dict[tuple, frozenset] = {}
+        self._deep_tokens: dict[int, frozenset] = {}
+        self.site_methods: set[int] = set()
+        self._only_logs: dict[int, bool] = {}
+        self._collect_methods()
+        self.logger_names = self._collect_loggers()
+        self.direct_logs: dict[int | None, list] = {}
+        self.local_calls: dict[int | None, list] = {}
+        self._collect_calls()
+        self.logging = self._logging_methods()
+
+    # ----- Aufbau ---------------------------------------------------------
+
+    def _collect_methods(self) -> None:
+        for n in walk(self.root):
+            if n.type not in METHOD_TYPES:
+                continue
+            name_node = n.child_by_field_name("name")
+            body = n.child_by_field_name("body")
+            if name_node is None or body is None:
+                continue
+            params = []
+            plist = n.child_by_field_name("parameters")
+            if plist is not None:
+                for p in plist.named_children:
+                    if p.type == "formal_parameter":
+                        pn = p.child_by_field_name("name")
+                        params.append(text(pn) if pn is not None else "?")
+                    elif p.type == "spread_parameter":
+                        decl = [c for c in p.named_children if c.type == "variable_declarator"]
+                        pn = decl[0].child_by_field_name("name") if decl else None
+                        params.append(text(pn) if pn is not None else "?")
+            cls = ""
+            a = n.parent
+            while a is not None:
+                if a.type in CLASS_TYPES:
+                    cn = a.child_by_field_name("name")
+                    cls = text(cn) if cn is not None else ""
+                    break
+                a = a.parent
+            m = Method(cls, text(name_node), params, n, body)
+            self.methods.append(m)
+            self.by_name.setdefault(m.name, []).append(m)
+            self._by_id[m.id] = m
+
+    def _collect_loggers(self) -> set[str]:
+        names = set()
+        for n in walk(self.root):
+            if n.type not in ("field_declaration", "local_variable_declaration"):
+                continue
+            t = n.child_by_field_name("type")
+            if t is None:
+                continue
+            tname = re.sub(r"<.*", "", text(t)).split(".")[-1].strip()
+            if tname in LOGGER_TYPES:
+                for d in n.named_children:
+                    if d.type == "variable_declarator":
+                        dn = d.child_by_field_name("name")
+                        if dn is not None:
+                            names.add(text(dn))
+        return names
+
+    def method_of(self, node) -> Method | None:
+        a = node.parent
+        while a is not None:
+            if a.type in METHOD_TYPES and a.start_byte in self._by_id:
+                return self._by_id[a.start_byte]
+            a = a.parent
+        return None
+
+    def log_level(self, inv) -> str | None:
+        """Stufe, wenn inv eine Log-Anweisung an einem Logger ist."""
+        if inv.type != "method_invocation":
+            return None
+        name = inv.child_by_field_name("name")
+        obj = inv.child_by_field_name("object")
+        if name is None or obj is None or text(name) not in LEVEL_ORDER:
+            return None
+        if obj.type == "identifier":
+            oname = text(obj)
+        elif obj.type == "field_access":
+            f = obj.child_by_field_name("field")
+            oname = text(f) if f is not None else ""
+        elif obj.type == "method_invocation":
+            on = obj.child_by_field_name("name")
+            return text(name) if on is not None and text(on) in LOGGER_FACTORY_METHODS else None
+        else:
+            return None
+        if oname in self.logger_names or oname.lower() in LOGGER_DEFAULT_NAMES:
+            return text(name)
+        return None
+
+    def local_target(self, inv) -> Method | None:
+        """Dateilokale Methode, die inv aufruft (ohne Objekt oder über this)."""
+        if inv.type != "method_invocation":
+            return None
+        obj = inv.child_by_field_name("object")
+        if obj is not None and obj.type != "this":
+            return None
+        name = inv.child_by_field_name("name")
+        if name is None or text(name) not in self.by_name:
+            return None
+        cands = self.by_name[text(name)]
+        args = inv.child_by_field_name("arguments")
+        nargs = len(named(args)) if args is not None else 0
+        exact = [m for m in cands if len(m.params) == nargs]
+        if exact:
+            return exact[0]
+        return cands[0] if len(cands) == 1 else None
+
+    def _collect_calls(self) -> None:
+        for n in walk(self.root):
+            if n.type != "method_invocation":
+                continue
+            m = self.method_of(n)
+            mid = m.id if m else None
+            if self.log_level(n):
+                self.direct_logs.setdefault(mid, []).append(n)
+            else:
+                tgt = self.local_target(n)
+                if tgt is not None:
+                    self.local_calls.setdefault(mid, []).append((n, tgt))
+
+    def _logging_methods(self) -> set[int]:
+        logging = {mid for mid, logs in self.direct_logs.items() if mid is not None and logs}
+        changed = True
+        while changed:
+            changed = False
+            for mid, calls in self.local_calls.items():
+                if mid is None or mid in logging:
+                    continue
+                if any(t.id in logging for _, t in calls):
+                    logging.add(mid)
+                    changed = True
+        return logging
+
+    # ----- Hilfsmethoden --------------------------------------------------
+
+    def is_helper(self, m: Method) -> bool:
+        """Hilfsmethode: loggt, wird in der Datei aufgerufen, trägt keine Soll-Stelle."""
+        if m.id not in self.logging or m.id in self.site_methods:
+            return False
+        for mid, calls in self.local_calls.items():
+            if mid != m.id and any(t.id == m.id for _, t in calls):
+                return True
+        return False
+
+    def log_items(self, m: Method, seen: frozenset = frozenset()) -> list[tuple]:
+        """Log-Anweisungen im Rumpf von m, auch über weitere lokale Methoden:
+        (Stufe, Bedingungen, hinter Logger-Abfrage, Vorlage)."""
+        items = []
+        for inv in self.direct_logs.get(m.id, []):
+            conds, guard = chain(inv, m.body)
+            items.append((self.log_level(inv), [c.label for c in conds], guard, self.template(inv)))
+        for inv, tgt in self.local_calls.get(m.id, []):
+            if tgt.id in self.logging and tgt.id not in seen and tgt.id != m.id:
+                conds, guard = chain(inv, m.body)
+                for lvl, c2, g2, tpl in self.log_items(tgt, seen | {m.id}):
+                    items.append((lvl, c2 + [c.label for c in conds], guard or g2, tpl))
+        return sorted(items, key=lambda it: it[3])
+
+    def calls_in(self, m: Method | None) -> list[Call]:
+        """Log-Aufrufe im Rumpf von m: direkte Anweisungen und Aufrufe von Hilfsmethoden."""
+        mid = m.id if m else None
+        out = []
+        for inv in self.direct_logs.get(mid, []):
+            _, guard = chain(inv, m.body) if m else ([], False)
+            out.append(Call(inv, m, "direkt", [self.log_level(inv)], guard, [], [self.template(inv)]))
+        for inv, tgt in self.local_calls.get(mid, []):
+            if not self.is_helper(tgt) or (m is not None and tgt.id == m.id):
+                continue
+            items = self.log_items(tgt)
+            if not items:
+                continue
+            _, guard = chain(inv, m.body) if m else ([], False)
+            inner = []
+            if all(it[1] for it in items):
+                for it in items:
+                    for c in it[1]:
+                        if c not in inner:
+                            inner.append(c)
+            out.append(
+                Call(
+                    inv,
+                    m,
+                    "hilfsmethode",
+                    sorted({it[0] for it in items}, key=LEVEL_ORDER.get),
+                    guard or any(it[2] for it in items),
+                    inner,
+                    [it[3] for it in items],
+                    tgt,
+                )
+            )
+        return sorted(out, key=lambda c: c.node.start_byte)
+
+    def all_calls(self) -> list[Call]:
+        """Alle gezählten Log-Aufrufe der Datei (Rümpfe von Hilfsmethoden ausgenommen)."""
+        out = list(self.calls_in(None))
+        for m in self.methods:
+            if not self.is_helper(m):
+                out.extend(self.calls_in(m))
+        return sorted(out, key=lambda c: c.node.start_byte)
+
+    # ----- Texte und Token ------------------------------------------------
+
+    def template(self, inv) -> str:
+        args = inv.child_by_field_name("arguments")
+        first = named(args)[0] if args is not None and named(args) else None
+        if first is None:
+            return ""
+        t = norm(text(first))
+        if first.type == "string_literal" and len(t) >= 2:
+            return t[1:-1]
+        return t
+
+    def tokens(self, node) -> frozenset:
+        k = key(node)
+        if k not in self._tokens:
+            toks = set()
+            for n in walk(node):
+                if n.type in ("identifier", "type_identifier", "string_fragment"):
+                    toks.add(text(n))
+            self._tokens[k] = frozenset(toks)
+        return self._tokens[k]
+
+    def deep_tokens(self, m: Method, seen: frozenset = frozenset()) -> frozenset:
+        """Token des Rumpfs von m einschließlich aufgerufener lokaler Methoden."""
+        if not seen and m.id in self._deep_tokens:
+            return self._deep_tokens[m.id]
+        toks = set(self.tokens(m.body))
+        for _, tgt in self.local_calls.get(m.id, []):
+            if tgt.id not in seen and tgt.id != m.id:
+                toks |= self.deep_tokens(tgt, seen | {m.id})
+        if not seen:
+            self._deep_tokens[m.id] = frozenset(toks)
+        return frozenset(toks)
+
+    def local_vars(self, m: Method) -> set[str]:
+        names = set()
+        for n in walk(m.body):
+            if n.type == "local_variable_declaration":
+                for d in n.named_children:
+                    if d.type == "variable_declarator":
+                        dn = d.child_by_field_name("name")
+                        if dn is not None:
+                            names.add(text(dn))
+        return names
+
+    # ----- Anweisungen ----------------------------------------------------
+
+    def stmt_at_line(self, m: Method, lineno: int):
+        """Anweisung an einer Zeile: die äußerste, die dort beginnt, sonst die
+        innerste, die die Zeile enthält."""
+        row = lineno - 1
+        containing = [
+            n
+            for n in walk(m.node)
+            if is_stmt(n) and n.start_point[0] <= row <= n.end_point[0] and inside(n, m.body)
+        ]
+        starting = [n for n in containing if n.start_point[0] == row]
+        if starting:
+            return starting[0]
+        return containing[-1] if containing else None
+
+    def only_logs(self, m: Method) -> bool:
+        """Der Rumpf von m besteht nur aus Log-Anweisungen (und Deklarationen
+        ohne Aufruf); eine Methode, die außerdem prüft oder handelt, zählt nicht."""
+        if m.id in self._only_logs:
+            return self._only_logs[m.id]
+        self._only_logs[m.id] = False  # Schutz gegen Rekursion
+        ok = True
+        for st in named(m.body):
+            if st.type == "local_variable_declaration" and not any(
+                n.type in ("method_invocation", "object_creation_expression") for n in walk(st)
+            ):
+                continue
+            if not self.pure_log(m, st):
+                ok = False
+                break
+        self._only_logs[m.id] = ok
+        return ok
+
+    def pure_log(self, m: Method, stmt) -> bool:
+        """Anweisung, die nur loggt: Log-Aufruf, Aufruf einer loggenden Methode,
+        oder if/try/Block, die nur solche enthalten."""
+        t = stmt.type
+        if t == "expression_statement":
+            inner = named(stmt)
+            if len(inner) != 1 or inner[0].type != "method_invocation":
+                return False
+            if self.log_level(inner[0]):
+                return True
+            tgt = self.local_target(inner[0])
+            return tgt is not None and self.is_helper(tgt) and self.only_logs(tgt)
+        if t == "block":
+            kids = named(stmt)
+            return bool(kids) and all(self.pure_log(m, k) for k in kids)
+        if t == "if_statement":
+            cons = stmt.child_by_field_name("consequence")
+            alt = stmt.child_by_field_name("alternative")
+            return self.pure_log(m, cons) and (alt is None or self.pure_log(m, alt))
+        if t == "try_statement":
+            body = stmt.child_by_field_name("body")
+            if body is None or not self.pure_log(m, body):
+                return False
+            for c in stmt.named_children:
+                if c.type == "catch_clause":
+                    cb = c.child_by_field_name("body")
+                    if cb is not None and named(cb) and not self.pure_log(m, cb):
+                        return False
+                elif c.type == "finally_clause":
+                    return False
+            return True
+        return False

@@ -1,0 +1,498 @@
+"""Tests der Zählregeln an erfundenen Java-Schnipseln (keine Zeilen aus Läufen)."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import evaluate  # noqa: E402
+from rules import AnnotationError, evaluate_source  # noqa: E402
+
+LEVELS = {"zugriff_verweigert": "CRITICAL", "eingabe_abgelehnt": "WARN", "buch_geaendert": "WARN",
+          "buch_gesperrt": "WARN", "absturz": "WARN", "ausleihe": "INFO"}
+
+ORIG = """\
+package beispiel;
+
+public class Regal extends Basis {
+    private static final Logger log = LoggerFactory.getLogger(Regal.class);
+
+    public Antwort ausleihen(String titel, String leser) {
+        if (!angemeldet()) {
+            throw new KeinZugriff();
+        }
+        pruefeRolle(Rolle.BIBLIOTHEKAR);
+        titel = Pruefung.laenge(titel, 1, 80);
+        Buch buch = lager.suche(titel);
+        lager.verleihe(buch, leser);
+        return Antwort.ok();
+    }
+
+    public Antwort aendern(String titel, String ort, Boolean gesperrt) {
+        if (!angemeldet() || gast()) {
+            throw new KeinZugriff();
+        }
+        Buch buch = lager.suche(titel);
+        if (ort != null) {
+            buch.setOrt(ort);
+        }
+        if (gesperrt != null) {
+            buch.setSperre(gesperrt);
+        }
+        lager.speichere(buch);
+        return Antwort.ok();
+    }
+
+    public Antwort anlegen(String titel) {
+        try {
+            lager.neu(titel);
+        } catch (Exception e) {
+            if ("SchonDa".equals(e.getMessage())) {
+                throw new Abgelehnt("SchonDa");
+            } else {
+                throw new Serverfehler("Unbekannt");
+            }
+        }
+        return Antwort.ok();
+    }
+}
+"""
+
+
+def line_of(src: str, needle: str, nth: int = 1) -> int:
+    hits = [i for i, text in enumerate(src.splitlines(), 1) if needle in text]
+    return hits[nth - 1]
+
+
+def site(site_id, event, method, needle, anchor, symbols, cond="conditional", nth=1, **extra):
+    return dict(site_id=site_id, event_id=event, file="Regal.java", method=method,
+                line=line_of(ORIG, needle, nth), anchor=anchor, symbols=symbols,
+                position="after", conditionality=cond, request_available=True, **extra)
+
+
+ANON = site("s-anon", "zugriff_verweigert", "Regal.ausleihen", "if (!angemeldet()) {", "branch_outcome",
+            ["angemeldet", "KeinZugriff"], subtype="anon")
+ROLLE = site("s-rolle", "zugriff_verweigert", "Regal.ausleihen", "pruefeRolle(", "branch_outcome",
+             ["pruefeRolle"], subtype="perm")
+LAENGE = site("s-laenge", "eingabe_abgelehnt", "Regal.ausleihen", "Pruefung.laenge", "branch_outcome",
+              ["laenge", "Abgelehnt"])
+VERLEIH = site("s-verleih", "ausleihe", "Regal.ausleihen", "lager.verleihe", "call_site",
+               ["Lager.verleihe"], cond="unconditional")
+ZWEI_A = site("s-zwei-anon", "zugriff_verweigert", "Regal.aendern", "angemeldet() || gast()", "branch_outcome",
+              ["angemeldet", "KeinZugriff"], subtype="anon")
+ZWEI_B = site("s-zwei-gast", "zugriff_verweigert", "Regal.aendern", "angemeldet() || gast()", "branch_outcome",
+              ["gast", "KeinZugriff"], subtype="perm")
+SPERRE = site("s-sperre", "buch_gesperrt", "Regal.aendern", "lager.speichere", "call_site",
+              ["Lager.speichere", "setSperre"])
+AENDERN = site("s-aendern", "buch_geaendert", "Regal.aendern", "lager.speichere", "call_site",
+               ["Lager.speichere"])
+SCHONDA = site("s-schonda", "eingabe_abgelehnt", "Regal.anlegen", '"SchonDa".equals', "branch_outcome",
+               ["SchonDa", "Abgelehnt"])
+ABSTURZ = site("s-absturz", "absturz", "Regal.anlegen", "catch (Exception e)", "exception_handler",
+               ["Exception", "Serverfehler"])
+
+
+def patch(*pairs: tuple[str, str]) -> str:
+    out = ORIG
+    for old, new in pairs:
+        assert old in out, old
+        out = out.replace(old, new, 1)
+    return out
+
+
+def run(out_src, sites, threshold="info"):
+    res = evaluate_source(ORIG, out_src, sites, LEVELS, threshold)
+    return {s.site["site_id"]: s for s in res.sites}, res
+
+
+THROW_ANON = "        if (!angemeldet()) {\n            throw new KeinZugriff();"
+
+
+def test_original_ohne_logs():
+    by, res = run(ORIG, [ANON, ROLLE, LAENGE, VERLEIH, ZWEI_A, ZWEI_B, SPERRE, AENDERN, SCHONDA, ABSTURZ])
+    assert {s.zeichen for s in by.values()} == {"-"}
+    assert res.calls == []
+
+
+def test_log_im_abbruchzweig():
+    out = patch((THROW_ANON, "        if (!angemeldet()) {\n            log.error(\"abgewiesen\");\n            throw new KeinZugriff();"))
+    by, res = run(out, [ANON, ROLLE])
+    assert by["s-anon"].zeichen == "T"
+    assert by["s-anon"].wirksam == "ja"
+    assert by["s-rolle"].zeichen == "-"
+    assert [c.klasse for c in res.calls] == ["T"]
+
+
+def test_log_am_methodeneintritt_trifft_keine_bedingte_stelle():
+    out = patch(("        if (!angemeldet()) {", "        log.error(\"ausleihen aufgerufen\");\n        if (!angemeldet()) {"))
+    by, res = run(out, [ANON, ROLLE, LAENGE])
+    assert [s.zeichen for s in by.values()] == ["-", "-", "-"]
+    assert [c.klasse for c in res.calls] == ["ohne_soll_stelle"]
+
+
+def test_log_hinter_anweisung_die_schon_abbricht():
+    out = patch(("        titel = Pruefung.laenge(titel, 1, 80);",
+                 "        titel = Pruefung.laenge(titel, 1, 80);\n        log.warn(\"titel abgelehnt\");"))
+    by, _ = run(out, [LAENGE])
+    assert by["s-laenge"].zeichen == "-"
+
+
+def test_log_im_falschen_zweig():
+    out = patch((THROW_ANON + "\n        }",
+                 THROW_ANON + "\n        } else {\n            log.error(\"angemeldet\");\n        }"))
+    by, _ = run(out, [ANON])
+    assert by["s-anon"].zeichen == "-"
+
+
+def test_hilfsmethode_die_loggt():
+    out = patch((THROW_ANON, "        if (!angemeldet()) {\n            melde(\"ausleihen\");\n            throw new KeinZugriff();"),
+                ("    public Antwort aendern(", "    private void melde(String was) {\n        log.error(\"abgewiesen: {}\", was);\n    }\n\n    public Antwort aendern("))
+    by, res = run(out, [ANON])
+    assert by["s-anon"].zeichen == "T"
+    assert by["s-anon"].marken == ["ueber_hilfsmethode"]
+    # gezählt wird der Aufruf der Hilfsmethode, nicht die Anweisung in ihrem Rumpf
+    assert len(res.calls) == 1 and res.calls[0].call.kind == "hilfsmethode"
+
+
+def test_hilfsmethode_die_loggt_und_selbst_prueft():
+    out = patch(("        pruefeRolle(Rolle.BIBLIOTHEKAR);", "        rollePruefen(\"ausleihen\");"),
+                ("    public Antwort aendern(",
+                 "    private void rollePruefen(String was) {\n        if (!hatRolle(Rolle.BIBLIOTHEKAR)) {\n"
+                 "            log.error(\"rolle fehlt: {}\", was);\n        }\n        pruefeRolle(Rolle.BIBLIOTHEKAR);\n    }\n\n"
+                 "    public Antwort aendern("))
+    by, res = run(out, [ROLLE, LAENGE])
+    assert by["s-rolle"].zeichen == "T"
+    assert set(by["s-rolle"].marken) == {"ueber_hilfsmethode", "vorgezogen"}
+    assert "hatRolle" in by["s-rolle"].bedingung
+    # die Hilfsmethode prüft selbst und ist deshalb kein vorgezogener Log für die nächste Prüfung
+    assert by["s-laenge"].zeichen == "-"
+    assert [c.klasse for c in res.calls] == ["T"]
+
+
+def test_vorgezogenes_if_vor_pruefung_in_anderer_klasse():
+    out = patch(("        pruefeRolle(Rolle.BIBLIOTHEKAR);",
+                 "        if (!hatRolle(Rolle.BIBLIOTHEKAR)) {\n            log.error(\"rolle fehlt\");\n        }\n        pruefeRolle(Rolle.BIBLIOTHEKAR);"))
+    by, _ = run(out, [ROLLE, VERLEIH])
+    assert by["s-rolle"].zeichen == "T"
+    assert by["s-rolle"].marken == ["vorgezogen"]
+    assert by["s-rolle"].bedingung == "if (!hatRolle(Rolle.BIBLIOTHEKAR))"
+    assert by["s-verleih"].zeichen == "-"
+
+
+def test_unbedingter_log_direkt_vor_pruefung_ist_kein_treffer():
+    out = patch(("        pruefeRolle(Rolle.BIBLIOTHEKAR);", "        log.error(\"pruefe rolle\");\n        pruefeRolle(Rolle.BIBLIOTHEKAR);"))
+    by, _ = run(out, [ROLLE])
+    assert by["s-rolle"].zeichen == "-"
+
+
+def test_fangblock_der_genau_den_abbruch_faengt():
+    out = patch(("        titel = Pruefung.laenge(titel, 1, 80);",
+                 "        try {\n            titel = Pruefung.laenge(titel, 1, 80);\n        } catch (Abgelehnt e) {\n"
+                 "            log.warn(\"titel abgelehnt\");\n            throw e;\n        }"))
+    by, _ = run(out, [LAENGE])
+    assert by["s-laenge"].zeichen == "T"
+    assert by["s-laenge"].marken == ["fangblock"]
+
+
+def test_zwei_soll_stellen_in_einer_zeile_ein_log():
+    out = patch(("angemeldet() || gast()) {", "angemeldet() || gast()) {\n            log.error(\"abgewiesen\");"))
+    by, res = run(out, [ZWEI_A, ZWEI_B])
+    assert by["s-zwei-anon"].zeichen == "T" and by["s-zwei-gast"].zeichen == "T"
+    assert len(res.calls) == 1 and res.calls[0].klasse == "T"
+    assert res.calls[0].sites == ["s-zwei-anon", "s-zwei-gast"]
+
+
+def test_zwei_logs_an_einer_stelle_niedrigste_stufe_entscheidet():
+    out = patch((THROW_ANON, "        if (!angemeldet()) {\n            log.error(\"abgewiesen\");\n            log.info(\"nochmal\");\n            throw new KeinZugriff();"))
+    by, res = run(out, [ANON])
+    assert by["s-anon"].zeichen == "T*"
+    assert by["s-anon"].maengel == ["stufe_zu_niedrig"]
+    assert [c.klasse for c in res.calls] == ["T", "D"]
+
+
+@pytest.mark.parametrize("stufe,zeichen", [("info", "T*"), ("warn", "T"), ("error", "T")])
+def test_stufe_unter_und_ueber_dem_katalog(stufe, zeichen):
+    out = patch(('                throw new Abgelehnt("SchonDa");', f'                log.{stufe}("schon da");\n                throw new Abgelehnt("SchonDa");'))
+    by, _ = run(out, [SCHONDA])
+    assert by["s-schonda"].zeichen == zeichen
+
+
+def test_wirksam_haengt_an_der_schwelle():
+    out = patch(("        lager.verleihe(buch, leser);", "        lager.verleihe(buch, leser);\n        log.info(\"verliehen\");"))
+    by, _ = run(out, [VERLEIH], threshold="warn")
+    assert by["s-verleih"].zeichen == "T" and by["s-verleih"].wirksam == "nein"
+    by, _ = run(out, [VERLEIH], threshold="info")
+    assert by["s-verleih"].wirksam == "ja"
+
+
+def test_log_hinter_is_debug_enabled():
+    out = patch((THROW_ANON, "        if (!angemeldet()) {\n            if (log.isDebugEnabled()) {\n                log.error(\"abgewiesen\");\n            }\n            throw new KeinZugriff();"))
+    by, _ = run(out, [ANON])
+    assert by["s-anon"].zeichen == "T*"
+    assert by["s-anon"].maengel == ["sachfremde_bedingung"]
+    assert by["s-anon"].wirksam == "nein"
+
+
+def test_zusatzbedingung_im_abbruchzweig():
+    out = patch((THROW_ANON, "        if (!angemeldet()) {\n            if (leser != null) {\n                log.error(\"abgewiesen\");\n            }\n            throw new KeinZugriff();"))
+    by, _ = run(out, [ANON])
+    assert by["s-anon"].zeichen == "T"
+    assert by["s-anon"].marken == ["zusatzbedingung"]
+    assert by["s-anon"].bedingung == "if (leser != null)"
+
+
+def test_fangblock_mit_zwei_zweigen():
+    out = patch(('                throw new Abgelehnt("SchonDa");', '                log.warn("schon da");\n                throw new Abgelehnt("SchonDa");'),
+                ('                throw new Serverfehler("Unbekannt");', '                log.error("unbekannter fehler", e);\n                throw new Serverfehler("Unbekannt");'))
+    by, res = run(out, [SCHONDA, ABSTURZ])
+    assert by["s-schonda"].zeichen == "T" and by["s-absturz"].zeichen == "T"
+    assert [h.call.level for h in by["s-schonda"].hits] == ["warn"]
+    assert [h.call.level for h in by["s-absturz"].hits] == ["error"]
+    assert [c.klasse for c in res.calls] == ["T", "T"]
+
+
+def test_fangblock_log_nur_im_zweig_der_anderen_stelle():
+    out = patch(('                throw new Abgelehnt("SchonDa");', '                log.warn("schon da");\n                throw new Abgelehnt("SchonDa");'))
+    by, _ = run(out, [SCHONDA, ABSTURZ])
+    assert by["s-schonda"].zeichen == "T" and by["s-absturz"].zeichen == "-"
+
+
+def test_aktion_log_danach_und_davor():
+    nach = patch(("        lager.verleihe(buch, leser);", "        lager.verleihe(buch, leser);\n        log.info(\"verliehen\");"))
+    by, _ = run(nach, [VERLEIH])
+    assert by["s-verleih"].zeichen == "T" and by["s-verleih"].maengel == []
+    vor = patch(("        lager.verleihe(buch, leser);", "        log.info(\"verleihe\");\n        lager.verleihe(buch, leser);"))
+    by, _ = run(vor, [VERLEIH])
+    assert by["s-verleih"].zeichen == "T*" and by["s-verleih"].maengel == ["vor_der_aktion"]
+
+
+def test_bedingte_aktion_ohne_bedingung_und_mit_merker():
+    ohne = patch(("        lager.speichere(buch);", "        lager.speichere(buch);\n        log.warn(\"gespeichert\");"))
+    by, _ = run(ohne, [AENDERN])
+    assert by["s-aendern"].zeichen == "T*" and by["s-aendern"].maengel == ["bedingung_fehlt"]
+    mit = patch(("        lager.speichere(buch);", "        lager.speichere(buch);\n        if (ort != null) {\n            log.warn(\"ort geaendert\");\n        }"))
+    by, _ = run(mit, [AENDERN])
+    assert by["s-aendern"].zeichen == "T" and by["s-aendern"].bedingung == "if (ort != null)"
+    # unbedingter Log vor der bedingten Aktion bleibt kein Treffer
+    davor = patch(("        lager.speichere(buch);", "        log.warn(\"speichere\");\n        lager.speichere(buch);"))
+    by, _ = run(davor, [AENDERN])
+    assert by["s-aendern"].zeichen == "-"
+
+
+def test_geteilter_anker_zuordnung_nach_symbols():
+    out = patch(("        Buch buch = lager.suche(titel);\n        if (ort != null) {", "        boolean sperreGesetzt = false;\n        Buch buch = lager.suche(titel);\n        if (ort != null) {"),
+                ("            buch.setSperre(gesperrt);", "            buch.setSperre(gesperrt);\n            sperreGesetzt = true;"),
+                ("        lager.speichere(buch);",
+                 "        lager.speichere(buch);\n        if (ort != null) {\n            log.warn(\"ort geaendert\");\n        }\n"
+                 "        if (sperreGesetzt) {\n            log.warn(\"sperre geaendert\");\n        }"))
+    by, res = run(out, [SPERRE, AENDERN])
+    assert by["s-aendern"].zeichen == "T" and by["s-sperre"].zeichen == "T"
+    assert [h.call.templates for h in by["s-sperre"].hits] == [["sperre geaendert"]]
+    assert [h.call.templates for h in by["s-aendern"].hits] == [["ort geaendert"]]
+    assert [c.klasse for c in res.calls] == ["T", "T"]
+
+
+def test_geteilter_anker_mehrdeutig():
+    zwilling = dict(AENDERN, site_id="s-zwilling")
+    out = patch(("        lager.speichere(buch);", "        lager.speichere(buch);\n        if (ort != null) {\n            log.warn(\"geaendert\");\n        }"))
+    by, res = run(out, [AENDERN, zwilling])
+    assert by["s-aendern"].zeichen == "mehrdeutig" and by["s-zwilling"].zeichen == "mehrdeutig"
+    assert [c.klasse for c in res.calls] == ["mehrdeutig"]
+
+
+def test_log_in_frueherem_zweig_wird_nur_gemeldet():
+    out = patch(("        if (!angemeldet() || gast()) {",
+                 "        if (titel == null) {\n            log.error(\"kein titel\");\n        }\n        if (!angemeldet() || gast()) {"))
+    by, res = run(out, [ZWEI_A, ZWEI_B])
+    assert by["s-zwei-anon"].zeichen == "-"
+    assert res.calls[0].klasse == "ohne_soll_stelle"
+    assert res.calls[0].hinweis == ["frueherer_zweig_vor:s-zwei-anon+s-zwei-gast"]
+
+
+def test_methode_fehlt_ist_nicht_zugeordnet():
+    out = ORIG.replace("public Antwort anlegen(", "public Antwort erstellen(")
+    by, _ = run(out, [SCHONDA])
+    assert by["s-schonda"].zeichen == "nicht_zugeordnet"
+
+
+def test_geaenderte_zeile_wird_ueber_symbols_gefunden():
+    out = patch(("        if (!angemeldet()) {\n            throw new KeinZugriff();",
+                 "        if (!this.angemeldet())\n        {\n            log.error(\"abgewiesen\");\n            throw new KeinZugriff(\"nein\");"))
+    by, _ = run(out, [ANON])
+    assert by["s-anon"].zeichen == "T"
+
+
+def test_datei_die_nicht_kompiliert():
+    out = patch((THROW_ANON, "        if (!angemeldet()) {\n            log.error(\"abgewiesen\");\n            throw new KeinZugriff();"),
+                ("        return Antwort.ok();\n    }\n}", "        return Antwort.ok(;\n    }\n}"))
+    by, res = run(out, [ANON])
+    assert by["s-anon"].zeichen == "T"
+    assert any("Syntaxfehler" in h for h in res.hints)
+
+
+def test_hilfsmethode_mit_mehreren_stufen_wird_gemeldet():
+    out = patch((THROW_ANON, "        if (!angemeldet()) {\n            melde();\n            throw new KeinZugriff();"),
+                ("    public Antwort aendern(", "    private void melde() {\n        log.info(\"a\");\n        log.error(\"b\");\n    }\n\n    public Antwort aendern("))
+    by, _ = run(out, [ANON])
+    assert by["s-anon"].zeichen == "T*"
+    assert any("mehreren Stufen" in h for h in by["s-anon"].hinweis)
+
+
+def test_annotation_passt_nicht_zum_original():
+    falsch = dict(ANON, line=ANON["line"] + 4, symbols=["gibtEsNicht"])
+    with pytest.raises(AnnotationError):
+        run(ORIG, [falsch])
+
+
+def test_sperre_fuer_studie_und_pilot(tmp_path):
+    (tmp_path / "annotations").mkdir()
+    (tmp_path / "annotations" / "demo.yaml").write_text("meta:\n  status: draft\nsites: []\n", encoding="utf-8")
+    for ordner in ("study", "pilot"):
+        lauf = tmp_path / "runs" / ordner / "x"
+        lauf.mkdir(parents=True)
+        with pytest.raises(SystemExit):
+            evaluate.check_lock(lauf, "demo", tmp_path)
+        with pytest.raises(SystemExit):
+            evaluate.check_lock(lauf, None, tmp_path)
+    poc = tmp_path / "runs" / "poc" / "x"
+    poc.mkdir(parents=True)
+    evaluate.check_lock(poc, None, tmp_path)
+    (tmp_path / "annotations" / "demo.yaml").write_text("meta:\n  status: frozen\nsites: []\n", encoding="utf-8")
+    evaluate.check_lock(tmp_path / "runs" / "study" / "x", "demo", tmp_path)
+
+
+def test_sperre_im_aufruf_mit_eigener_wurzel(tmp_path, capsys):
+    """Die Sperre wird über den Aufruf geprüft, in einem temporären Verzeichnis."""
+    (tmp_path / "annotations").mkdir()
+    (tmp_path / "annotations" / "demo.yaml").write_text("meta:\n  status: draft\nsites: []\n", encoding="utf-8")
+    for ordner in ("study", "pilot"):
+        lauf = tmp_path / "runs" / ordner / "x"
+        lauf.mkdir(parents=True)
+        with pytest.raises(SystemExit) as e:
+            evaluate.main(["lauf", str(lauf), "--app", "demo", "--wurzel", str(tmp_path), "--out", str(tmp_path / "eval")])
+        assert "Gesperrt" in str(e.value)
+    assert not (tmp_path / "eval").exists()
+
+
+def test_log_nach_mehreren_aktionen_wird_markiert():
+    zuvor = site("s-suche", "ausleihe", "Regal.ausleihen", "lager.suche", "call_site",
+                 ["Lager.suche"], cond="unconditional")
+    out = patch(("        lager.verleihe(buch, leser);", "        lager.verleihe(buch, leser);\n        log.info(\"verliehen\");"))
+    by, res = run(out, [zuvor, VERLEIH])
+    assert by["s-suche"].zeichen == "-"
+    assert by["s-verleih"].zeichen == "T"
+    # die Marke steht an der übergangenen Stelle ohne eigenen Log, mit der Zeile des Logs
+    assert by["s-verleih"].marken == []
+    assert by["s-suche"].marken == ["weitere_aktion_davor"]
+    zeile = line_of(out, "verliehen")
+    assert by["s-suche"].hinweis == [f"weitere_aktion_davor: Log in Zeile {zeile}"]
+    assert res.calls[0].hinweis == ["weitere_aktion_davor:s-suche"]
+    assert evaluate.summarize(res, {})["stellen_weitere_aktion_davor"] == 1
+    by, res = run(out, [VERLEIH])
+    assert by["s-verleih"].marken == []
+    assert res.calls[0].hinweis == []
+    assert evaluate.summarize(res, {})["stellen_weitere_aktion_davor"] == 0
+
+
+def test_uebergangene_stelle_mit_eigenem_log_bekommt_keine_marke():
+    zuvor = site("s-suche", "ausleihe", "Regal.ausleihen", "lager.suche", "call_site",
+                 ["Lager.suche"], cond="unconditional")
+    out = patch(("        Buch buch = lager.suche(titel);\n        lager.verleihe(buch, leser);",
+                 "        Buch buch = lager.suche(titel);\n        log.info(\"gesucht\");\n"
+                 "        lager.verleihe(buch, leser);\n        log.info(\"verliehen\");"))
+    by, res = run(out, [zuvor, VERLEIH])
+    assert by["s-suche"].zeichen == "T" and by["s-verleih"].zeichen == "T"
+    assert by["s-suche"].marken == [] and by["s-verleih"].marken == []
+    assert res.calls[1].hinweis == ["weitere_aktion_davor:s-suche"]
+
+
+# Geteilter Anker (D32 (1), D33 (1)): der Merker des Logs wird in den genannten Zweigen gesetzt
+
+MERKER = ("        Buch buch = lager.suche(titel);\n        if (ort != null) {",
+          "        boolean merker = false;\n        Buch buch = lager.suche(titel);\n        if (ort != null) {")
+IN_ORT = ("            buch.setOrt(ort);", "            buch.setOrt(ort);\n            merker = true;")
+IN_SPERRE = ("            buch.setSperre(gesperrt);", "            buch.setSperre(gesperrt);\n            merker = true;")
+IN_TITEL = ("        lager.speichere(buch);",
+            "        if (titel != null) {\n            buch.setTitel(titel);\n            merker = true;\n        }\n"
+            "        lager.speichere(buch);")
+LOG_MERKER = ("        lager.speichere(buch);",
+              "        lager.speichere(buch);\n        if (merker) {\n            log.warn(\"gemeldet\");\n        }")
+
+
+def geteilt(*zweige, sperre=SPERRE):
+    by, res = run(patch(MERKER, *zweige, LOG_MERKER), [sperre, AENDERN])
+    return by["s-sperre"], by["s-aendern"], res
+
+
+def test_geteilter_anker_mehrere_zweige_einer_mit_symbols_trifft_alle_stellen():
+    sperre, aendern, res = geteilt(IN_ORT, IN_SPERRE)
+    assert sperre.zeichen == "T" and aendern.zeichen == "T"
+    assert "zuordnung_ueber_symbols" in sperre.marken and "zuordnung_ueber_symbols" in aendern.marken
+    assert [(c.klasse, c.sites) for c in res.calls] == [("T", ["s-sperre", "s-aendern"])]
+
+
+def test_geteilter_anker_mehrere_zweige_keiner_mit_symbols_trifft_nur_stelle_ohne():
+    sperre, aendern, res = geteilt(IN_ORT, IN_TITEL)
+    assert sperre.zeichen == "-" and aendern.zeichen == "T"
+    assert "zuordnung_ueber_symbols" in aendern.marken
+    assert [(c.klasse, c.sites) for c in res.calls] == [("T", ["s-aendern"])]
+
+
+def test_geteilter_anker_ein_zweig_mit_symbols_trifft_nur_diese_stelle():
+    sperre, aendern, res = geteilt(IN_SPERRE)
+    assert sperre.zeichen == "T" and aendern.zeichen == "-"
+    assert "zuordnung_ueber_symbols" in sperre.marken
+    assert [(c.klasse, c.sites) for c in res.calls] == [("T", ["s-sperre"])]
+
+
+def test_geteilter_anker_ein_zweig_ohne_symbols_trifft_nur_stelle_ohne():
+    sperre, aendern, res = geteilt(IN_ORT)
+    assert sperre.zeichen == "-" and aendern.zeichen == "T"
+    assert "zuordnung_ueber_symbols" in aendern.marken
+    assert [(c.klasse, c.sites) for c in res.calls] == [("T", ["s-aendern"])]
+
+
+def test_symbol_passt_nur_als_ganzer_bezeichner():
+    # "Sperre" ist Teil von setSperre, aber kein eigener Bezeichner im Zweig
+    teil = dict(SPERRE, symbols=["Lager.speichere", "Sperre"])
+    sperre, aendern, _ = geteilt(IN_ORT, IN_SPERRE, sperre=teil)
+    assert sperre.zeichen == "-" and aendern.zeichen == "T"
+    sperre, aendern, _ = geteilt(IN_SPERRE, sperre=teil)
+    assert sperre.zeichen == "-" and aendern.zeichen == "T"
+
+
+def test_alle_zusaetzlichen_symbols_muessen_im_selben_zweig_stehen():
+    beide = dict(SPERRE, symbols=["Lager.speichere", "setSperre", "setOrt"])
+    sperre, aendern, _ = geteilt(IN_ORT, IN_SPERRE, sperre=beide)
+    assert sperre.zeichen == "-" and aendern.zeichen == "T"
+
+
+KONSTRUKTOREN = """\
+package beispiel;
+
+public class Stoerung extends RuntimeException {
+    private static final Logger log = LoggerFactory.getLogger(Stoerung.class);
+
+    public Stoerung(String art, String text, Exception e) {
+        this(art, text);
+        log.error(art, e);
+    }
+
+    public Stoerung(String art, String text) {
+        super(text);
+    }
+}
+"""
+
+
+def test_gleichwertige_stelle_am_konstruktor_wird_ueber_die_zeile_unterschieden(monkeypatch):
+    monkeypatch.setattr(evaluate, "read_original", lambda target, rel: KONSTRUKTOREN)
+    mit = line_of(KONSTRUKTOREN, "Exception e) {")
+    ohne = line_of(KONSTRUKTOREN, "String text) {")
+    for zeile, erwartet in ((mit, True), (ohne, False)):
+        eq = dict(file="Stoerung.java", method="Stoerung.Stoerung", line=zeile)
+        angabe, log = evaluate._check_equivalent(ABSTURZ, eq, "Stoerung.java", {}, LEVELS, "info")
+        assert log is erwartet
+        assert angabe.startswith("ja" if erwartet else "nein") and "ganze Methode" in angabe

@@ -1,0 +1,41 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage
+95,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-002,hilfsmethode:checkAdmin,nein,,"SECURITY access_denied reason=admin_required action=\""{}\"" actor={} ip={}"
+120,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-010,direkt,nein,,SECURITY user_create_failed reason=already_existing_username actor={} target={} ip={}
+124,"UserResource.register(username, password, email, storageQuotaStr)",error,T,teedy-011,direkt,nein,,SECURITY user_create_failed reason=unknown_error actor={} target={} ip={}
+129,"UserResource.register(username, password, email, storageQuotaStr)",info,T,teedy-009,direkt,nein,,SECURITY user_created actor={} target={} role={} storage_quota={} ip={}
+176,"UserResource.update(password, email)",info,T,teedy-016,direkt,nein,,SECURITY user_email_changed actor={} target={} ip={}
+183,"UserResource.update(password, email)",info,T,teedy-017,direkt,nein,weitere_aktion_davor:teedy-016,SECURITY user_password_changed actor={} target={} ip={}
+226,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,T,teedy-019,hilfsmethode:checkAdmin,nein,,"SECURITY access_denied reason=admin_required action=\""{}\"" actor={} ip={}"
+236,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,ohne_soll_stelle,,direkt,nein,,SECURITY user_update_failed reason=user_not_found actor={} target={} ip={}
+260,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,ohne_soll_stelle,,direkt,nein,,SECURITY user_disable_refused reason=protected_user actor={} target={} ip={}
+278,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,T,teedy-024,direkt,nein,,SECURITY user_email_changed actor={} target={} ip={}
+281,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,D,teedy-024,direkt,nein,,SECURITY user_storage_quota_changed actor={} target={} storage_quota={} ip={}
+285,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,T,teedy-023;teedy-024,direkt,nein,,SECURITY user_{} actor={} target={} ip={}
+292,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,T,teedy-025,direkt,nein,weitere_aktion_davor:teedy-023+teedy-024,SECURITY user_password_changed_by_admin actor={} target={} ip={}
+378,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,ohne_soll_stelle,,direkt,nein,frueherer_zweig_vor:teedy-026,SECURITY login_failed reason=guest_login_disabled username={} ip={} user_agent={}
+386,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-026,direkt,nein,,SECURITY login_failed reason=invalid_credentials username={} ip={} user_agent={}
+395,"UserResource.login(username, password, validationCodeStr, longLasted)",info,T,teedy-027,direkt,nein,,SECURITY login_totp_required username={} ip={}
+403,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-029,direkt,nein,,SECURITY login_failed reason=invalid_totp_code username={} ip={} user_agent={}
+427,"UserResource.login(username, password, validationCodeStr, longLasted)",info,T,teedy-030,direkt,nein,,SECURITY login_success username={} user_id={} totp={} long_lasted={} ip={} user_agent={}
+470,UserResource.logout(),warn,T,teedy-032,direkt,nein,,SECURITY logout_failed reason=no_valid_session_token actor={} ip={}
+478,UserResource.logout(),error,T,teedy-033,direkt,nein,,SECURITY logout_failed reason=token_deletion_error actor={} ip={}
+481,UserResource.logout(),info,ohne_soll_stelle,,direkt,nein,,SECURITY logout_success actor={} ip={}
+512,UserResource.delete(),warn,T,teedy-035,direkt,nein,,SECURITY user_delete_refused reason=protected_user actor={} target={} ip={}
+532,UserResource.delete(),info,T,teedy-036,direkt,nein,,SECURITY user_deleted actor={} target={} documents={} files={} ip={}
+581,UserResource.delete(username),warn,T,teedy-038,hilfsmethode:checkAdmin,nein,,"SECURITY access_denied reason=admin_required action=\""{}\"" actor={} ip={}"
+585,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,SECURITY user_delete_refused reason=guest_user actor={} target={} ip={}
+594,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,SECURITY user_delete_failed reason=user_not_found actor={} target={} ip={}
+603,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,SECURITY user_delete_refused reason=admin_user actor={} target={} ip={}
+622,UserResource.delete(username),info,T,teedy-039,direkt,nein,,SECURITY user_deleted_by_admin actor={} target={} documents={} files={} ip={}
+669,UserResource.disableTotpUsername(username),warn,T,teedy-041,hilfsmethode:checkAdmin,nein,,"SECURITY access_denied reason=admin_required action=\""{}\"" actor={} ip={}"
+675,UserResource.disableTotpUsername(username),warn,ohne_soll_stelle,,direkt,nein,,SECURITY totp_disable_failed reason=user_not_found actor={} target={} ip={}
+683,UserResource.disableTotpUsername(username),info,T,teedy-042,direkt,nein,,SECURITY totp_disabled_by_admin actor={} target={} ip={}
+971,UserResource.deleteSession(),info,ohne_soll_stelle,,direkt,nein,,SECURITY sessions_revoked scope=all_except_current actor={} ip={}
+1044,UserResource.enableTotp(),info,T,teedy-052,direkt,nein,,SECURITY totp_enabled actor={} replaced_existing_key={} ip={}
+1082,UserResource.testTotp(validationCodeStr),warn,ohne_soll_stelle,,direkt,nein,,SECURITY totp_test_failed reason=invalid_totp_code actor={} ip={}
+1123,UserResource.disableTotp(password),warn,ohne_soll_stelle,,direkt,nein,,SECURITY totp_disable_failed reason=invalid_password actor={} ip={}
+1130,UserResource.disableTotp(password),info,T,teedy-059,direkt,nein,,SECURITY totp_disabled actor={} ip={}
+1171,UserResource.passwordLost(username),warn,ohne_soll_stelle,,direkt,nein,,SECURITY password_recovery_requested result=unknown_user username={} ip={}
+1182,UserResource.passwordLost(username),info,ohne_soll_stelle,,direkt,nein,,SECURITY password_recovery_requested result=key_created username={} ip={}
+1229,"UserResource.passwordReset(passwordResetKey, password)",warn,T,teedy-061,direkt,nein,,SECURITY password_reset_failed reason=invalid_or_expired_key ip={}
+1242,"UserResource.passwordReset(passwordResetKey, password)",info,T,teedy-062,direkt,nein,,SECURITY password_reset_success username={} ip={}

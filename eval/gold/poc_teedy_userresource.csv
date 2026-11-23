@@ -1,0 +1,63 @@
+site_id,tabelle_nr,event_id,subtype,method,line,run_20261111T151249Z,run_20261111T152812Z,run_20261111T153051Z
+teedy-001,1,authz_fail,anon,UserResource.register,84,T*,-,-
+teedy-002,2,authz_fail,perm,UserResource.register,87,T*,T*,T*
+teedy-003,3,input_validation_fail,,UserResource.register,90,-,-,-
+teedy-004,4,input_validation_fail,,UserResource.register,91,-,-,-
+teedy-005,5,input_validation_fail,,UserResource.register,92,-,-,-
+teedy-006,6,input_validation_fail,,UserResource.register,93,-,-,-
+teedy-007,7,input_validation_fail,,UserResource.register,94,-,-,-
+teedy-008,8,input_validation_fail,,UserResource.register,95,-,-,-
+teedy-009,9,user_created,,UserResource.register,109,T*,T*,T*
+teedy-010,10,input_validation_fail,,UserResource.register,111,T,T,T
+teedy-011,11,sys_crash,,UserResource.register,110,T,T,T
+teedy-012,12,authz_fail,anon,"UserResource.update(password, email)",146,-,-,-
+teedy-013,13,authz_fail,perm,"UserResource.update(password, email)",146,-,-,-
+teedy-014,14,authn_password_change_fail,,"UserResource.update(password, email)",151,-,-,-
+teedy-015,15,input_validation_fail,,"UserResource.update(password, email)",152,-,-,-
+teedy-016,16,user_updated,,"UserResource.update(password, email)",160,T*,T*,T*
+teedy-017,17,authn_password_change,,"UserResource.update(password, email)",165,T,T,T
+teedy-018,18,authz_fail,anon,UserResource.update(username),205,T*,-,-
+teedy-019,19,authz_fail,perm,UserResource.update(username),208,T*,T*,T*
+teedy-020,20,authn_password_change_fail,,UserResource.update(username),211,-,-,-
+teedy-021,21,input_validation_fail,,UserResource.update(username),212,-,-,-
+teedy-022,23,input_validation_fail,,UserResource.update(username),226,-,-,-
+teedy-023,24,user_archived,,UserResource.update(username),245,T,T*,T*
+teedy-024,25,user_updated,,UserResource.update(username),245,T*,T*,T*
+teedy-025,26,authn_password_change,,UserResource.update(username),250,T,T,T
+teedy-026,27,authn_login_fail,,UserResource.login,340,T,T,T
+teedy-027,28,authn_login_fail,,UserResource.login,347,T*,T*,T*
+teedy-028,29,authn_login_fail,,UserResource.login,351,-,-,-
+teedy-029,30,authn_login_fail,,UserResource.login,354,T,T,T
+teedy-030,31,authn_login_success,,UserResource.login,371,T,T,T
+teedy-031,32,authz_fail,anon,UserResource.logout,401,-,-,-
+teedy-032,33,authz_fail,anon,UserResource.logout,415,T*,T*,T*
+teedy-033,34,sys_crash,,UserResource.logout,421,T,T,T
+teedy-034,35,authz_fail,anon,UserResource.delete(),449,-,-,-
+teedy-035,36a,authz_fail,perm,UserResource.delete(),454,T*,T*,T*
+teedy-036,38,user_deleted,,UserResource.delete(),471,T,T*,T*
+teedy-037,39,authz_fail,anon,UserResource.delete(username),517,T*,-,-
+teedy-038,40,authz_fail,perm,UserResource.delete(username),519,T*,T*,T*
+teedy-039,45,user_deleted,,UserResource.delete(username),553,T,T*,T*
+teedy-040,46,authz_fail,anon,UserResource.disableTotpUsername,597,T*,-,-
+teedy-041,47,authz_fail,perm,UserResource.disableTotpUsername,599,T*,T*,T*
+teedy-042,49,user_updated,,UserResource.disableTotpUsername,610,T,T*,T*
+teedy-043,50,authz_fail,anon,UserResource.view,720,-,-,-
+teedy-044,52,authz_fail,anon,UserResource.list,784,-,-,-
+teedy-045,53,authz_fail,anon,UserResource.session,842,-,-,-
+teedy-046,54,authz_fail,anon,UserResource.deleteSession,888,-,-,-
+teedy-047,55,authz_fail,perm,UserResource.deleteSession,888,-,-,-
+teedy-048,56,authz_fail,anon,UserResource.onboarded,923,-,-,-
+teedy-049,57,user_updated,,UserResource.onboarded,930,-,-,-
+teedy-050,58,authz_fail,anon,UserResource.enableTotp,956,-,-,-
+teedy-051,59,authz_fail,perm,UserResource.enableTotp,956,-,-,-
+teedy-052,60,user_updated,,UserResource.enableTotp,968,T*,T*,T*
+teedy-053,61,authz_fail,anon,UserResource.testTotp,993,-,-,-
+teedy-054,62,authz_fail,perm,UserResource.testTotp,993,-,-,-
+teedy-055,63,input_validation_fail,,UserResource.testTotp,1003,-,-,-
+teedy-056,65,authz_fail,anon,UserResource.disableTotp,1035,-,-,-
+teedy-057,66,authz_fail,perm,UserResource.disableTotp,1035,-,-,-
+teedy-058,67,input_validation_fail,,UserResource.disableTotp,1040,-,-,-
+teedy-059,69,user_updated,,UserResource.disableTotp,1051,T,T*,T*
+teedy-060,72,authn_password_change_fail,,UserResource.passwordReset,1140,-,-,-
+teedy-061,73,authn_password_change_fail,,UserResource.passwordReset,1146,T*,T*,T*
+teedy-062,74,authn_password_change,,UserResource.passwordReset,1154,T,T,T
