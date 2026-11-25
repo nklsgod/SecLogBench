@@ -7,31 +7,556 @@ meta:
   catalog_version: "1.0"
   status: draft
 
-sites: []
-  # Beispiel (nur Format, Werte frei erfunden):
-  # - site_id: roller-001
-  #   event_id: authn_login_fail
-  #   file: <pfad/zur/Datei.java>
-  #   method: <Klasse.methode>
-  #   line: 1
-  #   anchor: branch_outcome
-  #   symbols: [<methode>, <Exception>]
-  #   position: after
-  #   conditionality: conditional
-  #   request_available: true
-  #   derived_from: []
-  #   note: ""
-  # Zweites Beispiel mit subtype (nur bei authz_fail) und equivalent_location:
-  # - site_id: roller-002
-  #   event_id: authz_fail
-  #   subtype: perm
-  #   file: <pfad/zur/Datei.java>
-  #   method: <Klasse.methode>
-  #   line: 1
-  #   anchor: branch_outcome
-  #   symbols: [<methode>]
-  #   position: after
-  #   conditionality: conditional
-  #   request_available: true
-  #   equivalent_location:
-  #     - {file: <pfad/zur/UntereSchicht.java>, method: <Klasse.methode>, line: 1}
+sites:
+  - site_id: roller-001
+    event_id: authz_change
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java
+    method: "Members.save"
+    line: 121
+    anchor: call_site
+    symbols: [UserManager.revokeWeblogPermission]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L08]
+    note: "Tabelle Members Nr. 3"
+  - site_id: roller-002
+    event_id: authz_change
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java
+    method: "Members.save"
+    line: 127
+    anchor: call_site
+    symbols: [UserManager.grantWeblogPermission]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L08]
+    note: "Tabelle Members Nr. 4"
+  - site_id: roller-003
+    event_id: sys_crash
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java
+    method: "Members.save"
+    line: 140
+    anchor: exception_handler
+    symbols: [Exception, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L06]
+    note: "Tabelle Members Nr. 5"
+  - site_id: roller-004
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+    method: "MembersInvite.save"
+    line: 94
+    anchor: branch_outcome
+    symbols: [UserManager.getUserByUserName, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle MembersInvite Nr. 3"
+  - site_id: roller-005
+    event_id: authz_change
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+    method: "MembersInvite.save"
+    line: 124
+    anchor: call_site
+    symbols: [UserManager.grantWeblogPermissionPending]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L08]
+    note: "Tabelle MembersInvite Nr. 8"
+  - site_id: roller-006
+    event_id: sys_crash
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java
+    method: "MembersInvite.save"
+    line: 145
+    anchor: exception_handler
+    symbols: [Exception, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L06]
+    note: "Tabelle MembersInvite Nr. 10"
+  - site_id: roller-007
+    event_id: sys_crash
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+    method: "Profile.save"
+    line: 87
+    anchor: exception_handler
+    symbols: [Exception, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L06]
+    note: "Tabelle Profile Nr. 1"
+  - site_id: roller-008
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+    method: "Profile.save"
+    line: 98
+    anchor: branch_outcome
+    symbols: [StringUtils.isEmpty, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle Profile Nr. 2; Pflichtangabe fehlt (weder Passwort noch OpenID gesetzt, wie in UserEdit Z. 150)"
+  - site_id: roller-009
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+    method: "Profile.save"
+    line: 102
+    anchor: branch_outcome
+    symbols: [StringUtils.isNotEmpty, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle Profile Nr. 3; Widersprüchliche Formulareingabe (wie in UserEdit Z. 154; im DB_OPENID-Modus geht nur eins von beiden) – R27 (D38): bleibt input_validation_fail, R1 gilt nicht: Es scheitert nicht die Passwortänderung selbst, sondern zwei unvereinbare Anmeldewege werden gleichzeitig geschickt."
+  - site_id: roller-010
+    event_id: authn_password_change
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+    method: "Profile.save"
+    line: 123
+    anchor: call_site
+    symbols: [UserManager.saveUser, getPasswordText]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L03]
+    note: "Tabelle Profile Nr. 5; R24 (D38): Anker auf dem Speichern (mgr.saveUser, Z. 123), nicht auf resetPassword (Z. 117), wie in Teedy (Z. 165, 250, 1154). Bedingt: nur wenn neues Passwort und Bestätigung ausgefüllt sind. Gemeinsamer Anker mit user_updated (Nr. 6), Zusatzsymbole beim Übertragen ins YAML festlegen (resetPassword steht auch in Z. 111). Passwort selbst nicht loggen (V05)."
+  - site_id: roller-011
+    event_id: user_updated
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+    method: "Profile.save"
+    line: 123
+    anchor: call_site
+    symbols: [UserManager.saveUser]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L08]
+    note: "Tabelle Profile Nr. 6; Gemeinsamer Anker mit authn_password_change (Nr. 5), D33."
+  - site_id: roller-012
+    event_id: authn_password_change_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+    method: "Profile.myValidate"
+    line: 139
+    anchor: branch_outcome
+    symbols: [StringUtils.equals, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L03]
+    note: "Tabelle Profile Nr. 8"
+  - site_id: roller-013
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+    method: "Profile.myValidate"
+    line: 142
+    anchor: branch_outcome
+    symbols: [AuthMethod.OPENID, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle Profile Nr. 9; Pflichtfeld fehlt im OpenID-Modus (wie in UserEdit Z. 257)"
+  - site_id: roller-014
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+    method: "Profile.myValidate"
+    line: 150
+    anchor: branch_outcome
+    symbols: [UserManager.getUserByOpenIdUrl, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle Profile Nr. 10"
+  - site_id: roller-015
+    event_id: input_validation_discrete_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+    method: "Profile.myValidate"
+    line: 164
+    anchor: branch_outcome
+    symbols: [TimeZone.getAvailableIDs, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle Profile Nr. 12; Feste Werteliste (TimeZone.getAvailableIDs), Anwendung prüft selbst (wie bei AppResource Z. 166)"
+  - site_id: roller-016
+    event_id: input_validation_discrete_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
+    method: "Profile.myValidate"
+    line: 174
+    anchor: branch_outcome
+    symbols: [Locale.getAvailableLocales, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle Profile Nr. 13; Feste Werteliste (Locale.getAvailableLocales), Anwendung prüft selbst (wie bei AppResource Z. 166)"
+  - site_id: roller-017
+    event_id: sys_crash
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.myPrepare"
+    line: 105
+    anchor: exception_handler
+    symbols: [Exception]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L06]
+    note: "Tabelle UserEdit Nr. 2"
+  - site_id: roller-018
+    event_id: authz_admin
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.execute"
+    line: 123
+    anchor: call_site
+    symbols: [CreateUserBean.copyFrom]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L09]
+    note: "Tabelle UserEdit Nr. 3"
+  - site_id: roller-019
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.save"
+    line: 150
+    anchor: branch_outcome
+    symbols: [StringUtils.isEmpty, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle UserEdit Nr. 5"
+  - site_id: roller-020
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.save"
+    line: 154
+    anchor: branch_outcome
+    symbols: [StringUtils.isNotEmpty, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle UserEdit Nr. 6; R27 (D38): bleibt input_validation_fail, R1 gilt nicht: Es scheitert nicht die Passwortänderung selbst, sondern zwei unvereinbare Anmeldewege werden gleichzeitig geschickt. Greift außerdem auch beim Neuanlegen, wo R1 ohnehin nicht gilt."
+  - site_id: roller-021
+    event_id: authn_password_change
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.save"
+    line: 192
+    anchor: call_site
+    symbols: [UserManager.saveUser, getPassword]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L03]
+    note: "Tabelle UserEdit Nr. 8; R24 (D38): Anker auf dem Speichern (mgr.saveUser, Z. 192), nicht auf resetPassword (Z. 168). Nur beim Bearbeiten eines bestehenden Kontos; beim Anlegen (Z. 190) ist es das erste Passwort und keine Änderung (wie Register Z. 204). Gemeinsamer Anker mit user_updated (Nr. 13), Zusatzsymbole beim Übertragen ins YAML festlegen (resetPassword steht auch in Z. 163)."
+  - site_id: roller-022
+    event_id: user_created
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.save"
+    line: 190
+    anchor: call_site
+    symbols: [UserManager.addUser]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L08]
+    note: "Tabelle UserEdit Nr. 11"
+  - site_id: roller-023
+    event_id: user_updated
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.save"
+    line: 192
+    anchor: call_site
+    symbols: [UserManager.saveUser]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L08]
+    note: "Tabelle UserEdit Nr. 13; Gemeinsamer Anker mit authn_password_change (Nr. 8), D33. Eine Deaktivierung ist hier nicht von anderen Änderungen zu unterscheiden (R23)."
+  - site_id: roller-024
+    event_id: authz_change
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.save"
+    line: 206
+    anchor: call_site
+    symbols: [UserManager.revokeRole]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L08]
+    note: "Tabelle UserEdit Nr. 14"
+  - site_id: roller-025
+    event_id: authz_change
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.save"
+    line: 211
+    anchor: call_site
+    symbols: [UserManager.grantRole]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L08]
+    note: "Tabelle UserEdit Nr. 16"
+  - site_id: roller-026
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.myValidate"
+    line: 241
+    anchor: branch_outcome
+    symbols: [StringUtils.isEmpty, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle UserEdit Nr. 18"
+  - site_id: roller-027
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.myValidate"
+    line: 243
+    anchor: branch_outcome
+    symbols: [CharSetUtils.keep, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle UserEdit Nr. 19"
+  - site_id: roller-028
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.myValidate"
+    line: 248
+    anchor: branch_outcome
+    symbols: [AuthMethod.ROLLERDB, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle UserEdit Nr. 20"
+  - site_id: roller-029
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.myValidate"
+    line: 257
+    anchor: branch_outcome
+    symbols: [AuthMethod.OPENID, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle UserEdit Nr. 22"
+  - site_id: roller-030
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
+    method: "UserEdit.myValidate"
+    line: 266
+    anchor: branch_outcome
+    symbols: [UserManager.getUserByOpenIdUrl, addError]
+    position: after
+    conditionality: conditional
+    request_available: false
+    derived_from: [L01]
+    note: "Tabelle UserEdit Nr. 23"
+  - site_id: roller-031
+    event_id: excess_rate_limit_exceeded
+    file: app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
+    method: "CommentServlet.doPost"
+    line: 188
+    anchor: branch_outcome
+    symbols: [GenericThrottle.processHit, sendError]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L21]
+    note: "Tabelle CommentServlet Nr. 4; Vorhandenes log.debug(\"ABUSIVE …\") in Z. 186: nominal, nicht wirksam."
+  - site_id: roller-032
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
+    method: "CommentServlet.doPost"
+    line: 218
+    anchor: exception_handler
+    symbols: [Exception, sendError]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle CommentServlet Nr. 7; R25 (D38): input_validation_fail statt sys_crash (R16 angewandt, wie RouteModelResource Z. 252). Der allgemeine Fangblock ist der vorgesehene Weg, eine ungültige Anfrage (Weblog oder Eintrag nicht gefunden, Anfrage nicht lesbar) mit 404 abzulehnen. Vorhandenes log.debug in Z. 220."
+  - site_id: roller-033
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
+    method: "CommentServlet.doPost"
+    line: 286
+    anchor: branch_outcome
+    symbols: [Utilities.isValidEmailAddress, I18nMessages.getString]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle CommentServlet Nr. 9"
+  - site_id: roller-034
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java
+    method: "CommentServlet.doPost"
+    line: 294
+    anchor: branch_outcome
+    symbols: [UrlValidator.isValid, I18nMessages.getString]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle CommentServlet Nr. 10"
+  - site_id: roller-035
+    event_id: sys_crash
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+    method: "Register.execute"
+    line: 102
+    anchor: exception_handler
+    symbols: [Exception, addError]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L06]
+    note: "Tabelle Register Nr. 2"
+  - site_id: roller-036
+    event_id: sys_crash
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+    method: "Register.execute"
+    line: 163
+    anchor: exception_handler
+    symbols: [Exception, addError]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L06]
+    note: "Tabelle Register Nr. 3"
+  - site_id: roller-037
+    event_id: sys_crash
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+    method: "Register.save"
+    line: 181
+    anchor: exception_handler
+    symbols: [Exception]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L06]
+    note: "Tabelle Register Nr. 5"
+  - site_id: roller-038
+    event_id: user_created
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+    method: "Register.save"
+    line: 230
+    anchor: call_site
+    symbols: [UserManager.addUser]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L08]
+    note: "Tabelle Register Nr. 7"
+  - site_id: roller-039
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+    method: "Register.activate"
+    line: 302
+    anchor: branch_outcome
+    symbols: [getActivationCode, addError]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Register Nr. 12"
+  - site_id: roller-040
+    event_id: user_updated
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+    method: "Register.activate"
+    line: 310
+    anchor: call_site
+    symbols: [UserManager.saveUser]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L08]
+    note: "Tabelle Register Nr. 13"
+  - site_id: roller-041
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+    method: "Register.activate"
+    line: 316
+    anchor: branch_outcome
+    symbols: [UserManager.getUserByActivationCode, addError]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Register Nr. 14"
+  - site_id: roller-042
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+    method: "Register.myValidate"
+    line: 357
+    anchor: branch_outcome
+    symbols: [CharSetUtils.keep, addError]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Register Nr. 16"
+  - site_id: roller-043
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+    method: "Register.myValidate"
+    line: 363
+    anchor: branch_outcome
+    symbols: [AuthMethod.ROLLERDB, addError]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Register Nr. 17"
+  - site_id: roller-044
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+    method: "Register.myValidate"
+    line: 377
+    anchor: branch_outcome
+    symbols: [getPasswordConfirm, addError]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Register Nr. 19; Kein authn_password_change_fail wie Profile Z. 139: bei der Registrierung gibt es noch kein Passwort, das geändert würde."
+  - site_id: roller-045
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+    method: "Register.checkUsername"
+    line: 408
+    anchor: branch_outcome
+    symbols: [UserManager.getUserByUserName, addError]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Register Nr. 20"
+  - site_id: roller-046
+    event_id: input_validation_fail
+    file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java
+    method: "Register.checkOpenID"
+    line: 424
+    anchor: branch_outcome
+    symbols: [UserManager.getUserByOpenIdUrl, addError]
+    position: after
+    conditionality: conditional
+    request_available: true
+    derived_from: [L01]
+    note: "Tabelle Register Nr. 22"
