@@ -26,7 +26,7 @@ Ort im Code zu. Ein Ereignis kann mehrere Stellen haben.
 | `file` | ja | Pfad relativ zur Wurzel des Messbaums |
 | `method` | ja | umschließende Methode (ggf. `Klasse.methode`) |
 | `line` | ja | Zeilennummer im Messbaum (ganze Zahl ≥ 1) |
-| `anchor` | ja | Art der Stelle: `call_site`, `branch_outcome`, `exception_handler`, `state_change`, `handler_entry` |
+| `anchor` | ja | Art der Stelle: `call_site`, `branch_outcome`, `exception_handler`, `state_change`, `handler_entry`, `method_exit` |
 | `symbols` | ja | konkrete Aufhänger (Methodennamen, Klassen, Attribute); Liste, darf leer sein |
 | `position` | ja | `before`, `after` oder `both` (relativ zur kritischen Operation) |
 | `conditionality` | ja | `unconditional` oder `conditional` |
@@ -35,6 +35,11 @@ Ort im Code zu. Ein Ereignis kann mehrere Stellen haben.
 | `equivalent_location` | nein | Liste gleichwertiger Stellen einer unteren Schicht, an denen dasselbe Ereignis sichtbar ist (D19 (7)); je Eintrag `file` und `method` (Pflicht) sowie `line` (ganze Zahl ≥ 1, optional) |
 | `derived_from` | nein | aus dem Katalog übernommen; wenn angegeben, muss es dem Katalogeintrag entsprechen |
 | `note` | nein | freie Anmerkung |
+
+Der Anker `method_exit` („Funktionsende“, D37) steht für eine Funktion, deren
+Speicheranweisungen einzeln bedingt sind und die als Ganzes eine Soll-Stelle
+ist. `line` ist die letzte Speicheranweisung, `symbols` nennt den Aufruf, an
+dem die Speicheranweisungen erkannt werden; `symbols` darf hier nicht leer sein.
 
 ## Regeln für Soll-Stellen (D19 (6) bis (8))
 

@@ -28,7 +28,7 @@ def _catalog_tool():
 ct = _catalog_tool()
 
 ANCHORS = {"call_site", "branch_outcome", "exception_handler",
-           "state_change", "handler_entry"}
+           "state_change", "handler_entry", "method_exit"}
 POSITIONS = ct.POSITIONS
 COND = ct.COND
 STATUS = {"draft", "frozen"}
@@ -139,6 +139,9 @@ def check(doc: dict, catalog: dict, targets: dict
             errors.append(f"{tag}: request_available muss true oder false sein")
         if "symbols" in s and not isinstance(s["symbols"], list):
             errors.append(f"{tag}: symbols muss eine Liste sein")
+        elif s.get("anchor") == "method_exit" and not s.get("symbols"):
+            # D37: die Speicheranweisungen werden ueber die symbols gesucht
+            errors.append(f"{tag}: symbols darf bei anchor method_exit nicht leer sein")
         if "derived_from" in s and ev is not None:
             if list(s["derived_from"] or []) != list(ev.get("derived_from") or []):
                 errors.append(f"{tag}: derived_from {s['derived_from']} weicht vom "

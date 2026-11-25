@@ -29,6 +29,7 @@ from javamodel import (
 ABORT_TYPES = {"throw_statement", "return_statement"}
 TRY_TYPES = {"try_statement", "try_with_resources_statement"}
 ACTION_ANCHORS = {"call_site", "state_change"}
+EXIT_ANCHOR = "method_exit"
 
 
 class AnnotationError(Exception):
@@ -217,6 +218,12 @@ class Evaluation:
         if mn is None:
             return Loc("nicht_zugeordnet", reason=reason + " in der Ausgabe")
         symbols = site.get("symbols") or []
+        if site["anchor"] == EXIT_ANCHOR:
+            # Funktionsende: die Speicheranweisungen werden über die symbols gesucht (D37 (1))
+            stores = self._stores(mn, symbols)
+            if not stores:
+                return Loc("nicht_zugeordnet", reason="keine Anweisung mit den symbols in der Methode der Ausgabe")
+            return Loc("ok", mn, stores[-1])
         j = self.linemap.get(site["line"])
         if j is not None and mn.node.start_point[0] < j <= mn.node.end_point[0] + 1:
             sn = self.N.stmt_at_line(mn, j)
@@ -268,6 +275,8 @@ class Evaluation:
             return "D", st.child_by_field_name("body")
         if anchor in ACTION_ANCHORS:
             return "C", None
+        if anchor == EXIT_ANCHOR:
+            return "E", None
         if anchor != "branch_outcome":
             return "?", None
         if st.type == "if_statement":
@@ -535,6 +544,67 @@ class Evaluation:
             hits.append(h)
         return hits
 
+    def _stores(self, m: Method, symbols) -> list:
+        """Anweisungen der Methode, in denen alle Aufhänger der Stelle stehen."""
+        req = {last_seg(s) for s in symbols}
+        if not req:
+            return []
+        return [n for n in walk(m.body) if n.type in SIMPLE_STMTS and req <= self.N.tokens(n)]
+
+    def _eval_exit(self, m: Method, site: dict, regions) -> list[Hit]:
+        """Funktionsende (D37): Treffer ist ein Log nach der letzten
+        Speicheranweisung oder, mit eigener Bedingung, nach einer
+        Speicheranweisung in deren bedingtem Block. Ein Log vor einer
+        Speicheranweisung in deren Block oder im obersten Block zwischen zwei
+        Speicheranweisungen ist ein Treffer mit Mangel vor_der_aktion."""
+        stores = self._stores(m, site.get("symbols") or [])
+        if not stores:
+            return []
+        last = stores[-1]
+
+        def top(node):
+            while node.parent is not None and not same(node.parent, m.body):
+                node = node.parent
+            return node
+
+        hits = []
+        for c in self.N.calls_in(m):
+            n = c.node
+            if any(inside(n, s) for s in stores) or self._excluded(n, None, regions):
+                continue
+            rel, lca = self._relation(last, n)
+            ok = rel == "after" and not self._throws_between(n, lca)
+            if not ok:
+                for s in stores[:-1]:
+                    blk = s.parent
+                    if not chain(s, m.body)[0] or blk is None or not inside(n, blk):
+                        continue
+                    rel, lca = self._relation(s, n)
+                    if rel == "after" and not self._throws_between(n, lca):
+                        ok = True
+                        break
+            labels = [x.label for x in chain(n, m.body)[0]] + c.inner_conds
+            h = Hit(c)
+            if ok:
+                if labels:
+                    h.marken.add("zusatzbedingung")
+                    h.bedingung = labels
+                hits.append(h)
+                continue
+            # vor der Aktion: im Block einer Speicheranweisung davor (Abgrenzung wie beim
+            # Aktionsanker, D31 (6)) oder im obersten Block zwischen zwei Speicheranweisungen
+            eff = self._eff_block(m, n)
+            before = any(
+                n.start_byte < s.start_byte and any(same(eff, b) for b in self._anchor_blocks(s)) for s in stores
+            )
+            if not before and same(eff, m.body):
+                before = top(stores[0]).end_byte <= n.start_byte < top(last).start_byte
+            if before:
+                h.maengel.add("vor_der_aktion")
+                h.bedingung = labels
+                hits.append(h)
+        return hits
+
     # ----- Gesamtablauf ---------------------------------------------------
 
     def run(self) -> Result:
@@ -611,6 +681,8 @@ class Evaluation:
                 hits = self._eval_branch(m, region, target, regions) if kind == "A" else self._region_hits(m, region, regions)
             elif kind == "B":
                 hits = self._eval_remote_check(m, st, regions)
+            elif kind == "E":
+                hits = self._eval_exit(m, r.site, regions)
             else:
                 hits = self._eval_action(m, st, r.site, regions)
             if loc.outer_inv is not None:
@@ -640,7 +712,7 @@ class Evaluation:
         # Ein Log, das eine Prüfung oder einen Fangblock trifft, meldet keine Aktion
         taken = {h.call.key for hits, (kind, _) in zip(raw, kinds) if kind in ("A", "B", "D") for h in hits}
         for hits, (kind, _) in zip(raw, kinds):
-            if kind == "C":
+            if kind in ("C", "E"):
                 hits[:] = [h for h in hits if h.call.key not in taken]
         self.skipped: dict[tuple, list[str]] = {}
         self.skipped_at: dict[int, list[Call]] = {}

@@ -496,3 +496,127 @@ def test_gleichwertige_stelle_am_konstruktor_wird_ueber_die_zeile_unterschieden(
         angabe, log = evaluate._check_equivalent(ABSTURZ, eq, "Stoerung.java", {}, LEVELS, "info")
         assert log is erwartet
         assert angabe.startswith("ja" if erwartet else "nein") and "ganze Methode" in angabe
+
+
+# Funktionsende (method_exit, D37)
+
+EINST = """\
+package beispiel;
+
+public class Einstellung extends Basis {
+    private static final Logger log = LoggerFactory.getLogger(Einstellung.class);
+
+    public Antwort setze(String farbe, String schrift) {
+        pruefeRolle(Rolle.VERWALTER);
+        if (farbe != null) {
+            ablage.speichere("farbe", farbe);
+        }
+        if (schrift != null) {
+            ablage.speichere("schrift", schrift);
+        }
+        return Antwort.ok();
+    }
+
+    public Antwort raeume() {
+        log.info("geloescht: {}", ablage.loesche("alt"));
+        log.info("geloescht: {}", ablage.loesche("leer"));
+        return Antwort.ok();
+    }
+}
+"""
+ENDE = dict(site_id="s-ende", event_id="buch_geaendert", file="Einstellung.java", method="Einstellung.setze",
+            line=line_of(EINST, '"schrift", schrift'), anchor="method_exit", symbols=["Ablage.speichere"],
+            position="after", conditionality="unconditional", request_available=True)
+IN_FARBE = ('            ablage.speichere("farbe", farbe);', '            ablage.speichere("farbe", farbe);\n            log.warn("farbe");')
+IN_SCHRIFT = ('            ablage.speichere("schrift", schrift);', '            ablage.speichere("schrift", schrift);\n            log.warn("schrift");')
+VOR_RETURN = ("        }\n        return Antwort.ok();\n    }\n\n    public Antwort raeume", "        }\n        {}\n        return Antwort.ok();\n    }\n\n    public Antwort raeume")
+
+
+def ende(*pairs, sites=None):
+    out = EINST
+    for old, new in pairs:
+        assert out.count(old) == 1, old
+        out = out.replace(old, new)
+    res = evaluate_source(EINST, out, sites or [ENDE], LEVELS, "info")
+    # nur die Log-Aufrufe der Methode, in der die Stelle liegt
+    methode = (sites or [ENDE])[0]["method"].split(".")[-1]
+    res.calls = [c for c in res.calls if c.call.method.name == methode]
+    return res.sites[0], res
+
+
+def vor_return(code):
+    return (VOR_RETURN[0], VOR_RETURN[1].replace("{}", code))
+
+
+def test_funktionsende_log_ohne_bedingung_vor_return():
+    s, res = ende(vor_return('log.warn("gesetzt");'))
+    assert s.zeichen == "T" and s.marken == [] and s.maengel == []
+    assert [c.klasse for c in res.calls] == ["T"]
+
+
+def test_funktionsende_log_unter_eigener_bedingung():
+    s, res = ende(vor_return('if (farbe != null || schrift != null) {\n            log.warn("gesetzt");\n        }'))
+    assert s.zeichen == "T" and s.marken == ["zusatzbedingung"]
+    assert s.bedingung == "if (farbe != null || schrift != null)"
+
+
+def test_funktionsende_log_in_einem_speicher_if():
+    for zweig in (IN_FARBE, IN_SCHRIFT):
+        s, res = ende(zweig)
+        assert s.zeichen == "T" and s.marken == ["zusatzbedingung"]
+        assert [c.klasse for c in res.calls] == ["T"]
+
+
+def test_funktionsende_log_in_jedem_speicher_if_erster_t_weitere_d():
+    s, res = ende(IN_FARBE, IN_SCHRIFT)
+    assert s.zeichen == "T" and s.marken == ["zusatzbedingung"]
+    assert [c.klasse for c in res.calls] == ["T", "D"]
+
+
+def test_funktionsende_log_am_methodeneintritt_ist_kein_treffer():
+    eintritt = ("        pruefeRolle(Rolle.VERWALTER);", '        log.warn("aufgerufen");\n        pruefeRolle(Rolle.VERWALTER);')
+    davor = ("        if (farbe != null) {", '        log.warn("gleich");\n        if (farbe != null) {')
+    for fall in (eintritt, davor):
+        s, res = ende(fall)
+        assert s.zeichen == "-"
+        assert [c.klasse for c in res.calls] == ["ohne_soll_stelle"]
+
+
+def test_funktionsende_log_im_speicher_if_vor_der_speicheranweisung():
+    for alt in ('            ablage.speichere("farbe", farbe);', '            ablage.speichere("schrift", schrift);'):
+        s, res = ende((alt, '            log.warn("gleich");\n' + alt))
+        assert s.zeichen == "T*" and s.maengel == ["vor_der_aktion"] and s.marken == []
+        assert [c.klasse for c in res.calls] == ["T"]
+
+
+def test_funktionsende_log_im_obersten_block_zwischen_zwei_speicheranweisungen():
+    zwischen = ("        }\n        if (schrift != null) {", '        }\n        log.warn("farbe fertig");\n        if (schrift != null) {')
+    s, res = ende(zwischen)
+    assert s.zeichen == "T*" and s.maengel == ["vor_der_aktion"]
+    assert [c.klasse for c in res.calls] == ["T"]
+
+
+def test_funktionsende_log_vor_der_ersten_speicheranweisung_im_selben_block():
+    # steht die erste Speicheranweisung selbst im obersten Block, gilt die Abgrenzung des Aktionsankers
+    ohne_if = ('        if (farbe != null) {\n            ablage.speichere("farbe", farbe);\n        }', '        ablage.speichere("farbe", farbe);')
+    davor = ("        pruefeRolle(Rolle.VERWALTER);", '        pruefeRolle(Rolle.VERWALTER);\n        log.warn("gleich");')
+    s, res = ende(ohne_if, davor)
+    assert s.zeichen == "T*" and s.maengel == ["vor_der_aktion"]
+    s, res = ende(davor)
+    assert s.zeichen == "-"
+
+
+def test_funktionsende_log_der_selbst_speichert_ist_kein_treffer():
+    raeume = dict(ENDE, method="Einstellung.raeume", line=line_of(EINST, '"leer"'), symbols=["Ablage.loesche"])
+    s, res = ende(sites=[raeume])
+    assert s.zeichen == "-"
+    assert [c.klasse for c in res.calls] == ["ohne_soll_stelle", "ohne_soll_stelle"]
+
+
+def test_funktionsende_wird_ueber_symbols_gefunden_wenn_zeilen_sich_aendern():
+    umgestellt = ('        if (schrift != null) {\n            ablage.speichere("schrift", schrift);\n        }',
+                  '        if (schrift != null && !schrift.isEmpty()) {\n            ablage.speichere("schrift", schrift.trim());\n        }')
+    s, _ = ende(umgestellt, vor_return('log.warn("gesetzt");'))
+    assert s.zeichen == "T"
+    s, _ = ende(('ablage.speichere("farbe", farbe);', 'ablage.merke("farbe", farbe);'), ('ablage.speichere("schrift", schrift);', 'ablage.merke("schrift", schrift);'))
+    assert s.zeichen == "nicht_zugeordnet"

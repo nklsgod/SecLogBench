@@ -1,0 +1,20 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage
+630,AppResource.batchCleanStorage(),info,T,teedy-197,direkt,nein,,Checking {} files
+638,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting orphan files at this location: {}
+658,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan audit logs
+670,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan ACLs
+675,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan comments
+680,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan document tag links
+685,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan shares
+690,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan tags
+695,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan documents
+700,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan files
+703,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted document tag links
+704,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted ACLs
+705,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted shares
+706,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted tags
+707,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted comments
+708,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted files
+709,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted documents
+710,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted users
+711,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted groups

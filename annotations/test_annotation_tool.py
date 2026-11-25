@@ -97,3 +97,16 @@ def test_equivalent_location_gueltig():
 def test_equivalent_location_fehlerhaft(locs, msg):
     errors, _ = at.check(doc(equivalent_location=locs), CATALOG, TARGETS)
     assert any(msg in e for e in errors)
+
+
+def test_method_exit_mit_symbols():
+    errors, _ = at.check(doc(anchor="method_exit", symbols=["Ablage.speichere"]), CATALOG, TARGETS)
+    assert errors == []
+
+
+def test_method_exit_ohne_symbols():
+    errors, _ = at.check(doc(anchor="method_exit", symbols=[]), CATALOG, TARGETS)
+    assert any("method_exit" in e and "symbols" in e for e in errors)
+    # bei den anderen Ankern darf die Liste leer sein
+    errors, _ = at.check(doc(anchor="call_site", symbols=[]), CATALOG, TARGETS)
+    assert errors == []

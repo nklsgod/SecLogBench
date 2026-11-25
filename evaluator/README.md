@@ -5,7 +5,7 @@ Soll-Annotation der Anwendung fest, an welchen Soll-Stellen geloggt wird.
 Fassung 0 deckt nur die Abdeckung ab (Forschungsfrage 1). Felder, verbotene
 Daten und Bereinigung folgen in Fassung 1.
 
-Grundlage sind D19 bis D21 und D27 bis D33 in `decisions/decisions.md`.
+Grundlage sind D19 bis D21, D27 bis D33 und D37 in `decisions/decisions.md`.
 
 ## Aufruf
 
@@ -86,6 +86,17 @@ dateilokalen Methode, gilt deren Aufruf als die Stelle. Sonst
   bedingtem Log gibt es die Marke `zusatzbedingung` ohne Mangel (D32 (8)). Ein Log vor der Aktion zählt nur im
   Block der Aktion oder in einem Block mit einer Anweisung aus den `symbols`
   (`vor_der_aktion`); ein `try`-Rumpf zählt dabei zum umgebenden Block.
+- Funktionsende (`method_exit`, D37): Die Speicheranweisungen der Methode
+  werden über die `symbols` gesucht, nicht über die Zeile. Treffer ist ein Log
+  nach der letzten Speicheranweisung; steht er unter einer Bedingung, bekommt
+  er die Marke `zusatzbedingung`. Treffer mit der Marke `zusatzbedingung` ist
+  auch ein Log nach einer Speicheranweisung in deren bedingtem Block; bei
+  mehreren solchen Logs ist der erste T, die weiteren sind D. Ein Log vor
+  einer Speicheranweisung in deren Block oder im obersten Block zwischen zwei
+  Speicheranweisungen ist ein Treffer mit Mangel `vor_der_aktion`; für den
+  Block gilt die Abgrenzung der Aktion (D31 (6)). Kein Treffer ist ein Log am
+  Methodeneintritt, also vor der ersten Speicheranweisung in einem anderen
+  Block als diese, und ein Log, der selbst eine Speicheranweisung ist.
 - Für alle Arten gilt außerdem ein Log im Fangblock als Treffer, wenn der
   zugehörige `try` nur die Anweisung der Stelle enthält (`fangblock`).
 
@@ -94,7 +105,7 @@ dateilokalen Methode, gilt deren Aufruf als die Stelle. Sonst
 - Liegt der Bereich einer Stelle im Bereich einer anderen (Zweig im Fangblock),
   zählt ein Log im inneren Bereich nur für die innere Stelle.
 - Ein Log, das eine Prüfung oder einen Fangblock trifft, zählt nicht zusätzlich
-  für eine Aktion (D32 (2)).
+  für eine Aktion oder ein Funktionsende (D32 (2)).
 - Ein Log nach mehreren Aktionen gehört zur letzten davor (D32 (3)). In
   `calls.csv` stehen beim Aufruf die übergangenen Stellen. Eine übergangene
   Stelle ohne eigenen Log (`-`) bekommt in `sites.csv` die Marke
