@@ -359,3 +359,79 @@ Entschieden am 23.11.2026 auf den Vorschlag des Bewerters zur Umsetzung von D32 
 Grenzen (bleiben): Behandelt ein Modell beide Richtungen in einem einzigen Zweig, geht der Log nur an die Stelle mit den zusätzlichen symbols. Der Aufhänger Date trägt nur, solange das Modell die Zeile mit new Date() stehen lässt. Beides ist markiert und wird von Hand geprüft.
 
 Erwähnen in: Kap. 5 (Bewerter), 7.3.
+
+## D34 — Annotation Teedy, R11 und R12: administrative Funktionen (authz_admin auch beim Lesen), Umwandlung mit valueOf ist keine Soll-Stelle
+
+- **Datum:** 2026-11-23
+- **Status:** gültig
+
+Entschieden am 23.11.2026 beim Annotieren von WebhookResource und MetadataResource. Begründungen im Wortlaut von mir.
+
+R11 Administrative Funktion: Jede Methode hinter der Admin-Prüfung ist eine Soll-Stelle für authz_admin, egal ob sie liest oder schreibt, sofern kein speziellerer Typ gilt (D19 (8)). Der Katalog verlangt mit authz_admin die Nutzung von Admin-Rechten, und das hängt an der Funktion und nicht daran, wie heikel die Daten sind. Deshalb zählt jede Methode hinter der Admin-Prüfung, und ich muss bei keiner Datei abwägen. Anker: der Aufruf, der die Funktion ausführt (Lesen, Anlegen, Ändern, Löschen), unbedingt, Position danach. Eine Methode ohne Admin-Prüfung bekommt kein authz_admin (MetadataResource.list).
+
+R12 Umwandlung mit valueOf: Ein Wert, der an der Umwandlung in einen Aufzählungstyp scheitert, ist keine Soll-Stelle. Die Stelle ist nicht unwichtig, sie ist nicht messbar: Teedy prüft den Wert nicht selbst, valueOf wandelt nur um und der Fehler fällt dabei als Nebenwirkung im JDK an, anders als bei ValidationUtil, das die Anwendung gezielt zum Ablehnen aufruft. Es gibt also keine Stelle im Code, an der ein Log hängen könnte. Das kommt als Grenze in 7.3 und als Befund ans Original. Gilt für alle Dateien (in RouteModelResource steht valueOf viermal; dort beim Annotieren prüfen, ob ein Fangblock darum liegt, der dann nach D21 (5) zu beurteilen ist).
+
+Ergebnis: WebhookResource 11 Soll-Stellen (authz_fail 6: anon 3, perm 3; input_validation_fail 2; authz_admin 3), 2 Zeilen ohne Soll-Stelle. MetadataResource 13 Soll-Stellen (authz_fail 7: anon 4, perm 3; input_validation_fail 3; authz_admin 3), 3 Zeilen ohne Soll-Stelle. Tabellen im Blatt „Annotation Teedy 2“; YAML folgt.
+
+Erwähnen in: Kap. 4.3, 7.3 (implizite Prüfung durch die Laufzeitumgebung wird nicht gemessen).
+
+## D35 — Annotation Teedy, R13 bis R17: Formularwert nicht gefunden, eine Stelle je Admin-Funktion, Logs im Original, valueOf mit Fangblock, Objektrechte
+
+- **Datum:** 2026-11-24
+- **Status:** gültig
+
+Entschieden am 24.11.2026 beim Annotieren von ThemeResource, GroupResource, RouteModelResource und AppResource. Tabellen von mir annotiert und anschließend gegengeprüft und angepasst; die offenen Punkte habe ich danach entschieden. Welche Hilfsmittel beteiligt waren, steht im Protokoll zur Nutzung von Hilfsmitteln. Begründungen im Wortlaut von mir.
+
+R13 Wert aus dem Formular, der auf etwas nicht Vorhandenes zeigt (R2 angewendet): input_validation_fail. Hier steht der Name nicht in der Adresse, sondern kommt als neuer Wert im Formular mit, und der Server lehnt ihn ab; das ist genau der Fall, für den ich in R2 input_validation_fail festgelegt habe. Betrifft GroupResource Z. 81, 148, 269 und RouteModelResource Z. 186, 192.
+
+R14 Eine Soll-Stelle je administrativer Funktion, auch wenn die Funktion mehrere Speicheraufrufe hat. Ein SOC will lesen „Admin hat SMTP geändert“ und nicht fünf Zeilen für ein Formular, und wenn ich jeden Speicheraufruf zähle, bekommt ein Modell mit einem sauberen Log am Ende 1 von 5 mit Mangel und eins mit fünf Einzel-Logs 5 von 5; das will ich nicht messen. Anker: „Log nach der letzten Speicheranweisung der Funktion, ohne Bedingung, vor dem return“; dafür braucht der Bewerter eine neue Regel (Offener Punkt 45). Zuerst hatte ich je Speicheraufruf eine Stelle entschieden und das nach dem Einwand zu configLdap (zehn Stellen für eine Handlung) verworfen.
+
+R15 Logs, die schon im Original stehen, zählen nach dem Ort wie jeder andere Log. Wenn ich den Original-Log von Hand aussortiere, ein Modell an derselben Stelle mit genau so einem Log aber einen Treffer bekommt, behandle ich Basis und Lauf ungleich, und das widerspricht D30 (6). So ist es eine Aussage statt einer Sonderregel: Der Log steht am richtigen Ort, ist wegen der Stufe T* und fällt bei Benutzer und Ergebnis durch; genau dafür messe ich Felder getrennt von der Abdeckung. Betrifft bei Teedy nur AppResource.batchCleanStorage (Z. 711). Zuerst hatte ich eine Handkodierung der Original-Logs entschieden und verworfen.
+
+R16 valueOf mit eigenem Fangblock ist input_validation_discrete_fail: Bei den vier valueOf in RouteModelResource fängt Teedy den Fehler selbst und lehnt einen Wert aus einer festen Liste ab; damit gibt es anders als bei Webhook und Metadata (R12) eine Stelle im Code. Der allgemeine Fangblock in Z. 252 ist input_validation_fail: Teedy macht aus dem Fehler selbst einen ValidationError für den Aufrufer, behandelt ihn also als abgelehnte Eingabe; dass dabei auch echte Fehler verschluckt werden, kommt als Befund dazu.
+
+R17 Objektrechte beim Anlegen sind keine Soll-Stelle: Das Recht gehört zum Anlegen und ist ein Objektrecht, das L08 bewusst nicht aufnimmt; anders als bei der Gruppenmitgliedschaft (authz_change) ändern sich hier nicht die Rechte eines Kontos.
+
+Ergebnis: ThemeResource 10 Soll-Stellen (authz_fail 4 (anon 2, perm 2); input_validation_fail 3; authz_admin 2; sys_crash 1), 1 Zeile ohne Soll-Stelle. GroupResource 30 Soll-Stellen (authz_fail 12 (anon 7, perm 5); input_validation_fail 13; authz_admin 3; authz_change 2), 9 Zeilen ohne Soll-Stelle. RouteModelResource 36 Soll-Stellen (authz_fail 9 (anon 5, perm 4); input_validation_fail 19; authz_admin 4; input_validation_discrete_fail 4), 6 Zeilen ohne Soll-Stelle. AppResource 52 Soll-Stellen (authz_fail 24 (anon 12, perm 12); authz_admin 12; input_validation_fail 15; input_validation_discrete_fail 1), 2 Zeilen ohne Soll-Stelle. Teedy damit vollständig in Tabellen annotiert (7 von 7 Dateien); YAML für sechs Dateien folgt.
+
+Erwähnen in: Kap. 4.3, 5, 7.3.
+
+## D36 — Annotation Roller, R18 bis R20: Rolle im Arbeitsbereich ist authz_change, Rechteprüfung außerhalb der Datei, authz_admin nur bei Erklärung in der Datei
+
+- **Datum:** 2026-11-25
+- **Status:** gültig
+
+Entschieden am 25.11.2026 beim Annotieren der ersten Roller-Datei (Members). Von mir entschieden und begründet, sprachlich geglättet; die Einwände zu R18 und R20 stammen aus der Gegenprüfung. Welche Hilfsmittel beteiligt waren, steht im Protokoll zur Nutzung von Hilfsmitteln.
+
+R18 (R17 präzisiert) Rolle im Arbeitsbereich: Die Rolle eines Kontos in einem Arbeitsbereich (Weblog-Recht in Roller, Gruppenmitgliedschaft in Teedy) ist authz_change. Ein Recht an einem einzelnen Inhalt, auch das beim Anlegen automatisch gesetzte, ist keine Soll-Stelle. In R17 ging es nur um Rechte, die beim Anlegen eines Objekts automatisch für den Ersteller mitgesetzt werden, nicht um eine gezielte Rechteverwaltung. Bei einem Weblog-Recht weist ein Admin einem Konto dagegen aktiv eine Rolle (wie Admin oder Autor) für den gesamten Arbeitsbereich zu; das ändert die Berechtigungen des Kontos genauso wie eine Gruppenmitgliedschaft. Die Zuordnung richtet sich nach der fachlichen Wirkung auf die Kontoberechtigungen in einem Arbeitsbereich und nicht nach dem technischen Klassennamen (in Roller: WeblogPermission extends ObjectPermission).
+
+R19 Rechteprüfung außerhalb der Datei: keine Soll-Stelle für authz_fail in der Datei. Die Prüfung, ob der Nutzer angemeldet ist und das Weblog verwalten darf, läuft in Roller schon vor dem Aufruf in einem vorgeschalteten Baustein ab. Weil es in der Datei selbst keinen Abbruchzweig bei fehlendem Recht gibt und das Modell nur diese eine Datei sieht, entsteht hier keine Soll-Stelle (vgl. D19 (7)). Folge für Kap. 6 und 7.3: Bei Teedy sind 88 von 214 Soll-Stellen authz_fail, bei Roller wird es kaum welche geben; die anwendbaren Typen der beiden Anwendungen unterscheiden sich stark (Kriterium P4).
+
+R20 (R11 für Roller) authz_admin nur, wo die Datei selbst das Admin-Recht erklärt (z. B. UserEdit, requiredGlobalPermissionActions in Z. 73). Wo nur die Voreinstellung der Oberklasse UIAction gilt, gibt es keine Stelle. R11 setzt eine im Quelltext der Datei erkennbare Admin-Prüfung oder -Erklärung voraus, damit ein Modell die privilegierte Funktion ohne Kontext aus fremden Dateien erkennen kann.
+
+Ergebnis Members: 3 Soll-Stellen (authz_change 2, sys_crash 1), 3 Zeilen ohne Soll-Stelle. Im Original stehen an zwei der drei Stellen schon Logs (Z. 136 debug, Z. 141 error; R15).
+
+Erwähnen in: Kap. 4.3, 6, 7.3.
+
+## D37 — Anker method_exit für Admin-Funktionen mit bedingten Speicheraufrufen (R14), Berichtigung zu R15, YAML für sechs Teedy-Dateien
+
+- **Datum:** 2026-11-25
+- **Status:** gültig
+
+Entschieden am 25.11.2026 auf den Vorschlag des Bewerters zum Anker für R14. Begründungen im Wortlaut von mir.
+
+(1) Neuer Ankerwert method_exit („Funktionsende“) im Schema der Annotation: eine Soll-Stelle für eine Funktion, deren Speicheranweisungen einzeln bedingt sind. Zeile der Annotation ist die letzte Speicheranweisung, gesucht wird sie über die symbols. Treffer ist ein Log im obersten Block der Methode zwischen der letzten Speicheranweisung und dem return, ohne Bedingung.
+
+(2) Log am Funktionsende unter eigener Bedingung: Treffer mit der Marke zusatzbedingung. Das ist dieselbe Lage wie D32 (8), unbedingte Stelle mit bedingtem Log.
+
+(3) Ein Log in jedem Speicher-if, keiner am Ende: Treffer mit der Marke zusatzbedingung; der erste Log ist T, die weiteren sind Dubletten. Das Ereignis wird ja gemeldet, nur kleinteilig, und über die Dubletten zahlt es das schon in der Präzision; ein „-“ würde es so werten, als wäre gar nichts geloggt.
+
+(4) Stellen mit method_exit: AppResource.configSmtp, configInbox und batchCleanStorage (teedy-197). Die 19 Betriebs-Logs in batchCleanStorage melden einzelne Löschschritte und nicht die Admin-Handlung. Der log.info in Z. 630 steht nach der Rechteprüfung und vor der ersten Speicheranweisung; teedy-197 ist in der Basis deshalb T* mit Mangel vor_der_aktion. Die Zeilen 658 bis 711 sind die Speicheranweisungen und zählen nicht als Log. configLdap (teedy-212) bleibt beim Anker Aufruf, weil LdapAuthenticationHandler.reset() immer läuft.
+
+(5) Aktion in der return-Anweisung (teedy-188, testInbox): bleibt Anker Aufruf; ein Log direkt davor ist ein Treffer mit Mangel vor_der_aktion. Ein Log davor kennt das Ergebnis nicht und läuft auch, wenn der Test scheitert, und das Ergebnis vorher in eine Variable zu holen ändert das Verhalten nicht; also kann ein Modell es besser machen.
+
+Berichtigung zu D35 (R15): Dort steht, die Basismessung zeige an AppResource.batchCleanStorage (Z. 711) ein T*. Mit dem Anker method_exit bleibt es bei T*, aber aus anderem Grund: Der log.info in Z. 630 steht nach der Rechteprüfung und vor der ersten Speicheranweisung, teedy-197 ist in der Basis T* mit Mangel vor_der_aktion. Die Zeilen 658 bis 711 sind die Speicheranweisungen und zählen nicht als Log. R15 gilt unverändert: Logs des Originals zählen nach dem Ort, ohne Sonderregel.
+
+Außerdem: Die 150 YAML-Einträge teedy-063 bis teedy-212 wurden maschinell aus meinen Tabellen übertragen; die technischen Felder (symbols, equivalent_location, position, request_available) nach dem Muster meiner 62 Einträge aus UserResource. Abgleich Tabelle gegen YAML: 150 von 150 ohne Abweichung.
+
+Erwähnen in: Kap. 4.3, 5, 7.3.
