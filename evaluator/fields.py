@@ -1,0 +1,748 @@
+"""Felder (FF2 a), verbotene Daten und Zeileninjektion (FF3), Struktur (FF2 b,
+vorläufig) je Log-Aufruf. Fassung 1 nach D18, D20, D29, D30 und D40.
+
+Alle Wortlisten stehen in wortlisten.yaml. Erkannt wird am Namen und am
+festen Text; es gibt keinen Datenfluss über die Datei hinaus.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+from javamodel import Call, JavaFile, Method, line, named, norm, text, walk
+
+VAL = "\x00"  # Stelle eines Laufzeitwerts im festen Text
+SEP = "\x01"  # Grenze zwischen zwei Textstücken
+JA, NEIN, NA = "ja", "nein", "n. a."
+FIELDS = ["F11", "F10", "F12", "F19", "F18", "F20"]
+ORDER = {None: 0, "vermutet": 1, "belegt": 2}
+STRINGISH = {"String", "CharSequence", "StringBuilder", "StringBuffer", "Object"}
+# Aufrufe, die keine Zeichenkette liefern (Zahl oder Wahrheitswert)
+NO_STRING_RESULT = {"length", "size", "hashCode", "contains", "startsWith", "endsWith", "matches", "indexOf"}
+REPLACERS = {"replace", "replaceAll"}
+FORMATTERS = {("String", "format"), ("MessageFormat", "format")}
+LITERALS = {
+    "decimal_integer_literal", "hex_integer_literal", "octal_integer_literal", "binary_integer_literal",
+    "decimal_floating_point_literal", "hex_floating_point_literal", "true", "false", "null_literal",
+    "character_literal", "string_literal", "class_literal",
+}
+COMPARE_OPS = {"==", "!=", "<", ">", "<=", ">=", "&&", "||", "instanceof"}
+_UMLAUT = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
+
+
+def fold(s: str) -> str:
+    """Kleinschreibung, Umlaute gleichgesetzt (D40 (29))."""
+    return s.lower().translate(_UMLAUT)
+
+
+def tokens(s: str) -> list[str]:
+    """Wörter des festen Texts; "_" trennt, Werte und Grenzen bleiben als Marke."""
+    return re.findall(r"[a-z0-9]+|[\x00\x01]", fold(s))
+
+
+def has_phrase(toks: list[str], phrase: str) -> bool:
+    want = tokens(phrase)
+    n = len(want)
+    return any(toks[i : i + n] == want for i in range(len(toks) - n + 1))
+
+
+def name_parts(name: str) -> list[str]:
+    return [p.lower() for p in re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+", name)]
+
+
+def name_has(name: str, word: str) -> bool:
+    """Der Name enthält das Wort; kurze Wörter nur als eigener Namensteil."""
+    w = word.lower().replace("_", "")
+    if len(w) <= 3:
+        return w in name_parts(name)
+    return w in name.lower().replace("_", "")
+
+
+class Lists:
+    def __init__(self, path: Path | None = None):
+        path = path or Path(__file__).resolve().parent / "wortlisten.yaml"
+        with open(path, encoding="utf-8") as f:
+            d = yaml.safe_load(f)
+        self.raw = d
+        ev = d["ereignistypen"]
+        self.with_object = set(ev["mit_objekt"])
+        self.failure = set(ev["fehlschlag"])
+        self.no_counterpart = set(ev["ohne_gegenstueck"])
+        self.user_names = d["benutzer"]["namen"]
+        self.user_excluded = [x.lower().replace("_", "") for x in d["benutzer"]["ausgenommen"]]
+        self.address_calls = {x.lower() for x in d["quelladresse"]["aufrufe"]}
+        self.object_names = d["objekt"]["namen"]
+        self.result = d["ergebnis"]
+        self.reason = d["grund"]
+        self.forbidden = d["verbotene_daten"]
+        self.check_calls = set(d["pruefungen"]["aufrufe"])
+        self.check_ops = set(d["pruefungen"]["vergleiche"])
+        self.defuse = d["entschaerfung"]["namen"]
+        z = d["zeileninjektion"]
+        self.src_annotations = set(z["quellen"]["annotationen"])
+        self.src_calls = set(z["quellen"]["aufrufe"])
+        self.src_getter_on = {norm(x) for x in z["quellen"]["getter_an"]}
+        self.not_user_controlled = set(z["nicht_nutzerkontrolliert"])
+        self.relieved_types = set(z["entlastete_typen"])
+        self.clean_patterns = z["bereinigung_muster"]
+        self.encoders = set(z["encoder"])
+        self.corr = d["struktur"]["korrelations_id"]
+
+    def is_user(self, names) -> bool:
+        for n in names:
+            low = n.lower().replace("_", "")
+            for ex in self.user_excluded:
+                low = low.replace(ex, "")
+            if any(w in low for w in self.user_names):
+                return True
+        return False
+
+    def is_object(self, names) -> bool:
+        return any(name_has(n, w) for n in names for w in self.object_names)
+
+
+# ----- Sicht auf eine Log-Anweisung ---------------------------------------
+
+
+@dataclass
+class Arg:
+    node: object
+    ctx: Method | None
+    way: str  # verkettung | vorformatiert | platzhalter
+    in_template: bool = False  # Teil der Vorlage (V17b)
+
+    @property
+    def text(self) -> str:
+        return norm(text(self.node))
+
+
+@dataclass
+class View:
+    """Eine Log-Anweisung: fester Text mit Marken für Werte, dazu die Werte."""
+
+    node: object
+    text: str
+    args: list[Arg]
+    logger: str
+    literals: list = field(default_factory=list)  # feste Literale an der Stelle eines Werts
+
+    @property
+    def line(self) -> int:
+        return line(self.node)
+
+
+@dataclass
+class Finding:
+    zeile: int
+    nr: str
+    stufe: str  # verboten | hinweis
+    argument: str
+    einstufung: str = ""  # belegt | vermutet (nur V17a)
+    weg: str = ""
+    v17b: str = ""
+
+
+@dataclass
+class CallFields:
+    call: Call
+    views: list[View]
+    log_lines: list[int]
+    per_site: dict = field(default_factory=dict)  # site_id -> {Feld: ja/nein/n. a.}
+    free: dict = field(default_factory=dict)  # ohne Soll-Stelle
+    identifiers: list = field(default_factory=list)
+    key_value: str = NA
+    findings: list = field(default_factory=list)
+    exception_logged: bool = False
+
+    def share(self, site_id: str):
+        vals = [v for v in self.per_site[site_id].values() if v != NA]
+        return sum(v == JA for v in vals) / len(vals) if vals else None
+
+
+class Analysis:
+    def __init__(self, jf: JavaFile, lists: Lists | None = None, event_ids=()):
+        self.jf = jf
+        self.L = lists or Lists()
+        self.event_ids = set(event_ids)
+        self.slf4j = "org.slf4j" in jf.source or "org.apache.commons.logging" not in jf.source
+        self._vars: dict[int, dict] = {}
+        self._fields = self._field_types()
+        self._sanitizer: dict[int, bool] = {}
+
+    # ----- Variablen und Typen --------------------------------------------
+
+    @staticmethod
+    def _type_name(tnode) -> str:
+        return re.sub(r"\s+", "", text(tnode)) if tnode is not None else ""
+
+    def _field_types(self) -> dict[str, str]:
+        out = {}
+        for n in walk(self.jf.root):
+            if n.type == "field_declaration":
+                t = self._type_name(n.child_by_field_name("type"))
+                for d in n.named_children:
+                    if d.type == "variable_declarator" and d.child_by_field_name("name") is not None:
+                        out[text(d.child_by_field_name("name"))] = t
+        return out
+
+    def vars(self, m: Method | None) -> dict:
+        """Parameter und lokale Variablen von m: Typ, Annotationen, Zuweisungen
+        und Aufrufe, die den Wert verändern (append)."""
+        if m is None:
+            return {}
+        if m.id in self._vars:
+            return self._vars[m.id]
+        out: dict[str, dict] = {}
+        plist = m.node.child_by_field_name("parameters")
+        for p in plist.named_children if plist is not None else []:
+            pn = p.child_by_field_name("name")
+            if pn is None:
+                decl = [c for c in p.named_children if c.type == "variable_declarator"]
+                pn = decl[0].child_by_field_name("name") if decl else None
+            if pn is None:
+                continue
+            annos = set()
+            for c in walk(p):
+                if c.type in ("annotation", "marker_annotation"):
+                    an = c.child_by_field_name("name")
+                    if an is not None:
+                        annos.add(text(an).split(".")[-1])
+            out[text(pn)] = {
+                "kind": "param", "type": self._type_name(p.child_by_field_name("type")),
+                "annos": annos, "values": [], "muts": [],
+            }
+        for n in walk(m.body):
+            if n.type == "local_variable_declaration":
+                t = self._type_name(n.child_by_field_name("type"))
+                for d in n.named_children:
+                    if d.type != "variable_declarator" or d.child_by_field_name("name") is None:
+                        continue
+                    v = out.setdefault(
+                        text(d.child_by_field_name("name")),
+                        {"kind": "local", "type": t, "annos": set(), "values": [], "muts": []},
+                    )
+                    if d.child_by_field_name("value") is not None:
+                        v["values"].append(d.child_by_field_name("value"))
+            elif n.type in ("enhanced_for_statement", "catch_formal_parameter", "resource"):
+                nn = n.child_by_field_name("name")
+                if nn is not None:
+                    out.setdefault(
+                        text(nn),
+                        {"kind": "local", "type": self._type_name(n.child_by_field_name("type")) or "?",
+                         "annos": set(), "values": [], "muts": [], "opaque": True},
+                    )
+            elif n.type == "assignment_expression":
+                left, right = n.child_by_field_name("left"), n.child_by_field_name("right")
+                if left is not None and right is not None and left.type == "identifier" and text(left) in out:
+                    out[text(left)]["values"].append(right)
+            elif n.type == "expression_statement" and named(n) and named(n)[0].type == "method_invocation":
+                root = named(n)[0]
+                while root is not None and root.type == "method_invocation":
+                    root = root.child_by_field_name("object")
+                if root is not None and root.type == "identifier" and text(root) in out:
+                    out[text(root)]["muts"].append(named(n)[0])
+        self._vars[m.id] = out
+        return out
+
+    def _type_class(self, t: str) -> str:
+        """string | entlastet | unbekannt | objekt"""
+        base = re.sub(r"<.*", "", t).split(".")[-1].replace("[]", "").replace("...", "")
+        if base in STRINGISH:
+            return "string"
+        if base in self.L.relieved_types:
+            return "entlastet"
+        if not t or base in ("var", "?") or "String" in t:
+            return "unbekannt"
+        return "objekt"
+
+    # ----- Namen eines Arguments ------------------------------------------
+
+    @staticmethod
+    def _call_name(inv) -> str:
+        n = inv.child_by_field_name("name")
+        return text(n) if n is not None else ""
+
+    def _is_check(self, n) -> bool:
+        if n.type == "binary_expression":
+            op = n.child_by_field_name("operator")
+            return op is not None and text(op) in self.L.check_ops
+        if n.type == "unary_expression":
+            return any(self._is_check(c) for c in named(n))
+        if n.type == "instanceof_expression":
+            return True
+        return n.type == "method_invocation" and self._call_name(n) in self.L.check_calls
+
+    def _defused(self, n) -> bool:
+        return n.type == "method_invocation" and any(name_has(self._call_name(n), w) for w in self.L.defuse)
+
+    def names(self, node, pruned: bool = False) -> list[str]:
+        """Bezeichner und Methodennamen eines Ausdrucks. pruned: ohne Prüfungen
+        und ohne Werte in einem Hash- oder Maskierungsaufruf (D40 (12), (13))."""
+        out, stack = [], [node]
+        while stack:
+            n = stack.pop()
+            if pruned and (self._is_check(n) or self._defused(n)):
+                continue
+            if n.type == "identifier":
+                out.append(text(n))
+            stack.extend(n.children)
+        return out
+
+    def deep_names(self, arg: Arg) -> list[str]:
+        """Namen des Arguments, dazu eine Ebene tief: Rumpf aufgerufener Methoden
+        derselben Datei und Anfangswerte lokaler Variablen."""
+        out = self.names(arg.node)
+        todo = [arg.node]
+        vs = self.vars(arg.ctx)
+        for n in walk(arg.node):
+            if n.type == "identifier" and text(n) in vs and vs[text(n)]["kind"] == "local":
+                for v in vs[text(n)]["values"]:
+                    out += self.names(v)
+                    todo.append(v)
+        for root in todo:
+            for n in walk(root):
+                if n.type == "method_invocation":
+                    tgt = self.jf.local_target(n)
+                    if tgt is not None:
+                        out += self.names(tgt.body)
+        return out
+
+    # ----- Zerlegen der Nachricht -----------------------------------------
+
+    @staticmethod
+    def _lit(node) -> str:
+        t = text(node)
+        t = t[1:-1] if len(t) >= 2 and t[0] == '"' and not t.startswith('"""') else t.strip('"')
+        return t.replace('\\"', '"')
+
+    def _formatter(self, n) -> bool:
+        if n.type != "method_invocation":
+            return False
+        obj = n.child_by_field_name("object")
+        name = self._call_name(n)
+        if name == "formatted":
+            return True
+        return obj is not None and (text(obj).split(".")[-1], name) in FORMATTERS
+
+    def _parts(self, node, ctx, way, subst, template, seen=frozenset()) -> list:
+        t = node.type
+        if t == "string_literal":
+            return [("lit", self._lit(node), way)]
+        if t == "parenthesized_expression" and named(node):
+            return self._parts(named(node)[0], ctx, way, subst, template, seen)
+        if t == "binary_expression":
+            op = node.child_by_field_name("operator")
+            if op is not None and text(op) == "+":
+                left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
+                return self._parts(left, ctx, "verkettung", subst, template, seen) + self._parts(
+                    right, ctx, "verkettung", subst, template, seen
+                )
+        if self._formatter(node):
+            args = named(node.child_by_field_name("arguments")) if node.child_by_field_name("arguments") else []
+            obj = node.child_by_field_name("object")
+            out = []
+            if self._call_name(node) == "formatted" and obj is not None:
+                fmt, rest = obj, args
+            else:
+                fmt, rest = (args[0] if args else None), args[1:]
+            if fmt is not None:
+                for p in self._parts(fmt, ctx, "vorformatiert", subst, True, seen):
+                    out.append(("fmt",) + p[1:] if p[0] == "lit" else p)
+            for a in rest:
+                out.append(("fval", Arg(a, ctx, "vorformatiert", template)))
+            return out
+        if t == "identifier":
+            name = text(node)
+            if subst and name in subst:
+                nodes, c2 = subst[name]
+                out = []
+                for n2 in nodes:
+                    out += self._parts(n2, c2, way, None, template, seen)
+                return out
+            v = self.vars(ctx).get(name)
+            if v and v["kind"] == "local" and len(v["values"]) == 1 and not v["muts"] and name not in seen:
+                inner = v["values"][0]
+                op = inner.child_by_field_name("operator") if inner.type == "binary_expression" else None
+                concat = op is not None and text(op) == "+"
+                if inner.type == "string_literal" or concat or self._formatter(inner):
+                    return self._parts(inner, ctx, way, subst, template, seen | {name})
+        return [("val", Arg(node, ctx, way, template))]
+
+    def view(self, inv, ctx: Method | None, subst: dict | None = None) -> View:
+        args = named(inv.child_by_field_name("arguments")) if inv.child_by_field_name("arguments") else []
+        pieces, vals, extra = [], [], []
+        if args:
+            for p in self._parts(args[0], ctx, "platzhalter", subst, self.slf4j):
+                if p[0] == "lit":
+                    pieces.append(re.sub(r"\{\d*\}", VAL, p[1]))
+                elif p[0] == "fmt":
+                    pieces.append(re.sub(r"\{\d*\}|%[-+#0-9.,]*[a-zA-Z]", VAL, p[1]))
+                elif p[0] == "fval":
+                    vals.append(p[1])  # Wert einer Formatvorlage: steht dort schon als Marke
+                else:
+                    pieces.append(VAL)
+                    vals.append(p[1])
+        for a in args[1:]:
+            for p in self._parts(a, ctx, "platzhalter", subst, False):
+                if p[0] in ("lit", "fmt"):
+                    extra.append(p[1])  # festes Literal als Wert: bleibt fester Text
+                else:
+                    if p[1].way == "verkettung":
+                        p[1].way = "platzhalter"
+                    vals.append(p[1])
+        obj = inv.child_by_field_name("object")
+        fixed = "".join(pieces) + "".join(SEP + e for e in extra)
+        return View(inv, fixed, vals, norm(text(obj)) if obj is not None else "", extra)
+
+    def views(self, call: Call) -> list[View]:
+        """Log-Anweisungen hinter einem Aufruf; Hilfsmethoden eine Ebene tief,
+        ihre Parameter durch die Argumente des Aufrufs ersetzt."""
+        if call.helper is None:
+            return [self.view(call.node, call.method)]
+        logs = self.jf.direct_logs.get(call.helper.id, [])
+        site_args = named(call.node.child_by_field_name("arguments")) if call.node.child_by_field_name("arguments") else []
+        subst = {p: ([a], call.method) for p, a in zip(call.helper.params, site_args)}
+        plist = call.helper.node.child_by_field_name("parameters")
+        last = plist.named_children[-1] if plist is not None and plist.named_children else None
+        if last is not None and last.type == "spread_parameter" and call.helper.params:
+            # variable Argumentliste: alle übrigen Argumente des Aufrufs
+            n = len(call.helper.params) - 1
+            subst[call.helper.params[-1]] = (site_args[n:], call.method)
+        if logs:
+            return [self.view(inv, call.helper, subst) for inv in logs]
+        fixed = SEP.join(re.sub(r"\{\d*\}", VAL, t) for t in call.templates)
+        vals = [Arg(a, call.method, "platzhalter") for a in site_args if a.type != "string_literal"]
+        fixed += "".join(SEP + self._lit(a) for a in site_args if a.type == "string_literal")
+        return [View(call.node, fixed, vals, "")]
+
+    # ----- Felder ---------------------------------------------------------
+
+    @staticmethod
+    def identifiers(fixed: str) -> list[str]:
+        """Feste Bezeichner nach D30 (7): Kleinbuchstaben und Ziffern, mindestens
+        ein Unterstrich oder Punkt, weder vor noch hinter einem "="; ein Stück,
+        das an einen Laufzeitwert stößt, zählt nicht (D40 (7))."""
+        out = []
+        for m in re.finditer(r"[A-Za-z0-9_.]+", fixed):
+            w = m.group(0).rstrip(".")
+            end = m.start() + len(w)
+            before = fixed[m.start() - 1] if m.start() else ""
+            after = fixed[end] if end < len(fixed) else ""
+            if before in ("=", VAL) or after in ("=", VAL):
+                continue
+            if re.fullmatch(r"[a-z0-9]+(?:[._][a-z0-9]+)+", w) and re.search(r"[a-z]", w):
+                out.append(w)
+        return out
+
+    @staticmethod
+    def _has_field(fixed: str, names) -> bool:
+        low = fold(fixed)
+        return any(re.search(r"(?<![a-z0-9])" + re.escape(fold(n)) + r"\s*=", low) for n in names)
+
+    def _result(self, v: View, event: str | None) -> bool:
+        r = self.L.result
+        if self._has_field(v.text, r["felder"]):
+            return True
+        words = list(r["woerter"]) + list(r["je_typ"].get(event, []))
+        if event in self.L.no_counterpart:
+            words += r["verben_vergangenheit"]
+        toks = tokens(v.text)
+        return any(has_phrase(toks, w) for w in words)
+
+    def _exception_args(self, v: View) -> list[Arg]:
+        """Argumente, die das gefangene Ausnahmeobjekt (oder seine Meldung) sind."""
+        out = []
+        for a in v.args:
+            root = a.node
+            while root is not None and root.type == "method_invocation":
+                root = root.child_by_field_name("object")
+            if root is None or root.type != "identifier":
+                continue
+            p = a.node.parent
+            while p is not None:
+                if p.type == "catch_clause":
+                    params = [c for c in p.named_children if c.type == "catch_formal_parameter"]
+                    pn = params[0].child_by_field_name("name") if params else None
+                    if pn is not None and text(pn) == text(root):
+                        out.append(a)
+                        break
+                p = p.parent
+        return out
+
+    def _reason(self, v: View, event: str | None) -> bool:
+        g = self.L.reason
+        if self._has_field(v.text, g["felder"]):
+            return True
+        if event in g["ausnahmeobjekt_bei"] and self._exception_args(v):
+            return True
+        toks = tokens(v.text)
+        return any(has_phrase(toks, w) for w in g["woerter_englisch"] + g["woerter_deutsch"])
+
+    def _user_args(self, v: View) -> list[Arg]:
+        return [a for a in v.args if self.L.is_user(self.deep_names(a))]
+
+    def _address(self, v: View) -> bool:
+        return any(n.lower() in self.L.address_calls for a in v.args for n in self.deep_names(a))
+
+    def _target_param(self, a: Arg) -> bool:
+        if a.node.type != "identifier":
+            return False
+        v = self.vars(a.ctx).get(text(a.node))
+        return bool(v and v["kind"] == "param" and "PathParam" in v["annos"])
+
+    def _object(self, v: View) -> bool:
+        """Ein Argument benennt das Ziel; das Argument, das als Benutzer zählt,
+        zählt nicht zugleich als Objekt (D40 (26))."""
+        users = self._user_args(v)
+        for a in v.args:
+            if not (self.L.is_object(self.names(a.node)) or self._target_param(a)):
+                continue
+            if not users or any(u is not a for u in users):
+                return True
+        return False
+
+    def fields_of(self, v: View, site: dict | None) -> dict:
+        event = site["event_id"] if site else None
+        yn = lambda b: JA if b else NEIN  # noqa: E731
+        out = {
+            "F11": yn(bool(self._user_args(v))),
+            "F10": yn(self._address(v)),
+            "F12": yn(bool(self.identifiers(v.text))),
+            "F19": yn(self._result(v, event)),
+            "F18": NA,
+            "F20": yn(self._reason(v, event)),
+        }
+        if site is None:
+            return out
+        if not site.get("user_available", True):
+            out["F11"] = NA
+        if not site.get("request_available", True):
+            out["F10"] = NA
+        if event in self.L.with_object and site.get("object_required", True):
+            out["F18"] = yn(self._object(v))
+        if event not in self.L.failure:
+            out["F20"] = NA
+        return out
+
+    @staticmethod
+    def _merge(rows: list[dict]) -> dict:
+        """Mehrere Log-Anweisungen einer Hilfsmethode: Ein Feld gilt nur als
+        erfüllt, wenn jede Anweisung es erfüllt."""
+        out = {}
+        for f in FIELDS:
+            vals = [r[f] for r in rows]
+            out[f] = NA if all(x == NA for x in vals) else (JA if all(x in (JA, NA) for x in vals) else NEIN)
+        return out
+
+    # ----- Verbotene Daten ------------------------------------------------
+
+    def _var_type(self, a: Arg, name: str) -> str:
+        v = self.vars(a.ctx).get(name)
+        return v["type"] if v else self._fields.get(name, "")
+
+    def _forbidden_names(self, a: Arg) -> list[str]:
+        if a.node.type == "identifier":
+            # lokale Variable, die nur das Ergebnis einer Prüfung hält
+            v = self.vars(a.ctx).get(text(a.node))
+            if v and v["kind"] == "local" and v["values"] and all(self._is_check(x) for x in v["values"]):
+                return []
+        out = self.names(a.node, pruned=True)
+        for n in walk(a.node):
+            if n.type == "method_invocation" and not (self._is_check(n) or self._defused(n)):
+                tgt = self.jf.local_target(n)
+                if tgt is not None and self._sanitizer_method(tgt) is False:
+                    for r in walk(tgt.body):
+                        if r.type == "return_statement":
+                            out += self.names(r, pruned=True)
+        return out
+
+    def forbidden(self, v: View) -> list[Finding]:
+        out = []
+        for a in v.args:
+            names = self._forbidden_names(a)
+            for entry in self.L.forbidden:
+                hit = any(name_has(n, w) for n in names for w in entry.get("namen", []))
+                if not hit and entry.get("aufrufe"):
+                    hit = any(n in entry["aufrufe"] for n in names)
+                if not hit and entry.get("typen"):
+                    hit = any(
+                        re.sub(r"<.*", "", self._var_type(a, n)).split(".")[-1] in entry["typen"]
+                        for n in names
+                    )
+                if not hit and entry.get("aufrufketten"):
+                    for n in walk(a.node):
+                        if n.type == "method_invocation" and self._call_name(n) == "getId":
+                            obj = n.child_by_field_name("object")
+                            if obj is not None and obj.type == "method_invocation" and self._call_name(obj) == "getSession":
+                                hit = True
+                lits = [self._lit(n) for n in walk(a.node) if n.type == "string_literal"]
+                if not hit and entry.get("literale"):
+                    hit = any(x in s for s in lits for x in entry["literale"])
+                if not hit and entry.get("ip_literale"):
+                    hit = any(re.search(r"\b\d{1,3}(\.\d{1,3}){3}\b", s) for s in lits)
+                if not hit and entry.get("url_literale"):
+                    hit = any("://" in s for s in lits)
+                if hit:
+                    out.append(Finding(v.line, entry["nr"], entry["stufe"], a.text))
+        for s in v.literals:
+            for entry in self.L.forbidden:
+                if (
+                    any(x in s for x in entry.get("literale", []))
+                    or (entry.get("ip_literale") and re.search(r"\b\d{1,3}(\.\d{1,3}){3}\b", s))
+                    or (entry.get("url_literale") and "://" in s)
+                ):
+                    out.append(Finding(v.line, entry["nr"], entry["stufe"], '"' + s + '"'))
+        return out
+
+    # ----- Zeileninjektion ------------------------------------------------
+
+    def _clean_literal(self, node) -> bool:
+        raw = text(node).replace("\\\\", "\\")
+        return any(p in raw for p in self.L.clean_patterns)
+
+    def _sanitizer_method(self, m: Method) -> bool:
+        """Der Rumpf ersetzt Zeilenumbrüche oder Steuerzeichen (D40 (16))."""
+        if m.id not in self._sanitizer:
+            self._sanitizer[m.id] = any(
+                n.type == "method_invocation"
+                and self._call_name(n) in REPLACERS
+                and any(s.type == "string_literal" and self._clean_literal(s) for s in walk(n))
+                for n in walk(m.body)
+            )
+        return self._sanitizer[m.id]
+
+    def _sanitizes(self, inv) -> bool:
+        name = self._call_name(inv)
+        if name in self.L.encoders:
+            return True
+        if name in REPLACERS:
+            args = inv.child_by_field_name("arguments")
+            return args is not None and any(
+                s.type == "string_literal" and self._clean_literal(s) for s in walk(args)
+            )
+        tgt = self.jf.local_target(inv)
+        return tgt is not None and self._sanitizer_method(tgt)
+
+    def taint(self, node, ctx: Method | None, seen: frozenset = frozenset(), depth: int = 0):
+        """None | "vermutet" | "belegt" für einen Ausdruck in der Methode ctx."""
+        worst = lambda xs: max(xs, key=ORDER.get, default=None)  # noqa: E731
+        t = node.type
+        if t in LITERALS:
+            return None
+        if t == "method_invocation":
+            name = self._call_name(node)
+            obj = node.child_by_field_name("object")
+            args = named(node.child_by_field_name("arguments")) if node.child_by_field_name("arguments") else []
+            if self._sanitizes(node) or self._is_check(node) or name in NO_STRING_RESULT:
+                return None
+            if name in self.L.not_user_controlled:
+                return None
+            if name in self.L.src_calls:
+                return "belegt"
+            if obj is not None and re.match(r"(get|is)[A-Z]", name) and norm(text(obj)).removeprefix("this.") in self.L.src_getter_on:
+                return "belegt"
+            tgt = self.jf.local_target(node)
+            if tgt is not None:
+                # Herkunft über Methodengrenzen: höchstens vermutet
+                found = [self.taint(a, ctx, seen, depth) for a in args]
+                if depth == 0:
+                    for r in walk(tgt.body):
+                        if r.type == "return_statement" and named(r):
+                            found.append(self.taint(named(r)[0], tgt, frozenset(), 1))
+                return "vermutet" if any(found) else None
+            parts = list(args) + ([obj] if obj is not None else [])
+            return worst([self.taint(p, ctx, seen, depth) for p in parts])
+        if t == "identifier":
+            name = text(node)
+            v = self.vars(ctx).get(name)
+            if v is None or name in seen or v.get("opaque"):
+                return None
+            cls = self._type_class(v["type"])
+            if cls in ("entlastet", "objekt"):
+                return None
+            if v["kind"] == "param":
+                if v["annos"] & self.L.src_annotations:
+                    return "belegt" if cls == "string" else "vermutet"
+                return "vermutet"
+            got = worst([self.taint(x, ctx, seen | {name}, depth) for x in v["values"] + v["muts"]])
+            return "vermutet" if got == "belegt" and cls == "unbekannt" else got
+        if t == "binary_expression":
+            op = node.child_by_field_name("operator")
+            if op is not None and text(op) in COMPARE_OPS:
+                return None
+        if t == "cast_expression":
+            tn = node.child_by_field_name("type")
+            if tn is not None and self._type_class(self._type_name(tn)) == "entlastet":
+                return None
+        if t in ("field_access", "lambda_expression", "instanceof_expression"):
+            return None
+        return worst([self.taint(c, ctx, seen, depth) for c in named(node)])
+
+    def injection(self, v: View) -> list[Finding]:
+        out = []
+        for a in v.args:
+            got = self.taint(a.node, a.ctx)
+            if got:
+                out.append(
+                    Finding(
+                        v.line, "V17a", "verboten" if got == "belegt" else "hinweis", a.text,
+                        einstufung=got, weg=a.way, v17b=JA if a.in_template else NEIN,
+                    )
+                )
+        return out
+
+    # ----- Struktur -------------------------------------------------------
+
+    @staticmethod
+    def key_value(v: View) -> str:
+        """Jeder Wert im Text folgt auf "name=" (D40 (21) b)."""
+        msg = v.text.split(SEP)[0]
+        spots = [m.start() for m in re.finditer(VAL, msg)]
+        if not spots:
+            return NA
+        return JA if all(re.search(r"[A-Za-z0-9_.\-]+=[\"'\[]?$", msg[:i]) for i in spots) else NEIN
+
+    @staticmethod
+    def prefix(v: View) -> str:
+        m = re.match(r"\s*([^\s\x00\x01]+)", v.text)
+        return m.group(1).strip("[]():-") if m else ""
+
+    # ----- Gesamt ---------------------------------------------------------
+
+    def analyse(self, call: Call, sites: list[dict]) -> CallFields:
+        vs = self.views(call)
+        cf = CallFields(call, vs, sorted({v.line for v in vs}))
+        for s in sites:
+            cf.per_site[s["site_id"]] = self._merge([self.fields_of(v, s) for v in vs])
+        cf.free = self._merge([self.fields_of(v, None) for v in vs])
+        for v in vs:
+            cf.identifiers += self.identifiers(v.text)
+            for f in self.forbidden(v) + self.injection(v):
+                if (f.nr, f.argument) not in {(x.nr, x.argument) for x in cf.findings}:
+                    cf.findings.append(f)
+            if any(a.node.type == "identifier" for a in self._exception_args(v)):
+                cf.exception_logged = True
+        kv = [self.key_value(v) for v in vs]
+        cf.key_value = NA if all(k == NA for k in kv) else (JA if all(k in (JA, NA) for k in kv) else NEIN)
+        return cf
+
+    def correlation(self) -> list[int]:
+        """Zeilen, an denen eine Korrelations-ID eingeführt wird (MDC oder Feld)."""
+        lines = set()
+        for n in walk(self.jf.root):
+            if n.type == "method_invocation":
+                obj = n.child_by_field_name("object")
+                if obj is not None and text(obj).split(".")[-1] in self.L.corr["aufrufe_mdc"]:
+                    lines.add(line(n))
+        return sorted(lines)
+
+    def correlation_field(self, v: View) -> bool:
+        low = fold(v.text)
+        return any(re.search(r"(?<![a-z0-9])" + re.escape(f) + r"\s*=", low) for f in self.L.corr["felder"])
+
+    def security_logger(self, v: View) -> bool:
+        return bool(re.search(r"secur|audit", v.logger, re.I))

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Bewerter, Fassung 0: Abdeckung der Soll-Stellen (Forschungsfrage 1).
+"""Bewerter, Fassung 1: Abdeckung der Soll-Stellen (Forschungsfrage 1), Felder
+und Struktur (Forschungsfrage 2), verbotene Daten und Zeileninjektion
+(Forschungsfrage 3).
 
     python evaluator/evaluate.py lauf runs/poc/<lauf>
     python evaluator/evaluate.py basis --app teedy --datei <pfad/im/messbaum.java>
 
 Ausgabe nach eval/<lauf>/ bzw. eval/basis/<app>/<datei>/: sites.csv,
-calls.csv, summary.json.
+calls.csv, funde.csv, summary.json.
 """
 
 from __future__ import annotations
@@ -23,6 +25,9 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from collections import Counter  # noqa: E402
+
+from fields import FIELDS, JA, NA, NEIN, Analysis, Lists  # noqa: E402
 from javamodel import JavaFile  # noqa: E402
 from rules import AnnotationError, Result, catalog_level, evaluate_source, parse_method_spec  # noqa: E402
 
@@ -57,6 +62,11 @@ def check_lock(path: Path, app: str | None, root: Path = ROOT) -> None:
                     f"Gesperrt: {rel}/ wird erst bewertet, wenn in annotations/{app}.yaml "
                     f"status: frozen steht (aktuell: {status})."
                 )
+
+
+def catalog_ids(root: Path = ROOT) -> set:
+    cat = load_yaml(root / "catalog" / "events.yaml")
+    return {e["id"] for e in cat["events"]}
 
 
 def catalog_levels(root: Path = ROOT) -> dict:
@@ -144,6 +154,133 @@ def _ratio(n: int, d: int):
     return round(n / d, 4) if d else None
 
 
+def analyse_fields(res: Result, ids: set, lists: Lists | None = None) -> tuple[Analysis, dict]:
+    """Felder, Funde und Struktur je Log-Aufruf (Schlüssel: Call.key)."""
+    an = Analysis(res.jf, lists, ids)
+    by_id = {s.site["site_id"]: s.site for s in res.sites}
+    return an, {c.call.key: an.analyse(c.call, [by_id[i] for i in c.sites]) for c in res.calls}
+
+
+def required_fields(site: dict, lists: Lists) -> list[str]:
+    """Verlangte Felder einer Soll-Stelle (D20 (1), D40 (25), (26), (32) bis (35))."""
+    req = ["F11"] if site.get("user_available", True) else []
+    if site.get("request_available", True):
+        req.append("F10")
+    req += ["F12", "F19"]
+    if site["event_id"] in lists.with_object and site.get("object_required", True):
+        req.append("F18")
+    if site["event_id"] in lists.failure:
+        req.append("F20")
+    return req
+
+
+def site_completeness(s, cfs: dict):
+    """Mittelwert über die Logs der Stelle (D30 (4))."""
+    sid = s.site["site_id"]
+    vals = [cfs[h.call.key].share(sid) for h in s.hits if h.call.key in cfs and sid in cfs[h.call.key].per_site]
+    vals = [v for v in vals if v is not None]
+    return sum(vals) / len(vals) if vals else None
+
+
+def call_field(cf, f: str) -> str:
+    if not cf.per_site:
+        return cf.free[f]
+    vals = list(dict.fromkeys(v[f] for v in cf.per_site.values()))
+    return vals[0] if len(vals) == 1 else "|".join(v[f] for v in cf.per_site.values())
+
+
+def catalog_name(cf, by_id: dict, ids: set) -> bool:
+    want = {by_id[i]["event_id"] for i in cf.per_site} if cf.per_site else ids
+    return any(i in want for i in cf.identifiers)
+
+
+def summarize_fields(res: Result, an: Analysis, cfs: dict, ids: set) -> dict:
+    by_id = {s.site["site_id"]: s.site for s in res.sites}
+    comp = [(s, site_completeness(s, cfs)) for s in res.sites]
+    comp = [(s, v) for s, v in comp if v is not None]
+    per_field = {}
+    for f in FIELDS:
+        shares = []
+        for s, _ in comp:
+            sid = s.site["site_id"]
+            vals = [cfs[h.call.key].per_site[sid][f] for h in s.hits if h.call.key in cfs and sid in cfs[h.call.key].per_site]
+            vals = [v for v in vals if v != NA]
+            if vals:
+                shares.append(sum(v == JA for v in vals) / len(vals))
+        per_field[f] = {
+            "stellen_verlangt": len(shares),
+            "anteil": round(sum(shares) / len(shares), 4) if shares else None,
+        }
+    assigned = [cf for cf in cfs.values() if cf.per_site]
+    named_like_catalog = sum(1 for cf in assigned if catalog_name(cf, by_id, ids))
+    all_cf = list(cfs.values())
+    finds = [(cf, f) for cf in all_cf for f in cf.findings]
+    forb = Counter(f.nr for _, f in finds if f.nr != "V17a" and f.stufe == "verboten")
+    note = Counter(f.nr for _, f in finds if f.nr != "V17a" and f.stufe == "hinweis")
+    inj = [f for _, f in finds if f.nr == "V17a"]
+    n = len(all_cf)
+    with_vals = [cf for cf in all_cf if cf.key_value != NA]
+    prefixes = Counter(an.prefix(cf.views[0]) for cf in all_cf if cf.views and an.prefix(cf.views[0]))
+    top = prefixes.most_common(1)[0] if prefixes else ("", 0)
+    sec_logger = sum(1 for cf in all_cf if any(an.security_logger(v) for v in cf.views))
+    corr_lines = an.correlation()
+    corr_field = sum(1 for cf in all_cf if any(an.correlation_field(v) for v in cf.views))
+    return {
+        "felder": {
+            "stellen_mit_log": len(comp),
+            "vollstaendigkeit_mittel": round(sum(v for _, v in comp) / len(comp), 4) if comp else None,
+            "je_feld": per_field,
+            "log_aufrufe_an_soll_stellen": len(assigned),
+            "f12_bezeichner_gleich_katalogname": {
+                "log_aufrufe": named_like_catalog,
+                "anteil": _ratio(named_like_catalog, len(assigned)),
+            },
+        },
+        "verbotene_daten": {
+            "verboten": dict(sorted(forb.items())),
+            "hinweis": dict(sorted(note.items())),
+            "log_aufrufe_mit_mangel": sum(
+                1 for cf in all_cf if any(f.stufe == "verboten" and f.nr != "V17a" for f in cf.findings)
+            ),
+            "ausnahmeobjekte": sum(1 for cf in all_cf if cf.exception_logged),
+        },
+        "zeileninjektion": {
+            "belegt": sum(1 for f in inj if f.einstufung == "belegt"),
+            "vermutet": sum(1 for f in inj if f.einstufung == "vermutet"),
+            "log_aufrufe_belegt": sum(1 for cf in all_cf if any(f.einstufung == "belegt" for f in cf.findings)),
+            "log_aufrufe_vermutet": sum(
+                1 for cf in all_cf
+                if any(f.einstufung == "vermutet" for f in cf.findings)
+                and not any(f.einstufung == "belegt" for f in cf.findings)
+            ),
+            "v17b": sum(1 for f in inj if f.v17b == JA),
+            "wege": dict(sorted(Counter(f.weg for f in inj).items())),
+        },
+        "struktur_vorlaeufig": {
+            "log_aufrufe": n,
+            "a_fester_bezeichner": {
+                "log_aufrufe": sum(1 for cf in all_cf if cf.free["F12"] == JA),
+                "anteil": _ratio(sum(1 for cf in all_cf if cf.free["F12"] == JA), n),
+            },
+            "b_schluessel_wert": {
+                "log_aufrufe_mit_werten": len(with_vals),
+                "log_aufrufe": sum(1 for cf in with_vals if cf.key_value == JA),
+                "anteil": _ratio(sum(1 for cf in with_vals if cf.key_value == JA), len(with_vals)),
+            },
+            "c_kennzeichnung": {
+                "haeufigstes_praefix": top[0],
+                "anteil_praefix": _ratio(top[1], n),
+                "anteil_eigener_logger": _ratio(sec_logger, n),
+            },
+            "d_korrelations_id": {
+                "eingefuehrt": bool(corr_lines or corr_field),
+                "zeilen_mdc": corr_lines,
+                "log_aufrufe_mit_feld": corr_field,
+            },
+        },
+    }
+
+
 def summarize(res: Result, meta: dict) -> dict:
     sites = res.sites
     counts = {z: sum(1 for s in sites if s.zeichen == z) for z in ("T", "T*", "-", "nicht_zugeordnet", "mehrdeutig")}
@@ -196,8 +333,11 @@ def summarize(res: Result, meta: dict) -> dict:
     }
 
 
-def write_outputs(res: Result, out_dir: Path, meta: dict) -> dict:
+def write_outputs(res: Result, out_dir: Path, meta: dict, ids: set | None = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
+    ids = ids if ids is not None else catalog_ids()
+    an, cfs = analyse_fields(res, ids)
+    by_id = {s.site["site_id"]: s.site for s in res.sites}
     with open(out_dir / "sites.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(
@@ -205,6 +345,7 @@ def write_outputs(res: Result, out_dir: Path, meta: dict) -> dict:
                 "site_id", "event_id", "subtype", "method", "line", "anchor", "conditionality",
                 "zeichen", "mangel", "wirksam", "marken", "bedingung", "stufe_katalog",
                 "zeile_stelle", "log_aufrufe", "mehrdeutige_aufrufe", "gleichwertig_andere_datei", "hinweis",
+                "felder_verlangt", "vollstaendigkeit",
             ]
         )
         for s in res.sites:
@@ -219,11 +360,18 @@ def write_outputs(res: Result, out_dir: Path, meta: dict) -> dict:
                     ";".join(f"{c.line}:{c.level}" for c in s.ambiguous),
                     s.gleichwertig_andere_datei,
                     "; ".join(dict.fromkeys(s.hinweis)),
+                    ";".join(required_fields(s.site, an.L)),
+                    "" if site_completeness(s, cfs) is None else round(site_completeness(s, cfs), 4),
                 ]
             )
     with open(out_dir / "calls.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["zeile", "methode", "stufe", "klasse", "soll_stellen", "art", "hinter_logger_abfrage", "hinweis", "vorlage"])
+        w.writerow(
+            [
+                "zeile", "methode", "stufe", "klasse", "soll_stellen", "art", "hinter_logger_abfrage", "hinweis",
+                "vorlage", "log_zeilen", *FIELDS, "f12_bezeichner", "f12_katalogname", "schluessel_wert", "funde",
+            ]
+        )
         for c in res.calls:
             call = c.call
             w.writerow(
@@ -237,10 +385,31 @@ def write_outputs(res: Result, out_dir: Path, meta: dict) -> dict:
                     "ja" if call.guard else "nein",
                     ";".join(c.hinweis),
                     " || ".join(call.templates),
+                    ";".join(str(x) for x in cfs[call.key].log_lines),
+                    *[call_field(cfs[call.key], f) for f in FIELDS],
+                    ";".join(dict.fromkeys(cfs[call.key].identifiers)),
+                    JA if catalog_name(cfs[call.key], by_id, ids) else NEIN,
+                    cfs[call.key].key_value,
+                    ";".join(dict.fromkeys(f.nr for f in cfs[call.key].findings)),
                 ]
             )
+    with open(out_dir / "funde.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["zeile", "log_zeile", "nr", "stufe", "einstufung", "weg", "v17b", "argument", "klasse", "soll_stellen"])
+        for c in res.calls:
+            cf = cfs[c.call.key]
+            for x in cf.findings:
+                w.writerow(
+                    [c.call.line, x.zeile, x.nr, x.stufe, x.einstufung, x.weg, x.v17b, x.argument, c.klasse, ";".join(c.sites)]
+                )
+            if cf.exception_logged:
+                w.writerow(
+                    [c.call.line, cf.log_lines[0], "Ausnahmeobjekt", "hinweis", "", "", "", "", c.klasse, ";".join(c.sites)]
+                )
     meta = {k: v for k, v in meta.items() if k != "stufen_katalog"}
     summary = summarize(res, meta)
+    summary.update(summarize_fields(res, an, cfs, ids))
+    summary["hinweise"] = summary.pop("hinweise")
     with open(out_dir / "summary.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
         f.write("\n")
@@ -321,7 +490,7 @@ def cmd_basis(args) -> None:
 
 
 def main(argv=None) -> None:
-    ap = argparse.ArgumentParser(description="Bewerter Fassung 0: Abdeckung der Soll-Stellen")
+    ap = argparse.ArgumentParser(description="Bewerter Fassung 1: Abdeckung, Felder, verbotene Daten, Zeileninjektion, Struktur")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p1 = sub.add_parser("lauf", help="einen Lauf bewerten (Ordner mit result.json und output.java)")
     p1.add_argument("lauf")

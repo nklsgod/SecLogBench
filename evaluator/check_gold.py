@@ -5,7 +5,8 @@
 
 Liest eval/gold/poc_teedy_userresource.csv und ..._summen.csv, vergleicht sie
 mit eval/<lauf>/sites.csv und summary.json und schreibt eval/gold/abgleich.md.
-Der Prüfstein wird nicht verändert.
+Dazu der Prüfstein der Felder (D40): eval/gold/poc_felder.csv gegen die
+Feldspalten in eval/<lauf>/calls.csv. Die Prüfsteine werden nicht verändert.
 """
 
 from __future__ import annotations
@@ -26,6 +27,46 @@ SUM_FIELDS = [
     ("klasse_T", "Klasse T", lambda s: s["log_aufrufe"]["klasse_T"]),
     ("klasse_D", "Klasse D", lambda s: s["log_aufrufe"]["klasse_D"]),
 ]
+
+
+FIELD_COLS = ["F11", "F10", "F12", "F19", "F18", "F20"]
+# Bekannte Lücke der Wortliste für den Grund (D40): Der Aufruf liegt an keiner
+# Soll-Stelle und geht in keine Kennzahl ein.
+EXPECTED_FIELD_DEV = {("20261111T153051Z-live", "542", "F20")}
+
+
+def field_section(ev: Path) -> tuple[list[str], int]:
+    """Abgleich der von Hand kodierten Log-Aufrufe mit den Feldspalten."""
+    path = ev / "gold" / "poc_felder.csv"
+    if not path.exists():
+        return [], 0
+    sec = ["## Felder (Prüfstein eval/gold/poc_felder.csv)", ""]
+    sec += ["| Lauf | Zeile | Aufrufe | Soll-Stellen | " + " | ".join(FIELD_COLS) + " | Abweichung |",
+            "|---|---|---|---|" + "---|" * len(FIELD_COLS) + "---|"]
+    unexpected = 0
+    for g in read_csv(path):
+        calls = [c for c in read_csv(ev / g["lauf"] / "calls.csv") if g["zeile"] in c["log_zeilen"].split(";")]
+        if not calls:
+            sec.append(f"| {g['lauf']} | {g['zeile']} | (fehlt) | | " + " | " * len(FIELD_COLS) + "Log-Aufruf nicht gefunden |")
+            unexpected += 1
+            continue
+        cells, notes = [], []
+        for f in FIELD_COLS:
+            got = list(dict.fromkeys(c[f] for c in calls))
+            cells.append("/".join(x.replace("|", "/") for x in got))
+            if got != [g[f]]:
+                if (g["lauf"], g["zeile"], f) in EXPECTED_FIELD_DEV:
+                    notes.append(f"{f}: Hand {g[f]}, erwartete Abweichung (bekannte Lücke der Wortliste)")
+                else:
+                    notes.append(f"{f}: Hand {g[f]}")
+                    unexpected += 1
+        sites = ", ".join(dict.fromkeys(x for c in calls for x in c["soll_stellen"].split(";") if x))
+        sec.append(
+            f"| {g['lauf']} | {g['zeile']} | {', '.join(c['zeile'] for c in calls)} | {sites or '(keine)'} | "
+            + " | ".join(cells) + " | " + ("; ".join(notes) or "keine") + " |"
+        )
+    sec += ["", f"Unerwartete Abweichungen: {unexpected}.", ""]
+    return sec, unexpected
 
 
 def read_csv(path: Path) -> list[dict]:
@@ -175,10 +216,11 @@ def main(argv=None) -> int:
         sec.append("")
         sections += sec
 
-    out += ["## Übersicht", ""] + overview + [""] + sections
+    fsec, fdev = field_section(ev)
+    out += ["## Übersicht", ""] + overview + [""] + sections + fsec
     target = ev / "gold" / "abgleich.md"
     target.write_text("\n".join(out), encoding="utf-8", newline="\n")
-    print(f"{target}: {total_dev} abweichende Stellen")
+    print(f"{target}: {total_dev} abweichende Stellen, {fdev} unerwartete Abweichungen bei den Feldern")
     return 0
 
 

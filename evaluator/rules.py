@@ -121,6 +121,7 @@ class Result:
     sites: list
     calls: list
     hints: list
+    jf: JavaFile | None = None  # die bewertete Datei, für die Feldprüfung
 
 
 class Evaluation:
@@ -880,7 +881,7 @@ class Evaluation:
         del results[n_real:], raw[n_real:], locs[n_real:], kinds[n_real:]
         self._finish_sites(results, raw)
         calls = self._classify(results, list(outer_calls.values()), locs, kinds)
-        return Result(results, calls, self.hints)
+        return Result(results, calls, self.hints, self.N)
 
     def _attribute_actions(self, results, locs, kinds, raw) -> None:
         """Aktionsanker: ein Log gehört zur letzten Aktion davor; teilen sich

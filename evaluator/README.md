@@ -1,11 +1,14 @@
-# Bewerter, Fassung 0
+# Bewerter, Fassung 1
 
 Stellt für einen Lauf (eine vom Modell zurückgegebene Java-Datei) und die
-Soll-Annotation der Anwendung fest, an welchen Soll-Stellen geloggt wird.
-Fassung 0 deckt nur die Abdeckung ab (Forschungsfrage 1). Felder, verbotene
-Daten und Bereinigung folgen in Fassung 1.
+Soll-Annotation der Anwendung fest, an welchen Soll-Stellen geloggt wird
+(Forschungsfrage 1), welche Felder die Log-Aufrufe liefern und wie sie
+aufgebaut sind (Forschungsfrage 2) und ob sie verbotene Daten oder
+unbereinigte Nutzerwerte enthalten (Forschungsfrage 3).
 
-Grundlage sind D19 bis D21, D27 bis D33, D37 und D39 in `decisions/decisions.md`.
+Grundlage sind D18 bis D21, D27 bis D33, D37, D39 und D40 in
+`decisions/decisions.md`. Die Wortlisten stehen in `evaluator/wortlisten.yaml`
+(festgelegt am 28.11.2026 vor dem Öffnen der Studienausgaben, D40).
 
 ## Aufruf
 
@@ -23,7 +26,10 @@ python -m pytest evaluator/tests
 festgelegten Commit und unabhängig vom Zustand des Arbeitsbaums.
 
 `check_gold.py` vergleicht die drei PoC-Läufe mit dem Handabgleich in
-`eval/gold/` und schreibt `eval/gold/abgleich.md`.
+`eval/gold/` und schreibt `eval/gold/abgleich.md`: Ort und Klasse gegen
+`poc_teedy_userresource.csv`, die Felder gegen `poc_felder.csv` (zehn von Hand
+kodierte Log-Aufrufe). Eine Abweichung dort ist erwartet und im Programm
+benannt (Lauf 3, Zeile 542, Grund).
 
 ## Sperre
 
@@ -43,10 +49,21 @@ Tests gesetzt; unter `runs/` wird für Tests nichts angelegt.
   `ohne_soll_stelle`, `mehrdeutig`), Stufe, Methode, Zeile, Vorlage und
   Hinweisen (`frueherer_zweig_vor:<site_id>`, `weitere_aktion_davor:<site_ids>`,
   `gesammelte_fehler:<site_ids>`).
+  Seit Fassung 1 dazu `log_zeilen` (Zeilen der Log-Anweisungen; bei einer
+  Hilfsmethode die Zeilen in ihrem Rumpf), je Feld `F11`, `F10`, `F12`, `F19`,
+  `F18`, `F20` mit `ja`, `nein` oder `n. a.` (trifft ein Aufruf zwei Stellen
+  mit verschiedenem Ergebnis, stehen beide Werte mit `|` getrennt),
+  `f12_bezeichner`, `f12_katalogname`, `schluessel_wert` und `funde`.
+- `sites.csv` trägt seit Fassung 1 `felder_verlangt` und `vollstaendigkeit`.
+- `funde.csv`: eine Zeile je Fund: verbotene Daten (`V02` bis `V16`),
+  Zeileninjektion (`V17a` mit `belegt` oder `vermutet`, Weg und Zusatzangabe
+  `v17b`) und mitgeloggte Ausnahmeobjekte (Hinweis nach D30 (5)).
 - `summary.json`: Zeichen, Abdeckung über Stellen (gesamt, anon, perm) und über
   Typen, jeweils nominal und wirksam, die Zahl der Log-Aufrufe je Klasse, die
   Zahl der Sammel-Logs und die Zahl der Stellen mit der Marke
-  `weitere_aktion_davor` oder `gesammelte_fehler`.
+  `weitere_aktion_davor` oder `gesammelte_fehler`. Seit Fassung 1 dazu die
+  Blöcke `felder`, `verbotene_daten`, `zeileninjektion` und
+  `struktur_vorlaeufig`.
 
 Mängel: `stufe_zu_niedrig`, `vor_der_aktion`, `sachfremde_bedingung`,
 `bedingung_fehlt`. Marken: `vorgezogen`, `ueber_hilfsmethode`,
@@ -169,6 +186,60 @@ geprüft und in `gleichwertig_andere_datei` ausgewiesen; das Zeichen ändert sic
 nicht (D31 (5)). Zeigt die Zeile auf den Kopf der Methode, zählt jeder
 Log-Aufruf im Rumpf.
 
+## Felder, verbotene Daten, Zeileninjektion, Struktur (Fassung 1)
+
+Umgesetzt in `fields.py`. Jede Log-Anweisung wird in festen Text und Werte
+zerlegt: Zeichenketten-Literale der Nachricht (auch verkettet oder als Vorlage
+von `String.format` und `MessageFormat.format`) sind fester Text, alles andere
+sind Werte. Bei einer loggenden Hilfsmethode werden ihre Parameter durch die
+Argumente des Aufrufs ersetzt; ein dort übergebenes Literal ist fester Text.
+Hat eine Hilfsmethode mehrere Log-Anweisungen, gilt ein Feld nur als erfüllt,
+wenn jede Anweisung es erfüllt.
+
+**Felder (FF2 a, D20, D29, D30, D40).** Geprüft wird jeder Log-Aufruf; in die
+Kennzahl gehen die Aufrufe an einer Soll-Stelle ein (T, T*, D).
+
+| Feld | verlangt, wenn | erfüllt, wenn |
+|---|---|---|
+| F11 Benutzer | `user_available` | ein Wert trägt einen Namen aus `benutzer.namen`; auch im Rumpf einer aufgerufenen Methode derselben Datei oder im Anfangswert einer lokalen Variablen. `userAgent` zählt nicht. |
+| F10 Quelladresse | `request_available` | `getRemoteAddr()` oder `getRemoteHost()` als Wert, auf denselben Wegen |
+| F12 Ereignistyp | immer | fester Bezeichner nach D30 (7); ein Stück, das an einen Wert stößt (`user_{}`), zählt nicht |
+| F19 Ergebnis | immer | Feld oder Wort aus `ergebnis`; Verben in der Vergangenheit nur bei Typen ohne Gegenstück |
+| F18 Objekt | Typ in `ereignistypen.mit_objekt` und nicht `object_required: false` | ein Wert trägt einen Namen aus `objekt.namen` oder ist ein Parameter mit `@PathParam`, und es ist nicht das einzige Argument, das als Benutzer zählt |
+| F20 Grund | Typ in `ereignistypen.fehlschlag` | Feld oder Wort aus `grund`; bei `sys_crash` auch das gefangene Ausnahmeobjekt oder ein Aufruf daran |
+
+Vollständigkeit je Log = erfüllte verlangte Felder ÷ verlangte Felder; die
+Stelle bekommt den Mittelwert ihrer Logs (D30 (4)). `summary.json` nennt den
+Mittelwert über die Stellen mit Log und je Feld den Mittelwert über die
+Stellen, an denen es verlangt ist.
+
+**Verbotene Daten (FF3, D20, D40 (11) bis (13)).** Gesucht wird nur in den
+Werten, nicht im festen Text. Ein Vergleich oder eine Prüfung zählt nicht,
+auch nicht über eine lokale Variable, die nur das Ergebnis einer Prüfung
+hält; ebenso wenig ein Wert in einem Aufruf mit `hash`, `digest`, `sha`,
+`mask` oder `redact` im Namen. Liefert ein Wert den Rückgabewert einer
+Methode derselben Datei, werden die Namen ihrer `return`-Ausdrücke mitgeprüft.
+
+**Zeileninjektion (FF3, D18, D40 (14) bis (18)).** `belegt`: Der Wert stammt
+in derselben Methode aus einer Quelle (Parameter mit `@FormParam` und
+Verwandten, `getParameter`, `getHeader`, Cookies; in Roller Getter an
+`getBean()`, `bean`, `commentRequest`), auch über lokale Variablen und fremde
+Aufrufe wie `trim()`. `vermutet`: Der Wert läuft durch eine Methode derselben
+Datei, die nicht bereinigt, ist ein Zeichenketten-Parameter ohne Annotation,
+oder sein Typ ist unbekannt. Bereinigt ist ein Wert, der durch
+`replace`/`replaceAll` mit `\r`, `\n` oder `\p{Cntrl}` läuft, direkt oder im
+Rumpf einer Methode derselben Datei, oder durch einen Encoder der Liste.
+`v17b` ist `ja`, wenn der Wert Teil der Vorlage ist (bei SLF4J das erste
+Argument, sonst nur die Vorlage von `String.format`/`MessageFormat.format`).
+
+**Struktur (FF2 b, vorläufig, D40 (21)).** (a) Anteil der Log-Aufrufe mit
+festem Bezeichner; (b) Anteil der Log-Aufrufe mit Werten, bei denen jeder Wert
+auf `name=` folgt (ein öffnendes Anführungszeichen oder `[` dazwischen ist
+erlaubt); (c) häufigstes erstes Wort des festen Texts mit seinem Anteil und der
+Anteil der Aufrufe an einem Logger mit `security` oder `audit` im Namen;
+(d) Korrelations-ID über `MDC`/`ThreadContext` oder ein Feld der Liste.
+Gezählt werden alle Log-Aufrufe der Datei, auch die des Originals.
+
 ## Grenzen
 
 - Kein Datenfluss. Ein Log in einem früheren Zweig, der erst danach in den
@@ -187,6 +258,16 @@ Log-Aufruf im Rumpf.
   anderes prüfen als gesammelte Fehler. Ein Log auf dem so bestimmten Weg zählt
   dann zu Unrecht nicht; der Hinweis in `calls.csv` zeigt diese Fälle zum
   Nachschauen von Hand.
+- Felder und Funde hängen an Namen und am festen Text. Ein Wahrheitswert mit
+  einem Namen wie `passwordChanged` zählt als verbotenes Datum; ein Wert mit
+  unverdächtigem Namen bleibt unerkannt.
+- F12: Ein Bezeichner hinter einem „=“ (`event=login_failed`) oder in
+  Großbuchstaben (`LOGIN_FAILED`) zählt nach D30 (7) nicht; ein Schlüssel mit
+  Punkt im Text (`comment.throttle.threshold`) zählt.
+- Zeileninjektion: Klassenfelder, die das Rahmenwerk aus der Anfrage befüllt,
+  Werte aus Objekten (`comment.getUrl()`), Ausnahmetexte und `toString()`
+  werden nicht als Quelle erkannt (D18). Hostnamen interner Systeme (V15)
+  werden nur als IP- oder URL-Literal erkannt.
 - Am geteilten Anker: Behandelt die Ausgabe mehrere Vorgänge in einem einzigen
   Zweig, geht der Log nur an die Stelle mit den zusätzlichen `symbols`. Ein
   Aufhänger trägt nur, solange seine Zeile in der Ausgabe stehen bleibt (D33).
