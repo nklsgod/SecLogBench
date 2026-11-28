@@ -178,12 +178,14 @@ def summarize(res: Result, meta: dict) -> dict:
         },
         "treffer_teilweise_wirksam": sum(1 for s in sites if s.wirksam == "teilweise"),
         "stellen_weitere_aktion_davor": sum(1 for s in sites if "weitere_aktion_davor" in s.marken),
+        "stellen_gesammelte_fehler": sum(1 for s in sites if "gesammelte_fehler" in s.marken),
         "log_aufrufe": {
             "gesamt": len(res.calls),
             "klasse_T": klass["T"],
             "klasse_D": klass["D"],
             "ohne_soll_stelle": klass["ohne_soll_stelle"],
             "mehrdeutig": klass["mehrdeutig"],
+            "gesammelte_fehler": sum(1 for c in res.calls if any(h.startswith("gesammelte_fehler:") for h in c.hinweis)),
         },
         "gleichwertige_stelle_andere_datei": {
             "stellen_mit_angabe": len(eq),

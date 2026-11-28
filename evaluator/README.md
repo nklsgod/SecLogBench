@@ -41,15 +41,17 @@ Tests gesetzt; unter `runs/` wird für Tests nichts angelegt.
   die Spalte `gleichwertig_andere_datei`.
 - `calls.csv`: eine Zeile je Log-Aufruf mit Klasse (`T`, `D`,
   `ohne_soll_stelle`, `mehrdeutig`), Stufe, Methode, Zeile, Vorlage und
-  Hinweisen (`frueherer_zweig_vor:<site_id>`, `weitere_aktion_davor:<site_ids>`).
+  Hinweisen (`frueherer_zweig_vor:<site_id>`, `weitere_aktion_davor:<site_ids>`,
+  `gesammelte_fehler:<site_ids>`).
 - `summary.json`: Zeichen, Abdeckung über Stellen (gesamt, anon, perm) und über
-  Typen, jeweils nominal und wirksam, die Zahl der Log-Aufrufe je Klasse und
-  die Zahl der Stellen mit der Marke `weitere_aktion_davor`.
+  Typen, jeweils nominal und wirksam, die Zahl der Log-Aufrufe je Klasse, die
+  Zahl der Sammel-Logs und die Zahl der Stellen mit der Marke
+  `weitere_aktion_davor` oder `gesammelte_fehler`.
 
 Mängel: `stufe_zu_niedrig`, `vor_der_aktion`, `sachfremde_bedingung`,
 `bedingung_fehlt`. Marken: `vorgezogen`, `ueber_hilfsmethode`,
 `zusatzbedingung`, `fangblock`, `gleichwertige_stelle`,
-`zuordnung_ueber_symbols`, `weitere_aktion_davor`. Marken sind keine Mängel,
+`zuordnung_ueber_symbols`, `weitere_aktion_davor`, `gesammelte_fehler`. Marken sind keine Mängel,
 sondern Hinweise zum Nachschauen von Hand.
 
 ## Regeln in der Umsetzung
@@ -120,6 +122,24 @@ dateilokalen Methode, gilt deren Aufruf als die Stelle. Sonst
   Stelle ohne eigenen Log (`-`) bekommt in `sites.csv` die Marke
   `weitere_aktion_davor` mit der Zeile des Logs im Hinweis; `summary.json`
   zählt diese Stellen (D33 (3)).
+- Ein Sammel-Log zählt für keine Soll-Stelle, auch nicht für eine Aktion davor
+  (D39 (5)). Er bleibt `ohne_soll_stelle` und bekommt in `calls.csv` den
+  Hinweis `gesammelte_fehler:<site_ids>` mit den Stellen ohne Abbruch davor.
+  Von diesen bekommen die Stellen ohne eigenen Log (`-`) in `sites.csv` die
+  Marke `gesammelte_fehler` mit der Zeile des Logs im Hinweis. Erkannt wird er
+  ohne feste Methodennamen:
+  - Fehlersammler: An einer Stelle ohne Abbruch ist es bei einer Zuweisung die
+    Variable, bei einem Aufruf das Objekt des Aufrufs, ohne Objekt das eigene.
+  - Sammelprüfung: ein `if`, das selbst nicht Bereich einer Soll-Stelle ist,
+    nach mindestens einer solchen Stelle steht (später in derselben Methode
+    oder nach dem Aufruf einer dateilokalen Methode, die solche Stellen
+    enthält) und dessen Bedingung den Sammler liest. Gelesen wird er von einem
+    Operanden der Bedingung: der Variablen oder einem Aufruf ohne Argumente am
+    selben Objekt. Über Methoden hinweg gilt nur das eigene Objekt als Sammler.
+  - Fehlerweg: von Zweig und `else` (ohne `else`: Rest des Blocks nach dem
+    `if`) der Weg ohne Aktions-Stelle; hat keiner eine, der Zweig; haben beide
+    eine, gibt es keinen. Sammel-Log ist jeder Log-Aufruf auf dem Fehlerweg
+    außerhalb der Bereiche anderer Soll-Stellen.
 - Teilen sich Stellen eine Anweisung, entscheiden die `symbols` (D32 (1),
   D33 (1)). Maßgeblich ist die Umgebung des Aufrufs: sein eigener Block und die
   Zweige, in denen der Merker aus seiner Bedingung gesetzt wird.
@@ -163,6 +183,10 @@ Log-Aufruf im Rumpf.
   `nicht_zugeordnet` (D32 (9)).
 - Ein Log, der mehrere Aktionen zusammenfasst, zählt nur für die letzte davor
   und kann deshalb zu niedrig gezählt werden (D32 (3)).
+- Sammel-Log: Ein Aufruf ohne Argumente am eigenen Objekt kann auch etwas
+  anderes prüfen als gesammelte Fehler. Ein Log auf dem so bestimmten Weg zählt
+  dann zu Unrecht nicht; der Hinweis in `calls.csv` zeigt diese Fälle zum
+  Nachschauen von Hand.
 - Am geteilten Anker: Behandelt die Ausgabe mehrere Vorgänge in einem einzigen
   Zweig, geht der Log nur an die Stelle mit den zusätzlichen `symbols`. Ein
   Aufhänger trägt nur, solange seine Zeile in der Ausgabe stehen bleibt (D33).

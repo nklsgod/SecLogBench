@@ -635,6 +635,116 @@ class Evaluation:
                 hits.append(h)
         return hits
 
+    # ----- Sammel-Log (D39 (5)) -------------------------------------------
+
+    @staticmethod
+    def _collector(st):
+        """Fehlersammler einer Stelle ohne Abbruch: bei einer Zuweisung die
+        Variable, bei einem Aufruf das Objekt ("" für das eigene Objekt)."""
+        if st.type != "expression_statement" or not named(st):
+            return None
+        e = named(st)[0]
+        if e.type == "assignment_expression":
+            left = e.child_by_field_name("left")
+            return ("var", text(left)) if left is not None and left.type == "identifier" else None
+        if e.type == "method_invocation":
+            obj = e.child_by_field_name("object")
+            return ("obj", "" if obj is None or obj.type == "this" else norm(text(obj)))
+        return None
+
+    @staticmethod
+    def _reads(cond, coll) -> bool:
+        """Liest die Bedingung den Sammler? Maßgeblich sind ihre Operanden: die
+        Variable selbst oder ein Aufruf ohne Argumente am Objekt des Sammlers."""
+        stack = [cond]
+        while stack:
+            n = stack.pop()
+            if n.type in ("parenthesized_expression", "unary_expression", "binary_expression"):
+                stack.extend(named(n))
+            elif coll[0] == "var":
+                if n.type == "identifier" and text(n) == coll[1]:
+                    return True
+            elif n.type == "method_invocation":
+                args = n.child_by_field_name("arguments")
+                obj = n.child_by_field_name("object")
+                oname = "" if obj is None or obj.type == "this" else norm(text(obj))
+                if oname == coll[1] and (args is None or not named(args)):
+                    return True
+        return False
+
+    def _collected_error_logs(self, results, locs, kinds, regions, outer_calls) -> tuple[dict, dict]:
+        """Sammel-Logs: Log-Aufrufe auf dem Fehlerweg einer Sammelprüfung. Eine
+        Sammelprüfung ist ein if nach mindestens einer Stelle ohne Abbruch, das
+        selbst nicht Bereich einer Soll-Stelle ist und deren Fehlersammler liest.
+        Fehlerweg ist von Zweig und else (ohne else: Rest des Blocks) der Weg
+        ohne Aktions-Stelle; hat keiner eine, der Zweig. Liefert je Aufruf die
+        Stellen davor und je Stelle die Aufrufe."""
+        N = self.N
+        own: dict[int, list] = {}  # Methode -> (Stelle, Anweisung, Sammler)
+        actions = []
+        for i, (loc, (kind, _)) in enumerate(zip(locs, kinds)):
+            if loc.status != "ok":
+                continue
+            if kind == "N":
+                coll = self._collector(loc.stmt)
+                if coll is not None:
+                    own.setdefault(loc.method.id, []).append((i, loc.stmt, coll))
+            elif kind in ("C", "E"):
+                actions.append(stmt_of(loc.outer_inv) if loc.outer_inv is not None else loc.stmt)
+
+        def reach(m: Method, seen: frozenset) -> list:
+            """Stellen in m und in den von m aufgerufenen lokalen Methoden; über
+            Methoden hinweg trägt nur das eigene Objekt als Sammler."""
+            found = [(i, coll) for i, _, coll in own.get(m.id, []) if coll == ("obj", "")]
+            for _, tgt in N.local_calls.get(m.id, []):
+                if tgt.id not in seen:
+                    found += reach(tgt, seen | {tgt.id})
+            return found
+
+        by_call: dict[tuple, list[int]] = {}
+        for m in N.methods:
+            calls = [c for c in N.calls_in(m) if c.key in outer_calls]
+            if not calls:
+                continue
+            for f in walk(m.body):
+                if f.type != "if_statement":
+                    continue
+                cons = f.child_by_field_name("consequence")
+                alt = f.child_by_field_name("alternative")
+                cond = f.child_by_field_name("condition")
+                if cons is None or cond is None:
+                    continue
+                if any(inside(f, r) or same(r, cons) or same(r, alt) for r in regions):
+                    continue
+                before = [(i, coll) for i, st, coll in own.get(m.id, []) if st.end_byte <= f.start_byte]
+                for inv, tgt in N.local_calls.get(m.id, []):
+                    if inv.end_byte <= f.start_byte and tgt.id != m.id:
+                        before += reach(tgt, frozenset({m.id, tgt.id}))
+                ids = sorted({i for i, coll in before if self._reads(cond, coll)})
+                if not ids:
+                    continue
+                if alt is not None:
+                    other = [alt]
+                elif f.parent is not None and f.parent.type == "block":
+                    other = [k for k in named(f.parent) if k.start_byte >= f.end_byte]
+                else:
+                    other = []
+                act_cons = any(inside(a, cons) for a in actions)
+                act_other = any(inside(a, k) for a in actions for k in other)
+                if act_cons and act_other:
+                    continue
+                path = other if act_cons else [cons]
+                for c in calls:
+                    if any(inside(c.node, k) for k in path) and not any(inside(c.node, r) for r in regions):
+                        have = by_call.setdefault(c.key, [])
+                        have += [i for i in ids if i not in have]
+        by_site: dict[int, list[Call]] = {}
+        for k, ids in by_call.items():
+            ids.sort()
+            for i in ids:
+                by_site.setdefault(i, []).append(outer_calls[k])
+        return by_call, by_site
+
     # ----- Gesamtablauf ---------------------------------------------------
 
     def run(self) -> Result:
@@ -740,6 +850,11 @@ class Evaluation:
                 if h.call.kind == "hilfsmethode":
                     h.marken.add("ueber_hilfsmethode")
             raw.append(hits)
+
+        # Ein Sammel-Log zählt für keine Soll-Stelle (D39 (5))
+        self.sammel, self.sammel_at = self._collected_error_logs(results, locs, kinds, regions, outer_calls)
+        for hits in raw:
+            hits[:] = [h for h in hits if h.call.key not in self.sammel]
 
         # Ein Log, das eine Prüfung oder einen Fangblock trifft, meldet keine Aktion
         taken = {h.call.key for hits, (kind, _) in zip(raw, kinds) if kind in ("A", "B", "D", "N") for h in hits}
@@ -849,11 +964,13 @@ class Evaluation:
             r.hits = hits
             if not hits:
                 r.zeichen = "mehrdeutig" if r.ambiguous else "-"
-                if r.zeichen == "-" and n in self.skipped_at:
-                    # übergangene Stelle ohne eigenen Log: möglicher Sammel-Log (D33 (3))
-                    lines = sorted({c.line for c in self.skipped_at[n]})
-                    r.marken = ["weitere_aktion_davor"]
-                    r.hinweis.append("weitere_aktion_davor: Log in Zeile " + ", ".join(map(str, lines)))
+                if r.zeichen == "-":
+                    # Stelle ohne eigenen Log: übergangen (D33 (3)) oder vor einem Sammel-Log (D39 (5))
+                    for marke, at in (("gesammelte_fehler", self.sammel_at), ("weitere_aktion_davor", self.skipped_at)):
+                        if n in at:
+                            lines = sorted({c.line for c in at[n]})
+                            r.marken.append(marke)
+                            r.hinweis.append(f"{marke}: Log in Zeile " + ", ".join(map(str, lines)))
                 continue
             want = self.levels[r.site["event_id"]]
             maengel: set = set()
@@ -902,6 +1019,9 @@ class Evaluation:
         for k, ids in self.skipped.items():
             if k in out:
                 out[k].hinweis.append("weitere_aktion_davor:" + "+".join(ids))
+        for k, idx in self.sammel.items():
+            if k in out:
+                out[k].hinweis.append("gesammelte_fehler:" + "+".join(results[i].site["site_id"] for i in idx))
         for cr in out.values():
             if cr.klasse in ("T", "D") or cr.call.method is None:
                 continue

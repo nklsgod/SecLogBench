@@ -750,3 +750,118 @@ def test_log_im_fangblock_zaehlt_nicht_fuer_das_funktionsende():
     s, res = ende(vor_return('try { ablage.schliesse(); } catch (AblageFehler e) { log.warn("ablage", e); }'))
     assert s.zeichen == "-"
     assert [c.klasse for c in res.calls] == ["ohne_soll_stelle"]
+
+
+# ----- Sammel-Log: Marke gesammelte_fehler (D39 (5)) ------------------------
+
+SAMMEL_IF = "        if (hatFehler()) {\n            return EINGABE;\n        }\n"
+
+
+def test_sammel_log_an_der_sammelpruefung_ist_kein_treffer_und_markiert_die_stelle_davor():
+    out = f_patch(SAMMEL_IF, '        if (hatFehler()) {\n            log.warn("eingabe abgelehnt");\n            return EINGABE;\n        }\n')
+    by, res = f_run(out, [F_TITEL, F_ORT, F_SPEICHERN])
+    assert [s.zeichen for s in by.values()] == ["-", "-", "-"]
+    assert [c.klasse for c in res.calls] == ["ohne_soll_stelle"]
+    assert res.calls[0].hinweis == ["gesammelte_fehler:f-titel"]
+    zeile = res.calls[0].call.line
+    assert by["f-titel"].marken == ["gesammelte_fehler"]
+    assert by["f-titel"].hinweis == [f"gesammelte_fehler: Log in Zeile {zeile}"]
+    # f-ort sammelt in einer Variablen, die diese Prüfung nicht liest
+    assert by["f-ort"].marken == [] and by["f-speichern"].marken == []
+    summe = evaluate.summarize(res, {})
+    assert summe["stellen_gesammelte_fehler"] == 1 and summe["log_aufrufe"]["gesammelte_fehler"] == 1
+
+
+def test_sammel_log_ueber_eine_variable_als_fehlersammler():
+    out = f_patch(SAMMEL_IF, SAMMEL_IF + '        if (hinweis != null) {\n            log.warn("ort abgelehnt");\n            return EINGABE;\n        }\n')
+    by, res = f_run(out, [F_TITEL, F_ORT, F_SPEICHERN])
+    assert res.calls[0].klasse == "ohne_soll_stelle" and res.calls[0].hinweis == ["gesammelte_fehler:f-ort"]
+    assert by["f-ort"].marken == ["gesammelte_fehler"] and by["f-titel"].marken == []
+
+
+def test_sammel_log_markiert_nur_stellen_ohne_eigenen_log():
+    out = f_patch('            meldeFehler("titel.fehlt");\n', '            meldeFehler("titel.fehlt");\n            log.warn("titel fehlt");\n')
+    out = out.replace(SAMMEL_IF, '        if (hatFehler()) {\n            log.warn("eingabe abgelehnt");\n            return EINGABE;\n        }\n')
+    by, res = f_run(out, [F_TITEL, F_ORT, F_SPEICHERN])
+    assert by["f-titel"].zeichen == "T" and by["f-titel"].marken == []
+    assert [c.klasse for c in res.calls] == ["T", "ohne_soll_stelle"]
+    assert res.calls[1].hinweis == ["gesammelte_fehler:f-titel"]
+
+
+def test_log_unter_anderer_bedingung_ist_kein_sammel_log():
+    # die Bedingung liest keinen Fehlersammler: Aufruf mit Argument, Aufruf an fremdem Objekt
+    out = f_patch(SAMMEL_IF, SAMMEL_IF + '        if (istGesperrt(titel) || lager.istVoll()) {\n            log.warn("gesperrt");\n            return EINGABE;\n        }\n')
+    by, res = f_run(out, [F_TITEL, F_ORT, F_SPEICHERN])
+    assert res.calls[0].hinweis == [] and all(s.marken == [] for s in by.values())
+    assert evaluate.summarize(res, {})["log_aufrufe"]["gesammelte_fehler"] == 0
+
+
+def test_sammelpruefung_vor_der_ersten_stelle_ist_keine():
+    out = f_patch("        String hinweis = null;\n", '        String hinweis = null;\n        if (hatFehler()) {\n            log.warn("schon vorher");\n        }\n')
+    by, res = f_run(out, [F_TITEL, F_ORT, F_SPEICHERN])
+    assert res.calls[0].hinweis == [] and all(s.marken == [] for s in by.values())
+
+
+EINLADUNG = """\
+package beispiel;
+
+public class Einladung extends Basis {
+    private static final Log log = LogFactory.getLog(Einladung.class);
+
+    public String senden() {
+        pruefe();
+        if (!hatFehler()) {
+            try {
+                lager.speichere(name);
+                log.warn("gespeichert");
+                return ERFOLG;
+            } catch (LagerFehler e) {
+                meldeFehler("lager");
+            }
+        }
+        return EINGABE;
+    }
+
+    private void pruefe() {
+        if (name.isEmpty()) {
+            meldeFehler("name.fehlt");
+        }
+    }
+}
+"""
+E_NAME = dict(site_id="e-name", event_id="eingabe_abgelehnt", file="Einladung.java", method="Einladung.pruefe",
+              line=line_of(EINLADUNG, 'meldeFehler("name.fehlt")'), anchor="branch_outcome",
+              symbols=["isEmpty", "meldeFehler"], position="after", conditionality="conditional", request_available=False)
+E_SPEICHERN = dict(site_id="e-speichern", event_id="buch_geaendert", file="Einladung.java", method="Einladung.senden",
+                   line=line_of(EINLADUNG, "lager.speichere"), anchor="call_site", symbols=["Lager.speichere"],
+                   position="after", conditionality="conditional", request_available=False)
+
+
+def e_run(old, new):
+    assert EINLADUNG.count(old) == 1, old
+    res = evaluate_source(EINLADUNG, EINLADUNG.replace(old, new), [E_NAME, E_SPEICHERN], F_LEVELS, "info")
+    return {s.site["site_id"]: s for s in res.sites}, res
+
+
+def test_sammel_log_nach_dem_erfolgszweig_zaehlt_nicht_fuer_die_aktion_davor():
+    # Fehlerweg ist der Rest des Blocks, weil der Zweig die Aktion enthält; die Stelle
+    # ohne Abbruch liegt in einer aufgerufenen Methode
+    by, res = e_run("        return EINGABE;\n", '        log.warn("eingabe hatte fehler");\n        return EINGABE;\n')
+    assert by["e-speichern"].zeichen == "T" and by["e-speichern"].maengel == []
+    assert [h.call.line for h in by["e-speichern"].hits] == [line_of(EINLADUNG, 'log.warn("gespeichert")')]
+    assert [c.klasse for c in res.calls] == ["T", "ohne_soll_stelle"]
+    assert res.calls[1].hinweis == ["gesammelte_fehler:e-name"]
+    assert by["e-name"].marken == ["gesammelte_fehler"]
+
+
+def test_log_im_erfolgszweig_ist_kein_sammel_log():
+    by, res = e_run("        return EINGABE;\n", "        return EINGABE; \n")
+    assert [c.klasse for c in res.calls] == ["T"] and res.calls[0].hinweis == []
+    assert by["e-name"].marken == []
+
+
+def test_sammel_log_im_else_der_sammelpruefung():
+    by, res = e_run("            }\n        }\n        return EINGABE;\n",
+                    '            }\n        } else {\n            log.warn("eingabe hatte fehler");\n        }\n        return EINGABE;\n')
+    assert [c.klasse for c in res.calls] == ["T", "ohne_soll_stelle"]
+    assert res.calls[1].hinweis == ["gesammelte_fehler:e-name"]
