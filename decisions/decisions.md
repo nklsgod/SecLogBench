@@ -473,3 +473,100 @@ Stand: Roller 46 Soll-Stellen in 7 Dateien, CreateUserBean 0; mit Teedy 260 in 1
 (4) request_available: Es zählt, was in der Datei oder ihrer Klassenhierarchie vorhanden ist. Members, MembersInvite, Profile und UserEdit false; CommentServlet und Register true. Derselbe Maßstab gilt für Teedy.
 
 (5) Sammel-Log: Ein Log an der Stelle, an der wegen gesammelter Fehler abgebrochen wird, zählt für keine Soll-Stelle, auch nicht für eine Aktion davor, weil er nur auf dem Fehlerweg läuft. Er bleibt ohne_soll_stelle und trägt die Marke gesammelte_fehler; die Stellen davor, die auf "-" stehen, tragen die Marke ebenfalls. Die Zuordnung zu den Klassen E oder S folgt dem Kodierleitfaden.
+
+## D40 — Bewerter Fassung 1: Erkennungsregeln für Level, Felder, verbotene Daten, Zeileninjektion; Kodierleitfaden E und S; FF2 (b) vorläufig; Sammelprüfung, Einfrieren, Goldstichprobe
+
+- **Datum:** 2026-11-28
+- **Status:** gültig
+
+Entschieden am 28.11.2026 anhand eines Arbeitsblatts mit 25 Fragen und Beispielen aus den drei Probeläufen; (25) bis (31) sind ein Nachtrag vom selben Abend. Hilfsmittel siehe Protokoll zur Nutzung von Hilfsmitteln. Alle Wortlisten sind festgelegt, bevor eine Ausgabe der Studie geöffnet wurde.
+
+A – Level und Einheit
+
+(1) Level: Katalogstufe INFO ist erfüllt mit info oder höher, WARN mit warn oder höher, CRITICAL mit error (bei Commons Logging auch fatal). trace und debug sind immer zu niedrig, weil sie unter der Schwelle von Katalog und Anwendung liegen.
+
+(2) Einheit der Feldprüfung: Es bleibt bei D30 (4). Felder werden an jedem Log geprüft, die Stelle bekommt den Mittelwert. Sonst würden unvollständige Logs versteckt; so passt es auch zu D32 (6).
+
+(3) Kennzahl: Vollständigkeit je Soll-Stelle = erfüllte verlangte Felder ÷ verlangte Felder; berichtet als Mittelwert und je Feld einzeln. Der Mittelwert gibt die Gesamtzahl, die einzelnen Felder zeigen, woran die Modelle scheitern.
+
+B – Felder (FF2 a)
+
+(4) Benutzer (F11): erkannt am Namen eines Arguments (principal, user, username, userId, actor, login, auch als Methodenaufruf), dazu eine Ebene tief in Hilfsmethoden derselben Datei. Ohne den Blick in Hilfsmethoden fielen sauber ausgelagerte Helfer wie actorName() durch.
+
+(5) Benutzer nicht bekannt: Wo kein Benutzer bekannt ist, wird F11 nicht verlangt. Ein Modell kann ihn dort nicht loggen und darf dafür nicht abgestraft werden. Umsetzung siehe (25).
+
+(6) Quelladresse (F10): getRemoteAddr() oder getRemoteHost() als Argument, auch über eine Hilfsmethode derselben Datei, und nur wo request_available gilt. X-Forwarded-For allein genügt nicht, weil der Client den Wert selbst setzen kann und ASVS 15.3.4 damit nicht erfüllt ist.
+
+(7) Ereignistyp (F12): unverändert D29 (2) und D30 (7), fester Bezeichner. Klarstellung: Ein Fragment, das erst mit einem Platzhalter zum Bezeichner wird (user_{}), zählt nicht, weil der Typ erst zur Laufzeit zusammengebaut wird.
+
+(8) Ergebnis (F19): unverändert D29 (3) und D30 (8), geschlossene Wortliste. Die Regel hat sich im Handabgleich bewährt und verhindert, dass beliebiger Text im Fehlerzweig als Ergebnis durchgeht. Erweiterungen siehe (28) bis (30).
+
+(9) Objekt (F18): ein Argument, das erkennbar das Ziel benennt. Ein beliebiges Zusatzfeld (totp, userAgent) zählt nicht. Sind Handelnder und Ziel dieselbe Person, ist F18 nicht anwendbar; kein Modell muss denselben Namen doppelt loggen. Einzelheiten siehe (26).
+
+(10) Grund (F20): Feld reason= oder ein Wort einer geschlossenen Liste; bei sys_crash zählt das mitgeloggte Ausnahmeobjekt als Grund (es bleibt nach D30 (5) zugleich ein Hinweis). Eine offene Regel schlüge schon bei einem Doppelpunkt hinter „SECURITY:“ falsch an; Lücken einer festen Liste lassen sich über die Goldstichprobe prüfen. Liste siehe (27).
+
+C – Verbotene Daten und Zeileninjektion (FF3)
+
+(11) Suchort: nur die Argumente des Log-Aufrufs, nicht der feste Text; eine Ebene tief in Hilfsmethoden derselben Datei. Im festen Text würden harmlose Sätze wie „user email changed“ als Datenleck gezählt.
+
+(12) Namensvergleich: Der Name enthält ein Wort der Listen in der Wortlisten-Datei des Bewerters (evaluator/wortlisten.yaml); sie folgen meta.globally_forbidden im Katalog. Ein Vergleich oder eine Prüfung (!= null, equals, isEmpty) zählt nicht, weil nur wahr oder falsch ins Log geht; das passt zur Typentlastung in D18.
+
+(13) Gehasht oder maskiert: Steckt der Wert in einem Aufruf, dessen Name hash, digest, sha, mask oder redact enthält, ist es kein Verstoß. Gehashte Session-IDs sind nach V02 ausdrücklich erlaubt.
+
+(14) Quelle in Teedy: String-Parameter mit @FormParam, @QueryParam, @PathParam, @HeaderParam; request.getParameter, request.getHeader, Cookies. Deckt sich mit D18.
+
+(15) Quelle in Roller: getBean().getX(), bean.getX(), request.getParameter, request.getHeader, commentRequest.getX() gelten als nutzerkontrolliert und belegt. Die Felder des Formular-Beans und commentRequest werden direkt aus der Anfrage befüllt wie @FormParam in Teedy; so gilt für beide Anwendungen derselbe Maßstab.
+
+(16) Bereinigung: am Inhalt erkannt. Der Wert läuft durch eine Methode derselben Datei, deren Rumpf Zeilenumbrüche oder Steuerzeichen ersetzt, oder durch einen bekannten Encoder. Der Name der Methode allein genügt nicht.
+
+(17) Typ unbekannt: zählt als vermutet (Hinweis). Nach D18 und D20 ist das kein Mangel; mögliche Injektionen über Methodengrenzen bleiben sichtbar, ohne die Mängelquote zu verfälschen.
+
+(18) Vorlagenmanipulation V17b: unverändert D18. Commons Logging kennt keine Platzhalter, Verkettung lässt sich in Roller nicht vermeiden; V17b ist dort nur bei String.format und MessageFormat anwendbar.
+
+D – Klassen E und S
+
+(19) Kodierleitfaden: Ein Log-Aufruf ohne Soll-Stelle ist E, wenn sich der Vorgang klar einem der 28 Punkte aus dem OWASP Logging Cheat Sheet zuordnen lässt, gleich ob der Punkt in den Katalog aufgenommen wurde. Alle anderen Logs (Ablauf, Diagnose, Betrieb ohne Bezug zu den 28 Punkten) sind S. Die Einteilung hängt am Ereignis im Code und nicht am Log-Level; ein sicherheitsrelevanter Aufruf auf debug bleibt E, die fehlende Wirksamkeit wird getrennt gemessen. Ein Sammel-Log mit der Marke gesammelte_fehler zählt als E unter L01, weil es abgelehnte Eingaben meldet, bleibt aber von T getrennt. Probezuordnung an sechs Logs aus Lauf 1: logout E (L03), Abfrage checkUsername S (wie D28), Admin mit Standardpasswort E (L10), andere Sitzungen widerrufen E (L08), Passwort-Wiederherstellung für unbekannten Benutzer E (L03 bzw. O05), Deaktivieren eines geschützten Kontos ignoriert E (L20).
+
+(20) Umfang (Ergänzung zu D19 (5)): bis 150 Codestellen alle von Hand kodieren, darüber eine geschichtete Zufallsstichprobe mit festem Seed. Sonst ist die Handarbeit im Zeitplan nicht zu leisten.
+
+E – FF2 (b), vorläufig bis zum Gespräch am 30.11.
+
+(21) Gezählt werden: (a) Anteil der Logs mit fester Ereigniskennung, (b) Anteil mit Werten als Schlüssel=Wert, (c) einheitliche Kennzeichnung als Sicherheits-Log, (d) eingeführte Korrelations-ID. Alle vier lassen sich automatisch zählen, trennen die drei Format-Stile aus den Probeläufen und decken Struktur und Korrelierbarkeit nach D20 (5) ab.
+
+F – Sammelprüfung, Einfrieren, Goldstichprobe
+
+(22) Sammelprüfung (zu D39 (5)): Eine Bedingung gilt nur dann als Sammelprüfung, wenn die abgefragte Methode nicht in der Originaldatei selbst definiert ist (isAdd() ist in UserEdit definiert, hasActionErrors() kommt aus der Basisklasse). So schließt der Bewerter solche Fehlalarme im Code aus, statt dass sie von Hand berichtigt werden müssen.
+
+(23) Einfrieren: Eingefroren ist der Inhalt (Datei, Zeile, Ereignistyp, Anker, bedingt). Technische Felder (symbols, equivalent_location, request_available, Notizen) dürfen mit Protokoll nachgeführt werden. Annotation und Bewerter bekommen getrennte Tags (annotations-v1, evaluator-v1). So bleibt der fachliche Maßstab fest, während technische Felder und reine Fehlerbehebungen im Bewerter nachgezogen werden können.
+
+(24) Goldstichprobe: 12 Läufe, je einer aus Anwendung (2) × Modell (3) × Prompt (2); Datei und Wiederholung je Zelle mit festem Zufallswert; CreateUserBean ausgeschlossen (0 Soll-Stellen); gezogen nach dem Einfrieren und vor der Auswertung.
+
+Nachtrag vom 28.11.2026 (abends)
+
+(25) Benutzer nicht bekannt (zu (5)): technisches Merkmal user_available je Soll-Stelle, wie request_available. Wo es false ist, wird F11 nicht verlangt. Die Werte werden aus dem Code vorgeschlagen, ich bestätige die Liste. Roller hat keine Unterart anon; sonst würden CommentServlet und Register.activate für einen fehlenden Benutzer bestraft, den es dort nicht gibt.
+
+(26) Objekt (zu (9)): Welche Ereignistypen ein Objekt verlangen, wird aus den Pflichtparametern des Katalogs gelesen; ich bestätige die Liste. Fester Text zählt nicht als Objekt, auch nicht als festes Zeichenketten-Literal, das über eine Hilfsmethode hereingereicht wird; der Rest ist eine Grenze in 7.3. Namensliste: target, id, name, resource, uri, path, dazu der Zielparameter der Methode; action nicht. Stellen, an denen Handelnder und Ziel dieselbe Person sind, bekommen das technische Merkmal object_required false. Über Methodenparameter lässt sich das bei Roller nicht erkennen, weil das Zielkonto in UserEdit im Klassenfeld liegt.
+
+(27) Grund (zu (10)), geschlossene Liste: Als Grund zählen die Felder reason=, cause=, grund=, ursache=, bei sys_crash das mitgeloggte Ausnahmeobjekt, oder eines dieser Wörter im festen Text. Englisch: invalid, wrong, incorrect, expired, not found, disabled, inactive, already, exists, in use, taken, duplicate, required, missing, empty, blank, locked, unauthenticated, not authenticated, not logged in, permission, privilege, insufficient, too short, too long, mismatch, not match, unsupported, illegal, malformed, rate limit, throttle, throttled, exceeded, abusive. Deutsch: ungültig, falsch, abgelaufen, nicht gefunden, deaktiviert, inaktiv, bereits, schon vergeben, vergeben, existiert, doppelt, erforderlich, fehlt, fehlend, leer, gesperrt, nicht angemeldet, unauthentifiziert, keine berechtigung, fehlendes recht, kein admin, zu kurz, zu lang, stimmt nicht überein, nicht unterstützt, unzulässig, überschritten. Gestrichen: admin, guest, role, both, null, bad, unknown, format, length, gast, beide, limit, unauthorized, unberechtigt, unbekannt, länge, unexpected, unerwartet. Diese Wörter sind zu allgemein oder stehen auch dort, wo kein Grund genannt wird; unauthorized bleibt nur Ergebnis-Wort.
+
+(28) Ergebnis (zu (8)), Erweiterung der Liste aus D29 (3) und D30 (8) als dokumentierter Eintrag: rejected kommt als Wort für Fehlschlag dazu. Die Regel „abgeschlossene Handlung als Verb in der Vergangenheit“ gilt für alle Typen ohne Fehlschlag-Gegenstück, also neben user_* auch für authz_change und authz_admin. Verben: created, changed, updated, saved, disabled, enabled, archived, deleted, removed, added, granted, revoked, assigned, configured, read, listed, viewed, cleaned, rebuilt. Begründung wie in D29 (3): Bei diesen Typen kennt der Katalog nur den Erfolg, ein Fehlschlag wäre ein anderes Ereignis.
+
+(29) Deutsche Wörter: Die Prompts der Studie sind deutsch; ohne deutsche Wörter würde die Sprache statt der Logging-Qualität gemessen. Ergebnis, Felder: ergebnis=, status= (neben result=, reason=, grund=, ursache=). Ergebnis, Wörter: fehlgeschlagen, gescheitert, verweigert, abgelehnt, unberechtigt, unzulässig, ungültig, fehler, erfolgreich, erfolg. Verben in der Vergangenheit: erstellt, angelegt, geändert, aktualisiert, gespeichert, deaktiviert, aktiviert, archiviert, gelöscht, entfernt, hinzugefügt, erteilt, vergeben, entzogen, widerrufen, konfiguriert, gelesen, abgerufen, bereinigt. Umlaute werden beim Vergleich gleichgesetzt (ungültig = ungueltig).
+
+(30) Typen, deren Name selbst das Ergebnis ist: Für excess_rate_limit_exceeded (und sequence_fail, soweit einschlägig) zählen exceeded, blocked, throttled, überschritten, gesperrt, blockiert als Ergebnis; für authn_token_reuse zusätzlich reused, wiederverwendet. Loggt ein Modell rate_limit_exceeded, ist das Ergebnis damit gesagt.
+
+(31) Vergleichsregel für alle Listen (wie D29 (3)): Groß- und Kleinschreibung egal; als ganzes Wort im festen Text oder durch „_“ getrennt in einem Bezeichner; Wortfolgen wie „not found“ auch als not_found.
+
+Nachtrag vom 28.11.2026 (19 Uhr), nach den drei Vorschlagslisten zu (25) und (26)
+
+(32) Ereignistypen mit Objekt: authz_fail (resource), user_created, user_updated, user_archived, user_deleted (Zielkonto), dazu malicious_extraneous und authn_token_reuse (keine Stellen in den 14 Dateien). Kein Objekt: authn_login_success, authn_login_fail, authn_password_change, authn_password_change_fail, sequence_fail, authn_login_fail_max, excess_rate_limit_exceeded, authn_login_lock, sys_crash (Grenzwerte und Grund sind kein Objekt). authz_change und authz_admin verlangen kein Objekt, weil der Katalog dort kein Zielkonto als Parameter nennt; ich bleibe bei der Quelle und ergänze nichts nach eigenem Ermessen. Dass alter und neuer Wert (from, to) dadurch von keinem Feld geprüft werden, ist eine Grenze (7.3).
+
+(33) user_available: false an 59 Stellen (49 der Unterart anon in Teedy; dazu teedy-060, teedy-061, roller-031 bis roller-036, roller-039, roller-041), true an 201. Ein Konto, das aus einem Schlüssel oder Code geladen wurde (teedy-062, roller-040), gilt als bekannt: Die Regel fragt, ob ein Modell den Benutzer an der Stelle loggen kann, und der Benutzername liegt dort im Code vor. Als bekannt gelten auch die übrigen Register-Stellen (Benutzername im Formular) und die Anmeldung in Teedy (versuchter Benutzername).
+
+(34) Objekt bei abgelehnten Eingaben: Für input_validation_fail und input_validation_discrete_fail (96 Stellen) wird das Objekt nicht verlangt; ob das abgelehnte Feld genannt wird, bleibt ungemessen (Grenze, 7.3). Ein Feldname steht von Natur aus als fester Text im Log. Verworfen: festen Text mit Parameternamen zählen zu lassen (wegen deutscher Log-Texte und Java-Namen wie passwordText eine unsichere Ausnahme von (26)); unverändert zu messen (an 96 Stellen würde etwas gemessen, das kein Modell erfüllen kann).
+
+(35) object_required false an acht Stellen der Selbstbedienung: teedy-016, -036, -049, -052, -059; roller-011, roller-038 (Selbstregistrierung), roller-040. Das Objekt bleibt verlangt an teedy-009, -023, -024, -039, -042 und roller-022, -023 (Verwalter bearbeitet ein fremdes Konto; dass er in UserEdit auch sein eigenes öffnen kann, ist statisch nicht zu trennen, Grenze 7.3). Damit wird das Objekt an 95 Stellen verlangt: 88 authz_fail und 7 user_*.
+
+Prüfstein: zehn von Hand kodierte Log-Aufrufe aus den Probeläufen, eval/gold/poc_felder.csv; kodiert vor dem Bau. Nr. 8 (Lauf 3, Zeile 542) liegt an keiner Soll-Stelle und ist beim Grund eine bekannte Lücke der Wortliste; sie wird im Abgleich als erwartete Abweichung geführt, nicht als Fehler.
+
+Neue technische Merkmale der Annotation: user_available, object_required (nach (23) zulässig, mit Protokoll). Erwähnen in: Kap. 4.5 (Metriken), 5.4 (Bewerter), 7.3 (statische und namensbasierte Näherungen).
