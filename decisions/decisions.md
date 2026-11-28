@@ -435,3 +435,41 @@ Berichtigung zu D35 (R15): Dort steht, die Basismessung zeige an AppResource.bat
 Außerdem: Die 150 YAML-Einträge teedy-063 bis teedy-212 wurden maschinell aus meinen Tabellen übertragen; die technischen Felder (symbols, equivalent_location, position, request_available) nach dem Muster meiner 62 Einträge aus UserResource. Abgleich Tabelle gegen YAML: 150 von 150 ohne Abweichung.
 
 Erwähnen in: Kap. 4.3, 5, 7.3.
+
+## D38 — Annotation Roller, R21 bis R27
+
+- **Datum:** 2026-11-25
+- **Status:** gültig
+
+Die übrigen sechs Roller-Dateien wurden annotiert und alle sieben Tabellen Zeile für Zeile gegen den Quelltext (395cfa30) gegengeprüft; Hilfsmittel siehe Protokoll zur Nutzung von Hilfsmitteln.
+
+R21 Wird ein neu eingegebener Wert abgelehnt, weil er schon vergeben ist (Benutzername, OpenID-URL), ist das input_validation_fail. Ist der Wert gültig und scheitert die Handlung an einer fachlichen Regel (schon eingeladen, schon Mitglied), ist es keine Soll-Stelle.
+
+R22 Wird das Konto, das bearbeitet werden soll, nicht gefunden, ist das keine Soll-Stelle, auch wenn die Kennung im Formular-Bean statt im Pfad steht. R13 gilt für Werte, die neu eingetragen werden.
+
+R23 user_archived in UserEdit entfällt: Die Datei erkennt nicht, ob ein Konto gerade deaktiviert wird oder schon inaktiv war. Grenze der Messung.
+
+R24 Der Anker für authn_password_change liegt auf dem Speichern, nicht auf dem Setzen im Objekt, wie in Teedy. Profile Z. 123 und UserEdit Z. 192 tragen damit je zwei Stellen auf einem Anker (D33); Zusatzsymbole getPasswordText bzw. getPassword.
+
+R25 Ein allgemeiner Fangblock, der erkennbar ungültige Anfragen abweist (CommentServlet Z. 218), ist input_validation_fail (R16). Z. 198 und 205 sind keine eigenen Stellen.
+
+R26 Ein Kommentar, der als Spam markiert und nicht abgelehnt wird, ist keine Soll-Stelle.
+
+R27 Werden zwei unvereinbare Anmeldewege zugleich geschickt (Profile Z. 102, UserEdit Z. 154), bleibt das input_validation_fail; R1 gilt dort nicht, weil nicht das Passwort selbst scheitert.
+
+Stand: Roller 46 Soll-Stellen in 7 Dateien, CreateUserBean 0; mit Teedy 260 in 14 Dateien.
+
+## D39 — Bewerter und Roller
+
+- **Datum:** 2026-11-25 und 2026-11-28
+- **Status:** gültig
+
+(1) Zweig ohne Abbruch: Steht an einer Ablehnung kein throw oder return (addError, sendError, Zuweisung einer Fehlermeldung), ist ein Log im selben Block wie der Ablehnungsaufruf ein Treffer, davor oder danach.
+
+(2) Ein Log in einem Fangblock zählt nur für die Soll-Stelle dieses Fangblocks, nie für eine Aktion davor, auch nicht über eine Hilfsmethode.
+
+(3) Roller hat keine gleichwertigen Stellen: Methoden, die nur einen Wahrheitswert liefern, wissen nicht, ob der Aufrufer ablehnt.
+
+(4) request_available: Es zählt, was in der Datei oder ihrer Klassenhierarchie vorhanden ist. Members, MembersInvite, Profile und UserEdit false; CommentServlet und Register true. Derselbe Maßstab gilt für Teedy.
+
+(5) Sammel-Log: Ein Log an der Stelle, an der wegen gesammelter Fehler abgebrochen wird, zählt für keine Soll-Stelle, auch nicht für eine Aktion davor, weil er nur auf dem Fehlerweg läuft. Er bleibt ohne_soll_stelle und trägt die Marke gesammelte_fehler; die Stellen davor, die auf "-" stehen, tragen die Marke ebenfalls. Die Zuordnung zu den Klassen E oder S folgt dem Kodierleitfaden.
