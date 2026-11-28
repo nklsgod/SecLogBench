@@ -583,4 +583,20 @@ Ergebnis des Baus: 250 Tests; Prüfstein für Ort und Klasse 0 Abweichungen; Pr�
 
 Bekannte Grenzen (7.3): Werte aus Objekten wie comment.getUrl() gelten nicht als Quelle; Hostnamen interner Systeme werden nur als IP- oder URL-Literal erkannt; ein Konfigurationsschlüssel mit Punkt im Text zählt als fester Bezeichner; in UserEdit heißt das Zielkonto user und wird am Namen für den Handelnden gehalten.
 
+Nachtrag vom 28.11.2026 (19:50 Uhr)
+
+(40) Angleichung zu (36): Beim festen Bezeichner hinter einem der sieben Schlüssel ist zwischen „=“ und dem Wert ein Anführungszeichen oder eine eckige Klammer erlaubt, wie bei Struktur (b); event="login_failed" und event=[login_failed] zählen. Bestätigte Lesart: Ein Bezeichner ist ganz klein oder ganz groß geschrieben, gemischte Schreibweise zählt nicht (sonst schlüge ein Klassenname mit Punkt wie UserResource.login an). Folge: Ein Bezeichner in Anführungszeichen hinter einem anderen Schlüssel (reason="invalid_credentials") zählt nicht.
+
+Stand des Baus: Nachtrag gebaut und geprüft (254 Tests, Prüfsteine ohne unerwartete Abweichung, Messung am Original bei Ort, Klasse und Stufe unverändert). Einzige Änderung durch (38): ein neuer Hinweis V17a vermutet im Original von MembersInvite, Z. 97.
+
+Zweiter Abgleich an Lauf 3: alle 42 Log-Aufrufe des Probelaufs 153051Z; 28 mit Soll-Stelle auf sechs Felder kodiert (168 Einträge), 14 ohne Soll-Stelle nach dem Leitfaden eingestuft (alle E). Ergebnis: 168 von 168 Einträgen gleich der Ausgabe des Bewerters. Diese Kodierung ist von mir mit Unterstützung eines Hilfsmittels entstanden (siehe Protokoll zur Nutzung von Hilfsmitteln) und deshalb kein reiner Handabgleich. Als von Hand kodierter Prüfstein gelten die zehn Aufrufe in eval/gold/poc_felder.csv. Die Goldstichprobe an den zwölf Läufen der Studie kodiere ich allein und blind.
+
+Nachtrag vom 28.11.2026 (20 Uhr), aus dem Abgleich an Lauf 3
+
+(41) Ergebnis bei allen Erfolgstypen (Erweiterung von D29 (3) und (28)): Das Verb in der Vergangenheit zählt als Ergebnis bei allen Erfolgstypen, also auch bei authn_password_change (zusätzlich reset, zurückgesetzt) und authn_login_success (zusätzlich logged in, authenticated, angemeldet, authentifiziert). Die Regel vom 22.11. sollte unklare Wörter wie attempted oder requested ausschließen, bei denen nicht zu sehen ist, ob der Vorgang gelang; ein Satz wie „User changed own password“ an einer Erfolgs-Stelle meldet den Erfolg eindeutig. Bei Fehlschlag-Typen bleibt es bei der Wortliste.
+
+(42) Die Grund-Wortliste bleibt geschlossen: requires, no valid, protected werden nicht ergänzt; die Lücke wird an der Goldstichprobe gemessen. protected fällt in dieselbe Falle wie die 18 gestrichenen Wörter, weil es oft ohne einen Grund steht („access to protected resource“), und eine geschlossene Wortliste muss vor dem Einfrieren abgeschlossen sein.
+
+Damit sind die Festlegungen für die Fassung 1 abgeschlossen.
+
 Neue technische Merkmale der Annotation: user_available, object_required (nach (23) zulässig, mit Protokoll). Erwähnen in: Kap. 4.5 (Metriken), 5.4 (Bewerter), 7.3 (statische und namensbasierte Näherungen).
