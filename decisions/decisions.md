@@ -620,4 +620,6 @@ Entschieden am 28.11.2026 nach dem Einfrieren (Tags annotations-v1 und evaluator
 
 (4) Die Vorlagen der Handprüfung kommen ins Repository: erst leer, dann ausgefüllt. Sie enthalten nur einzelne Zeilen wie der Prüfstein, und die Handprüfung bleibt nachvollziehbar. Reihenfolge: Stichprobenliste festhalten, dann die zwölf Ausgaben öffnen und die Vorlagen anlegen (die Log-Zeilen stehen in den Ausgaben), leere Vorlagen festhalten, erst danach auswerten.
 
+(5) Die Auswertung der zwölf Stichprobenläufe durch den Bewerter (eval/study_gold_versiegelt/) bleibt bis nach meiner Handkodierung lokal und kommt nicht ins Repository. Festgehalten wird nur eine SHA-256-Prüfsumme über den Ordner (eval/gold/versiegelt.md): Dateien sortiert nach Pfad, je Datei Pfad und Prüfsumme, darüber eine Gesamtprüfsumme. So ist belegt, dass die Auswertung vor der Handkodierung feststand, ohne dass ihre Werte offen liegen.
+
 Befund zu den Laufdaten: Alle 126 P1-Läufe tragen dieselbe Prüfsumme der Prompt-Vorlage, alle 126 P2-Läufe dieselbe Prüfsumme von Vorlage und Katalogblock, alle 252 denselben Runner-Commit 18982bf (design-v1). Die Prüfsumme von catalog/events.yaml ist nur mittelbar belegt (erste Zeile des Katalogblocks, Tag). Aus den Metadaten: 226 Läufe kompilieren und bestehen die Tests, 25 kompilieren nicht, 1 ohne Ausgabe.
