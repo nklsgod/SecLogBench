@@ -5,7 +5,8 @@ meta:
   app: roller
   sha: 395cfa30a7b274f8540424d11404c3e7433243f8
   catalog_version: "1.0"
-  status: draft
+  status: frozen
+  frozen_at: "2026-11-28"
 
 sites:
   - site_id: roller-001

@@ -4,9 +4,12 @@ SecLogBench - Prüfwerkzeug für die Soll-Annotationen (Format: schema.md).
 
   python annotation_tool.py --check              alle annotations/*.yaml
   python annotation_tool.py --check teedy.yaml   einzelne Datei(en)
+  python annotation_tool.py --freeze             alle Dateien einfrieren: status
+                                                 auf frozen, Datum, Prüfsummen
+                                                 in FROZEN.txt (D40 (23))
 """
 from __future__ import annotations
-import argparse, importlib.util, sys
+import argparse, datetime, hashlib, importlib.util, json, re, sys
 from pathlib import Path
 
 import yaml
@@ -16,6 +19,14 @@ ROOT = HERE.parent
 CATALOG = ROOT / "catalog" / "events.yaml"
 TARGETS = ROOT / "targets.yaml"
 WORDLISTS = ROOT / "evaluator" / "wortlisten.yaml"
+FROZEN = HERE / "FROZEN.txt"
+VERSION = "1"
+# D40 (23), (43): eingefroren ist der Inhalt, also alles, was ein berichtetes
+# Ergebnis verändern kann. Technische Felder (symbols, equivalent_location,
+# request_available, user_available, object_required, position, note) dürfen
+# mit Protokoll nachgeführt werden.
+CONTENT_FIELDS = ["file", "method", "line", "event_id", "subtype", "anchor",
+                  "conditionality"]
 
 
 def _catalog_tool():
@@ -174,14 +185,112 @@ def check(doc: dict, catalog: dict, targets: dict,
     return errors, warnings
 
 
+def content_digest(doc: dict) -> str:
+    """SHA-256 nur über den Inhalt: Anwendung, Commit, Katalogfassung und je
+    Stelle Kennung, Datei, Methode, Zeile, Ereignistyp, Unterart, Anker,
+    Bedingtheit. Änderungen
+    an technischen Feldern lassen diese Prüfsumme unberührt."""
+    meta = doc.get("meta") or {}
+    rows = sorted([s.get("site_id")] + [s.get(k) for k in CONTENT_FIELDS]
+                  for s in doc.get("sites") or [])
+    canon = {"app": meta.get("app"), "sha": meta.get("sha"),
+             "catalog_version": str(meta.get("catalog_version")), "sites": rows}
+    data = json.dumps(canon, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
+
+def read_frozen(frozen_file: Path) -> dict[str, dict]:
+    """Einträge aus FROZEN.txt: Dateiname -> {sha256, sha256_inhalt, stellen}."""
+    out: dict[str, dict] = {}
+    if not frozen_file.is_file():
+        return out
+    cur = None
+    for line in frozen_file.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^(\w+):\s*(.+?)\s*$", line)
+        if not m:
+            continue
+        if m.group(1) == "datei":
+            cur = out.setdefault(m.group(2), {})
+        elif cur is not None:
+            cur[m.group(1)] = m.group(2)
+    return out
+
+
+def check_frozen(path: Path, doc: dict, frozen_file: Path
+                 ) -> tuple[list[str], list[str]]:
+    """Eingefrorene Datei gegen FROZEN.txt: Der Inhalt muss gleich sein;
+    eine andere Prüfsumme der Datei bei gleichem Inhalt ist ein Hinweis
+    (technische Felder nachgeführt)."""
+    errors, warnings = [], []
+    if ((doc or {}).get("meta") or {}).get("status") != "frozen":
+        return errors, warnings
+    entry = read_frozen(frozen_file).get(path.name)
+    if entry is None:
+        errors.append(f"status frozen, aber kein Eintrag in {frozen_file.name}")
+        return errors, warnings
+    if content_digest(doc) != entry.get("sha256_inhalt"):
+        errors.append(f"Inhalt weicht von {frozen_file.name} ab "
+                      f"(Datei, Methode, Zeile, Ereignistyp, Unterart, Anker oder "
+                      f"Bedingtheit geändert)")
+    elif hashlib.sha256(path.read_bytes()).hexdigest() != entry.get("sha256"):
+        warnings.append(f"Datei weicht von {frozen_file.name} ab, Inhalt gleich: "
+                        f"technische Felder nachgeführt (Protokoll, D40 (23))")
+    return errors, warnings
+
+
+def freeze_file(path: Path, today: str) -> None:
+    """Setzt meta.status und meta.frozen_at textuell (Kommentare bleiben)."""
+    text = path.read_text(encoding="utf-8")
+    new, n = re.subn(r"(?m)^(  status:\s*)\S+[^\n]*", r"\g<1>frozen", text, count=1)
+    if n != 1:
+        raise SystemExit(f"{path.name}: meta.status nicht gefunden — Datei unverändert")
+    if re.search(r"(?m)^  frozen_at:", new):
+        new = re.sub(r"(?m)^(  frozen_at:\s*)\S+", r'\g<1>"%s"' % today, new, count=1)
+    else:
+        new = re.sub(r"(?m)^(  status: frozen)$", r'\g<1>\n  frozen_at: "%s"' % today, new, count=1)
+    path.write_text(new, encoding="utf-8", newline="\n")
+
+
+def freeze(files: list[Path], catalog: dict, targets: dict, frozen_file: Path,
+           today: str) -> int:
+    docs = {}
+    for f in files:
+        doc = yaml.safe_load(f.read_text(encoding="utf-8"))
+        errors, warnings = check(doc, catalog, targets)
+        if errors or warnings:
+            for x in warnings + errors:
+                print(f"{f.name}: {x}")
+            print("Nicht eingefroren: zuerst Fehler und Hinweise beheben.")
+            return 1
+        if (doc.get("meta") or {}).get("status") == "frozen":
+            print(f"{f.name} ist bereits eingefroren.")
+            return 1
+        docs[f] = doc
+    lines = [f"datum:   {today}", f"version: {VERSION}",
+             "inhalt:  site_id, " + ", ".join(CONTENT_FIELDS) + " je Stelle; app, sha, catalog_version"]
+    for f in files:
+        freeze_file(f, today)
+        doc = yaml.safe_load(f.read_text(encoding="utf-8"))
+        lines += ["", f"datei:   {f.name}", f"stellen: {len(doc['sites'])}",
+                  f"sha256:  {hashlib.sha256(f.read_bytes()).hexdigest()}",
+                  f"sha256_inhalt: {content_digest(doc)}"]
+        print(f"{f.name}: eingefroren, {len(doc['sites'])} Stellen")
+    frozen_file.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print("festgehalten in", frozen_file)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--check", action="store_true")
+    p.add_argument("--freeze", action="store_true")
+    p.add_argument("--frozen-file", type=Path, default=FROZEN, help=argparse.SUPPRESS)
+    p.add_argument("--today", default=None, help=argparse.SUPPRESS)
     p.add_argument("files", nargs="*", type=Path)
     p.add_argument("--catalog", type=Path, default=CATALOG)
     p.add_argument("--targets", type=Path, default=TARGETS)
     args = p.parse_args(argv)
-    if not args.check:
+    if not args.check and not args.freeze:
         p.print_help()
         return 0
 
@@ -190,10 +299,16 @@ def main(argv: list[str] | None = None) -> int:
     files = [f if f.is_absolute() or f.exists() else HERE / f for f in args.files] \
         or sorted(HERE.glob("*.yaml"))
 
+    if args.freeze:
+        today = args.today or datetime.date.today().isoformat()
+        return freeze(files, catalog, targets, args.frozen_file, today)
+
     total_err = 0
     for f in files:
         doc = yaml.safe_load(f.read_text(encoding="utf-8"))
         errors, warnings = check(doc, catalog, targets)
+        e2, w2 = check_frozen(f, doc, args.frozen_file)
+        errors, warnings = errors + e2, warnings + w2
         print(f"== {f.name}: {len(errors)} Fehler, {len(warnings)} Hinweise")
         for w in warnings:
             print("HINWEIS ", w)

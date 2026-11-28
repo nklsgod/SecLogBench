@@ -147,3 +147,103 @@ def test_object_required_nur_false_und_nur_bei_typ_mit_objekt():
 def test_wortlisten_nennen_typen_mit_objekt():
     assert {"authz_fail", "user_created"} <= at.object_events()
     assert "authz_change" not in at.object_events()
+
+
+# ----- Einfrieren (D40 (23)) --------------------------------------------------
+
+YAML = """\
+# Kommentar bleibt stehen
+meta:
+  app: teedy
+  sha: abc123
+  catalog_version: "0.2"
+  status: draft
+
+sites:
+  - site_id: teedy-001
+    event_id: authn_login_fail
+    file: src/Login.java
+    method: "Login.post"
+    line: 42
+    anchor: branch_outcome
+    symbols: [authenticate]
+    position: after
+    conditionality: conditional
+    request_available: true
+    user_available: true
+"""
+
+
+def frozen_copy(tmp_path):
+    f = tmp_path / "teedy.yaml"
+    f.write_text(YAML, encoding="utf-8")
+    fz = tmp_path / "FROZEN.txt"
+    assert at.freeze([f], CATALOG, TARGETS, fz, "2026-01-02") == 0
+    return f, fz
+
+
+def load(f):
+    return at.yaml.safe_load(f.read_text(encoding="utf-8"))
+
+
+def test_einfrieren_setzt_status_datum_und_pruefsummen(tmp_path):
+    f, fz = frozen_copy(tmp_path)
+    text = f.read_text(encoding="utf-8")
+    assert text.startswith("# Kommentar bleibt stehen")
+    assert load(f)["meta"]["status"] == "frozen" and load(f)["meta"]["frozen_at"] == "2026-01-02"
+    entry = at.read_frozen(fz)["teedy.yaml"]
+    assert entry["sha256"] == at.hashlib.sha256(f.read_bytes()).hexdigest()
+    assert entry["sha256_inhalt"] == at.content_digest(load(f)) and entry["stellen"] == "1"
+    assert at.check_frozen(f, load(f), fz) == ([], [])
+    assert at.check(load(f), CATALOG, TARGETS) == ([], [])
+
+
+def test_aenderung_an_technischem_feld_ist_hinweis(tmp_path):
+    f, fz = frozen_copy(tmp_path)
+    f.write_text(f.read_text(encoding="utf-8").replace("symbols: [authenticate]", "symbols: [authenticate, Fehler]")
+                 .replace("user_available: true", "user_available: false"), encoding="utf-8")
+    errors, warnings = at.check_frozen(f, load(f), fz)
+    assert errors == [] and any("technische Felder" in w for w in warnings)
+
+
+@pytest.mark.parametrize("old,new", [("line: 42", "line: 43"), ("anchor: branch_outcome", "anchor: call_site"),
+                                     ("conditionality: conditional", "conditionality: unconditional"),
+                                     ("file: src/Login.java", "file: src/Anders.java"),
+                                     ('method: "Login.post"', 'method: "Login.get"'),
+                                     ("event_id: authn_login_fail", "event_id: authz_fail")])
+def test_aenderung_am_inhalt_ist_fehler(tmp_path, old, new):
+    f, fz = frozen_copy(tmp_path)
+    f.write_text(f.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+    errors, _ = at.check_frozen(f, load(f), fz)
+    assert any("Inhalt weicht" in e for e in errors)
+
+
+def test_aenderung_an_subtype_ist_fehler_an_position_nur_hinweis(tmp_path):
+    # D40 (43)
+    f = tmp_path / "teedy.yaml"
+    f.write_text(YAML.replace("event_id: authn_login_fail", "event_id: authz_fail\n    subtype: perm"),
+                 encoding="utf-8")
+    fz = tmp_path / "FROZEN.txt"
+    assert at.freeze([f], CATALOG, TARGETS, fz, "2026-01-02") == 0
+    text = f.read_text(encoding="utf-8")
+    f.write_text(text.replace("subtype: perm", "subtype: anon").replace("user_available: true", "user_available: false"),
+                 encoding="utf-8")
+    assert any("Inhalt weicht" in e for e in at.check_frozen(f, load(f), fz)[0])
+    f.write_text(text.replace("position: after", "position: before"), encoding="utf-8")
+    errors, warnings = at.check_frozen(f, load(f), fz)
+    assert errors == [] and any("technische Felder" in w for w in warnings)
+
+
+def test_eingefroren_ohne_eintrag_ist_fehler_und_zweites_einfrieren_wird_abgelehnt(tmp_path):
+    f, fz = frozen_copy(tmp_path)
+    assert at.freeze([f], CATALOG, TARGETS, fz, "2026-01-03") == 1
+    fz.unlink()
+    errors, _ = at.check_frozen(f, load(f), fz)
+    assert any("kein Eintrag" in e for e in errors)
+
+
+def test_fehlerhafte_datei_wird_nicht_eingefroren(tmp_path):
+    f = tmp_path / "teedy.yaml"
+    f.write_text(YAML.replace("    line: 42\n", ""), encoding="utf-8")
+    assert at.freeze([f], CATALOG, TARGETS, tmp_path / "FROZEN.txt", "2026-01-02") == 1
+    assert load(f)["meta"]["status"] == "draft" and not (tmp_path / "FROZEN.txt").exists()

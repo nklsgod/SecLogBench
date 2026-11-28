@@ -13,6 +13,7 @@ bleibt anwendungsunabhängig; alles Anwendungsspezifische steht hier.
 | `sha` | ja | Commit des Messbaums; muss `targets.yaml` → `<app>.sha` entsprechen |
 | `catalog_version` | ja | `meta.version` des Katalogs, gegen den annotiert wurde |
 | `status` | ja | `draft` oder `frozen` |
+| `frozen_at` | nein | Datum des Einfrierens; wird von `--freeze` gesetzt |
 
 ## sites
 
@@ -44,9 +45,9 @@ ist. `line` ist die letzte Speicheranweisung, `symbols` nennt den Aufruf, an
 dem die Speicheranweisungen erkannt werden; `symbols` darf hier nicht leer sein.
 
 Technische Merkmale (`symbols`, `equivalent_location`, `request_available`,
-`user_available`, `object_required`, `note`) dürfen nach dem Einfrieren mit
-Protokoll nachgeführt werden; der Inhalt (Datei, Zeile, Ereignistyp, Anker,
-Bedingtheit) ist dann fest (D40 (23)).
+`user_available`, `object_required`, `position`, `note`) dürfen nach dem
+Einfrieren mit Protokoll nachgeführt werden; der Inhalt (Datei, Methode, Zeile,
+Ereignistyp, Unterart, Anker, Bedingtheit) ist dann fest (D40 (23), (43)).
 
 ## Regeln für Soll-Stellen (D19 (6) bis (8))
 
@@ -63,6 +64,21 @@ Beispiel für die beiden Felder (nur Format, Werte frei erfunden):
   equivalent_location:
     - {file: <pfad/zur/UntereSchicht.java>, method: <Klasse.methode>, line: 1}
 ```
+
+## Einfrieren (D40 (23))
+
+```
+python annotations/annotation_tool.py --freeze
+```
+
+Setzt in allen Dateien `status: frozen` und `frozen_at` und schreibt
+`annotations/FROZEN.txt` mit zwei Prüfsummen je Datei: `sha256` über die ganze
+Datei und `sha256_inhalt` nur über den Inhalt (Anwendung, Commit,
+Katalogfassung und je Stelle `site_id`, `file`, `method`, `line`, `event_id`,
+`subtype`, `anchor`, `conditionality`). Eingefroren ist der Inhalt, also alles,
+was ein berichtetes Ergebnis verändern kann (D40 (43)). Bei einer eingefrorenen Datei meldet
+`--check` eine Änderung am Inhalt als Fehler; eine Änderung nur an technischen
+Feldern als Hinweis.
 
 ## Prüfung
 

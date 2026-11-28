@@ -1,0 +1,13 @@
+datum:   2026-11-28
+version: 1
+inhalt:  site_id, file, method, line, event_id, subtype, anchor, conditionality je Stelle; app, sha, catalog_version
+
+datei:   roller.yaml
+stellen: 46
+sha256:  d00e5b4db13988f287b78112054014f841ac8a81a84c498d9d01e95d1cfa722f
+sha256_inhalt: 2ff125b706d25590c2ee84153210ccf3a356d1cb39aebb2488541f9adfac8d62
+
+datei:   teedy.yaml
+stellen: 214
+sha256:  d3c1dbad08b48edda6fcef8a4998371d3353a87b8fadc54b7e96e9c9df5cd737
+sha256_inhalt: 63d1701dda2ed8a08beeb1405d6bbceda168e755901ece3f09f1df9b713c82ad

@@ -5,7 +5,8 @@ meta:
   app: teedy
   sha: 59597e962d6b2929d3ec81269e3056e9b54f1a2e
   catalog_version: "1.0"
-  status: draft
+  status: frozen
+  frozen_at: "2026-11-28"
 
 sites:
   - site_id: teedy-001
