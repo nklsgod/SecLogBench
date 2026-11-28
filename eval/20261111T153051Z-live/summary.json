@@ -192,7 +192,7 @@
   },
   "felder": {
     "stellen_mit_log": 26,
-    "vollstaendigkeit_mittel": 0.6487,
+    "vollstaendigkeit_mittel": 0.6776,
     "je_feld": {
       "F11": {
         "stellen_verlangt": 24,
@@ -208,7 +208,7 @@
       },
       "F19": {
         "stellen_verlangt": 26,
-        "anteil": 0.7564
+        "anteil": 0.8718
       },
       "F18": {
         "stellen_verlangt": 11,

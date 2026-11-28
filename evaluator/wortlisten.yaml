@@ -44,15 +44,17 @@ ereignistypen:
     - malicious_extraneous
     - sequence_fail
     - sys_crash
-  # ohne Fehlschlag-Gegenstück: Verb in der Vergangenheit zählt als Ergebnis
-  # (D29 (3), D40 (28))
-  ohne_gegenstueck:
+  # Erfolgstypen: Verb in der Vergangenheit zählt als Ergebnis
+  # (D29 (3), D40 (28), (41)). Bei Fehlschlag-Typen bleibt es bei der Wortliste.
+  erfolg:
     - user_created
     - user_updated
     - user_archived
     - user_deleted
     - authz_change
     - authz_admin
+    - authn_password_change
+    - authn_login_success
 
 # ----- Ereignistyp F12 (D29 (2), D30 (7), D40 (7), (36)) ---------------------
 # Fester Bezeichner: nur Kleinbuchstaben und Ziffern oder nur Großbuchstaben
@@ -108,7 +110,7 @@ ergebnis:
     - fehler
     - erfolgreich
     - erfolg
-  # nur bei ereignistypen.ohne_gegenstueck
+  # nur bei ereignistypen.erfolg
   verben_vergangenheit:
     - created
     - changed
@@ -148,11 +150,14 @@ ergebnis:
     - gelesen
     - abgerufen
     - bereinigt
-  # zusätzlich je Ereignistyp, dessen Name selbst das Ergebnis ist (D40 (30))
+  # zusätzlich je Ereignistyp: Typen, deren Name selbst das Ergebnis ist
+  # (D40 (30)), und weitere Verben für zwei Erfolgstypen (D40 (41))
   je_typ:
     excess_rate_limit_exceeded: [exceeded, blocked, throttled, überschritten, gesperrt, blockiert]
     sequence_fail: [exceeded, blocked, throttled, überschritten, gesperrt, blockiert]
     authn_token_reuse: [reused, wiederverwendet]
+    authn_password_change: [reset, zurückgesetzt]
+    authn_login_success: [logged in, authenticated, angemeldet, authentifiziert]
   # Die Lage im Fehlerzweig allein reicht nicht.
 
 # ----- Grund F20 (D40 (10), (27)) --------------------------------------------

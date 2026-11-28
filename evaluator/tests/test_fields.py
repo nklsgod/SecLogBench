@@ -142,6 +142,23 @@ def test_ergebnis_wort_feld_und_verb_nur_ohne_gegenstueck():
     assert analyse('        log.warn("limit exceeded");\n', stelle("authz_fail"))[0]["F19"] == NEIN
 
 
+def test_verb_in_der_vergangenheit_bei_allen_erfolgstypen():
+    # D40 (41)
+    for typ in ("user_created", "user_updated", "user_archived", "user_deleted", "authz_change", "authz_admin",
+                "authn_password_change", "authn_login_success"):
+        assert analyse('        log.info("Eintrag changed");\n', stelle(typ))[0]["F19"] == JA, typ
+    for typ in ("authz_fail", "authn_login_fail", "authn_password_change_fail", "input_validation_fail", "sys_crash"):
+        assert analyse('        log.info("Eintrag changed");\n', stelle(typ))[0]["F19"] == NEIN, typ
+    assert analyse('        log.info("Kennwort zurückgesetzt");\n', stelle("authn_password_change"))[0]["F19"] == JA
+    assert analyse('        log.info("password reset");\n', stelle("authn_password_change"))[0]["F19"] == JA
+    assert analyse('        log.info("password reset");\n', stelle("user_updated"))[0]["F19"] == NEIN
+    for wort in ("logged in", "logged_in", "authenticated", "angemeldet", "authentifiziert"):
+        assert analyse(f'        log.info("Leser {wort}");\n', stelle("authn_login_success"))[0]["F19"] == JA, wort
+    assert analyse('        log.info("Leser angemeldet");\n', stelle("authn_password_change"))[0]["F19"] == NEIN
+    # ohne Soll-Stelle bleibt es bei der Wortliste
+    assert analyse('        log.info("Eintrag changed");\n')[0]["F19"] == NEIN
+
+
 def test_objekt_nur_als_argument_und_nicht_das_benutzer_argument():
     s = stelle()
     assert analyse('        log.warn("verweigert fuer regal {} von {}", regalName, wer());\n', s)[0]["F18"] == JA

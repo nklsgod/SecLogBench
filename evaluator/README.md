@@ -204,7 +204,7 @@ Kennzahl gehen die Aufrufe an einer Soll-Stelle ein (T, T*, D).
 | F11 Benutzer | `user_available` | ein Wert trägt einen Namen aus `benutzer.namen`; auch im Rumpf einer aufgerufenen Methode derselben Datei oder im Anfangswert einer lokalen Variablen. `userAgent` zählt nicht. |
 | F10 Quelladresse | `request_available` | `getRemoteAddr()` oder `getRemoteHost()` als Wert, auf denselben Wegen |
 | F12 Ereignistyp | immer | fester Bezeichner nach D30 (7) und D40 (36): Kleinbuchstaben oder Großbuchstaben mit Ziffern, mindestens ein Unterstrich oder Punkt; hinter einem „=“ nur als Wert der Schlüssel in `ereignistyp.schluessel` (`event=login_failed`, auch `event="login_failed"` und `event=[login_failed]`). Ein Stück, das an einen Wert stößt (`user_{}`), zählt nicht |
-| F19 Ergebnis | immer | Feld oder Wort aus `ergebnis`; Verben in der Vergangenheit nur bei Typen ohne Gegenstück |
+| F19 Ergebnis | immer | Feld oder Wort aus `ergebnis`; Verben in der Vergangenheit nur bei den Erfolgstypen (D40 (41)) |
 | F18 Objekt | Typ in `ereignistypen.mit_objekt` und nicht `object_required: false` | ein Wert trägt einen Namen aus `objekt.namen` oder ist ein Parameter mit `@PathParam`, und es ist nicht das einzige Argument, das als Benutzer zählt |
 | F20 Grund | Typ in `ereignistypen.fehlschlag` | Feld oder Wort aus `grund`; bei `sys_crash` auch das gefangene Ausnahmeobjekt oder ein Aufruf daran |
 

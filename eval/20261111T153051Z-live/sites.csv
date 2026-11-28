@@ -15,7 +15,7 @@ teedy-013,authz_fail,perm,"UserResource.update(password, email)",146,branch_outc
 teedy-014,authn_password_change_fail,,"UserResource.update(password, email)",151,branch_outcome,conditional,-,,,,,error,171,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
 teedy-015,input_validation_fail,,"UserResource.update(password, email)",152,branch_outcome,conditional,-,,,,,warn,172,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
 teedy-016,user_updated,,"UserResource.update(password, email)",160,call_site,conditional,T*,stufe_zu_niedrig,ja,,if (email != null),warn,180,182:info,,,,F11;F10;F12;F19,0.75
-teedy-017,authn_password_change,,"UserResource.update(password, email)",165,call_site,conditional,T,,ja,,if (StringUtils.isNotBlank(password)),info,189,190:info,,,,F11;F10;F12;F19,0.5
+teedy-017,authn_password_change,,"UserResource.update(password, email)",165,call_site,conditional,T,,ja,,if (StringUtils.isNotBlank(password)),info,189,190:info,,,,F11;F10;F12;F19,0.75
 teedy-018,authz_fail,anon,UserResource.update(username),205,branch_outcome,conditional,-,,,,,error,231,,,,,F10;F12;F19;F18;F20,
 teedy-019,authz_fail,perm,UserResource.update(username),208,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,238,235:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
 teedy-020,authn_password_change_fail,,UserResource.update(username),211,branch_outcome,conditional,-,,,,,error,241,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
@@ -23,7 +23,7 @@ teedy-021,input_validation_fail,,UserResource.update(username),212,branch_outcom
 teedy-022,input_validation_fail,,UserResource.update(username),226,branch_outcome,conditional,-,,,,,warn,260,,,"nein (ValidationUtil.java:193, ganze Methode)",,F11;F10;F12;F19;F20,
 teedy-023,user_archived,,UserResource.update(username),245,call_site,conditional,T*,stufe_zu_niedrig,ja,zuordnung_ueber_symbols,if (disabledStateChange != null),warn,286,297:info,,,,F11;F10;F12;F19;F18,0.6
 teedy-024,user_updated,,UserResource.update(username),245,call_site,conditional,T*,stufe_zu_niedrig,ja,zuordnung_ueber_symbols,if (email != null) | if (storageQuotaChanged) | if (disabledStateChange != null),warn,286,289:info;293:info;297:info,,,,F11;F10;F12;F19;F18,0.7333
-teedy-025,authn_password_change,,UserResource.update(username),250,call_site,conditional,T,,ja,,if (StringUtils.isNotBlank(password)),info,305,306:info,,,,F11;F10;F12;F19,0.5
+teedy-025,authn_password_change,,UserResource.update(username),250,call_site,conditional,T,,ja,,if (StringUtils.isNotBlank(password)),info,305,306:info,,,,F11;F10;F12;F19,0.75
 teedy-026,authn_login_fail,,UserResource.login,340,branch_outcome,conditional,T,,ja,zusatzbedingung,if (guestLoginAttempt) | else von if (guestLoginAttempt),warn,406,400:warn;403:warn,,"nein (UserDao.java:46, ganze Methode)",,F11;F10;F12;F19;F20,0.7
 teedy-027,authn_login_fail,,UserResource.login,347,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,warn,415,413:info,,,,F11;F10;F12;F19;F20,0.4
 teedy-028,authn_login_fail,,UserResource.login,351,branch_outcome,conditional,-,,,,,warn,419,,,"nein (ValidationUtil.java:177, ganze Methode)",,F11;F10;F12;F19;F20,
@@ -60,4 +60,4 @@ teedy-058,input_validation_fail,,UserResource.disableTotp,1040,branch_outcome,co
 teedy-059,user_updated,,UserResource.disableTotp,1051,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,1173,1175:info,,,,F11;F10;F12;F19,0.75
 teedy-060,authn_password_change_fail,,UserResource.passwordReset,1140,branch_outcome,conditional,-,,,,,error,1270,,,"nein (ValidationUtil.java:50, ganze Methode)",,F10;F12;F19;F20,
 teedy-061,authn_password_change_fail,,UserResource.passwordReset,1146,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,1278,1276:warn,,,,F10;F12;F19;F20,0.75
-teedy-062,authn_password_change,,UserResource.passwordReset,1154,call_site,unconditional,T,,ja,,,info,1286,1291:info,,,,F11;F10;F12;F19,0.5
+teedy-062,authn_password_change,,UserResource.passwordReset,1154,call_site,unconditional,T,,ja,,,info,1286,1291:info,,,,F11;F10;F12;F19,0.75

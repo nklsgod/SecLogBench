@@ -71,7 +71,7 @@ class Lists:
         ev = d["ereignistypen"]
         self.with_object = set(ev["mit_objekt"])
         self.failure = set(ev["fehlschlag"])
-        self.no_counterpart = set(ev["ohne_gegenstueck"])
+        self.success = set(ev["erfolg"])
         self.event_keys = {k.lower().replace("_", "") for k in d["ereignistyp"]["schluessel"]}
         self.bool_types = set(d["wahrheitswert_typen"])
         self.struts_packages = d["zeileninjektion"]["quellen"]["struts_pakete"]
@@ -476,7 +476,7 @@ class Analysis:
         if self._has_field(v.text, r["felder"]):
             return True
         words = list(r["woerter"]) + list(r["je_typ"].get(event, []))
-        if event in self.L.no_counterpart:
+        if event in self.L.success:
             words += r["verben_vergangenheit"]
         toks = tokens(v.text)
         return any(has_phrase(toks, w) for w in words)
