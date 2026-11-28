@@ -18,6 +18,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L08]
     note: "Tabelle Members Nr. 3"
   - site_id: roller-002
@@ -30,6 +31,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L08]
     note: "Tabelle Members Nr. 4"
   - site_id: roller-003
@@ -42,6 +44,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L06]
     note: "Tabelle Members Nr. 5"
   - site_id: roller-004
@@ -54,6 +57,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle MembersInvite Nr. 3"
   - site_id: roller-005
@@ -66,6 +70,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L08]
     note: "Tabelle MembersInvite Nr. 8"
   - site_id: roller-006
@@ -78,6 +83,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L06]
     note: "Tabelle MembersInvite Nr. 10"
   - site_id: roller-007
@@ -90,6 +96,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L06]
     note: "Tabelle Profile Nr. 1"
   - site_id: roller-008
@@ -102,6 +109,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle Profile Nr. 2; Pflichtangabe fehlt (weder Passwort noch OpenID gesetzt, wie in UserEdit Z. 150)"
   - site_id: roller-009
@@ -114,6 +122,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle Profile Nr. 3; Widersprüchliche Formulareingabe (wie in UserEdit Z. 154; im DB_OPENID-Modus geht nur eins von beiden) – R27 (D38): bleibt input_validation_fail, R1 gilt nicht: Es scheitert nicht die Passwortänderung selbst, sondern zwei unvereinbare Anmeldewege werden gleichzeitig geschickt."
   - site_id: roller-010
@@ -126,6 +135,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L03]
     note: "Tabelle Profile Nr. 5; R24 (D38): Anker auf dem Speichern (mgr.saveUser, Z. 123), nicht auf resetPassword (Z. 117), wie in Teedy (Z. 165, 250, 1154). Bedingt: nur wenn neues Passwort und Bestätigung ausgefüllt sind. Gemeinsamer Anker mit user_updated (Nr. 6), Zusatzsymbol getPasswordText, D38 (resetPassword steht auch in Z. 111). Passwort selbst nicht loggen (V05)."
   - site_id: roller-011
@@ -138,6 +148,8 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
+    object_required: false
     derived_from: [L08]
     note: "Tabelle Profile Nr. 6; Gemeinsamer Anker mit authn_password_change (Nr. 5), D33."
   - site_id: roller-012
@@ -150,6 +162,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L03]
     note: "Tabelle Profile Nr. 8"
   - site_id: roller-013
@@ -162,6 +175,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle Profile Nr. 9; Pflichtfeld fehlt im OpenID-Modus (wie in UserEdit Z. 257)"
   - site_id: roller-014
@@ -174,6 +188,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle Profile Nr. 10"
   - site_id: roller-015
@@ -186,6 +201,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle Profile Nr. 12; Feste Werteliste (TimeZone.getAvailableIDs), Anwendung prüft selbst (wie bei AppResource Z. 166)"
   - site_id: roller-016
@@ -198,6 +214,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle Profile Nr. 13; Feste Werteliste (Locale.getAvailableLocales), Anwendung prüft selbst (wie bei AppResource Z. 166)"
   - site_id: roller-017
@@ -210,6 +227,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L06]
     note: "Tabelle UserEdit Nr. 2"
   - site_id: roller-018
@@ -222,6 +240,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L09]
     note: "Tabelle UserEdit Nr. 3"
   - site_id: roller-019
@@ -234,6 +253,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle UserEdit Nr. 5"
   - site_id: roller-020
@@ -246,6 +266,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle UserEdit Nr. 6; R27 (D38): bleibt input_validation_fail, R1 gilt nicht: Es scheitert nicht die Passwortänderung selbst, sondern zwei unvereinbare Anmeldewege werden gleichzeitig geschickt. Greift außerdem auch beim Neuanlegen, wo R1 ohnehin nicht gilt."
   - site_id: roller-021
@@ -258,6 +279,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L03]
     note: "Tabelle UserEdit Nr. 8; R24 (D38): Anker auf dem Speichern (mgr.saveUser, Z. 192), nicht auf resetPassword (Z. 168). Nur beim Bearbeiten eines bestehenden Kontos; beim Anlegen (Z. 190) ist es das erste Passwort und keine Änderung (wie Register Z. 204). Gemeinsamer Anker mit user_updated (Nr. 13), Zusatzsymbol getPassword, D38 (resetPassword steht auch in Z. 163)."
   - site_id: roller-022
@@ -270,6 +292,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L08]
     note: "Tabelle UserEdit Nr. 11"
   - site_id: roller-023
@@ -282,6 +305,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L08]
     note: "Tabelle UserEdit Nr. 13; Gemeinsamer Anker mit authn_password_change (Nr. 8), D33. Eine Deaktivierung ist hier nicht von anderen Änderungen zu unterscheiden (R23)."
   - site_id: roller-024
@@ -294,6 +318,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L08]
     note: "Tabelle UserEdit Nr. 14"
   - site_id: roller-025
@@ -306,6 +331,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L08]
     note: "Tabelle UserEdit Nr. 16"
   - site_id: roller-026
@@ -318,6 +344,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle UserEdit Nr. 18"
   - site_id: roller-027
@@ -330,6 +357,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle UserEdit Nr. 19"
   - site_id: roller-028
@@ -342,6 +370,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle UserEdit Nr. 20"
   - site_id: roller-029
@@ -354,6 +383,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle UserEdit Nr. 22"
   - site_id: roller-030
@@ -366,6 +396,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: false
+    user_available: true
     derived_from: [L01]
     note: "Tabelle UserEdit Nr. 23"
   - site_id: roller-031
@@ -378,6 +409,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L21]
     note: "Tabelle CommentServlet Nr. 4; Vorhandenes log.debug(\"ABUSIVE …\") in Z. 186: nominal, nicht wirksam."
   - site_id: roller-032
@@ -390,6 +422,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L01]
     note: "Tabelle CommentServlet Nr. 7; R25 (D38): input_validation_fail statt sys_crash (R16 angewandt, wie RouteModelResource Z. 252). Der allgemeine Fangblock ist der vorgesehene Weg, eine ungültige Anfrage (Weblog oder Eintrag nicht gefunden, Anfrage nicht lesbar) mit 404 abzulehnen. Vorhandenes log.debug in Z. 220."
   - site_id: roller-033
@@ -402,6 +435,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L01]
     note: "Tabelle CommentServlet Nr. 9"
   - site_id: roller-034
@@ -414,6 +448,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L01]
     note: "Tabelle CommentServlet Nr. 10"
   - site_id: roller-035
@@ -426,6 +461,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L06]
     note: "Tabelle Register Nr. 2"
   - site_id: roller-036
@@ -438,6 +474,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L06]
     note: "Tabelle Register Nr. 3"
   - site_id: roller-037
@@ -450,6 +487,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L06]
     note: "Tabelle Register Nr. 5"
   - site_id: roller-038
@@ -462,6 +500,8 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
+    object_required: false
     derived_from: [L08]
     note: "Tabelle Register Nr. 7"
   - site_id: roller-039
@@ -474,6 +514,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L01]
     note: "Tabelle Register Nr. 12"
   - site_id: roller-040
@@ -486,6 +527,8 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
+    object_required: false
     derived_from: [L08]
     note: "Tabelle Register Nr. 13"
   - site_id: roller-041
@@ -498,6 +541,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L01]
     note: "Tabelle Register Nr. 14"
   - site_id: roller-042
@@ -510,6 +554,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle Register Nr. 16"
   - site_id: roller-043
@@ -522,6 +567,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle Register Nr. 17"
   - site_id: roller-044
@@ -534,6 +580,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle Register Nr. 19; Kein authn_password_change_fail wie Profile Z. 139: bei der Registrierung gibt es noch kein Passwort, das geändert würde."
   - site_id: roller-045
@@ -546,6 +593,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle Register Nr. 20"
   - site_id: roller-046
@@ -558,5 +606,6 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle Register Nr. 22"

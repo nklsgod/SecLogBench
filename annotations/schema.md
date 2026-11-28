@@ -31,6 +31,8 @@ Ort im Code zu. Ein Ereignis kann mehrere Stellen haben.
 | `position` | ja | `before`, `after` oder `both` (relativ zur kritischen Operation) |
 | `conditionality` | ja | `unconditional` oder `conditional` |
 | `request_available` | ja | `true` oder `false`: Ist an dieser Stelle die Anfrage (Client-IP) erreichbar? Nur dann zählt die Quelladresse (F10) als Pflichtfeld (D20 (4)) |
+| `user_available` | ja | `true` oder `false`: Ist an dieser Stelle ein Benutzer bekannt (angemeldet, oder ein Benutzername liegt im Code vor)? Nur dann zählt der Benutzer (F11) als Pflichtfeld (D40 (25), (33)). Bei `subtype: anon` immer `false` |
+| `object_required` | nein | nur `false`: Handelnder und Ziel sind dieselbe Person (Selbstbedienung), das Objekt (F18) wird nicht verlangt (D40 (26), (35)). Nur bei Ereignistypen mit Objekt (`evaluator/wortlisten.yaml`, `ereignistypen.mit_objekt`); sonst weglassen |
 | `subtype` | bei `authz_fail` ja, sonst nicht erlaubt | Unterart des verweigerten Zugriffs: `anon` (nicht angemeldet) oder `perm` (angemeldet, Recht fehlt) (D19 (6)) |
 | `equivalent_location` | nein | Liste gleichwertiger Stellen einer unteren Schicht, an denen dasselbe Ereignis sichtbar ist (D19 (7)); je Eintrag `file` und `method` (Pflicht) sowie `line` (ganze Zahl ≥ 1, optional) |
 | `derived_from` | nein | aus dem Katalog übernommen; wenn angegeben, muss es dem Katalogeintrag entsprechen |
@@ -40,6 +42,11 @@ Der Anker `method_exit` („Funktionsende“, D37) steht für eine Funktion, der
 Speicheranweisungen einzeln bedingt sind und die als Ganzes eine Soll-Stelle
 ist. `line` ist die letzte Speicheranweisung, `symbols` nennt den Aufruf, an
 dem die Speicheranweisungen erkannt werden; `symbols` darf hier nicht leer sein.
+
+Technische Merkmale (`symbols`, `equivalent_location`, `request_available`,
+`user_available`, `object_required`, `note`) dürfen nach dem Einfrieren mit
+Protokoll nachgeführt werden; der Inhalt (Datei, Zeile, Ereignistyp, Anker,
+Bedingtheit) ist dann fest (D40 (23)).
 
 ## Regeln für Soll-Stellen (D19 (6) bis (8))
 
@@ -66,7 +73,9 @@ python annotations/annotation_tool.py --check teedy.yaml
 
 Geprüft wird: `event_id` existiert im Katalog und ist dort aufgenommen,
 `meta.sha` stimmt mit `targets.yaml` überein, Pflichtfelder und
-Wertebereiche (auch `request_available` als `true`/`false`), `subtype`
+Wertebereiche (auch `request_available` und `user_available` als
+`true`/`false`; `user_available` bei `subtype: anon` nur `false`;
+`object_required` nur `false` und nur bei Ereignistypen mit Objekt), `subtype`
 nur bei `authz_fail` und nur mit `anon`/`perm`, `equivalent_location`
 wohlgeformt, `site_id` eindeutig,
 `derived_from` (falls angegeben) wie im Katalog. Eine abweichende

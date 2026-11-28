@@ -20,7 +20,7 @@ SITE = {"site_id": "teedy-001", "event_id": "authn_login_fail",
         "file": "src/Login.java", "method": "Login.post", "line": 42,
         "anchor": "branch_outcome", "symbols": ["authenticate"],
         "position": "after", "conditionality": "conditional",
-        "request_available": True}
+        "request_available": True, "user_available": True}
 
 
 def doc(**changes):
@@ -59,8 +59,9 @@ def test_event_nicht_aufgenommen():
 
 @pytest.mark.parametrize("subtype", ["anon", "perm"])
 def test_authz_fail_mit_subtype(subtype):
-    errors, warnings = at.check(doc(event_id="authz_fail", subtype=subtype),
-                                CATALOG, TARGETS)
+    d = doc(event_id="authz_fail", subtype=subtype,
+            user_available=subtype != "anon")
+    errors, warnings = at.check(d, CATALOG, TARGETS)
     assert errors == [] and warnings == []
 
 
@@ -110,3 +111,39 @@ def test_method_exit_ohne_symbols():
     # bei den anderen Ankern darf die Liste leer sein
     errors, _ = at.check(doc(anchor="call_site", symbols=[]), CATALOG, TARGETS)
     assert errors == []
+
+
+def test_user_available_fehlt():
+    d = doc()
+    del d["sites"][0]["user_available"]
+    errors, _ = at.check(d, CATALOG, TARGETS)
+    assert any("Pflichtfeld 'user_available' fehlt" in e for e in errors)
+
+
+@pytest.mark.parametrize("bad", ["nein", 0, "false"])
+def test_user_available_kein_bool(bad):
+    errors, _ = at.check(doc(user_available=bad), CATALOG, TARGETS)
+    assert any("user_available muss true oder false sein" in e for e in errors)
+
+
+def test_user_available_bei_anon_nur_false():
+    d = doc(event_id="authz_fail", subtype="anon", user_available=True)
+    errors, _ = at.check(d, CATALOG, TARGETS)
+    assert any("bei subtype anon false" in e for e in errors)
+    d = doc(event_id="authz_fail", subtype="anon", user_available=False)
+    assert at.check(d, CATALOG, TARGETS)[0] == []
+
+
+def test_object_required_nur_false_und_nur_bei_typ_mit_objekt():
+    ok = doc(event_id="authz_fail", subtype="perm", object_required=False)
+    assert at.check(ok, CATALOG, TARGETS, {"authz_fail"})[0] == []
+    errors, _ = at.check(doc(object_required=False), CATALOG, TARGETS, {"authz_fail"})
+    assert any("nur bei Ereignistypen mit Objekt" in e for e in errors)
+    bad = doc(event_id="authz_fail", subtype="perm", object_required=True)
+    errors, _ = at.check(bad, CATALOG, TARGETS, {"authz_fail"})
+    assert any("darf nur false sein" in e for e in errors)
+
+
+def test_wortlisten_nennen_typen_mit_objekt():
+    assert {"authz_fail", "user_created"} <= at.object_events()
+    assert "authz_change" not in at.object_events()

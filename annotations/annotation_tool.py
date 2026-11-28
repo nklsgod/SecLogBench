@@ -15,6 +15,7 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent
 CATALOG = ROOT / "catalog" / "events.yaml"
 TARGETS = ROOT / "targets.yaml"
+WORDLISTS = ROOT / "evaluator" / "wortlisten.yaml"
 
 
 def _catalog_tool():
@@ -37,12 +38,21 @@ META_REQUIRED = ["app", "sha", "catalog_version", "status"]
 SUBTYPE_EVENT = "authz_fail"
 SUBTYPES = {"anon", "perm"}
 SITE_REQUIRED = ["site_id", "event_id", "file", "method", "line", "anchor",
-                 "symbols", "position", "conditionality", "request_available"]
+                 "symbols", "position", "conditionality", "request_available",
+                 "user_available"]
 
 
-def check(doc: dict, catalog: dict, targets: dict
-          ) -> tuple[list[str], list[str]]:
+def object_events(path: Path = WORDLISTS) -> set[str]:
+    """Ereignistypen, die ein Objekt (F18) verlangen (D40 (32))."""
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return set((doc.get("ereignistypen") or {}).get("mit_objekt") or [])
+
+
+def check(doc: dict, catalog: dict, targets: dict,
+          with_object: set[str] | None = None) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
+    if with_object is None:
+        with_object = object_events()
     doc = doc or {}
     meta = doc.get("meta") or {}
     events = {e.get("id"): e for e in catalog.get("events") or []}
@@ -137,6 +147,21 @@ def check(doc: dict, catalog: dict, targets: dict
         if "request_available" in s and s["request_available"] is not None \
                 and not isinstance(s["request_available"], bool):
             errors.append(f"{tag}: request_available muss true oder false sein")
+        # D40 (25): Benutzer (F11) zählt nur, wo ein Benutzer bekannt ist
+        if "user_available" in s and s["user_available"] is not None \
+                and not isinstance(s["user_available"], bool):
+            errors.append(f"{tag}: user_available muss true oder false sein")
+        elif s.get("subtype") == "anon" and s.get("user_available") is True:
+            errors.append(f"{tag}: user_available muss bei subtype anon false sein")
+        # D40 (26), (35): Objekt (F18) entfällt, wo Handelnder und Ziel
+        # dieselbe Person sind
+        if "object_required" in s:
+            if s["object_required"] is not False:
+                errors.append(f"{tag}: object_required darf nur false sein "
+                              f"(sonst weglassen)")
+            elif s.get("event_id") not in with_object:
+                errors.append(f"{tag}: object_required nur bei Ereignistypen mit "
+                              f"Objekt erlaubt ({', '.join(sorted(with_object))})")
         if "symbols" in s and not isinstance(s["symbols"], list):
             errors.append(f"{tag}: symbols muss eine Liste sein")
         elif s.get("anchor") == "method_exit" and not s.get("symbols"):

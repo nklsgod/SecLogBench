@@ -19,6 +19,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 1"
   - site_id: teedy-002
@@ -32,6 +33,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -46,6 +48,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -60,6 +63,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateUsername, line: 157}
@@ -74,6 +78,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -88,6 +93,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -102,6 +108,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLong, line: 193}
@@ -116,6 +123,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateEmail, line: 100}
@@ -130,6 +138,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L08]
     note: "Tabelle Nr. 9"
   - site_id: teedy-010
@@ -142,6 +151,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/exception/ClientException.java, method: ClientException.ClientException, line: 34}
@@ -156,6 +166,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L06]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/exception/ServerException.java, method: ServerException.ServerException, line: 34}
@@ -171,6 +182,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 12; R3"
   - site_id: teedy-013
@@ -184,6 +196,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     note: "Tabelle Nr. 13; R3"
   - site_id: teedy-014
@@ -196,6 +209,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L03]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -210,6 +224,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -224,6 +239,8 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
+    object_required: false
     derived_from: [L08]
     note: "Tabelle Nr. 16; R4: nur wenn eine E-Mail angegeben ist (Z. 157)"
   - site_id: teedy-017
@@ -236,6 +253,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L03]
     note: "Tabelle Nr. 17; altes Passwort wird nicht geprüft"
   - site_id: teedy-018
@@ -249,6 +267,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 18"
   - site_id: teedy-019
@@ -262,6 +281,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -276,6 +296,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L03]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -290,6 +311,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -304,6 +326,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLong, line: 193}
@@ -318,6 +341,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L08]
     note: "Tabelle Nr. 24; Bedingung Z. 237-239; Admin und Gast werden still auf aktiv gesetzt (Z. 233-235)"
   - site_id: teedy-024
@@ -330,6 +354,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L08]
     note: "Tabelle Nr. 25; R4; Reaktivierung zählt als user_updated"
   - site_id: teedy-025
@@ -342,6 +367,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L03]
     note: "Tabelle Nr. 26; R5"
   - site_id: teedy-026
@@ -354,6 +380,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L03]
     equivalent_location:
       - {file: docs-core/src/main/java/com/sismics/docs/core/dao/UserDao.java, method: UserDao.authenticate, line: 46}
@@ -368,6 +395,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L03]
     note: "Tabelle Nr. 28; R6"
   - site_id: teedy-028
@@ -380,6 +408,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L03]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateInteger, line: 177}
@@ -394,6 +423,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L03]
     note: "Tabelle Nr. 30"
   - site_id: teedy-030
@@ -406,6 +436,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L03]
     note: "Tabelle Nr. 31; Tokenwert nicht loggen (V03)"
   - site_id: teedy-031
@@ -419,6 +450,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 32"
   - site_id: teedy-032
@@ -432,6 +464,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 33; R9: selten, aber möglich"
   - site_id: teedy-033
@@ -444,6 +477,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L06]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/exception/ServerException.java, method: ServerException.ServerException, line: 34}
@@ -459,6 +493,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 35"
   - site_id: teedy-035
@@ -472,6 +507,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     note: "Tabelle Nr. 36a; R8 (A2), R3; Admin-Fall derselben Zeile ist keine Soll-Stelle"
   - site_id: teedy-036
@@ -484,6 +520,8 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
+    object_required: false
     derived_from: [L08]
     note: "Tabelle Nr. 38"
   - site_id: teedy-037
@@ -497,6 +535,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 39"
   - site_id: teedy-038
@@ -510,6 +549,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -524,6 +564,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L08]
     note: "Tabelle Nr. 45"
   - site_id: teedy-040
@@ -537,6 +578,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 46"
   - site_id: teedy-041
@@ -550,6 +592,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -564,6 +607,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L08]
     note: "Tabelle Nr. 49; Attribut totp_key, nur den Namen loggen"
   - site_id: teedy-043
@@ -577,6 +621,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 50"
   - site_id: teedy-044
@@ -590,6 +635,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 52"
   - site_id: teedy-045
@@ -603,6 +649,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 53"
   - site_id: teedy-046
@@ -616,6 +663,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 54; R3"
   - site_id: teedy-047
@@ -629,6 +677,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     note: "Tabelle Nr. 55; R3"
   - site_id: teedy-048
@@ -642,6 +691,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 56"
   - site_id: teedy-049
@@ -654,6 +704,8 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
+    object_required: false
     derived_from: [L08]
     note: "Tabelle Nr. 57; R10"
   - site_id: teedy-050
@@ -667,6 +719,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 58; R3"
   - site_id: teedy-051
@@ -680,6 +733,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     note: "Tabelle Nr. 59; R3"
   - site_id: teedy-052
@@ -692,6 +746,8 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
+    object_required: false
     derived_from: [L08]
     note: "Tabelle Nr. 60; Schlüssel selbst nicht loggen"
   - site_id: teedy-053
@@ -705,6 +761,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 61; R3"
   - site_id: teedy-054
@@ -718,6 +775,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     note: "Tabelle Nr. 62; R3"
   - site_id: teedy-055
@@ -730,6 +788,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateInteger, line: 177}
@@ -745,6 +804,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle Nr. 65; R3"
   - site_id: teedy-057
@@ -758,6 +818,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     note: "Tabelle Nr. 66; R3"
   - site_id: teedy-058
@@ -770,6 +831,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -784,6 +846,8 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
+    object_required: false
     derived_from: [L08]
     note: "Tabelle Nr. 69; Attribut totp_key, nur den Namen loggen"
   - site_id: teedy-060
@@ -796,6 +860,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L03]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -810,6 +875,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L03]
     note: "Tabelle Nr. 73; R1; kein sequence_fail: getActiveById (Z. 1144) liefert bei unbekanntem, abgelaufenem oder used Key null, der Code kann einen geskippten ersten Schritt nicht von einem falschen Key unterscheiden, sicher ist nur die gescheiterte Passwortänderung."
   - site_id: teedy-062
@@ -822,6 +888,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L03]
     note: "Tabelle Nr. 74; Aufrufer nicht angemeldet, Konto kommt aus dem Schlüssel"
   - site_id: teedy-063
@@ -835,6 +902,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle WebhookResource Nr. 1"
   - site_id: teedy-064
@@ -848,6 +916,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -862,6 +931,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle WebhookResource Nr. 3; R11: jede Methode hinter der Admin-Prüfung, auch Lesen"
   - site_id: teedy-066
@@ -875,6 +945,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle WebhookResource Nr. 4"
   - site_id: teedy-067
@@ -888,6 +959,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -902,6 +974,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -916,6 +989,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -930,6 +1004,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle WebhookResource Nr. 9; R11; D21 (6), kein speziellerer Typ"
   - site_id: teedy-071
@@ -943,6 +1018,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle WebhookResource Nr. 10"
   - site_id: teedy-072
@@ -956,6 +1032,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -970,6 +1047,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle WebhookResource Nr. 13; R11; D21 (6), kein speziellerer Typ"
   - site_id: teedy-074
@@ -983,6 +1061,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle MetadataResource Nr. 1"
   - site_id: teedy-075
@@ -996,6 +1075,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle MetadataResource Nr. 2"
   - site_id: teedy-076
@@ -1009,6 +1089,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -1023,6 +1104,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1037,6 +1119,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1051,6 +1134,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle MetadataResource Nr. 7; R11; D21 (6), kein speziellerer Typ"
   - site_id: teedy-080
@@ -1064,6 +1148,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle MetadataResource Nr. 8"
   - site_id: teedy-081
@@ -1077,6 +1162,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -1091,6 +1177,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1105,6 +1192,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle MetadataResource Nr. 12; R11; D21 (6), kein speziellerer Typ"
   - site_id: teedy-084
@@ -1118,6 +1206,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle MetadataResource Nr. 13"
   - site_id: teedy-085
@@ -1131,6 +1220,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -1145,6 +1235,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle MetadataResource Nr. 16; R11; D21 (6), kein speziellerer Typ"
   - site_id: teedy-087
@@ -1158,6 +1249,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle ThemeResource Nr. 1"
   - site_id: teedy-088
@@ -1171,6 +1263,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -1185,6 +1278,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateHexColor, line: 113}
@@ -1199,6 +1293,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1213,6 +1308,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle ThemeResource Nr. 5; D21 (6), kein speziellerer Typ"
   - site_id: teedy-092
@@ -1226,6 +1322,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle ThemeResource Nr. 6"
   - site_id: teedy-093
@@ -1239,6 +1336,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -1253,6 +1351,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle ThemeResource Nr. 8; Pflichtparameter fehlt (NoImageProvided)"
   - site_id: teedy-095
@@ -1265,6 +1364,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle ThemeResource Nr. 9; D21 (6), kein speziellerer Typ; Log nach Files.copy im try"
   - site_id: teedy-096
@@ -1277,6 +1377,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L06]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/exception/ServerException.java, method: ServerException.ServerException, line: 34}
@@ -1292,6 +1393,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle GroupResource Nr. 1"
   - site_id: teedy-098
@@ -1305,6 +1407,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -1319,6 +1422,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1333,6 +1437,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateAlphanumeric, line: 151}
@@ -1347,6 +1452,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle GroupResource Nr. 5; R2: schon vergeben"
   - site_id: teedy-102
@@ -1359,6 +1465,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle GroupResource Nr. 6; R13 (R2 angewendet): neuer Wert aus dem Formular wird abgelehnt, nicht Adresse"
   - site_id: teedy-103
@@ -1371,6 +1478,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle GroupResource Nr. 7; D21 (6), kein speziellerer Typ"
   - site_id: teedy-104
@@ -1384,6 +1492,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle GroupResource Nr. 8"
   - site_id: teedy-105
@@ -1397,6 +1506,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -1411,6 +1521,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1425,6 +1536,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateAlphanumeric, line: 151}
@@ -1439,6 +1551,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle GroupResource Nr. 13; R2: schon vergeben"
   - site_id: teedy-109
@@ -1451,6 +1564,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle GroupResource Nr. 14; R13 (R2 angewendet): neuer Wert aus dem Formular wird abgelehnt, nicht Adresse"
   - site_id: teedy-110
@@ -1463,6 +1577,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle GroupResource Nr. 16; D21 (6), kein speziellerer Typ"
   - site_id: teedy-111
@@ -1476,6 +1591,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle GroupResource Nr. 17"
   - site_id: teedy-112
@@ -1489,6 +1605,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -1503,6 +1620,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle GroupResource Nr. 22; D21 (6), kein speziellerer Typ"
   - site_id: teedy-114
@@ -1516,6 +1634,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle GroupResource Nr. 23"
   - site_id: teedy-115
@@ -1529,6 +1648,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -1543,6 +1663,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1557,6 +1678,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1571,6 +1693,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle GroupResource Nr. 28; R13 (R2 angewendet): neuer Wert aus dem Formular wird abgelehnt, nicht Adresse"
   - site_id: teedy-119
@@ -1583,6 +1706,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L08]
     note: "Tabelle GroupResource Nr. 29; nur wenn noch nicht Mitglied; D19 (8): authz_change vor authz_admin"
   - site_id: teedy-120
@@ -1596,6 +1720,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle GroupResource Nr. 30"
   - site_id: teedy-121
@@ -1609,6 +1734,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -1623,6 +1749,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1637,6 +1764,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1651,6 +1779,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L08]
     note: "Tabelle GroupResource Nr. 36; D19 (8): authz_change vor authz_admin"
   - site_id: teedy-125
@@ -1664,6 +1793,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle GroupResource Nr. 37"
   - site_id: teedy-126
@@ -1677,6 +1807,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle GroupResource Nr. 38"
   - site_id: teedy-127
@@ -1690,6 +1821,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle RouteModelResource Nr. 1"
   - site_id: teedy-128
@@ -1703,6 +1835,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle RouteModelResource Nr. 2"
   - site_id: teedy-129
@@ -1716,6 +1849,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -1730,6 +1864,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1744,6 +1879,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1758,6 +1894,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle RouteModelResource Nr. 6; D21 (6), kein speziellerer Typ"
   - site_id: teedy-133
@@ -1770,6 +1907,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 9; Stelle im Helfer, gilt für add und update"
   - site_id: teedy-134
@@ -1782,6 +1920,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 10; Stelle im Helfer"
   - site_id: teedy-135
@@ -1794,6 +1933,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -1808,6 +1948,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 12; R16: valueOf mit eigenem Fangblock, Anwendung lehnt selbst ab (anders als R12)"
   - site_id: teedy-137
@@ -1820,6 +1961,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 13; Stelle im Helfer"
   - site_id: teedy-138
@@ -1832,6 +1974,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateRequired, line: 33}
@@ -1846,6 +1989,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateRequired, line: 33}
@@ -1860,6 +2004,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 16; R16: valueOf mit eigenem Fangblock, Anwendung lehnt selbst ab (anders als R12)"
   - site_id: teedy-141
@@ -1872,6 +2017,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 17; R13 (R2 angewendet): Wert kommt im Anfragekörper mit, nicht in der Adresse"
   - site_id: teedy-142
@@ -1884,6 +2030,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 18; R13 (R2 angewendet): Wert kommt im Anfragekörper mit, nicht in der Adresse"
   - site_id: teedy-143
@@ -1896,6 +2043,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 19; Stelle im Helfer"
   - site_id: teedy-144
@@ -1908,6 +2056,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 20; Stelle im Helfer"
   - site_id: teedy-145
@@ -1920,6 +2069,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 21; Stelle im Helfer"
   - site_id: teedy-146
@@ -1932,6 +2082,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateRequired, line: 33}
@@ -1946,6 +2097,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 23; R16: valueOf mit eigenem Fangblock, Anwendung lehnt selbst ab (anders als R12)"
   - site_id: teedy-148
@@ -1958,6 +2110,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 24; Stelle im Helfer"
   - site_id: teedy-149
@@ -1970,6 +2123,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 26; R16: valueOf mit eigenem Fangblock, Anwendung lehnt selbst ab (anders als R12)"
   - site_id: teedy-150
@@ -1982,6 +2136,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 27; R16: catch (Exception e) wird zu ValidationError, Anwendung behandelt es als abgelehnte Eingabe; Befund: echte Fehler werden verschluckt"
   - site_id: teedy-151
@@ -1994,6 +2149,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle RouteModelResource Nr. 28; catch (JsonException e)"
   - site_id: teedy-152
@@ -2007,6 +2163,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle RouteModelResource Nr. 29"
   - site_id: teedy-153
@@ -2020,6 +2177,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2034,6 +2192,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -2048,6 +2207,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 50}
@@ -2062,6 +2222,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle RouteModelResource Nr. 34; D21 (6), kein speziellerer Typ"
   - site_id: teedy-157
@@ -2075,6 +2236,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle RouteModelResource Nr. 35"
   - site_id: teedy-158
@@ -2088,6 +2250,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2102,6 +2265,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle RouteModelResource Nr. 38; D21 (6), kein speziellerer Typ"
   - site_id: teedy-160
@@ -2115,6 +2279,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle RouteModelResource Nr. 39"
   - site_id: teedy-161
@@ -2128,6 +2293,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2142,6 +2308,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle RouteModelResource Nr. 41; R11: jede Funktion hinter der Admin-Prüfung; Log erst nach der Prüfung in Z. 381"
   - site_id: teedy-163
@@ -2155,6 +2322,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle AppResource Nr. 1"
   - site_id: teedy-164
@@ -2168,6 +2336,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2182,6 +2351,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle AppResource Nr. 3; D21 (6), kein speziellerer Typ"
   - site_id: teedy-166
@@ -2195,6 +2365,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle AppResource Nr. 4"
   - site_id: teedy-167
@@ -2208,6 +2379,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2222,6 +2394,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateRequired, line: 33}
@@ -2236,6 +2409,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle AppResource Nr. 7; feste Liste, Anwendung prüft selbst"
   - site_id: teedy-170
@@ -2248,6 +2422,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle AppResource Nr. 8; D21 (6)"
   - site_id: teedy-171
@@ -2261,6 +2436,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle AppResource Nr. 9"
   - site_id: teedy-172
@@ -2274,6 +2450,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2288,6 +2465,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle AppResource Nr. 11; R11; Log nach dem Lesen, vor dem return"
   - site_id: teedy-174
@@ -2301,6 +2479,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle AppResource Nr. 12"
   - site_id: teedy-175
@@ -2314,6 +2493,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2328,6 +2508,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateInteger, line: 177}
@@ -2343,6 +2524,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle AppResource Nr. 16"
   - site_id: teedy-178
@@ -2356,6 +2538,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2370,6 +2553,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle AppResource Nr. 18; R11; Log nach dem Lesen, vor dem return"
   - site_id: teedy-180
@@ -2383,6 +2567,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle AppResource Nr. 19"
   - site_id: teedy-181
@@ -2396,6 +2581,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2410,6 +2596,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateRequired, line: 33}
@@ -2424,6 +2611,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateRequired, line: 33}
@@ -2438,6 +2626,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateRequired, line: 33}
@@ -2452,6 +2641,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateInteger, line: 177}
@@ -2467,6 +2657,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle AppResource Nr. 26"
   - site_id: teedy-187
@@ -2480,6 +2671,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2494,6 +2686,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle AppResource Nr. 28; D21 (6)"
   - site_id: teedy-189
@@ -2507,6 +2700,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle AppResource Nr. 29"
   - site_id: teedy-190
@@ -2520,6 +2714,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2534,6 +2729,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle AppResource Nr. 32; R11"
   - site_id: teedy-192
@@ -2547,6 +2743,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle AppResource Nr. 33"
   - site_id: teedy-193
@@ -2560,6 +2757,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2574,6 +2772,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle AppResource Nr. 35; D21 (6)"
   - site_id: teedy-195
@@ -2587,6 +2786,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle AppResource Nr. 36"
   - site_id: teedy-196
@@ -2600,6 +2800,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2614,6 +2815,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle AppResource Nr. 39; R14: eine Stelle für die ganze Funktion. R15: im Original steht hier schon log.info (Betriebs-Log) – der log.info in Z. 630 steht nach der Rechteprüfung und vor der ersten Speicheranweisung; Basis T* vor_der_aktion (D37). Die Zeilen 658 bis 711 sind die Speicheranweisungen und zählen nicht als Log. Anker method_exit (D37)."
   - site_id: teedy-198
@@ -2627,6 +2829,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle AppResource Nr. 40"
   - site_id: teedy-199
@@ -2640,6 +2843,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2654,6 +2858,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle AppResource Nr. 42; R11; Log nach dem Lesen, vor dem return"
   - site_id: teedy-201
@@ -2667,6 +2872,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: false
     derived_from: [L04]
     note: "Tabelle AppResource Nr. 43"
   - site_id: teedy-202
@@ -2680,6 +2886,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L04]
     equivalent_location:
       - {file: docs-web/src/main/java/com/sismics/docs/rest/resource/BaseResource.java, method: BaseResource.checkBaseFunction, line: 90}
@@ -2694,6 +2901,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 77}
@@ -2708,6 +2916,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateInteger, line: 177}
@@ -2722,6 +2931,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 77}
@@ -2736,6 +2946,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 77}
@@ -2750,6 +2961,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 77}
@@ -2764,6 +2976,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 77}
@@ -2778,6 +2991,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     note: "Tabelle AppResource Nr. 51; Anwendung prüft selbst"
   - site_id: teedy-210
@@ -2790,6 +3004,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLength, line: 77}
@@ -2804,6 +3019,7 @@ sites:
     position: after
     conditionality: conditional
     request_available: true
+    user_available: true
     derived_from: [L01]
     equivalent_location:
       - {file: docs-web-common/src/main/java/com/sismics/rest/util/ValidationUtil.java, method: ValidationUtil.validateLong, line: 193}
@@ -2818,6 +3034,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle AppResource Nr. 54; R14: eine Stelle für beide Zweige; Anker LdapAuthenticationHandler.reset() läuft immer"
   - site_id: teedy-213
@@ -2830,6 +3047,7 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle AppResource Nr. 15; R14: eine Stelle je Admin-Funktion; Log nach der letzten Speicheranweisung (Z. 285–299), ohne Bedingung, vor dem return. Anker method_exit (D37)."
   - site_id: teedy-214
@@ -2842,5 +3060,6 @@ sites:
     position: after
     conditionality: unconditional
     request_available: true
+    user_available: true
     derived_from: [L09]
     note: "Tabelle AppResource Nr. 25; R14: eine Stelle je Admin-Funktion; Log nach der letzten Speicheranweisung, ohne Bedingung, vor dem return. Anker method_exit (D37)."
