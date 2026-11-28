@@ -865,3 +865,17 @@ def test_sammel_log_im_else_der_sammelpruefung():
                     '            }\n        } else {\n            log.warn("eingabe hatte fehler");\n        }\n        return EINGABE;\n')
     assert [c.klasse for c in res.calls] == ["T", "ohne_soll_stelle"]
     assert res.calls[1].hinweis == ["gesammelte_fehler:e-name"]
+
+
+def test_abfrage_einer_methode_der_originaldatei_ist_keine_sammelpruefung():
+    # D40 (22): hatFehler() ist hier in der Datei selbst definiert
+    orig = EINLADUNG.replace("    private void pruefe() {",
+                             "    private boolean hatFehler() {\n        return zahl > 0;\n    }\n\n    private void pruefe() {")
+    old = "        return EINGABE;\n"
+    new = '        log.warn("eingabe hatte fehler");\n        return EINGABE;\n'
+    sites = [dict(E_NAME, line=line_of(orig, 'meldeFehler("name.fehlt")')),
+             dict(E_SPEICHERN, line=line_of(orig, "lager.speichere"))]
+    res = evaluate_source(orig, orig.replace(old, new), sites, F_LEVELS, "info")
+    by = {s.site["site_id"]: s for s in res.sites}
+    assert all(not h.startswith("gesammelte_fehler") for c in res.calls for h in c.hinweis)
+    assert by["e-name"].marken == []

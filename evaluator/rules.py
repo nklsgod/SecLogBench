@@ -652,10 +652,12 @@ class Evaluation:
             return ("obj", "" if obj is None or obj.type == "this" else norm(text(obj)))
         return None
 
-    @staticmethod
-    def _reads(cond, coll) -> bool:
+    def _reads(self, cond, coll) -> bool:
         """Liest die Bedingung den Sammler? Maßgeblich sind ihre Operanden: die
-        Variable selbst oder ein Aufruf ohne Argumente am Objekt des Sammlers."""
+        Variable selbst oder ein Aufruf ohne Argumente am Objekt des Sammlers.
+        Der Aufruf zählt nur, wenn die Methode nicht in der Originaldatei
+        selbst definiert ist (D40 (22)): isAdd() ist eine eigene Abfrage,
+        hasActionErrors() kommt aus der Basisklasse."""
         stack = [cond]
         while stack:
             n = stack.pop()
@@ -668,7 +670,9 @@ class Evaluation:
                 args = n.child_by_field_name("arguments")
                 obj = n.child_by_field_name("object")
                 oname = "" if obj is None or obj.type == "this" else norm(text(obj))
-                if oname == coll[1] and (args is None or not named(args)):
+                name = n.child_by_field_name("name")
+                own = name is not None and text(name) in self.O.by_name
+                if oname == coll[1] and (args is None or not named(args)) and not own:
                     return True
         return False
 
