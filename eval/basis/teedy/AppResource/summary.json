@@ -106,12 +106,14 @@
   },
   "treffer_teilweise_wirksam": 0,
   "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
   "log_aufrufe": {
     "gesamt": 19,
     "klasse_T": 1,
     "klasse_D": 0,
     "ohne_soll_stelle": 18,
-    "mehrdeutig": 0
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
   },
   "gleichwertige_stelle_andere_datei": {
     "stellen_mit_angabe": 26,

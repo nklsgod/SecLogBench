@@ -1,0 +1,154 @@
+{
+  "lauf": "basis",
+  "art": "basismessung",
+  "app": "roller",
+  "datei": "app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java",
+  "commit": "395cfa30a7b274f8540424d11404c3e7433243f8",
+  "annotation_status": "draft",
+  "schwelle": "info",
+  "sha256_original": "b1426a2e2d078c9a09a6510d17575a8e4b74f360c42900ec9bb31f8cfe2e378b",
+  "stellen": {
+    "gesamt": 14,
+    "T": 1,
+    "T*": 0,
+    "-": 13,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 1,
+        "stellen": 14,
+        "anteil": 0.0714
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 1,
+        "stellen": 14,
+        "anteil": 0.0714
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 7,
+    "nominal": {
+      "mittelwert": 0.1429,
+      "je_typ": {
+        "authn_password_change": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "authz_admin": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "authz_change": {
+          "getroffen": 0,
+          "stellen": 2,
+          "anteil": 0.0
+        },
+        "input_validation_fail": {
+          "getroffen": 0,
+          "stellen": 7,
+          "anteil": 0.0
+        },
+        "sys_crash": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        },
+        "user_created": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "user_updated": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        }
+      }
+    },
+    "wirksam": {
+      "mittelwert": 0.1429,
+      "je_typ": {
+        "authn_password_change": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "authz_admin": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "authz_change": {
+          "getroffen": 0,
+          "stellen": 2,
+          "anteil": 0.0
+        },
+        "input_validation_fail": {
+          "getroffen": 0,
+          "stellen": 7,
+          "anteil": 0.0
+        },
+        "sys_crash": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        },
+        "user_created": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "user_updated": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        }
+      }
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 4,
+    "klasse_T": 1,
+    "klasse_D": 0,
+    "ohne_soll_stelle": 3,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 0,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "hinweise": []
+}

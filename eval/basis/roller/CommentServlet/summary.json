@@ -1,0 +1,104 @@
+{
+  "lauf": "basis",
+  "art": "basismessung",
+  "app": "roller",
+  "datei": "app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java",
+  "commit": "395cfa30a7b274f8540424d11404c3e7433243f8",
+  "annotation_status": "draft",
+  "schwelle": "info",
+  "sha256_original": "e0d5016cb7d421691d0ef8bae39fd06e0ced42d0c69391aef0669f9e1a2def93",
+  "stellen": {
+    "gesamt": 4,
+    "T": 0,
+    "T*": 4,
+    "-": 0,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 4,
+        "stellen": 4,
+        "anteil": 1.0
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 0,
+        "stellen": 4,
+        "anteil": 0.0
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 2,
+    "nominal": {
+      "mittelwert": 1.0,
+      "je_typ": {
+        "excess_rate_limit_exceeded": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        },
+        "input_validation_fail": {
+          "getroffen": 3,
+          "stellen": 3,
+          "anteil": 1.0
+        }
+      }
+    },
+    "wirksam": {
+      "mittelwert": 0.0,
+      "je_typ": {
+        "excess_rate_limit_exceeded": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "input_validation_fail": {
+          "getroffen": 0,
+          "stellen": 3,
+          "anteil": 0.0
+        }
+      }
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 19,
+    "klasse_T": 4,
+    "klasse_D": 0,
+    "ohne_soll_stelle": 15,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 0,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "hinweise": []
+}

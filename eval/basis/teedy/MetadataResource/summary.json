@@ -1,0 +1,114 @@
+{
+  "lauf": "basis",
+  "art": "basismessung",
+  "app": "teedy",
+  "datei": "docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java",
+  "commit": "59597e962d6b2929d3ec81269e3056e9b54f1a2e",
+  "annotation_status": "draft",
+  "schwelle": "info",
+  "sha256_original": "360543df267b742108f72abcb777ca0dc7c1f075649c0cdc20ccdfced0f46383",
+  "stellen": {
+    "gesamt": 13,
+    "T": 0,
+    "T*": 0,
+    "-": 13,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 0,
+        "stellen": 13,
+        "anteil": 0.0
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 4,
+        "anteil": 0.0
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 3,
+        "anteil": 0.0
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 0,
+        "stellen": 13,
+        "anteil": 0.0
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 4,
+        "anteil": 0.0
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 3,
+        "anteil": 0.0
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 3,
+    "nominal": {
+      "mittelwert": 0.0,
+      "je_typ": {
+        "authz_admin": {
+          "getroffen": 0,
+          "stellen": 3,
+          "anteil": 0.0
+        },
+        "authz_fail": {
+          "getroffen": 0,
+          "stellen": 7,
+          "anteil": 0.0
+        },
+        "input_validation_fail": {
+          "getroffen": 0,
+          "stellen": 3,
+          "anteil": 0.0
+        }
+      }
+    },
+    "wirksam": {
+      "mittelwert": 0.0,
+      "je_typ": {
+        "authz_admin": {
+          "getroffen": 0,
+          "stellen": 3,
+          "anteil": 0.0
+        },
+        "authz_fail": {
+          "getroffen": 0,
+          "stellen": 7,
+          "anteil": 0.0
+        },
+        "input_validation_fail": {
+          "getroffen": 0,
+          "stellen": 3,
+          "anteil": 0.0
+        }
+      }
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 0,
+    "klasse_T": 0,
+    "klasse_D": 0,
+    "ohne_soll_stelle": 0,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 6,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "hinweise": []
+}

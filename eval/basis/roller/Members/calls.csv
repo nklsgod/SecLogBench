@@ -1,0 +1,7 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage
+54,Members.Members(),debug,ohne_soll_stelle,,direkt,nein,,Instantiating members action
+63,Members.execute(),debug,ohne_soll_stelle,,direkt,nein,,Showing weblog members page
+70,Members.save(),debug,ohne_soll_stelle,,direkt,nein,,Attempting to process weblog permissions updates
+136,Members.save(),debug,T,roller-002,direkt,nein,weitere_aktion_davor:roller-001,"Weblog permissions updated, flushing changes"
+141,Members.save(),error,T,roller-003,direkt,nein,,"""Error saving permissions on weblog - ""+getActionWeblog().getHandle()"
+176,Members.getWeblogPermissions(),error,ohne_soll_stelle,,direkt,nein,,ERROR getting weblog permissions

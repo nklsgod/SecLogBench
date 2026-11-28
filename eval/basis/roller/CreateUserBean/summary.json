@@ -1,0 +1,82 @@
+{
+  "lauf": "basis",
+  "art": "basismessung",
+  "app": "roller",
+  "datei": "app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java",
+  "commit": "395cfa30a7b274f8540424d11404c3e7433243f8",
+  "annotation_status": "draft",
+  "schwelle": "info",
+  "sha256_original": "b905606e175458da7b52361e869812de575ca4cbb38496f16a7c14fa07589b96",
+  "stellen": {
+    "gesamt": 0,
+    "T": 0,
+    "T*": 0,
+    "-": 0,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 0,
+    "nominal": {
+      "mittelwert": null,
+      "je_typ": {}
+    },
+    "wirksam": {
+      "mittelwert": null,
+      "je_typ": {}
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 0,
+    "klasse_T": 0,
+    "klasse_D": 0,
+    "ohne_soll_stelle": 0,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 0,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "hinweise": []
+}

@@ -1,0 +1,20 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage
+91,CommentServlet.init(servletConfig),info,ohne_soll_stelle,,direkt,nein,,Initializing CommentServlet
+98,CommentServlet.init(servletConfig),error,ohne_soll_stelle,,direkt,nein,,e
+115,CommentServlet.init(servletConfig),warn,ohne_soll_stelle,,direkt,nein,,bad input for config property comment.throttle.threshold
+124,CommentServlet.init(servletConfig),warn,ohne_soll_stelle,,direkt,nein,,bad input for config property comment.throttle.interval
+131,CommentServlet.init(servletConfig),warn,ohne_soll_stelle,,direkt,nein,,bad input for config property comment.throttle.maxentries
+135,CommentServlet.init(servletConfig),info,ohne_soll_stelle,,direkt,nein,,Comment Throttling ENABLED
+137,CommentServlet.init(servletConfig),info,ohne_soll_stelle,,direkt,nein,,Comment Throttling DISABLED
+176,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Handling comment preview post
+179,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Handling regular comment post
+186,"CommentServlet.doPost(request, response)",debug,T,roller-031,direkt,nein,,"""ABUSIVE "" + request.getRemoteAddr()"
+220,"CommentServlet.doPost(request, response)",debug,T,roller-032,direkt,nein,,error creating page request
+225,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,"""Doing comment posting for entry = "" + entry.getPermalink()"
+288,"CommentServlet.doPost(request, response)",debug,T,roller-033,direkt,nein,,"""Email Adddress is invalid : "" + commentRequest.getEmail()"
+295,"CommentServlet.doPost(request, response)",debug,T,roller-034,direkt,nein,,"""URL is invalid : "" + comment.getUrl()"
+299,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Comment failed authentication
+314,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,"""Comment Validation score: "" + validationScore"
+331,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Comment marked as spam
+402,"CommentServlet.doPost(request, response)",error,ohne_soll_stelle,,direkt,nein,,Error saving comment
+416,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,"""comment processed, forwarding to "" + dispatch_url"

@@ -1,0 +1,5 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage
+106,UserEdit.myPrepare(),error,T,roller-017,direkt,nein,,"""Error looking up user (id/username) :"" + bean.getId() + ""/"" + bean.getUserName()"
+221,UserEdit.save(),error,ohne_soll_stelle,,direkt,nein,,ERROR in action
+269,UserEdit.myValidate(),error,ohne_soll_stelle,,direkt,nein,,error checking OpenID URL
+291,UserEdit.getPermissions(),error,ohne_soll_stelle,,direkt,nein,,"""ERROR getting permissions for user "" + user.getUserName()"

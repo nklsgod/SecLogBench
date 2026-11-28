@@ -1,0 +1,104 @@
+{
+  "lauf": "basis",
+  "art": "basismessung",
+  "app": "roller",
+  "datei": "app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java",
+  "commit": "395cfa30a7b274f8540424d11404c3e7433243f8",
+  "annotation_status": "draft",
+  "schwelle": "info",
+  "sha256_original": "106f4e838002b2c1e34156a87716129e07f73867875abe7a8180a53f28d76798",
+  "stellen": {
+    "gesamt": 3,
+    "T": 1,
+    "T*": 1,
+    "-": 1,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 2,
+        "stellen": 3,
+        "anteil": 0.6667
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 1,
+        "stellen": 3,
+        "anteil": 0.3333
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 2,
+    "nominal": {
+      "mittelwert": 0.75,
+      "je_typ": {
+        "authz_change": {
+          "getroffen": 1,
+          "stellen": 2,
+          "anteil": 0.5
+        },
+        "sys_crash": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        }
+      }
+    },
+    "wirksam": {
+      "mittelwert": 0.5,
+      "je_typ": {
+        "authz_change": {
+          "getroffen": 0,
+          "stellen": 2,
+          "anteil": 0.0
+        },
+        "sys_crash": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        }
+      }
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 1,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 6,
+    "klasse_T": 2,
+    "klasse_D": 0,
+    "ohne_soll_stelle": 4,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 0,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "hinweise": []
+}

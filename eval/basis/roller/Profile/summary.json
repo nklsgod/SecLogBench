@@ -1,0 +1,144 @@
+{
+  "lauf": "basis",
+  "art": "basismessung",
+  "app": "roller",
+  "datei": "app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java",
+  "commit": "395cfa30a7b274f8540424d11404c3e7433243f8",
+  "annotation_status": "draft",
+  "schwelle": "info",
+  "sha256_original": "566ce981c797a797c26c2d72a5fac06347d46e8dfd96f23de2a239ccc696bb2d",
+  "stellen": {
+    "gesamt": 10,
+    "T": 1,
+    "T*": 0,
+    "-": 9,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 1,
+        "stellen": 10,
+        "anteil": 0.1
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 1,
+        "stellen": 10,
+        "anteil": 0.1
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 6,
+    "nominal": {
+      "mittelwert": 0.1667,
+      "je_typ": {
+        "authn_password_change": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "authn_password_change_fail": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "input_validation_discrete_fail": {
+          "getroffen": 0,
+          "stellen": 2,
+          "anteil": 0.0
+        },
+        "input_validation_fail": {
+          "getroffen": 0,
+          "stellen": 4,
+          "anteil": 0.0
+        },
+        "sys_crash": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        },
+        "user_updated": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        }
+      }
+    },
+    "wirksam": {
+      "mittelwert": 0.1667,
+      "je_typ": {
+        "authn_password_change": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "authn_password_change_fail": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "input_validation_discrete_fail": {
+          "getroffen": 0,
+          "stellen": 2,
+          "anteil": 0.0
+        },
+        "input_validation_fail": {
+          "getroffen": 0,
+          "stellen": 4,
+          "anteil": 0.0
+        },
+        "sys_crash": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        },
+        "user_updated": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        }
+      }
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 3,
+    "klasse_T": 1,
+    "klasse_D": 0,
+    "ohne_soll_stelle": 2,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 0,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "hinweise": []
+}

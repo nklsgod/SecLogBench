@@ -1,0 +1,8 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage
+68,MembersInvite.execute(),debug,ohne_soll_stelle,,direkt,nein,,Showing weblog invitation form
+85,MembersInvite.save(),debug,ohne_soll_stelle,,direkt,nein,,Attempting to process weblog invitation
+97,MembersInvite.save(),error,ohne_soll_stelle,,direkt,nein,,"""Error looking up user by id - ""+getUserName()"
+117,MembersInvite.save(),error,ohne_soll_stelle,,direkt,nein,,"""Error looking up permissions for weblog - ""+getActionWeblog().getHandle()"
+141,MembersInvite.save(),debug,T,roller-005,direkt,nein,,Invitation successfully recorded
+146,MembersInvite.save(),error,T,roller-006,direkt,nein,,Error creating user invitation
+151,MembersInvite.save(),debug,ohne_soll_stelle,,direkt,nein,gesammelte_fehler:roller-004,"Invitation had errors, giving user another chance"
