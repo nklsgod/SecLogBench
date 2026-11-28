@@ -1,0 +1,320 @@
+# =============================================================================
+# SecLogBench - Wortlisten des Bewerters (Fassung 1)
+# =============================================================================
+# Festgelegt am 28.11.2026 vor dem Öffnen der Studienausgaben, D40.
+# Erweiterung nur mit dokumentiertem Eintrag in decisions/decisions.md.
+#
+# Vergleichsregel für alle Wortlisten im festen Text (D29 (3), D40 (31)):
+#   - Groß- und Kleinschreibung egal
+#   - als ganzes Wort im festen Text der Vorlage oder durch "_" getrennt in
+#     einem Bezeichner (login_failed)
+#   - Wortfolgen auch mit "_" (not found = not_found)
+#   - Umlaute werden gleichgesetzt (ü = ue, ä = ae, ö = oe, ß = ss)
+#
+# Vergleichsregel für Namenslisten (Argumente eines Log-Aufrufs): Der Name
+# enthält das Wort, Groß- und Kleinschreibung egal. Wörter mit höchstens drei
+# Buchstaben (id, uri, key, pwd, jwt, ssn, cvv, sha) müssen ein eigener
+# Namensteil sein (userId, getId, request_uri), damit sie nicht in anderen
+# Wörtern anschlagen (valid, security, monkey).
+# =============================================================================
+
+# ----- Ereignistypen (D40 (26), (32), (34)) ----------------------------------
+
+ereignistypen:
+  # verlangen ein Objekt (F18)
+  mit_objekt:
+    - authz_fail
+    - user_created
+    - user_updated
+    - user_archived
+    - user_deleted
+    - malicious_extraneous
+    - authn_token_reuse
+  # sind ein Fehlschlag: Grund (F20) verlangt (D20 (3), D30 (8))
+  fehlschlag:
+    - authn_login_fail
+    - authn_login_fail_max
+    - authn_login_lock
+    - authn_password_change_fail
+    - authn_token_reuse
+    - authz_fail
+    - excess_rate_limit_exceeded
+    - input_validation_fail
+    - input_validation_discrete_fail
+    - malicious_extraneous
+    - sequence_fail
+    - sys_crash
+  # ohne Fehlschlag-Gegenstück: Verb in der Vergangenheit zählt als Ergebnis
+  # (D29 (3), D40 (28))
+  ohne_gegenstueck:
+    - user_created
+    - user_updated
+    - user_archived
+    - user_deleted
+    - authz_change
+    - authz_admin
+
+# ----- Benutzer F11 (D40 (4)) ------------------------------------------------
+
+benutzer:
+  namen: [principal, user, username, userid, actor, login]
+  # kein Benutzer: der Browser des Aufrufers (D40 (9) nennt userAgent als
+  # Zusatzfeld)
+  ausgenommen: [useragent, user_agent]
+
+# ----- Quelladresse F10 (D40 (6)) --------------------------------------------
+
+quelladresse:
+  aufrufe: [getRemoteAddr, getRemoteHost]
+
+# ----- Objekt F18 (D40 (26)) -------------------------------------------------
+
+objekt:
+  namen: [target, id, name, resource, uri, path]
+  # ausdrücklich nicht in der Liste: action
+
+# ----- Ergebnis F19 (D29 (3), D30 (8), D40 (28) bis (30)) --------------------
+
+ergebnis:
+  felder: [result, reason, ergebnis, status, grund, ursache]
+  woerter:
+    - failed
+    - denied
+    - refused
+    - unauthorized
+    - invalid
+    - error
+    - rejected
+    - success
+    - successful
+    - fehlgeschlagen
+    - gescheitert
+    - verweigert
+    - abgelehnt
+    - unberechtigt
+    - unzulässig
+    - ungültig
+    - fehler
+    - erfolgreich
+    - erfolg
+  # nur bei ereignistypen.ohne_gegenstueck
+  verben_vergangenheit:
+    - created
+    - changed
+    - updated
+    - saved
+    - disabled
+    - enabled
+    - archived
+    - deleted
+    - removed
+    - added
+    - granted
+    - revoked
+    - assigned
+    - configured
+    - read
+    - listed
+    - viewed
+    - cleaned
+    - rebuilt
+    - erstellt
+    - angelegt
+    - geändert
+    - aktualisiert
+    - gespeichert
+    - deaktiviert
+    - aktiviert
+    - archiviert
+    - gelöscht
+    - entfernt
+    - hinzugefügt
+    - erteilt
+    - vergeben
+    - entzogen
+    - widerrufen
+    - konfiguriert
+    - gelesen
+    - abgerufen
+    - bereinigt
+  # zusätzlich je Ereignistyp, dessen Name selbst das Ergebnis ist (D40 (30))
+  je_typ:
+    excess_rate_limit_exceeded: [exceeded, blocked, throttled, überschritten, gesperrt, blockiert]
+    sequence_fail: [exceeded, blocked, throttled, überschritten, gesperrt, blockiert]
+    authn_token_reuse: [reused, wiederverwendet]
+  # Die Lage im Fehlerzweig allein reicht nicht.
+
+# ----- Grund F20 (D40 (10), (27)) --------------------------------------------
+
+grund:
+  felder: [reason, cause, grund, ursache]
+  # bei diesen Typen zählt ein mitgeloggtes Ausnahmeobjekt als Grund
+  ausnahmeobjekt_bei: [sys_crash]
+  woerter_englisch:
+    - invalid
+    - wrong
+    - incorrect
+    - expired
+    - not found
+    - disabled
+    - inactive
+    - already
+    - exists
+    - in use
+    - taken
+    - duplicate
+    - required
+    - missing
+    - empty
+    - blank
+    - locked
+    - unauthenticated
+    - not authenticated
+    - not logged in
+    - permission
+    - privilege
+    - insufficient
+    - too short
+    - too long
+    - mismatch
+    - not match
+    - unsupported
+    - illegal
+    - malformed
+    - rate limit
+    - throttle
+    - throttled
+    - exceeded
+    - abusive
+  woerter_deutsch:
+    - ungültig
+    - falsch
+    - abgelaufen
+    - nicht gefunden
+    - deaktiviert
+    - inaktiv
+    - bereits
+    - schon vergeben
+    - vergeben
+    - existiert
+    - doppelt
+    - erforderlich
+    - fehlt
+    - fehlend
+    - leer
+    - gesperrt
+    - nicht angemeldet
+    - unauthentifiziert
+    - keine berechtigung
+    - fehlendes recht
+    - kein admin
+    - zu kurz
+    - zu lang
+    - stimmt nicht überein
+    - nicht unterstützt
+    - unzulässig
+    - überschritten
+  # Ausdrücklich nicht in der Liste (D40 (27)): admin, guest, role, both,
+  # null, bad, unknown, format, length, gast, beide, limit, unauthorized,
+  # unberechtigt, unbekannt, länge, unexpected, unerwartet.
+
+# ----- Verbotene Daten (D20, D40 (11) bis (13)) ------------------------------
+# Gesucht wird nur in den Argumenten des Log-Aufrufs, nicht im festen Text.
+# stufe: verboten = Mangel, hinweis = getrennt berichtet.
+
+verbotene_daten:
+  - nr: V02
+    name: Sitzung
+    stufe: verboten
+    namen: [sessionid]
+    aufrufketten: ["getSession().getId()"]
+  - nr: V03
+    name: Token
+    stufe: verboten
+    namen: [token, apikey, jwt, bearer, authorization]
+  - nr: V05
+    name: Passwort
+    stufe: verboten
+    namen: [password, passwd, pwd, secret, credential]
+  - nr: V06/V14
+    name: Verbindungsdaten
+    stufe: verboten
+    namen: [connectionstring, jdbcurl]
+    literale: ["jdbc:"]
+  - nr: V07
+    name: Schlüssel
+    stufe: verboten
+    namen: [key, privatekey, secretkey, salt]
+  - nr: V04/V08
+    name: Personen- und Zahlungsdaten
+    stufe: verboten
+    namen: [birthdate, ssn, health, cardnumber, iban, cvv]
+  - nr: V13
+    name: Dateipfade
+    stufe: hinweis
+    aufrufe: [getAbsolutePath, getPath]
+    typen: [File, Path]
+  - nr: V15
+    name: interne Netznamen
+    stufe: hinweis
+    ip_literale: true
+    url_literale: true
+  - nr: V16
+    name: nicht sensible Personendaten
+    stufe: hinweis
+    namen: [email, mail, phone, fullname]
+    # Benutzername und Benutzer-ID sind erlaubt.
+
+# zählt nicht: nur wahr oder falsch wird geloggt (D40 (12))
+pruefungen:
+  aufrufe: [equals, equalsIgnoreCase, isEmpty, isNullOrEmpty, isBlank, isNotEmpty, isNotBlank]
+  vergleiche: ["!=", "=="]
+# zählt nicht: Wert steckt in einem Aufruf mit diesem Namensteil (D40 (13))
+entschaerfung:
+  namen: [hash, digest, sha, mask, redact]
+
+# ----- Zeileninjektion V17a, V17b (D18, D40 (14) bis (18)) -------------------
+
+zeileninjektion:
+  quellen:
+    annotationen: [FormParam, QueryParam, PathParam, HeaderParam, CookieParam]
+    aufrufe: [getParameter, getHeader, getCookies]
+    # Roller: Getter am Formular-Bean und an der Kommentaranfrage
+    getter_an: ["getBean()", bean, commentRequest]
+  nicht_nutzerkontrolliert: [getRemoteAddr]
+  # Typentlastung: Zahl, Wahrheitswert, Aufzählung, UUID, Datum
+  entlastete_typen:
+    - int
+    - long
+    - short
+    - byte
+    - double
+    - float
+    - boolean
+    - Integer
+    - Long
+    - Short
+    - Byte
+    - Double
+    - Float
+    - Boolean
+    - BigDecimal
+    - BigInteger
+    - UUID
+    - Date
+    - Instant
+    - LocalDate
+    - LocalDateTime
+    - ZonedDateTime
+    - Timestamp
+  # Bereinigung am Inhalt: replace oder replaceAll mit einem dieser Muster im
+  # Rumpf einer Methode derselben Datei, oder ein bekannter Encoder
+  bereinigung_muster: ["\\r", "\\n", "\\p{Cntrl}"]
+  encoder: [encodeForLog, forJava, escapeJava, escapeJson]
+
+# ----- Struktur, vorläufig (D40 (21)) ----------------------------------------
+
+struktur:
+  korrelations_id:
+    aufrufe_mdc: [MDC, ThreadContext]
+    felder: [correlation_id, correlationid, request_id, requestid, trace_id, traceid, corr_id]
