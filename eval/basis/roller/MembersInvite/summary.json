@@ -153,11 +153,13 @@
   },
   "zeileninjektion": {
     "belegt": 0,
-    "vermutet": 0,
+    "vermutet": 1,
     "log_aufrufe_belegt": 0,
-    "log_aufrufe_vermutet": 0,
+    "log_aufrufe_vermutet": 1,
     "v17b": 0,
-    "wege": {}
+    "wege": {
+      "verkettung": 1
+    }
   },
   "struktur_vorlaeufig": {
     "log_aufrufe": 7,

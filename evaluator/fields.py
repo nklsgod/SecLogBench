@@ -72,6 +72,9 @@ class Lists:
         self.with_object = set(ev["mit_objekt"])
         self.failure = set(ev["fehlschlag"])
         self.no_counterpart = set(ev["ohne_gegenstueck"])
+        self.event_keys = {k.lower().replace("_", "") for k in d["ereignistyp"]["schluessel"]}
+        self.bool_types = set(d["wahrheitswert_typen"])
+        self.struts_packages = d["zeileninjektion"]["quellen"]["struts_pakete"]
         self.user_names = d["benutzer"]["namen"]
         self.user_excluded = [x.lower().replace("_", "") for x in d["benutzer"]["ausgenommen"]]
         self.address_calls = {x.lower() for x in d["quelladresse"]["aufrufe"]}
@@ -171,6 +174,7 @@ class Analysis:
         self.slf4j = "org.slf4j" in jf.source or "org.apache.commons.logging" not in jf.source
         self._vars: dict[int, dict] = {}
         self._fields = self._field_types()
+        self._struts_fields = self._setter_fields()
         self._sanitizer: dict[int, bool] = {}
 
     # ----- Variablen und Typen --------------------------------------------
@@ -187,6 +191,20 @@ class Analysis:
                 for d in n.named_children:
                     if d.type == "variable_declarator" and d.child_by_field_name("name") is not None:
                         out[text(d.child_by_field_name("name"))] = t
+        return out
+
+    def _setter_fields(self) -> set[str]:
+        """Zeichenketten-Felder einer Struts-Klasse mit öffentlichem Setter (D40 (38))."""
+        if not any(p in self.jf.source for p in self.L.struts_packages):
+            return set()
+        out = set()
+        for name, t in self._fields.items():
+            if t.split(".")[-1] != "String":
+                continue
+            for m in self.jf.by_name.get("set" + name[:1].upper() + name[1:], []):
+                mods = [c for c in m.node.children if c.type == "modifiers"]
+                if mods and "public" in text(mods[0]).split():
+                    out.add(name)
         return out
 
     def vars(self, m: Method | None) -> dict:
@@ -421,20 +439,30 @@ class Analysis:
 
     # ----- Felder ---------------------------------------------------------
 
-    @staticmethod
-    def identifiers(fixed: str) -> list[str]:
-        """Feste Bezeichner nach D30 (7): Kleinbuchstaben und Ziffern, mindestens
-        ein Unterstrich oder Punkt, weder vor noch hinter einem "="; ein Stück,
-        das an einen Laufzeitwert stößt, zählt nicht (D40 (7))."""
+    def identifiers(self, fixed: str) -> list[str]:
+        """Feste Bezeichner nach D30 (7) und D40 (36): Kleinbuchstaben und
+        Ziffern oder Großbuchstaben und Ziffern, mindestens ein Unterstrich
+        oder Punkt, nicht vor einem "="; hinter einem "=" (auch mit
+        Anführungszeichen oder "[" dazwischen) nur als Wert eines Schlüssels
+        für den Ereignistyp. Ein Stück, das an einen Laufzeitwert
+        stößt, zählt nicht (D40 (7))."""
         out = []
         for m in re.finditer(r"[A-Za-z0-9_.]+", fixed):
             w = m.group(0).rstrip(".")
             end = m.start() + len(w)
             before = fixed[m.start() - 1] if m.start() else ""
             after = fixed[end] if end < len(fixed) else ""
-            if before in ("=", VAL) or after in ("=", VAL):
+            if before == VAL or after in ("=", VAL):
                 continue
-            if re.fullmatch(r"[a-z0-9]+(?:[._][a-z0-9]+)+", w) and re.search(r"[a-z]", w):
+            # zwischen "=" und dem Wert darf ein Anführungszeichen oder "[" stehen
+            opened = before in ("\"", "'", "[") and fixed[m.start() - 2 : m.start() - 1] == "="
+            if before == "=" or opened:
+                k = re.search(r"(?<![A-Za-z0-9_.])([A-Za-z_]+)=[\"'\[]?$", fixed[: m.start()])
+                if k is None or k.group(1).lower().replace("_", "") not in self.L.event_keys:
+                    continue
+            lower = re.fullmatch(r"[a-z0-9]+(?:[._][a-z0-9]+)+", w) and re.search(r"[a-z]", w)
+            upper = re.fullmatch(r"[A-Z0-9]+(?:[._][A-Z0-9]+)+", w) and re.search(r"[A-Z]", w)
+            if lower or upper:
                 out.append(w)
         return out
 
@@ -545,11 +573,8 @@ class Analysis:
         return v["type"] if v else self._fields.get(name, "")
 
     def _forbidden_names(self, a: Arg) -> list[str]:
-        if a.node.type == "identifier":
-            # lokale Variable, die nur das Ergebnis einer Prüfung hält
-            v = self.vars(a.ctx).get(text(a.node))
-            if v and v["kind"] == "local" and v["values"] and all(self._is_check(x) for x in v["values"]):
-                return []
+        if a.node.type == "identifier" and self._var_type(a, text(a.node)) in self.L.bool_types:
+            return []  # Wahrheitswert (D40 (37))
         out = self.names(a.node, pruned=True)
         for n in walk(a.node):
             if n.type == "method_invocation" and not (self._is_check(n) or self._defused(n)):
@@ -659,6 +684,8 @@ class Analysis:
         if t == "identifier":
             name = text(node)
             v = self.vars(ctx).get(name)
+            if v is None and name in self._struts_fields and name not in seen:
+                return "vermutet"  # das Rahmenwerk befüllt das Feld aus der Anfrage (D40 (38))
             if v is None or name in seen or v.get("opaque"):
                 return None
             cls = self._type_class(v["type"])
@@ -678,7 +705,11 @@ class Analysis:
             tn = node.child_by_field_name("type")
             if tn is not None and self._type_class(self._type_name(tn)) == "entlastet":
                 return None
-        if t in ("field_access", "lambda_expression", "instanceof_expression"):
+        if t == "field_access":
+            obj, f = node.child_by_field_name("object"), node.child_by_field_name("field")
+            own = obj is not None and obj.type == "this" and f is not None and text(f) in self._struts_fields
+            return "vermutet" if own else None
+        if t in ("lambda_expression", "instanceof_expression"):
             return None
         return worst([self.taint(c, ctx, seen, depth) for c in named(node)])
 

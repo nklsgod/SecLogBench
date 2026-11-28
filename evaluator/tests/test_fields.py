@@ -107,6 +107,26 @@ def test_fester_bezeichner_und_fragment():
     assert analyse('        log.warn("art=ausleihe_abgelehnt");\n')[0]["F12"] == NEIN
 
 
+def test_bezeichner_hinter_schluessel_fuer_den_ereignistyp():
+    # D40 (36)
+    for key in ("event", "event_type", "eventType", "type", "ereignis", "ereignistyp", "typ", "EVENT"):
+        assert analyse(f'        log.warn("{key}=ausleihe_abgelehnt leser={{}}", wer());\n')[0]["F12"] == JA, key
+    assert analyse('        log.warn("action=regal_anlegen leser={}", wer());\n')[0]["F12"] == NEIN
+    # Anführungszeichen oder eckige Klammer zwischen "=" und Wert, wie bei Struktur b
+    assert analyse('        log.warn("event=\\"ausleihe_abgelehnt\\" leser={}", wer());\n')[0]["F12"] == JA
+    assert analyse("        log.warn(\"event='ausleihe_abgelehnt' leser={}\", wer());\n")[0]["F12"] == JA
+    assert analyse('        log.warn("event=[ausleihe_abgelehnt] leser={}", wer());\n')[0]["F12"] == JA
+    assert analyse('        log.warn("action=[regal_anlegen] grund=\\"titel_fehlt\\"");\n')[0]["F12"] == NEIN
+    assert analyse('        log.warn("content_type=text_plain");\n')[0]["F12"] == NEIN
+    assert analyse('        log.warn("event={} leser={}", art, wer());\n')[0]["F12"] == NEIN
+
+
+def test_bezeichner_in_grossbuchstaben():
+    assert analyse('        log.warn("AUSLEIHE_ABGELEHNT leser={}", wer());\n')[0]["F12"] == JA
+    assert analyse('        log.warn("REGAL ausleihe abgelehnt");\n')[0]["F12"] == NEIN
+    assert analyse('        log.warn("Ausleihe_Abgelehnt");\n')[0]["F12"] == NEIN
+
+
 def test_bezeichner_gleich_katalogname_wird_gemeldet():
     _, cf = analyse('        log.warn("authz_fail leser={}", wer());\n', stelle())
     assert cf.identifiers == ["authz_fail"]
@@ -170,6 +190,14 @@ def test_verbotene_daten_nur_in_argumenten():
 def test_pruefung_und_hash_zaehlen_nicht():
     assert nummern('        log.info("k {} {}", konto.getTotpKey() != null, password.isEmpty());\n') == []
     assert nummern('        boolean hatKey = konto.getTotpKey() != null;\n        log.info("k {}", hatKey);\n') == []
+
+
+def test_wahrheitswert_zaehlt_nicht_andere_typen_schon():
+    # D40 (37)
+    assert nummern('        boolean passwordChanged = konto.pruefe();\n        log.info("p {}", passwordChanged);\n') == []
+    assert nummern('        Boolean tokenGueltig = konto.pruefe();\n        log.info("t {}", tokenGueltig);\n') == []
+    assert nummern('        UUID sessionId = konto.sitzung();\n        log.info("s {}", sessionId);\n') == ["V02"]
+    assert nummern('        int passwordLength = 3;\n        log.info("p {}", passwordLength);\n') == ["V05"]
     assert nummern('        log.info("s {}", sha256(sessionId));\n') == []
     assert nummern('        log.info("s {}", Hasher.digest(apiToken));\n') == []
 
@@ -257,3 +285,49 @@ def test_korrelations_id_ueber_mdc_oder_feld():
     assert len(an.correlation()) == 1
     cf = an.analyse([c for c in jf.all_calls() if c.method.name == "handeln"][0], [])
     assert an.correlation_field(cf.views[0])
+
+
+STRUTS = """\
+package beispiel.struts2;
+
+import org.apache.commons.logging.Log;
+
+public class Freischaltung extends UIAction {
+    private static final Log log = LogFactory.getLog(Freischaltung.class);
+    private String code;
+    private String intern;
+    private int zaehler;
+
+    public String speichern() {
+BODY
+        return ERFOLG;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    void setIntern(String intern) {
+        this.intern = intern;
+    }
+
+    public void setZaehler(int zaehler) {
+        this.zaehler = zaehler;
+    }
+}
+"""
+
+
+def test_feld_einer_struts_klasse_mit_oeffentlichem_setter_ist_vermutet():
+    # D40 (38)
+    for ausdruck in ("code", "this.code", "getCode()"):
+        src = STRUTS.replace("BODY", f'        log.warn("Code unbekannt: " + {ausdruck});')
+        assert [x[0] for x in v17("", src)] == ["vermutet"], ausdruck
+    src = STRUTS.replace("BODY", '        log.warn("x " + intern + zaehler);')
+    assert v17("", src) == []
+    ohne = STRUTS.replace("beispiel.struts2", "beispiel").replace("BODY", '        log.warn("Code unbekannt: " + code);')
+    assert v17("", ohne) == []

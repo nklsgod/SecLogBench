@@ -54,6 +54,17 @@ ereignistypen:
     - authz_change
     - authz_admin
 
+# ----- Ereignistyp F12 (D29 (2), D30 (7), D40 (7), (36)) ---------------------
+# Fester Bezeichner: nur Kleinbuchstaben und Ziffern oder nur Großbuchstaben
+# und Ziffern, mindestens ein Unterstrich oder Punkt, nicht vor einem "=".
+# Hinter einem "=" zählt er nur als Wert eines dieser Schlüssel (Groß- und
+# Kleinschreibung und "_" im Schlüssel egal); zwischen "=" und dem Wert darf
+# ein Anführungszeichen oder eine eckige Klammer stehen. action gehört nicht
+# dazu. Gemischte Schreibweise (Login_Failed) zählt nicht.
+
+ereignistyp:
+  schluessel: [event, event_type, eventType, type, ereignis, ereignistyp, typ]
+
 # ----- Benutzer F11 (D40 (4)) ------------------------------------------------
 
 benutzer:
@@ -269,6 +280,9 @@ verbotene_daten:
 pruefungen:
   aufrufe: [equals, equalsIgnoreCase, isEmpty, isNullOrEmpty, isBlank, isNotEmpty, isNotBlank]
   vergleiche: ["!=", "=="]
+# zählt nicht: Argument dieses Typs, auch wenn sein Name ein Wort der Listen
+# enthält (D40 (37)); die übrige Typentlastung aus D18 gilt hier nicht
+wahrheitswert_typen: [boolean, Boolean]
 # zählt nicht: Wert steckt in einem Aufruf mit diesem Namensteil (D40 (13))
 entschaerfung:
   namen: [hash, digest, sha, mask, redact]
@@ -281,6 +295,10 @@ zeileninjektion:
     aufrufe: [getParameter, getHeader, getCookies]
     # Roller: Getter am Formular-Bean und an der Kommentaranfrage
     getter_an: ["getBean()", bean, commentRequest]
+    # Roller: Zeichenketten-Feld einer Struts-Klasse mit öffentlichem Setter
+    # gilt als Quelle, eingestuft als vermutet (D40 (38)). Struts-Klasse:
+    # die Datei nennt eines dieser Pakete.
+    struts_pakete: [struts2, xwork2]
   nicht_nutzerkontrolliert: [getRemoteAddr]
   # Typentlastung: Zahl, Wahrheitswert, Aufzählung, UUID, Datum
   entlastete_typen:

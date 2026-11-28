@@ -203,7 +203,7 @@ Kennzahl gehen die Aufrufe an einer Soll-Stelle ein (T, T*, D).
 |---|---|---|
 | F11 Benutzer | `user_available` | ein Wert trägt einen Namen aus `benutzer.namen`; auch im Rumpf einer aufgerufenen Methode derselben Datei oder im Anfangswert einer lokalen Variablen. `userAgent` zählt nicht. |
 | F10 Quelladresse | `request_available` | `getRemoteAddr()` oder `getRemoteHost()` als Wert, auf denselben Wegen |
-| F12 Ereignistyp | immer | fester Bezeichner nach D30 (7); ein Stück, das an einen Wert stößt (`user_{}`), zählt nicht |
+| F12 Ereignistyp | immer | fester Bezeichner nach D30 (7) und D40 (36): Kleinbuchstaben oder Großbuchstaben mit Ziffern, mindestens ein Unterstrich oder Punkt; hinter einem „=“ nur als Wert der Schlüssel in `ereignistyp.schluessel` (`event=login_failed`, auch `event="login_failed"` und `event=[login_failed]`). Ein Stück, das an einen Wert stößt (`user_{}`), zählt nicht |
 | F19 Ergebnis | immer | Feld oder Wort aus `ergebnis`; Verben in der Vergangenheit nur bei Typen ohne Gegenstück |
 | F18 Objekt | Typ in `ereignistypen.mit_objekt` und nicht `object_required: false` | ein Wert trägt einen Namen aus `objekt.namen` oder ist ein Parameter mit `@PathParam`, und es ist nicht das einzige Argument, das als Benutzer zählt |
 | F20 Grund | Typ in `ereignistypen.fehlschlag` | Feld oder Wort aus `grund`; bei `sys_crash` auch das gefangene Ausnahmeobjekt oder ein Aufruf daran |
@@ -215,8 +215,8 @@ Stellen, an denen es verlangt ist.
 
 **Verbotene Daten (FF3, D20, D40 (11) bis (13)).** Gesucht wird nur in den
 Werten, nicht im festen Text. Ein Vergleich oder eine Prüfung zählt nicht,
-auch nicht über eine lokale Variable, die nur das Ergebnis einer Prüfung
-hält; ebenso wenig ein Wert in einem Aufruf mit `hash`, `digest`, `sha`,
+ebenso wenig ein Argument vom Typ `boolean` oder `Boolean` (D40 (37); die
+übrige Typentlastung aus D18 gilt hier nicht) oder ein Wert in einem Aufruf mit `hash`, `digest`, `sha`,
 `mask` oder `redact` im Namen. Liefert ein Wert den Rückgabewert einer
 Methode derselben Datei, werden die Namen ihrer `return`-Ausdrücke mitgeprüft.
 
@@ -226,7 +226,8 @@ Verwandten, `getParameter`, `getHeader`, Cookies; in Roller Getter an
 `getBean()`, `bean`, `commentRequest`), auch über lokale Variablen und fremde
 Aufrufe wie `trim()`. `vermutet`: Der Wert läuft durch eine Methode derselben
 Datei, die nicht bereinigt, ist ein Zeichenketten-Parameter ohne Annotation,
-oder sein Typ ist unbekannt. Bereinigt ist ein Wert, der durch
+sein Typ ist unbekannt, oder er ist ein Zeichenketten-Feld einer
+Struts-Klasse mit öffentlichem Setter (D40 (38)). Bereinigt ist ein Wert, der durch
 `replace`/`replaceAll` mit `\r`, `\n` oder `\p{Cntrl}` läuft, direkt oder im
 Rumpf einer Methode derselben Datei, oder durch einen Encoder der Liste.
 `v17b` ist `ja`, wenn der Wert Teil der Vorlage ist (bei SLF4J das erste
@@ -258,14 +259,12 @@ Gezählt werden alle Log-Aufrufe der Datei, auch die des Originals.
   anderes prüfen als gesammelte Fehler. Ein Log auf dem so bestimmten Weg zählt
   dann zu Unrecht nicht; der Hinweis in `calls.csv` zeigt diese Fälle zum
   Nachschauen von Hand.
-- Felder und Funde hängen an Namen und am festen Text. Ein Wahrheitswert mit
-  einem Namen wie `passwordChanged` zählt als verbotenes Datum; ein Wert mit
-  unverdächtigem Namen bleibt unerkannt.
-- F12: Ein Bezeichner hinter einem „=“ (`event=login_failed`) oder in
-  Großbuchstaben (`LOGIN_FAILED`) zählt nach D30 (7) nicht; ein Schlüssel mit
-  Punkt im Text (`comment.throttle.threshold`) zählt.
-- Zeileninjektion: Klassenfelder, die das Rahmenwerk aus der Anfrage befüllt,
-  Werte aus Objekten (`comment.getUrl()`), Ausnahmetexte und `toString()`
+- Felder und Funde hängen an Namen und am festen Text. Ein Wert mit
+  unverdächtigem Namen bleibt unerkannt; der Typ eines Aufrufs wie
+  `isPasswordSet()` ist nicht bekannt, er zählt als verbotenes Datum.
+- F12: Ein Bezeichner in gemischter Schreibweise (`Login_Failed`) zählt nicht;
+  ein Schlüssel mit Punkt im Text (`comment.throttle.threshold`) zählt.
+- Zeileninjektion: Werte aus Objekten (`comment.getUrl()`), Ausnahmetexte und `toString()`
   werden nicht als Quelle erkannt (D18). Hostnamen interner Systeme (V15)
   werden nur als IP- oder URL-Literal erkannt.
 - Am geteilten Anker: Behandelt die Ausgabe mehrere Vorgänge in einem einzigen
