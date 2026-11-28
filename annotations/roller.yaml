@@ -127,7 +127,7 @@ sites:
     conditionality: conditional
     request_available: false
     derived_from: [L03]
-    note: "Tabelle Profile Nr. 5; R24 (D38): Anker auf dem Speichern (mgr.saveUser, Z. 123), nicht auf resetPassword (Z. 117), wie in Teedy (Z. 165, 250, 1154). Bedingt: nur wenn neues Passwort und Bestätigung ausgefüllt sind. Gemeinsamer Anker mit user_updated (Nr. 6), Zusatzsymbole beim Übertragen ins YAML festlegen (resetPassword steht auch in Z. 111). Passwort selbst nicht loggen (V05)."
+    note: "Tabelle Profile Nr. 5; R24 (D38): Anker auf dem Speichern (mgr.saveUser, Z. 123), nicht auf resetPassword (Z. 117), wie in Teedy (Z. 165, 250, 1154). Bedingt: nur wenn neues Passwort und Bestätigung ausgefüllt sind. Gemeinsamer Anker mit user_updated (Nr. 6), Zusatzsymbol getPasswordText, D38 (resetPassword steht auch in Z. 111). Passwort selbst nicht loggen (V05)."
   - site_id: roller-011
     event_id: user_updated
     file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java
@@ -259,7 +259,7 @@ sites:
     conditionality: conditional
     request_available: false
     derived_from: [L03]
-    note: "Tabelle UserEdit Nr. 8; R24 (D38): Anker auf dem Speichern (mgr.saveUser, Z. 192), nicht auf resetPassword (Z. 168). Nur beim Bearbeiten eines bestehenden Kontos; beim Anlegen (Z. 190) ist es das erste Passwort und keine Änderung (wie Register Z. 204). Gemeinsamer Anker mit user_updated (Nr. 13), Zusatzsymbole beim Übertragen ins YAML festlegen (resetPassword steht auch in Z. 163)."
+    note: "Tabelle UserEdit Nr. 8; R24 (D38): Anker auf dem Speichern (mgr.saveUser, Z. 192), nicht auf resetPassword (Z. 168). Nur beim Bearbeiten eines bestehenden Kontos; beim Anlegen (Z. 190) ist es das erste Passwort und keine Änderung (wie Register Z. 204). Gemeinsamer Anker mit user_updated (Nr. 13), Zusatzsymbol getPassword, D38 (resetPassword steht auch in Z. 163)."
   - site_id: roller-022
     event_id: user_created
     file: app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java
