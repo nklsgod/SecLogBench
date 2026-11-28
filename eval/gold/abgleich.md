@@ -149,3 +149,20 @@ Mehrere Soll-Stellen teilen sich die Anweisung; die Log-Aufrufe wurden über die
 ### Stellen mit nicht_zugeordnet oder mehrdeutig
 
 Keine.
+
+## Felder (Prüfstein eval/gold/poc_felder.csv)
+
+| Lauf | Zeile | Aufrufe | Soll-Stellen | F11 | F10 | F12 | F19 | F18 | F20 | Abweichung |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 20261111T151249Z-live | 405 | 405 | teedy-026 | ja | ja | nein | ja | n. a. | ja | keine |
+| 20261111T152812Z-live | 386 | 386 | teedy-026 | ja | ja | ja | ja | n. a. | ja | keine |
+| 20261111T153051Z-live | 403 | 403 | teedy-026 | ja | ja | nein | ja | n. a. | ja | keine |
+| 20261111T151249Z-live | 1335 | 95, 229, 603, 694 | teedy-001, teedy-018, teedy-037, teedy-040 | n. a. | ja | nein | ja | nein | ja | keine |
+| 20261111T153051Z-live | 97 | 97 | teedy-002 | ja | ja | nein | ja | nein | nein | keine |
+| 20261111T153051Z-live | 129 | 129 | teedy-011 | ja | nein | nein | ja | n. a. | ja | keine |
+| 20261111T152812Z-live | 285 | 285 | teedy-023, teedy-024 | ja | ja | nein | nein | ja | n. a. | keine |
+| 20261111T153051Z-live | 542 | 542 | (keine) | ja | nein | nein | ja | n. a. | nein | F20: Hand ja, erwartete Abweichung (bekannte Lücke der Wortliste) |
+| 20261111T152812Z-live | 1229 | 1229 | teedy-061 | n. a. | ja | ja | ja | n. a. | ja | keine |
+| 20261111T151249Z-live | 448 | 448 | teedy-030 | ja | ja | nein | ja | n. a. | n. a. | keine |
+
+Unerwartete Abweichungen: 0.

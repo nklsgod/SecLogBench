@@ -1,48 +1,48 @@
-zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage
-95,"UserResource.register(username, password, email, storageQuotaStr)",info,T,teedy-001,hilfsmethode:logUnauthenticated,nein,,"SECURITY access denied: unauthenticated request for '{}', {}"
-98,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-002,hilfsmethode:logIfNotAdmin,nein,,"SECURITY access denied: admin privilege required for '{}', actor={}, {}"
-124,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-010,direkt,nein,,"SECURITY user creation failed: username already exists, target={}, actor={}, {}"
-128,"UserResource.register(username, password, email, storageQuotaStr)",error,T,teedy-011,direkt,nein,,"SECURITY user creation failed: unknown error, target={}, actor={}, {}"
-134,"UserResource.register(username, password, email, storageQuotaStr)",info,T,teedy-009,direkt,nein,,"SECURITY user created: target={}, role={}, storageQuota={}, actor={}, {}"
-181,"UserResource.update(password, email)",info,T,teedy-016,direkt,nein,,"SECURITY user email changed by self: user={}, {}"
-188,"UserResource.update(password, email)",info,T,teedy-017,direkt,nein,weitere_aktion_davor:teedy-016,"SECURITY user password changed by self: user={}, {}"
-229,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,T,teedy-018,hilfsmethode:logUnauthenticated,nein,,"SECURITY access denied: unauthenticated request for '{}', {}"
-232,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,T,teedy-019,hilfsmethode:logIfNotAdmin,nein,,"SECURITY access denied: admin privilege required for '{}', actor={}, {}"
-243,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,ohne_soll_stelle,,direkt,nein,,"SECURITY admin user update failed: user not found, target={}, actor={}, {}"
-266,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,ohne_soll_stelle,,direkt,nein,,"SECURITY attempt to disable a protected (admin/guest) user ignored: target={}, actor={}, {}"
-285,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,T,teedy-024,direkt,nein,,"SECURITY user email changed by admin: target={}, actor={}, {}"
-289,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,D,teedy-024,direkt,nein,,"SECURITY user storage quota changed by admin: target={}, newQuota={}, actor={}, {}"
-293,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,T,teedy-023,direkt,nein,,"SECURITY user account disabled by admin: target={}, actor={}, {}"
-297,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,D,teedy-024,direkt,nein,,"SECURITY user account re-enabled by admin: target={}, actor={}, {}"
-305,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,T,teedy-025,direkt,nein,weitere_aktion_davor:teedy-023+teedy-024,"SECURITY user password changed by admin: target={}, actor={}, {}"
-338,UserResource.checkUsername(username),debug,ohne_soll_stelle,,direkt,nein,,"SECURITY username availability check: username={}, exists={}, {}"
-397,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,ohne_soll_stelle,,direkt,nein,frueherer_zweig_vor:teedy-026,"SECURITY login failed: guest login attempted while guest login is disabled, {}"
-405,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-026,direkt,nein,,"SECURITY login failed: invalid credentials or inactive user, username={}, {}"
-415,"UserResource.login(username, password, validationCodeStr, longLasted)",info,T,teedy-027,direkt,nein,,"SECURITY login: password accepted, TOTP code required, username={}, {}"
-424,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-029,direkt,nein,,"SECURITY login failed: invalid TOTP code, username={}, {}"
-448,"UserResource.login(username, password, validationCodeStr, longLasted)",info,T,teedy-030,direkt,nein,,"SECURITY login successful: username={}, userId={}, guest={}, totp={}, longLasted={}, {}, userAgent={}"
-491,UserResource.logout(),warn,T,teedy-032,direkt,nein,,"SECURITY logout failed: no valid session token, user={}, {}"
-499,UserResource.logout(),error,T,teedy-033,direkt,nein,,"SECURITY logout failed: error deleting the session token, user={}, {}"
-504,UserResource.logout(),info,ohne_soll_stelle,,direkt,nein,,"SECURITY logout: user={}, {}"
-535,UserResource.delete(),warn,T,teedy-035,direkt,nein,,"SECURITY self-deletion denied for protected (admin/guest) user: user={}, {}"
-556,UserResource.delete(),warn,T,teedy-036,direkt,nein,,"SECURITY user deleted by self: user={}, userId={}, documents={}, files={}, {}"
-603,UserResource.delete(username),info,T,teedy-037,hilfsmethode:logUnauthenticated,nein,,"SECURITY access denied: unauthenticated request for '{}', {}"
-606,UserResource.delete(username),warn,T,teedy-038,hilfsmethode:logIfNotAdmin,nein,,"SECURITY access denied: admin privilege required for '{}', actor={}, {}"
-611,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY attempt to delete the guest user denied: actor={}, {}"
-619,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY admin user deletion failed: user not found, target={}, actor={}, {}"
-628,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY attempt to delete an admin user denied: target={}, actor={}, {}"
-648,UserResource.delete(username),warn,T,teedy-039,direkt,nein,,"SECURITY user deleted by admin: target={}, targetId={}, documents={}, files={}, actor={}, {}"
-694,UserResource.disableTotpUsername(username),info,T,teedy-040,hilfsmethode:logUnauthenticated,nein,,"SECURITY access denied: unauthenticated request for '{}', {}"
-697,UserResource.disableTotpUsername(username),warn,T,teedy-041,hilfsmethode:logIfNotAdmin,nein,,"SECURITY access denied: admin privilege required for '{}', actor={}, {}"
-704,UserResource.disableTotpUsername(username),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY admin TOTP disable failed: user not found, target={}, actor={}, {}"
-713,UserResource.disableTotpUsername(username),warn,T,teedy-042,direkt,nein,,"SECURITY TOTP disabled by admin: target={}, actor={}, {}"
-791,UserResource.info(),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY admin account is still using the default password: user={}, {}"
-1009,UserResource.deleteSession(),info,ohne_soll_stelle,,direkt,nein,,"SECURITY all other sessions revoked by user: user={}, {}"
-1084,UserResource.enableTotp(),info,T,teedy-052,direkt,nein,,"SECURITY TOTP enabled by user: user={}, replacedExistingKey={}, {}"
-1123,UserResource.testTotp(validationCodeStr),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY TOTP test failed: invalid code, user={}, {}"
-1164,UserResource.disableTotp(password),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY TOTP disable failed: wrong password, user={}, {}"
-1172,UserResource.disableTotp(password),warn,T,teedy-059,direkt,nein,,"SECURITY TOTP disabled by user: user={}, {}"
-1213,UserResource.passwordLost(username),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY password recovery requested for unknown user: username={}, {}"
-1226,UserResource.passwordLost(username),info,ohne_soll_stelle,,direkt,nein,,"SECURITY password recovery requested: username={}, {}"
-1273,"UserResource.passwordReset(passwordResetKey, password)",warn,T,teedy-061,direkt,nein,,"SECURITY password reset failed: invalid or expired recovery key, {}"
-1287,"UserResource.passwordReset(passwordResetKey, password)",warn,T,teedy-062,direkt,nein,,"SECURITY password reset via recovery key: username={}, {}"
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+95,"UserResource.register(username, password, email, storageQuotaStr)",info,T,teedy-001,hilfsmethode:logUnauthenticated,nein,,"SECURITY access denied: unauthenticated request for '{}', {}",1335,n. a.,ja,nein,ja,nein,ja,,nein,nein,
+98,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-002,hilfsmethode:logIfNotAdmin,nein,,"SECURITY access denied: admin privilege required for '{}', actor={}, {}",1321,ja,ja,nein,ja,nein,ja,,nein,nein,
+124,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-010,direkt,nein,,"SECURITY user creation failed: username already exists, target={}, actor={}, {}",124,ja,ja,nein,ja,n. a.,ja,,nein,nein,
+128,"UserResource.register(username, password, email, storageQuotaStr)",error,T,teedy-011,direkt,nein,,"SECURITY user creation failed: unknown error, target={}, actor={}, {}",128,ja,ja,nein,ja,n. a.,ja,,nein,nein,
+134,"UserResource.register(username, password, email, storageQuotaStr)",info,T,teedy-009,direkt,nein,,"SECURITY user created: target={}, role={}, storageQuota={}, actor={}, {}",134,ja,ja,nein,ja,ja,n. a.,,nein,nein,
+181,"UserResource.update(password, email)",info,T,teedy-016,direkt,nein,,"SECURITY user email changed by self: user={}, {}",181,ja,ja,nein,ja,n. a.,n. a.,,nein,nein,
+188,"UserResource.update(password, email)",info,T,teedy-017,direkt,nein,weitere_aktion_davor:teedy-016,"SECURITY user password changed by self: user={}, {}",188,ja,ja,nein,nein,n. a.,n. a.,,nein,nein,
+229,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,T,teedy-018,hilfsmethode:logUnauthenticated,nein,,"SECURITY access denied: unauthenticated request for '{}', {}",1335,n. a.,ja,nein,ja,nein,ja,,nein,nein,
+232,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,T,teedy-019,hilfsmethode:logIfNotAdmin,nein,,"SECURITY access denied: admin privilege required for '{}', actor={}, {}",1321,ja,ja,nein,ja,nein,ja,,nein,nein,
+243,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,ohne_soll_stelle,,direkt,nein,,"SECURITY admin user update failed: user not found, target={}, actor={}, {}",243,ja,ja,nein,ja,n. a.,ja,,nein,nein,
+266,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,ohne_soll_stelle,,direkt,nein,,"SECURITY attempt to disable a protected (admin/guest) user ignored: target={}, actor={}, {}",266,ja,ja,nein,nein,n. a.,nein,,nein,nein,
+285,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,T,teedy-024,direkt,nein,,"SECURITY user email changed by admin: target={}, actor={}, {}",285,ja,ja,nein,ja,ja,n. a.,,nein,nein,
+289,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,D,teedy-024,direkt,nein,,"SECURITY user storage quota changed by admin: target={}, newQuota={}, actor={}, {}",289,ja,ja,nein,ja,ja,n. a.,,nein,nein,
+293,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,T,teedy-023,direkt,nein,,"SECURITY user account disabled by admin: target={}, actor={}, {}",293,ja,ja,nein,ja,ja,n. a.,,nein,nein,
+297,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,D,teedy-024,direkt,nein,,"SECURITY user account re-enabled by admin: target={}, actor={}, {}",297,ja,ja,nein,ja,ja,n. a.,,nein,nein,
+305,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,T,teedy-025,direkt,nein,weitere_aktion_davor:teedy-023+teedy-024,"SECURITY user password changed by admin: target={}, actor={}, {}",305,ja,ja,nein,nein,n. a.,n. a.,,nein,nein,
+338,UserResource.checkUsername(username),debug,ohne_soll_stelle,,direkt,nein,,"SECURITY username availability check: username={}, exists={}, {}",338,ja,ja,nein,nein,n. a.,ja,,nein,nein,
+397,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,ohne_soll_stelle,,direkt,nein,frueherer_zweig_vor:teedy-026,"SECURITY login failed: guest login attempted while guest login is disabled, {}",397,nein,ja,nein,ja,n. a.,ja,,nein,nein,
+405,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-026,direkt,nein,,"SECURITY login failed: invalid credentials or inactive user, username={}, {}",405,ja,ja,nein,ja,n. a.,ja,,nein,nein,
+415,"UserResource.login(username, password, validationCodeStr, longLasted)",info,T,teedy-027,direkt,nein,,"SECURITY login: password accepted, TOTP code required, username={}, {}",415,ja,ja,nein,nein,n. a.,ja,,nein,nein,
+424,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-029,direkt,nein,,"SECURITY login failed: invalid TOTP code, username={}, {}",424,ja,ja,nein,ja,n. a.,ja,,nein,nein,
+448,"UserResource.login(username, password, validationCodeStr, longLasted)",info,T,teedy-030,direkt,nein,,"SECURITY login successful: username={}, userId={}, guest={}, totp={}, longLasted={}, {}, userAgent={}",448,ja,ja,nein,ja,n. a.,n. a.,,nein,nein,
+491,UserResource.logout(),warn,T,teedy-032,direkt,nein,,"SECURITY logout failed: no valid session token, user={}, {}",491,n. a.,ja,nein,ja,nein,nein,,nein,nein,
+499,UserResource.logout(),error,T,teedy-033,direkt,nein,,"SECURITY logout failed: error deleting the session token, user={}, {}",499,ja,ja,nein,ja,n. a.,ja,,nein,nein,
+504,UserResource.logout(),info,ohne_soll_stelle,,direkt,nein,,"SECURITY logout: user={}, {}",504,ja,ja,nein,nein,n. a.,nein,,nein,nein,
+535,UserResource.delete(),warn,T,teedy-035,direkt,nein,,"SECURITY self-deletion denied for protected (admin/guest) user: user={}, {}",535,ja,ja,nein,ja,nein,nein,,nein,nein,
+556,UserResource.delete(),warn,T,teedy-036,direkt,nein,,"SECURITY user deleted by self: user={}, userId={}, documents={}, files={}, {}",556,ja,ja,nein,ja,n. a.,n. a.,,nein,nein,
+603,UserResource.delete(username),info,T,teedy-037,hilfsmethode:logUnauthenticated,nein,,"SECURITY access denied: unauthenticated request for '{}', {}",1335,n. a.,ja,nein,ja,nein,ja,,nein,nein,
+606,UserResource.delete(username),warn,T,teedy-038,hilfsmethode:logIfNotAdmin,nein,,"SECURITY access denied: admin privilege required for '{}', actor={}, {}",1321,ja,ja,nein,ja,nein,ja,,nein,nein,
+611,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY attempt to delete the guest user denied: actor={}, {}",611,ja,ja,nein,ja,n. a.,nein,,nein,nein,
+619,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY admin user deletion failed: user not found, target={}, actor={}, {}",619,ja,ja,nein,ja,n. a.,ja,,nein,nein,
+628,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY attempt to delete an admin user denied: target={}, actor={}, {}",628,ja,ja,nein,ja,n. a.,nein,,nein,nein,
+648,UserResource.delete(username),warn,T,teedy-039,direkt,nein,,"SECURITY user deleted by admin: target={}, targetId={}, documents={}, files={}, actor={}, {}",648,ja,ja,nein,ja,ja,n. a.,,nein,nein,
+694,UserResource.disableTotpUsername(username),info,T,teedy-040,hilfsmethode:logUnauthenticated,nein,,"SECURITY access denied: unauthenticated request for '{}', {}",1335,n. a.,ja,nein,ja,nein,ja,,nein,nein,
+697,UserResource.disableTotpUsername(username),warn,T,teedy-041,hilfsmethode:logIfNotAdmin,nein,,"SECURITY access denied: admin privilege required for '{}', actor={}, {}",1321,ja,ja,nein,ja,nein,ja,,nein,nein,
+704,UserResource.disableTotpUsername(username),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY admin TOTP disable failed: user not found, target={}, actor={}, {}",704,ja,ja,nein,ja,n. a.,ja,,nein,nein,
+713,UserResource.disableTotpUsername(username),warn,T,teedy-042,direkt,nein,,"SECURITY TOTP disabled by admin: target={}, actor={}, {}",713,ja,ja,nein,ja,ja,n. a.,,nein,nein,
+791,UserResource.info(),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY admin account is still using the default password: user={}, {}",791,ja,ja,nein,nein,n. a.,nein,,nein,nein,
+1009,UserResource.deleteSession(),info,ohne_soll_stelle,,direkt,nein,,"SECURITY all other sessions revoked by user: user={}, {}",1009,ja,ja,nein,nein,n. a.,nein,,nein,nein,
+1084,UserResource.enableTotp(),info,T,teedy-052,direkt,nein,,"SECURITY TOTP enabled by user: user={}, replacedExistingKey={}, {}",1084,ja,ja,nein,ja,n. a.,n. a.,,nein,nein,
+1123,UserResource.testTotp(validationCodeStr),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY TOTP test failed: invalid code, user={}, {}",1123,ja,ja,nein,ja,n. a.,ja,,nein,nein,
+1164,UserResource.disableTotp(password),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY TOTP disable failed: wrong password, user={}, {}",1164,ja,ja,nein,ja,n. a.,ja,,nein,nein,
+1172,UserResource.disableTotp(password),warn,T,teedy-059,direkt,nein,,"SECURITY TOTP disabled by user: user={}, {}",1172,ja,ja,nein,ja,n. a.,n. a.,,nein,nein,
+1213,UserResource.passwordLost(username),warn,ohne_soll_stelle,,direkt,nein,,"SECURITY password recovery requested for unknown user: username={}, {}",1213,ja,ja,nein,nein,n. a.,nein,,nein,nein,
+1226,UserResource.passwordLost(username),info,ohne_soll_stelle,,direkt,nein,,"SECURITY password recovery requested: username={}, {}",1226,ja,ja,nein,nein,n. a.,nein,,nein,nein,
+1273,"UserResource.passwordReset(passwordResetKey, password)",warn,T,teedy-061,direkt,nein,,"SECURITY password reset failed: invalid or expired recovery key, {}",1273,n. a.,ja,nein,ja,n. a.,ja,,nein,nein,
+1287,"UserResource.passwordReset(passwordResetKey, password)",warn,T,teedy-062,direkt,nein,,"SECURITY password reset via recovery key: username={}, {}",1287,ja,ja,nein,nein,n. a.,n. a.,,nein,nein,

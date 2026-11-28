@@ -1,20 +1,20 @@
-zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage
-630,AppResource.batchCleanStorage(),info,T,teedy-197,direkt,nein,,Checking {} files
-638,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting orphan files at this location: {}
-658,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan audit logs
-670,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan ACLs
-675,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan comments
-680,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan document tag links
-685,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan shares
-690,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan tags
-695,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan documents
-700,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan files
-703,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted document tag links
-704,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted ACLs
-705,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted shares
-706,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted tags
-707,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted comments
-708,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted files
-709,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted documents
-710,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted users
-711,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted groups
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+630,AppResource.batchCleanStorage(),info,T,teedy-197,direkt,nein,,Checking {} files,630,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,
+638,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting orphan files at this location: {},638,nein,nein,nein,nein,n. a.,nein,,nein,nein,V13
+658,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan audit logs,658,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+670,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan ACLs,670,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+675,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan comments,675,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+680,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan document tag links,680,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+685,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan shares,685,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+690,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan tags,690,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+695,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan documents,695,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+700,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan files,700,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+703,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted document tag links,703,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+704,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted ACLs,704,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+705,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted shares,705,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+706,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted tags,706,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+707,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted comments,707,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+708,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted files,708,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+709,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted documents,709,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+710,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted users,710,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+711,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted groups,711,nein,nein,nein,nein,n. a.,nein,,nein,nein,

@@ -1,4 +1,4 @@
-site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis
-roller-001,authz_change,,Members.save,121,call_site,conditional,-,,,weitere_aktion_davor,,warn,121,,,,weitere_aktion_davor: Log in Zeile 136
-roller-002,authz_change,,Members.save,127,call_site,conditional,T*,stufe_zu_niedrig,nein,,if (removed > 0 || changed > 0),warn,127,136:debug,,,
-roller-003,sys_crash,,Members.save,140,exception_handler,conditional,T,,ja,,,warn,140,141:error,,,
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-001,authz_change,,Members.save,121,call_site,conditional,-,,,weitere_aktion_davor,,warn,121,,,,weitere_aktion_davor: Log in Zeile 136,F11;F12;F19,
+roller-002,authz_change,,Members.save,127,call_site,conditional,T*,stufe_zu_niedrig,nein,,if (removed > 0 || changed > 0),warn,127,136:debug,,,,F11;F12;F19,0.3333
+roller-003,sys_crash,,Members.save,140,exception_handler,conditional,T,,ja,,,warn,140,141:error,,,,F11;F12;F19;F20,0.5

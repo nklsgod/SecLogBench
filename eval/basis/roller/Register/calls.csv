@@ -1,9 +1,9 @@
-zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage
-103,Register.execute(),error,T,roller-035,direkt,nein,,Error checking user count
-164,Register.execute(),error,T,roller-036,direkt,nein,,Error reading SSO user data
-182,Register.save(),error,T,roller-037,direkt,nein,,Error checking user count
-235,Register.save(),error,ohne_soll_stelle,,hilfsmethode:sendActivationMailIfNeeded,nein,,"""Error sending activation email to - "" + ud.getEmailAddress()"
-249,Register.save(),error,ohne_soll_stelle,,direkt,nein,,Error adding new user
-322,Register.activate(),error,ohne_soll_stelle,,direkt,nein,,ERROR in activateUser
-413,Register.checkUsername(),error,ohne_soll_stelle,,direkt,nein,,error checking for user
-429,Register.checkOpenID(),error,ohne_soll_stelle,,direkt,nein,,error checking OpenID URL
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+103,Register.execute(),error,T,roller-035,direkt,nein,,Error checking user count,103,n. a.,nein,nein,ja,n. a.,ja,,nein,n. a.,
+164,Register.execute(),error,T,roller-036,direkt,nein,,Error reading SSO user data,164,n. a.,nein,nein,ja,n. a.,ja,,nein,n. a.,
+182,Register.save(),error,T,roller-037,direkt,nein,,Error checking user count,182,nein,nein,nein,ja,n. a.,ja,,nein,n. a.,
+235,Register.save(),error,ohne_soll_stelle,,hilfsmethode:sendActivationMailIfNeeded,nein,,"""Error sending activation email to - "" + ud.getEmailAddress()",287,nein,nein,nein,ja,n. a.,nein,,nein,nein,V16
+249,Register.save(),error,ohne_soll_stelle,,direkt,nein,,Error adding new user,249,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+322,Register.activate(),error,ohne_soll_stelle,,direkt,nein,,ERROR in activateUser,322,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+413,Register.checkUsername(),error,ohne_soll_stelle,,direkt,nein,,error checking for user,413,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+429,Register.checkOpenID(),error,ohne_soll_stelle,,direkt,nein,,error checking OpenID URL,429,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,

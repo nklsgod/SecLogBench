@@ -1,4 +1,4 @@
-zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage
-88,Profile.save(),error,T,roller-007,direkt,nein,,Unexpected error saving user OpenID URL
-128,Profile.save(),error,ohne_soll_stelle,,direkt,nein,,ERROR in action
-153,Profile.myValidate(),error,ohne_soll_stelle,,direkt,nein,,error checking OpenID URL
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+88,Profile.save(),error,T,roller-007,direkt,nein,,Unexpected error saving user OpenID URL,88,nein,n. a.,nein,ja,n. a.,ja,,nein,n. a.,
+128,Profile.save(),error,ohne_soll_stelle,,direkt,nein,,ERROR in action,128,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+153,Profile.myValidate(),error,ohne_soll_stelle,,direkt,nein,,error checking OpenID URL,153,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,

@@ -190,5 +190,76 @@
     "stellen_mit_log": 3,
     "stellen_nicht_geprueft": 0
   },
+  "felder": {
+    "stellen_mit_log": 26,
+    "vollstaendigkeit_mittel": 0.6487,
+    "je_feld": {
+      "F11": {
+        "stellen_verlangt": 24,
+        "anteil": 0.9792
+      },
+      "F10": {
+        "stellen_verlangt": 26,
+        "anteil": 0.9231
+      },
+      "F12": {
+        "stellen_verlangt": 26,
+        "anteil": 0.0
+      },
+      "F19": {
+        "stellen_verlangt": 26,
+        "anteil": 0.7564
+      },
+      "F18": {
+        "stellen_verlangt": 11,
+        "anteil": 0.7273
+      },
+      "F20": {
+        "stellen_verlangt": 13,
+        "anteil": 0.4615
+      }
+    },
+    "log_aufrufe_an_soll_stellen": 28,
+    "f12_bezeichner_gleich_katalogname": {
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    }
+  },
+  "verbotene_daten": {
+    "verboten": {},
+    "hinweis": {},
+    "log_aufrufe_mit_mangel": 0,
+    "ausnahmeobjekte": 2
+  },
+  "zeileninjektion": {
+    "belegt": 0,
+    "vermutet": 0,
+    "log_aufrufe_belegt": 0,
+    "log_aufrufe_vermutet": 0,
+    "v17b": 0,
+    "wege": {}
+  },
+  "struktur_vorlaeufig": {
+    "log_aufrufe": 42,
+    "a_fester_bezeichner": {
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    },
+    "b_schluessel_wert": {
+      "log_aufrufe_mit_werten": 42,
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    },
+    "c_kennzeichnung": {
+      "haeufigstes_praefix": "SECURITY",
+      "anteil_praefix": 1.0,
+      "anteil_eigener_logger": 0.0
+    },
+    "d_korrelations_id": {
+      "eingefuehrt": false,
+      "zeilen_mdc": [],
+      "log_aufrufe_mit_feld": 0
+    }
+  },
   "hinweise": []
 }

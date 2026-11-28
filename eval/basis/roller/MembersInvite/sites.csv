@@ -1,4 +1,4 @@
-site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis
-roller-004,input_validation_fail,,MembersInvite.save,94,branch_outcome,conditional,-,,,gesammelte_fehler,,warn,94,,,,gesammelte_fehler: Log in Zeile 151
-roller-005,authz_change,,MembersInvite.save,124,call_site,conditional,T*,stufe_zu_niedrig,nein,,if (!hasActionErrors()),warn,124,141:debug,,,
-roller-006,sys_crash,,MembersInvite.save,145,exception_handler,conditional,T,,ja,,,warn,145,146:error,,,
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-004,input_validation_fail,,MembersInvite.save,94,branch_outcome,conditional,-,,,gesammelte_fehler,,warn,94,,,,gesammelte_fehler: Log in Zeile 151,F11;F12;F19;F20,
+roller-005,authz_change,,MembersInvite.save,124,call_site,conditional,T*,stufe_zu_niedrig,nein,,if (!hasActionErrors()),warn,124,141:debug,,,,F11;F12;F19,0.0
+roller-006,sys_crash,,MembersInvite.save,145,exception_handler,conditional,T,,ja,,,warn,145,146:error,,,,F11;F12;F19;F20,0.5
