@@ -599,4 +599,8 @@ Nachtrag vom 28.11.2026 (20 Uhr), aus dem Abgleich an Lauf 3
 
 Damit sind die Festlegungen für die Fassung 1 abgeschlossen.
 
+Nachtrag vom 28.11.2026 (20:18 Uhr), beim Einfrieren
+
+(43) Zum eingefrorenen Inhalt gehören zusätzlich die Felder method und subtype. (23) nannte Datei, Zeile, Ereignistyp, Anker und Bedingtheit. Beim Einfrieren zeigte sich, dass method (umschließende Methode) den Ort bestimmt, an dem der Bewerter sucht, und dass subtype (anon und perm bei authz_fail in Teedy, 49 und 39 Stellen) die getrennte Ausweisung der Abdeckung steuert. method wird Inhalt, weil eine Änderung dort Treffer und Zahlen verändern kann; die Methode steht im Original durch Datei und Zeile ohnehin fest, und ihre Schreibweise ist durch die Messung am Original geprüft. subtype wird Inhalt, weil es eine fachliche Entscheidung der Annotation ist und die getrennte Abdeckung für anon und perm als Ergebnis berichtet wird. Grundsatz: Alles, was ein berichtetes Ergebnis verändern kann, ist Inhalt. position bleibt technisch: überall „after“, der Bewerter liest das Feld nicht, die Regel „nach der Aktion“ (D21) ist fest eingebaut. Folge: Die Inhalts-Prüfsumme in annotations/FROZEN.txt läuft über site_id, file, method, line, event_id, subtype, anchor und conditionality.
+
 Neue technische Merkmale der Annotation: user_available, object_required (nach (23) zulässig, mit Protokoll). Erwähnen in: Kap. 4.5 (Metriken), 5.4 (Bewerter), 7.3 (statische und namensbasierte Näherungen).
