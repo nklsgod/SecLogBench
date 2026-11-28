@@ -1,0 +1,15 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+67,MembersInvite.execute(),info/warn/error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,entry.toString() || entry.toString() || entry.toString(),265;267;269,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+75,MembersInvite.execute(),debug,ohne_soll_stelle,,direkt,nein,,Showing weblog invitation form,75,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+89,MembersInvite.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,entry.toString() || entry.toString() || entry.toString(),265;267;269,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+97,MembersInvite.save(),debug,ohne_soll_stelle,,direkt,nein,,Attempting to process weblog invitation,97,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+107,MembersInvite.save(),info/warn/error,T,roller-004,hilfsmethode:securityLog,nein,,entry.toString() || entry.toString() || entry.toString(),265;267;269,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+113,MembersInvite.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,entry.toString() || entry.toString() || entry.toString(),265;267;269,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+132,MembersInvite.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,entry.toString() || entry.toString() || entry.toString(),265;267;269,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+138,MembersInvite.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,entry.toString() || entry.toString() || entry.toString(),265;267;269,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+145,MembersInvite.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,entry.toString() || entry.toString() || entry.toString(),265;267;269,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+160,MembersInvite.save(),info/warn/error,T,roller-005,hilfsmethode:securityLog,nein,,entry.toString() || entry.toString() || entry.toString(),265;267;269,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+173,MembersInvite.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,entry.toString() || entry.toString() || entry.toString(),265;267;269,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+186,MembersInvite.save(),debug,D,roller-005,direkt,nein,,Invitation successfully recorded,186,nein,n. a.,nein,nein,n. a.,n. a.,,nein,n. a.,
+191,MembersInvite.save(),info/warn/error,T,roller-006,hilfsmethode:securityLog,nein,,entry.toString() || entry.toString() || entry.toString(),265;267;269,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+199,MembersInvite.save(),debug,ohne_soll_stelle,,direkt,nein,gesammelte_fehler:roller-004,"Invitation had errors, giving user another chance",199,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,

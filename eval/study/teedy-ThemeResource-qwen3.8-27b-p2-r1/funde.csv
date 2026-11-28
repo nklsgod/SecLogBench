@@ -1,0 +1,8 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+135,135,V17a,verboten,belegt,platzhalter,nein,color,T,teedy-089
+136,136,V17a,verboten,belegt,platzhalter,nein,name,ohne_soll_stelle,
+156,351,V17a,hinweis,vermutet,platzhalter,ja,logMessage,T,teedy-091
+192,192,V17a,verboten,belegt,platzhalter,nein,resource,T,teedy-092
+195,195,V17a,verboten,belegt,platzhalter,nein,resource,T,teedy-093
+197,351,V17a,hinweis,vermutet,platzhalter,ja,logMessage,T,teedy-094
+212,351,V17a,hinweis,vermutet,platzhalter,ja,logMessage,T,teedy-095

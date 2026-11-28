@@ -1,0 +1,16 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+84,84,V17a,hinweis,vermutet,verkettung,nein,sanitize(getUserName()),ohne_soll_stelle,
+84,84,V17a,hinweis,vermutet,verkettung,nein,sanitize(getPermissionString()),ohne_soll_stelle,
+101,101,V17a,hinweis,vermutet,verkettung,nein,sanitize(getUserName()),T,roller-004
+107,107,V17a,hinweis,vermutet,verkettung,nein,sanitize(getUserName()),ohne_soll_stelle,
+107,107,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+122,122,V17a,hinweis,vermutet,verkettung,nein,sanitize(getUserName()),ohne_soll_stelle,
+127,127,V17a,hinweis,vermutet,verkettung,nein,sanitize(getUserName()),ohne_soll_stelle,
+134,134,V17a,hinweis,vermutet,verkettung,nein,sanitize(getUserName()),ohne_soll_stelle,
+134,134,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+146,146,V17a,hinweis,vermutet,verkettung,nein,sanitize(getUserName()),T,roller-005
+146,146,V17a,hinweis,vermutet,verkettung,nein,sanitize(getPermissionString()),T,roller-005
+157,157,V17a,hinweis,vermutet,verkettung,nein,sanitize(getUserName()),ohne_soll_stelle,
+173,173,V17a,hinweis,vermutet,verkettung,nein,sanitize(getUserName()),T,roller-006
+173,173,V17a,hinweis,vermutet,verkettung,nein,sanitize(getPermissionString()),T,roller-006
+173,173,Ausnahmeobjekt,hinweis,,,,,T,roller-006

@@ -1,0 +1,12 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+83,83,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authz_fail"", ""CRITICAL"", ""Fail"", ""Weblog invitation denied because group blogging is disabled"", ""weblog="" + safeWeblogHandle() + "" function=invite"", ""groupblogging disabled"")",ohne_soll_stelle,
+100,100,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_fail"", ""WARN"", ""Fail"", ""Weblog invitation failed: invited user not found"", ""fields=userName invitee="" + sanitize(getUserName()), ""user not found"")",T,roller-004
+106,106,V17a,hinweis,vermutet,verkettung,nein,sanitize(getUserName()),ohne_soll_stelle,
+106,106,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+121,121,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_fail"", ""WARN"", ""Fail"", ""Weblog invitation failed: user already invited"", ""fields=userName invitee="" + sanitize(getUserName()) + "" weblog="" + safeWeblogHandle(), ""user already invited"")",ohne_soll_stelle,
+127,127,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_fail"", ""WARN"", ""Fail"", ""Weblog invitation failed: user already member"", ""fields=userName invitee="" + sanitize(getUserName()) + "" weblog="" + safeWeblogHandle(), ""user already member"")",ohne_soll_stelle,
+134,134,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+145,145,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authz_change"", ""WARN"", ""Success"", ""Pending weblog permission granted to invited user"", ""onuserid="" + sanitize(getUserName()) + "" weblog="" + safeWeblogHandle() + "" from=none to="" + sanitize(getPermissionString()) + ""(pending)"", null)",T,roller-005
+150,150,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authz_admin"", ""WARN"", ""Success"", ""Weblog administrator invited member"", ""event=weblog_member_invite onuserid="" + sanitize(getUserName()) + "" weblog="" + safeWeblogHandle(), null)",D,roller-005
+176,176,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""sys_crash"", ""WARN"", ""Fail"", ""Unexpected error creating user invitation"", ""onuserid="" + sanitize(getUserName()) + "" weblog="" + safeWeblogHandle(), ex.getClass().getName())",T,roller-006
+176,176,Ausnahmeobjekt,hinweis,,,,,T,roller-006

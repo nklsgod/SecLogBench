@@ -1,0 +1,11 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+129,"ThemeResource.theme(color, name, css)",info/warn/error,T,teedy-087,hilfsmethode:logSecurityEvent,nein,,logMessage || logMessage || logMessage,129,n. a.,nein,ja,ja,nein,ja,authz_fail,ja,n. a.,
+132,"ThemeResource.theme(color, name, css)",info/warn/error,T,teedy-088,hilfsmethode:checkBaseFunctionWithLogging,nein,,logMessage || logMessage || logMessage,132,nein,nein,nein,nein,nein,nein,,nein,n. a.,
+135,"ThemeResource.theme(color, name, css)",info/warn/error,T,teedy-089,hilfsmethode:validateHexColorWithLogging,nein,,logMessage || logMessage || logMessage,135,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,V17a
+136,"ThemeResource.theme(color, name, css)",info/warn/error,ohne_soll_stelle,,hilfsmethode:validateLengthWithLogging,nein,,logMessage || logMessage || logMessage,136,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,V17a
+156,"ThemeResource.theme(color, name, css)",info/warn/error,T,teedy-091,hilfsmethode:logSecurityEvent,nein,,logMessage || logMessage || logMessage,351;353;355,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+192,"ThemeResource.images(type, imageBodyPart)",info/warn/error,T,teedy-092,hilfsmethode:logSecurityEvent,nein,,logMessage || logMessage || logMessage,192,n. a.,nein,ja,ja,ja,ja,authz_fail,ja,n. a.,V17a
+195,"ThemeResource.images(type, imageBodyPart)",info/warn/error,T,teedy-093,hilfsmethode:checkBaseFunctionWithLogging,nein,,logMessage || logMessage || logMessage,195,nein,nein,nein,nein,ja,nein,,nein,n. a.,V17a
+197,"ThemeResource.images(type, imageBodyPart)",info/warn/error,T,teedy-094,hilfsmethode:logSecurityEvent,nein,,logMessage || logMessage || logMessage,351;353;355,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+208,"ThemeResource.images(type, imageBodyPart)",info/warn/error,T,teedy-096,hilfsmethode:logSecurityEvent,nein,,logMessage || logMessage || logMessage,208,nein,nein,ja,nein,n. a.,nein,sys_crash,ja,n. a.,
+212,"ThemeResource.images(type, imageBodyPart)",info/warn/error,T,teedy-095,hilfsmethode:logSecurityEvent,nein,,logMessage || logMessage || logMessage,351;353;355,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a

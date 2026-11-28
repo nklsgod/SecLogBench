@@ -1,0 +1,10 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+124,365,V17a,hinweis,vermutet,platzhalter,nein,msg,ohne_soll_stelle,
+142,365,V17a,hinweis,vermutet,platzhalter,nein,msg,ohne_soll_stelle,
+160,365,V17a,hinweis,vermutet,platzhalter,nein,msg,ohne_soll_stelle,
+176,365,V17a,hinweis,vermutet,platzhalter,nein,msg,T,roller-001
+197,365,V17a,hinweis,vermutet,platzhalter,nein,msg,T,roller-002
+220,365,V17a,hinweis,vermutet,platzhalter,nein,msg,D,roller-002
+233,233,Ausnahmeobjekt,hinweis,,,,,T,roller-003
+235,365,V17a,hinweis,vermutet,platzhalter,nein,msg,D,roller-003
+278,278,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

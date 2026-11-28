@@ -1,0 +1,21 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+105,105,Ausnahmeobjekt,hinweis,,,,,T,roller-035
+174,174,Ausnahmeobjekt,hinweis,,,,,T,roller-036
+191,191,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(getBean() != null ? getBean().getUserName() : null),ohne_soll_stelle,
+198,198,Ausnahmeobjekt,hinweis,,,,,T,roller-037
+206,206,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(getBean() != null ? getBean().getUserName() : null),ohne_soll_stelle,
+269,335,V16,hinweis,,,,sanitizeForLog(ud.getEmailAddress()),D,roller-038
+269,332,Ausnahmeobjekt,hinweis,,,,,D,roller-038
+287,287,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(getBean() != null ? getBean().getUserName() : null),ohne_soll_stelle,
+287,287,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+381,381,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+417,417,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(getBean().getUserName()),T,roller-042
+426,426,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(getBean().getUserName()),T,roller-043
+439,439,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(getBean().getUserName()),ohne_soll_stelle,
+446,446,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(getBean().getUserName()),T,roller-044
+491,491,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(getBean().getUserName()),T,roller-045
+499,499,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(getBean().getUserName()),ohne_soll_stelle,
+499,499,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+512,512,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(getBean().getOpenIdUrl()),T,roller-046
+512,512,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(getBean().getUserName()),T,roller-046
+521,521,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

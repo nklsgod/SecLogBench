@@ -1,0 +1,34 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+66,"GroupResource.add(parentName, name)",warn,T,teedy-097,direkt,nein,,"Authentication failed for PUT /group: name='{}', parent='{}'",66,n. a.,nein,nein,ja,ja,nein,,nein,ja,V17a
+69,"GroupResource.add(parentName, name)",info,T,teedy-103,direkt,nein,,"User '{}' invoking group creation: name='{}', parent='{}'",69,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+80,"GroupResource.add(parentName, name)",warn,T,teedy-101,direkt,nein,,"Group creation rejected: group already exists. user='{}', name='{}', parent='{}'",80,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+89,"GroupResource.add(parentName, name)",warn,T,teedy-102,direkt,nein,,"Group creation rejected: parent group not found. user='{}', name='{}', parent='{}'",89,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+99,"GroupResource.add(parentName, name)",info,D,teedy-103,direkt,nein,,"Group created: name='{}', parent='{}', by='{}'",99,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,V17a
+132,"GroupResource.update(groupName, parentName, name)",warn,T,teedy-104,direkt,nein,,"Authentication failed for POST /group: oldName='{}', name='{}', parent='{}'",132,n. a.,nein,nein,ja,ja,nein,,nein,ja,V17a
+135,"GroupResource.update(groupName, parentName, name)",info,T,teedy-110,direkt,nein,,"User '{}' invoking group update: oldName='{}', name='{}', parent='{}'",135,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+146,"GroupResource.update(groupName, parentName, name)",warn,ohne_soll_stelle,,direkt,nein,,"Group update failed: group not found. user='{}', oldName='{}', name='{}', parent='{}'",146,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+153,"GroupResource.update(groupName, parentName, name)",warn,T,teedy-108,direkt,nein,,"Group update rejected: group name already exists. user='{}', oldName='{}', name='{}', parent='{}'",153,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+162,"GroupResource.update(groupName, parentName, name)",warn,T,teedy-109,direkt,nein,,"Group update rejected: parent group not found. user='{}', oldName='{}', name='{}', parent='{}'",162,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+172,"GroupResource.update(groupName, parentName, name)",warn,ohne_soll_stelle,,direkt,nein,,"Group update rejected: group is used in route model. user='{}', oldName='{}', name='{}', parent='{}', routeModel='{}'",172,ja,nein,nein,ja,n. a.,nein,,nein,ja,V17a
+180,"GroupResource.update(groupName, parentName, name)",info,D,teedy-110,direkt,nein,,"Group updated: oldName='{}', name='{}', parent='{}', by='{}'",180,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,V17a
+208,GroupResource.delete(groupName),warn,T,teedy-111,direkt,nein,,Authentication failed for DELETE /group: name='{}',208,n. a.,nein,nein,ja,ja,nein,,nein,ja,V17a
+211,GroupResource.delete(groupName),info,T,teedy-113,direkt,nein,,User '{}' invoking group deletion: name='{}',211,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+218,GroupResource.delete(groupName),warn,ohne_soll_stelle,,direkt,nein,,"Group delete failed: group not found. user='{}', name='{}'",218,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+227,GroupResource.delete(groupName),warn,ohne_soll_stelle,,direkt,nein,,"Group delete rejected: administrators group protected. user='{}', name='{}', roleId='{}'",227,ja,nein,nein,ja,n. a.,nein,,nein,ja,V17a
+235,GroupResource.delete(groupName),warn,ohne_soll_stelle,,direkt,nein,,"Group delete rejected: group is used in route model. user='{}', name='{}', routeModel='{}'",235,ja,nein,nein,ja,n. a.,nein,,nein,ja,V17a
+241,GroupResource.delete(groupName),info,D,teedy-113,direkt,nein,,"Group deleted: name='{}', by='{}'",241,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,V17a
+273,"GroupResource.addMember(groupName, username)",warn,T,teedy-114,direkt,nein,,"Authentication failed for PUT /group member: member='{}', group='{}'",273,n. a.,nein,nein,ja,ja,nein,,nein,ja,V17a
+276,"GroupResource.addMember(groupName, username)",info,ohne_soll_stelle,,direkt,nein,,"User '{}' invoking group membership addition: member='{}', group='{}'",276,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+287,"GroupResource.addMember(groupName, username)",warn,ohne_soll_stelle,,direkt,nein,,"Add group member failed: group not found. user='{}', member='{}', group='{}'",287,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+295,"GroupResource.addMember(groupName, username)",warn,T,teedy-118,direkt,nein,,"Add group member failed: user not found. user='{}', member='{}', group='{}'",295,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+314,"GroupResource.addMember(groupName, username)",info,T,teedy-119,direkt,nein,,"User added to group: member='{}', group='{}', by='{}'",314,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,V17a
+347,"GroupResource.removeMember(groupName, username)",warn,T,teedy-120,direkt,nein,,"Authentication failed for DELETE /group member: member='{}', group='{}'",347,n. a.,nein,nein,ja,ja,nein,,nein,ja,V17a
+350,"GroupResource.removeMember(groupName, username)",info,T,teedy-124,direkt,nein,,"User '{}' invoking group membership removal: member='{}', group='{}'",350,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+361,"GroupResource.removeMember(groupName, username)",warn,ohne_soll_stelle,,direkt,nein,,"Remove group member failed: group not found. user='{}', member='{}', group='{}'",361,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+369,"GroupResource.removeMember(groupName, username)",warn,ohne_soll_stelle,,direkt,nein,,"Remove group member failed: user not found. user='{}', member='{}', group='{}'",369,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+375,"GroupResource.removeMember(groupName, username)",info,D,teedy-124,direkt,nein,,"User removed from group: member='{}', group='{}', by='{}'",375,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,V17a
+407,"GroupResource.list(sortColumn, asc)",warn,T,teedy-125,direkt,nein,,Authentication failed for GET /group,407,n. a.,nein,nein,ja,nein,nein,,nein,n. a.,
+410,"GroupResource.list(sortColumn, asc)",debug,ohne_soll_stelle,,direkt,nein,,User '{}' requested group list,410,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+450,GroupResource.get(groupName),warn,T,teedy-126,direkt,nein,,Authentication failed for GET /group: name='{}',450,n. a.,nein,nein,ja,ja,nein,,nein,ja,V17a
+453,GroupResource.get(groupName),debug,ohne_soll_stelle,,direkt,nein,,User '{}' requested group details: name='{}',453,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+459,GroupResource.get(groupName),warn,ohne_soll_stelle,,direkt,nein,,"Get group failed: group not found. user='{}', name='{}'",459,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a

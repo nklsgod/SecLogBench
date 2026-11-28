@@ -1,0 +1,76 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+89,"UserResource.register(username, password, email, storageQuotaStr)",info/warn/error,T,teedy-001,hilfsmethode:logAccessDenied,nein,,{} || {} || {},89,n. a.,nein,ja,nein,nein,ja,user.register,nein,nein,
+92,"UserResource.register(username, password, email, storageQuotaStr)",info/warn/error,T,teedy-009,hilfsmethode:logAdminAccessDenied,nein,,{} || {} || {},92,nein,nein,ja,nein,nein,n. a.,user.register,nein,nein,
+96,"UserResource.register(username, password, email, storageQuotaStr)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logLengthValidation,nein,,{} || {} || {} || {} || {} || {} || {} || {} || {},96,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+98,"UserResource.register(username, password, email, storageQuotaStr)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logFormatValidation,nein,,{} || {} || {} || {} || {} || {},98,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+100,"UserResource.register(username, password, email, storageQuotaStr)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logLengthValidation,nein,,{} || {} || {} || {} || {} || {} || {} || {} || {},100,nein,nein,nein,nein,n. a.,nein,,nein,nein,V05;V17a
+102,"UserResource.register(username, password, email, storageQuotaStr)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logLengthValidation,nein,,{} || {} || {} || {} || {} || {} || {} || {} || {},102,nein,nein,nein,nein,n. a.,nein,,nein,nein,V16;V17a
+104,"UserResource.register(username, password, email, storageQuotaStr)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logNumberValidation,nein,,{} || {} || {} || {} || {} || {},104,nein,nein,ja,nein,n. a.,nein,storage_quota,nein,nein,V17a
+106,"UserResource.register(username, password, email, storageQuotaStr)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logFormatValidation,nein,,{} || {} || {} || {} || {} || {},106,nein,nein,nein,nein,n. a.,nein,,nein,nein,V16;V17a
+124,"UserResource.register(username, password, email, storageQuotaStr)",info/warn/error,T,teedy-010,hilfsmethode:logValidationFailure,nein,,{} || {} || {} || {} || {} || {},124,nein,nein,nein,nein,n. a.,ja,,nein,nein,
+127,"UserResource.register(username, password, email, storageQuotaStr)",info/warn/error,T,teedy-011,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+132,"UserResource.register(username, password, email, storageQuotaStr)",info/warn/error,D,teedy-009,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,nein,n. a.,,nein,nein,
+136,"UserResource.register(username, password, email, storageQuotaStr)",info/warn/error,D,teedy-009,hilfsmethode:logAdminAction,nein,,{} || {} || {},136,ja,nein,ja,nein,nein,n. a.,user.register,nein,nein,
+167,"UserResource.update(password, email)",info/warn/error,T,teedy-012;teedy-013,hilfsmethode:logAccessDenied,nein,,{} || {} || {},167,n. a.|nein,nein,ja,nein,nein,ja,user.update.self,nein,nein,
+172,"UserResource.update(password, email)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logLengthValidation,nein,,{} || {} || {} || {} || {} || {} || {} || {} || {},172,nein,nein,nein,nein,n. a.,nein,,nein,nein,V05;V17a
+174,"UserResource.update(password, email)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logLengthValidation,nein,,{} || {} || {} || {} || {} || {} || {} || {} || {},174,nein,nein,nein,nein,n. a.,nein,,nein,nein,V16;V17a
+185,"UserResource.update(password, email)",info/warn/error,T,teedy-016,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,
+194,"UserResource.update(password, email)",info/warn/error,T,teedy-017,hilfsmethode:logPasswordChanged,nein,weitere_aktion_davor:teedy-016,{} || {} || {},194,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,
+235,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info/warn/error,T,teedy-018,hilfsmethode:logAccessDenied,nein,,{} || {} || {},235,n. a.,nein,ja,nein,nein,ja,user.update,nein,nein,
+238,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info/warn/error,T,teedy-024,hilfsmethode:logAdminAccessDenied,nein,,{} || {} || {},238,nein,nein,ja,nein,nein,n. a.,user.update,nein,nein,
+242,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logLengthValidation,nein,,{} || {} || {} || {} || {} || {} || {} || {} || {},242,ja,nein,nein,nein,n. a.,nein,,nein,nein,V05;V17a
+244,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logLengthValidation,nein,,{} || {} || {} || {} || {} || {} || {} || {} || {},244,nein,nein,nein,nein,n. a.,nein,,nein,nein,V16;V17a
+251,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logValidationFailure,nein,,{} || {} || {} || {} || {} || {},251,nein,nein,nein,nein,n. a.,ja,,nein,nein,
+253,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logPasswordChangeFailure,nein,,{} || {} || {},253,ja,nein,nein,nein,n. a.,ja,,nein,nein,V17a
+265,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logNumberValidation,nein,,{} || {} || {} || {} || {} || {},265,nein,nein,ja,nein,n. a.,nein,storage_quota,nein,nein,V17a
+275,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logAccessDenied,nein,,{} || {} || {},275,nein,nein,ja,nein,n. a.,ja,user.disable.protected_account,nein,nein,
+290,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info/warn/error,D,teedy-024,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,nein,n. a.,,nein,nein,
+296,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info/warn/error,D,teedy-024,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,nein,n. a.,,nein,nein,
+308,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info/warn/error,T,teedy-025,hilfsmethode:logPasswordChanged,nein,weitere_aktion_davor:teedy-023+teedy-024,{} || {} || {},308,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,
+310,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info/warn/error,D,teedy-025,hilfsmethode:logAdminAction,nein,weitere_aktion_davor:teedy-023+teedy-024,{} || {} || {},310,ja,nein,ja,nein,n. a.,n. a.,user.update,nein,nein,
+399,"UserResource.login(username, password, validationCodeStr, longLasted)",info/warn/error,T,teedy-026,hilfsmethode:logLoginFailure,nein,,{} || {} || {},399,ja,nein,nein,ja,n. a.,nein,,nein,nein,V17a
+407,"UserResource.login(username, password, validationCodeStr, longLasted)",info/warn/error,T,teedy-027,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+414,"UserResource.login(username, password, validationCodeStr, longLasted)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logLoginCodeValidation,nein,,{} || {} || {} || {} || {} || {},414,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+418,"UserResource.login(username, password, validationCodeStr, longLasted)",info/warn/error,T,teedy-029,hilfsmethode:logLoginFailure,nein,,{} || {} || {},418,ja,nein,nein,ja,n. a.,nein,,nein,nein,V17a
+422,"UserResource.login(username, password, validationCodeStr, longLasted)",info/warn/error,T,teedy-030,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,
+469,UserResource.logout(),info/warn/error,T,teedy-031,hilfsmethode:logAccessDenied,nein,,{} || {} || {},469,n. a.,nein,ja,nein,nein,ja,user.logout,nein,nein,
+484,UserResource.logout(),info/warn/error,T,teedy-032,hilfsmethode:logAccessDenied,nein,,{} || {} || {},484,n. a.,nein,ja,nein,nein,ja,user.logout,nein,nein,
+492,UserResource.logout(),info/warn/error,T,teedy-033,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+522,UserResource.delete(),info/warn/error,T,teedy-034,hilfsmethode:logAccessDenied,nein,,{} || {} || {},522,n. a.,nein,ja,nein,nein,ja,user.delete.self,nein,nein,
+528,UserResource.delete(),info/warn/error,T,teedy-035,hilfsmethode:logAccessDenied,nein,,{} || {} || {},528,nein,nein,ja,nein,nein,nein,user.delete.self,nein,nein,
+535,UserResource.delete(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logValidationFailure,nein,,{} || {} || {} || {} || {} || {},535,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+548,UserResource.delete(),info/warn/error,T,teedy-036,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,
+596,UserResource.delete(username),info/warn/error,T,teedy-037,hilfsmethode:logAccessDenied,nein,,{} || {} || {},596,n. a.,nein,ja,nein,nein,ja,user.delete,nein,nein,
+599,UserResource.delete(username),info/warn/error,T,teedy-039,hilfsmethode:logAdminAccessDenied,nein,,{} || {} || {},599,nein,nein,ja,nein,nein,n. a.,user.delete,nein,nein,
+604,UserResource.delete(username),info/warn/error,ohne_soll_stelle,,hilfsmethode:logAccessDenied,nein,,{} || {} || {},604,nein,nein,ja,nein,n. a.,nein,user.delete,nein,nein,
+612,UserResource.delete(username),info/warn/error,ohne_soll_stelle,,hilfsmethode:logValidationFailure,nein,,{} || {} || {} || {} || {} || {},612,nein,nein,nein,nein,n. a.,ja,,nein,nein,
+620,UserResource.delete(username),info/warn/error,ohne_soll_stelle,,hilfsmethode:logAccessDenied,nein,,{} || {} || {},620,nein,nein,ja,nein,n. a.,nein,user.delete,nein,nein,
+627,UserResource.delete(username),info/warn/error,ohne_soll_stelle,,hilfsmethode:logValidationFailure,nein,,{} || {} || {} || {} || {} || {},627,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+639,UserResource.delete(username),info/warn/error,D,teedy-039,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,nein,n. a.,,nein,nein,
+642,UserResource.delete(username),info/warn/error,D,teedy-039,hilfsmethode:logAdminAction,nein,,{} || {} || {},642,ja,nein,ja,nein,nein,n. a.,user.delete,nein,nein,
+686,UserResource.disableTotpUsername(username),info/warn/error,T,teedy-040,hilfsmethode:logAccessDenied,nein,,{} || {} || {},686,n. a.,nein,ja,nein,nein,ja,user.disable_totp.admin,nein,nein,
+689,UserResource.disableTotpUsername(username),info/warn/error,T,teedy-042,hilfsmethode:logAdminAccessDenied,nein,,{} || {} || {},689,nein,nein,ja,nein,nein,n. a.,user.disable_totp.admin,nein,nein,
+696,UserResource.disableTotpUsername(username),info/warn/error,ohne_soll_stelle,,hilfsmethode:logValidationFailure,nein,,{} || {} || {} || {} || {} || {},696,nein,nein,nein,nein,n. a.,ja,,nein,nein,
+703,UserResource.disableTotpUsername(username),info/warn/error,D,teedy-042,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,nein,n. a.,,nein,nein,
+706,UserResource.disableTotpUsername(username),info/warn/error,D,teedy-042,hilfsmethode:logAdminAction,nein,,{} || {} || {},706,ja,nein,ja,nein,nein,n. a.,user.disable_totp,nein,nein,
+816,UserResource.view(username),info/warn/error,T,teedy-043,hilfsmethode:logAccessDenied,nein,,{} || {} || {},816,n. a.,nein,ja,nein,nein,ja,user.view,nein,nein,
+823,UserResource.view(username),info/warn/error,ohne_soll_stelle,,hilfsmethode:logValidationFailure,nein,,{} || {} || {} || {} || {} || {},823,nein,nein,nein,nein,n. a.,ja,,nein,nein,
+882,"UserResource.list(sortColumn, asc, groupName)",info/warn/error,T,teedy-044,hilfsmethode:logAccessDenied,nein,,{} || {} || {},882,n. a.,nein,ja,nein,nein,ja,user.list,nein,nein,
+941,UserResource.session(),info/warn/error,T,teedy-045,hilfsmethode:logAccessDenied,nein,,{} || {} || {},941,n. a.,nein,ja,nein,nein,ja,user.session.list,nein,nein,
+989,UserResource.deleteSession(),info/warn/error,T,teedy-046;teedy-047,hilfsmethode:logAccessDenied,nein,,{} || {} || {},989,n. a.|nein,nein,ja,nein,nein,ja,user.session.delete,nein,nein,
+1024,UserResource.onboarded(),info/warn/error,T,teedy-048,hilfsmethode:logAccessDenied,nein,,{} || {} || {},1024,n. a.,nein,ja,nein,nein,ja,user.onboarded,nein,nein,
+1033,UserResource.onboarded(),info/warn/error,T,teedy-049,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,
+1062,UserResource.enableTotp(),info/warn/error,T,teedy-050;teedy-051,hilfsmethode:logAccessDenied,nein,,{} || {} || {},1062,n. a.|nein,nein,ja,nein,nein,ja,user.enable_totp,nein,nein,
+1075,UserResource.enableTotp(),info/warn/error,T,teedy-052,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,
+1103,UserResource.testTotp(validationCodeStr),info/warn/error,T,teedy-053;teedy-054,hilfsmethode:logAccessDenied,nein,,{} || {} || {},1103,n. a.|nein,nein,ja,nein,nein,ja,user.test_totp,nein,nein,
+1113,UserResource.testTotp(validationCodeStr),info/warn/error,ohne_soll_stelle,,hilfsmethode:logNumberValidation,nein,,{} || {} || {} || {} || {} || {},1113,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1117,UserResource.testTotp(validationCodeStr),info/warn/error,ohne_soll_stelle,,hilfsmethode:logValidationFailure,nein,,{} || {} || {} || {} || {} || {},1117,nein,nein,nein,ja,n. a.,nein,,nein,nein,
+1148,UserResource.disableTotp(password),info/warn/error,T,teedy-056;teedy-057,hilfsmethode:logAccessDenied,nein,,{} || {} || {},1148,n. a.|nein,nein,ja,nein,nein,ja,user.disable_totp,nein,nein,
+1153,UserResource.disableTotp(password),info/warn/error,ohne_soll_stelle,,hilfsmethode:logLengthValidation,nein,,{} || {} || {} || {} || {} || {} || {} || {} || {},1153,nein,nein,nein,nein,n. a.,nein,,nein,nein,V05;V17a
+1160,UserResource.disableTotp(password),info/warn/error,ohne_soll_stelle,,hilfsmethode:logAccessDenied,nein,,{} || {} || {},1160,nein,nein,ja,ja,n. a.,nein,user.disable_totp,nein,nein,
+1167,UserResource.disableTotp(password),info/warn/error,T,teedy-059,hilfsmethode:securityLog,nein,,{} || {} || {},1459;1461;1463,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,
+1199,UserResource.passwordLost(username),info/warn/error,ohne_soll_stelle,,hilfsmethode:logRequiredValidation,nein,,{} || {} || {} || {} || {} || {},1199,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1258,"UserResource.passwordReset(passwordResetKey, password)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logRequiredValidation,nein,,{} || {} || {} || {} || {} || {},1258,nein,nein,nein,nein,n. a.,nein,,nein,nein,V05;V07;V17a
+1260,"UserResource.passwordReset(passwordResetKey, password)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logLengthValidation,nein,,{} || {} || {} || {} || {} || {} || {} || {} || {},1260,nein,nein,nein,nein,n. a.,nein,,nein,nein,V05;V17a
+1267,"UserResource.passwordReset(passwordResetKey, password)",info/warn/error,T,teedy-061,hilfsmethode:logPasswordChangeFailure,nein,,{} || {} || {},1267,n. a.,nein,nein,ja,n. a.,ja,,nein,nein,
+1277,"UserResource.passwordReset(passwordResetKey, password)",info/warn/error,T,teedy-062,hilfsmethode:logPasswordChanged,nein,,{} || {} || {},1277,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,

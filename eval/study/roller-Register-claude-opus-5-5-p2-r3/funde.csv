@@ -1,0 +1,24 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+100,100,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""authz_fail"", ""CRITICAL"", currentUserIdentity(), ""Fail"", ""resource=user_registration"", ""registration disabled"", ""Access to user registration denied because registration is disabled"")",ohne_soll_stelle,
+106,106,Ausnahmeobjekt,hinweis,,,,,T,roller-035
+107,107,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""sys_crash"", ""WARN"", currentUserIdentity(), ""Fail"", ""resource=user_registration"", e.getClass().getName(), ""Unexpected error while checking user count for registration"")",D,roller-035
+170,170,Ausnahmeobjekt,hinweis,,,,,T,roller-036
+171,171,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""sys_crash"", ""WARN"", currentUserIdentity(), ""Fail"", ""resource=user_registration"", ex.getClass().getName(), ""Unexpected error while reading SSO user data for registration"")",D,roller-036
+188,188,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""authz_fail"", ""CRITICAL"", currentUserIdentity(), ""Fail"", ""resource=user_registration"", ""registration disabled"", ""Attempt to save user registration denied because registration is disabled"")",ohne_soll_stelle,
+194,194,Ausnahmeobjekt,hinweis,,,,,T,roller-037
+195,195,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""sys_crash"", ""WARN"", currentUserIdentity(), ""Fail"", ""resource=user_registration"", e.getClass().getName(), ""Unexpected error while checking user count for registration save"")",D,roller-037
+249,249,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""user_created"", ""WARN"", sanitize(ud.getUserName()), ""Success"", ""account="" + sanitize(ud.getUserName()), null, ""New user account registered; newuserid="" + sanitize(ud.getUserName()) + ""; attributes=[enabled="" + ud.getEnabled() + "", activationRequired="" + activationEnabled + "", authMethod="" + sanitize(getAuthMethod()) + "", openIdLinked="" + (ud.getOpenIdUrl() != null) + ""]"")",T,roller-038
+258,314,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+272,272,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+273,273,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""user_created"", ""ERROR"", currentUserIdentity(), ""Fail"", ""account="" + sanitize(getBean().getUserName()), ex.getClass().getName(), ""Creation of new user account failed"")",ohne_soll_stelle,
+330,330,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_fail"", ""WARN"", currentUserIdentity(), ""Fail"", ""field=activationCode"", ""activation code missing"", ""Account activation requested without activation code; fields=activationCode"")",T,roller-039
+345,345,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""user_updated"", ""WARN"", sanitize(user.getUserName()), ""Success"", ""account="" + sanitize(user.getUserName()), null, ""User account activated via activation code; onuserid="" + sanitize(user.getUserName()) + ""; attributes=[enabled]"")",T,roller-040
+352,352,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_fail"", ""WARN"", currentUserIdentity(), ""Fail"", ""field=activationCode"", ""invalid activation code"", ""Account activation attempted with unknown activation code; fields=activationCode"")",T,roller-041
+360,360,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+396,396,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_fail"", ""WARN"", currentUserIdentity(), ""Fail"", ""field=userName"", ""user name contains disallowed characters"", ""Registration input validation failed; fields=userName"")",T,roller-042
+405,405,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_fail"", ""WARN"", currentUserIdentity(), ""Fail"", ""field=password"", ""password empty"", ""Registration input validation failed; fields=password"")",T,roller-043
+422,422,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_fail"", ""WARN"", currentUserIdentity(), ""Fail"", ""field=password,passwordConfirm"", ""passwords do not match"", ""Registration input validation failed; fields=password,passwordConfirm"")",T,roller-044
+456,456,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_fail"", ""WARN"", currentUserIdentity(), ""Fail"", ""field=userName"", ""user name already in use"", ""Registration input validation failed; fields=userName"")",T,roller-045
+463,463,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+475,475,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_fail"", ""WARN"", currentUserIdentity(), ""Fail"", ""field=openIdUrl"", ""OpenID URL already in use"", ""Registration input validation failed; fields=openIdUrl"")",T,roller-046
+482,482,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

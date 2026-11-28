@@ -1,0 +1,21 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+101,Register.execute(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+107,Register.execute(),info/warn/error,T,roller-035,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+170,Register.execute(),info/warn/error,T,roller-036,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+187,Register.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+193,Register.save(),info/warn/error,T,roller-037,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+230,Register.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:retryActivationCode,nein,,message.toString() || message.toString() || message.toString(),230,ja,nein,nein,nein,n. a.,nein,,nein,n. a.,V17a
+247,Register.save(),info/warn/error,T,roller-038,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+255,Register.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:sendActivationMailIfNeeded,nein,,message.toString() || message.toString() || message.toString(),255,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+269,Register.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+330,Register.activate(),info/warn/error,T,roller-039,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+343,Register.activate(),info/warn/error,T,roller-040,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+352,Register.activate(),info/warn/error,T,roller-041,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+360,Register.activate(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+398,Register.myValidate(),info/warn/error,T,roller-042,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+407,Register.myValidate(),info/warn/error,T,roller-043,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+424,Register.myValidate(),info/warn/error,T,roller-044,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+458,Register.checkUsername(),info/warn/error,T,roller-045,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+465,Register.checkUsername(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+479,Register.checkOpenID(),info/warn/error,T,roller-046,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+486,Register.checkOpenID(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurity,nein,,message.toString() || message.toString() || message.toString(),568;570;572,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a

@@ -1,0 +1,24 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+107,UserEdit.myPrepare(),info/warn/error,T,roller-017,hilfsmethode:securityLog,nein,,message || message || message,448;450;452,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+164,UserEdit.save(),info/warn/error,T,roller-019,hilfsmethode:validationFailureForLog,nein,,message || message || message,164,nein,n. a.,ja,nein,n. a.,ja,missing_authentication_method,nein,n. a.,
+166,UserEdit.save(),info/warn/error,D,roller-019,hilfsmethode:passwordChangeFailureForLog,nein,,message || message || message,166,nein,n. a.,ja,nein,n. a.,ja,missing_authentication_method,nein,n. a.,
+171,UserEdit.save(),info/warn/error,T,roller-020,hilfsmethode:validationFailureForLog,nein,,message || message || message,171,nein,n. a.,ja,nein,n. a.,nein,conflicting_authentication_methods,nein,n. a.,
+173,UserEdit.save(),info/warn/error,D,roller-020,hilfsmethode:passwordChangeFailureForLog,nein,,message || message || message,173,nein,n. a.,ja,nein,n. a.,nein,conflicting_authentication_methods,nein,n. a.,
+230,UserEdit.save(),info/warn/error,T,roller-023,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022,message || message || message,448;450;452,ja,n. a.,nein,nein,nein,n. a.,,nein,nein,V17a
+244,UserEdit.save(),info/warn/error,T,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,448;450;452,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+251,UserEdit.save(),info/warn/error,D,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,448;450;452,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+258,UserEdit.save(),info/warn/error,D,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,448;450;452,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+265,UserEdit.save(),info/warn/error,D,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,448;450;452,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+274,UserEdit.save(),info/warn/error,D,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,448;450;452,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+283,UserEdit.save(),info/warn/error,D,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,448;450;452,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+295,UserEdit.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,message || message || message,448;450;452,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+298,UserEdit.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:passwordChangeFailureForLog,nein,,message || message || message,298,nein,nein,ja,ja,n. a.,nein,account_persistence_failed,nein,n. a.,
+302,UserEdit.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:passwordChangeFailureForLog,nein,gesammelte_fehler:roller-026+roller-027+roller-028+roller-029+roller-030,message || message || message,302,nein,nein,ja,ja,n. a.,nein,account_validation_failed,nein,n. a.,
+321,UserEdit.myValidate(),info/warn/error,T,roller-026,hilfsmethode:validationFailureForLog,nein,,message || message || message,321,nein,n. a.,ja,nein,n. a.,ja,missing_username,nein,n. a.,
+324,UserEdit.myValidate(),info/warn/error,T,roller-027,hilfsmethode:validationFailureForLog,nein,,message || message || message,324,nein,n. a.,ja,ja,n. a.,ja,invalid_username_characters,nein,n. a.,
+330,UserEdit.myValidate(),info/warn/error,T,roller-028,hilfsmethode:validationFailureForLog,nein,,message || message || message,330,nein,n. a.,ja,nein,n. a.,ja,missing_password,nein,n. a.,
+336,UserEdit.myValidate(),info/warn/error,ohne_soll_stelle,,hilfsmethode:validationFailureForLog,nein,,message || message || message,336,nein,nein,ja,nein,n. a.,ja,account_not_found,nein,n. a.,
+341,UserEdit.myValidate(),info/warn/error,T,roller-029,hilfsmethode:validationFailureForLog,nein,,message || message || message,341,nein,n. a.,ja,nein,n. a.,ja,missing_openid,nein,n. a.,
+351,UserEdit.myValidate(),info/warn/error,T,roller-030,hilfsmethode:validationFailureForLog,nein,,message || message || message,351,nein,n. a.,ja,nein,n. a.,ja,openid_already_in_use,nein,n. a.,
+354,UserEdit.myValidate(),info/warn/error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,message || message || message,448;450;452,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+378,UserEdit.getPermissions(),info/warn/error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,message || message || message,448;450;452,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a

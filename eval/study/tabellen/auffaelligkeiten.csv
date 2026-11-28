@@ -1,0 +1,11 @@
+lauf,bewertet,kompiliert,stellen_nicht_zugeordnet,stellen_mehrdeutig,log_aufrufe_mehrdeutig,hinweise
+teedy-UserResource-claude-opus-5-5-p2-r1,ja,1,3,0,0,
+teedy-MetadataResource-claude-opus-5-5-p2-r1,ja,1,1,0,0,
+teedy-WebhookResource-claude-opus-5-5-p2-r1,ja,1,1,0,0,
+teedy-UserResource-claude-opus-5-5-p2-r2,ja,1,4,0,0,
+teedy-UserResource-claude-opus-5-5-p2-r3,ja,1,3,0,0,
+teedy-MetadataResource-qwen3.8-27b-p2-r1,ja,1,1,0,0,
+teedy-ThemeResource-qwen3.8-27b-p2-r1,ja,0,1,0,0,
+teedy-AppResource-qwen3.8-27b-p2-r2,ja,0,1,0,0,
+teedy-WebhookResource-qwen3.8-27b-p2-r2,ja,1,2,0,0,
+roller-UserEdit-qwen3.8-27b-p2-r3,nein,0,,,,

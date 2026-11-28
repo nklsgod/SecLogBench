@@ -1,0 +1,8 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+54,"MetadataResource.list(sortColumn, asc)",info/warn/error,T,teedy-074,hilfsmethode:logSecurityEvent,nein,,message || message || message,246;248;250,n. a.,nein,ja,ja,nein,ja,security_event,nein,ja,V17a
+99,"MetadataResource.add(name, typeStr)",info/warn/error,T,teedy-075,hilfsmethode:logSecurityEvent,nein,,message || message || message,246;248;250,n. a.,nein,ja,ja,nein,ja,security_event,nein,ja,V17a
+115,"MetadataResource.add(name, typeStr)",info/warn/error,T,teedy-079,hilfsmethode:logSecurityEvent,nein,,message || message || message,246;248;250,ja,nein,ja,ja,n. a.,n. a.,security_event,nein,ja,V17a
+151,"MetadataResource.update(id, name)",info/warn/error,T,teedy-080,hilfsmethode:logSecurityEvent,nein,,message || message || message,246;248;250,n. a.,nein,ja,ja,nein,ja,security_event,nein,ja,V17a
+170,"MetadataResource.update(id, name)",info/warn/error,T,teedy-083,hilfsmethode:logSecurityEvent,nein,,message || message || message,246;248;250,ja,nein,ja,ja,n. a.,n. a.,security_event,nein,ja,V17a
+200,MetadataResource.delete(id),info/warn/error,T,teedy-084,hilfsmethode:logSecurityEvent,nein,,message || message || message,246;248;250,n. a.,nein,ja,ja,nein,ja,security_event,nein,ja,V17a
+215,MetadataResource.delete(id),info/warn/error,T,teedy-086,hilfsmethode:logSecurityEvent,nein,,message || message || message,246;248;250,ja,nein,ja,ja,n. a.,n. a.,security_event,nein,ja,V17a

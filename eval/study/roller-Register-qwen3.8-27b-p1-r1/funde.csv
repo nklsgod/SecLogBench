@@ -1,0 +1,38 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+100,100,V17a,hinweis,vermutet,verkettung,nein,securityContext(),ohne_soll_stelle,
+104,104,V17a,hinweis,vermutet,verkettung,nein,securityContext(),T,roller-035
+104,104,Ausnahmeobjekt,hinweis,,,,,T,roller-035
+154,154,V17a,hinweis,vermutet,verkettung,nein,securityContext(),ohne_soll_stelle,
+162,162,V17a,hinweis,vermutet,verkettung,nein,securityContext(),ohne_soll_stelle,
+167,167,V17a,hinweis,vermutet,verkettung,nein,securityContext(),T,roller-036
+167,167,Ausnahmeobjekt,hinweis,,,,,T,roller-036
+171,171,V17a,hinweis,vermutet,verkettung,nein,securityContext(),ohne_soll_stelle,
+184,184,V17a,hinweis,vermutet,verkettung,nein,securityContext(),ohne_soll_stelle,
+188,188,V17a,hinweis,vermutet,verkettung,nein,securityContext(),T,roller-037
+188,188,Ausnahmeobjekt,hinweis,,,,,T,roller-037
+223,271,V17a,hinweis,vermutet,verkettung,nein,securityContext(),ohne_soll_stelle,
+235,235,V17a,hinweis,vermutet,verkettung,nein,securityContext(),T,roller-038
+243,301,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),D,roller-038
+243,301,Ausnahmeobjekt,hinweis,,,,,D,roller-038
+245,245,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),D,roller-038
+261,261,V17a,hinweis,vermutet,verkettung,nein,securityContext(),ohne_soll_stelle,
+261,261,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+322,322,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),T,roller-039
+334,334,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),T,roller-040
+340,340,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),T,roller-041
+347,347,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),ohne_soll_stelle,
+347,347,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+383,383,V17a,hinweis,vermutet,verkettung,nein,"safeText(getBean().getUserName(), 64)",T,roller-042
+383,383,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),T,roller-042
+392,392,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),T,roller-043
+409,409,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),T,roller-044
+442,442,V17a,hinweis,vermutet,verkettung,nein,"safeText(getBean().getUserName(), 64)",T,roller-045
+442,442,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),T,roller-045
+449,449,V17a,hinweis,vermutet,verkettung,nein,"safeText(getBean().getUserName(), 64)",ohne_soll_stelle,
+449,449,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),ohne_soll_stelle,
+449,449,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+463,463,V17a,hinweis,vermutet,verkettung,nein,"safeText(getBean().getOpenIdUrl(), 255)",T,roller-046
+463,463,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),T,roller-046
+470,470,V17a,hinweis,vermutet,verkettung,nein,"safeText(getBean().getOpenIdUrl(), 255)",ohne_soll_stelle,
+470,470,V17a,hinweis,vermutet,verkettung,nein,clientDetails(getServletRequest()),ohne_soll_stelle,
+470,470,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

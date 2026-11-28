@@ -1,0 +1,9 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+108,108,V17a,hinweis,vermutet,verkettung,nein,logValue(user.getId()),ohne_soll_stelle,
+108,108,V17a,hinweis,vermutet,verkettung,nein,logValue(perms.getWeblog().getId()),ohne_soll_stelle,
+124,124,V17a,hinweis,vermutet,verkettung,nein,logValue(user.getId()),ohne_soll_stelle,
+124,124,V17a,hinweis,vermutet,verkettung,nein,logValue(getActionWeblog().getId()),ohne_soll_stelle,
+181,181,V17a,hinweis,vermutet,verkettung,nein,logValue(user.getId()),D,roller-002
+181,181,V17a,hinweis,vermutet,verkettung,nein,logValue(getActionWeblog().getId()),D,roller-002
+194,194,V17a,hinweis,vermutet,verkettung,nein,logValue(ex.getClass().getName()),T,roller-003
+234,234,V17a,hinweis,vermutet,verkettung,nein,logValue(ex.getClass().getName()),ohne_soll_stelle,

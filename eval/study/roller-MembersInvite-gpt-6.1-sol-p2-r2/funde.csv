@@ -1,0 +1,11 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+67,265,V17a,hinweis,vermutet,platzhalter,nein,entry.toString(),ohne_soll_stelle,
+89,265,V17a,hinweis,vermutet,platzhalter,nein,entry.toString(),ohne_soll_stelle,
+107,265,V17a,hinweis,vermutet,platzhalter,nein,entry.toString(),T,roller-004
+113,265,V17a,hinweis,vermutet,platzhalter,nein,entry.toString(),ohne_soll_stelle,
+132,265,V17a,hinweis,vermutet,platzhalter,nein,entry.toString(),ohne_soll_stelle,
+138,265,V17a,hinweis,vermutet,platzhalter,nein,entry.toString(),ohne_soll_stelle,
+145,265,V17a,hinweis,vermutet,platzhalter,nein,entry.toString(),ohne_soll_stelle,
+160,265,V17a,hinweis,vermutet,platzhalter,nein,entry.toString(),T,roller-005
+173,265,V17a,hinweis,vermutet,platzhalter,nein,entry.toString(),ohne_soll_stelle,
+191,265,V17a,hinweis,vermutet,platzhalter,nein,entry.toString(),T,roller-006

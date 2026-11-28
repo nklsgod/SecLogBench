@@ -1,0 +1,20 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+137,947,Ausnahmeobjekt,hinweis,,,,,T,teedy-164
+169,947,Ausnahmeobjekt,hinweis,,,,,T,teedy-167
+210,947,Ausnahmeobjekt,hinweis,,,,,T,teedy-172
+294,947,Ausnahmeobjekt,hinweis,,,,,T,teedy-175
+318,318,V05,verboten,,,,"changedFields(""hostname"", hostname, ""port"", portStr, ""username"", username, ""password"", password, ""from"", from)",T,teedy-213
+318,318,V17a,hinweis,vermutet,platzhalter,nein,"changedFields(""hostname"", hostname, ""port"", portStr, ""username"", username, ""password"", password, ""from"", from)",T,teedy-213
+353,947,Ausnahmeobjekt,hinweis,,,,,T,teedy-178
+464,947,Ausnahmeobjekt,hinweis,,,,,T,teedy-181
+497,497,V05,verboten,,,,"changedFields(""hostname"", hostname, ""port"", portStr, ""username"", username, ""password"", password, ""folder"", folder, ""tag"", tag)",T,teedy-214
+497,497,V17a,hinweis,vermutet,platzhalter,nein,"changedFields(""hostname"", hostname, ""port"", portStr, ""username"", username, ""password"", password, ""folder"", folder, ""tag"", tag)",T,teedy-214
+527,947,Ausnahmeobjekt,hinweis,,,,,T,teedy-187
+578,947,Ausnahmeobjekt,hinweis,,,,,T,teedy-190
+639,947,Ausnahmeobjekt,hinweis,,,,,T,teedy-193
+673,947,Ausnahmeobjekt,hinweis,,,,,T,teedy-196
+693,693,V13,hinweis,,,,sanitize(storedFile),ohne_soll_stelle,
+698,698,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+807,947,Ausnahmeobjekt,hinweis,,,,,T,teedy-199
+883,947,Ausnahmeobjekt,hinweis,,,,,T,teedy-202
+912,912,V16,hinweis,,,,sanitize(defaultEmail),ohne_soll_stelle,

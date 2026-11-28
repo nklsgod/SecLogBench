@@ -1,0 +1,7 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+127,"ThemeResource.theme(color, name, css)",error,T,teedy-087,hilfsmethode:securityLogAuthzFail,nein,,sb.toString(),308,n. a.,nein,nein,nein,nein,nein,,nein,nein,
+154,"ThemeResource.theme(color, name, css)",warn,T,teedy-091,hilfsmethode:securityLogAuthzAdmin,nein,,sb.toString(),327,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,
+188,"ThemeResource.images(type, imageBodyPart)",error,T,teedy-092,hilfsmethode:securityLogAuthzFail,nein,,sb.toString(),308,n. a.,nein,nein,nein,nein,nein,,nein,nein,
+193,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-094,hilfsmethode:securityLogInputValidationFail,nein,,sb.toString(),348,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+204,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-096,hilfsmethode:securityLogSysCrash,nein,,sb.toString(),367,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+208,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-095,hilfsmethode:securityLogAuthzAdmin,nein,,sb.toString(),327,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,

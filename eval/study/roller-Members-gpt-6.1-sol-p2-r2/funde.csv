@@ -1,0 +1,10 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+109,109,V17a,hinweis,vermutet,verkettung,nein,"securityEvent( ""authz_fail"", ""CRITICAL"", ""Self-demotion or removal of weblog administrator denied"", ""Fail"", ""weblog:"" + getActionWeblog().getId() + "":member:"" + perms.getUser().getId(), ""Administrators cannot demote or remove themselves"")",ohne_soll_stelle,
+109,109,V17a,hinweis,vermutet,verkettung,nein,"logValue(""weblog:"" + getActionWeblog().getId() + "":member:"" + perms.getUser().getId())",ohne_soll_stelle,
+125,125,V17a,hinweis,vermutet,verkettung,nein,"securityEvent( ""input_validation_fail"", ""WARN"", ""Weblog permission update rejected"", ""Fail"", ""weblog:"" + getActionWeblog().getId(), ""At least one non-pending administrator must remain"")",ohne_soll_stelle,
+125,125,V17a,hinweis,vermutet,verkettung,nein,"logValue(""member_permissions"")",ohne_soll_stelle,
+177,177,V17a,hinweis,vermutet,verkettung,nein,"securityEvent( ""authz_admin"", ""WARN"", ""Administrative weblog membership update completed"", ""Success"", ""weblog:"" + getActionWeblog().getId(), null)",D,roller-002
+177,177,V17a,hinweis,vermutet,verkettung,nein,"logValue(""update_weblog_member_permissions"")",D,roller-002
+189,189,V17a,hinweis,vermutet,verkettung,nein,"securityEvent( ""sys_crash"", ""WARN"", ""Unexpected error while saving weblog permissions"", ""Fail"", ""weblog_membership"", ""Unexpected exception while saving permissions"")",T,roller-003
+189,189,V17a,hinweis,vermutet,verkettung,nein,logValue(ex.getClass().getSimpleName()),T,roller-003
+229,229,V17a,hinweis,vermutet,verkettung,nein,logValue(ex.getClass().getSimpleName()),ohne_soll_stelle,

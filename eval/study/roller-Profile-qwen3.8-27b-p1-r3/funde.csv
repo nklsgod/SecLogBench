@@ -1,0 +1,17 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+77,226,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",T,roller-011
+95,226,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",ohne_soll_stelle,
+97,241,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",T,roller-007
+97,241,Ausnahmeobjekt,hinweis,,,,,T,roller-007
+107,233,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",T,roller-008
+112,233,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",T,roller-009
+122,226,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",ohne_soll_stelle,
+129,226,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",T,roller-010
+138,226,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",D,roller-011
+144,241,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",ohne_soll_stelle,
+144,241,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+155,233,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",T,roller-012
+160,233,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",T,roller-013
+170,233,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",T,roller-014
+176,241,V17a,hinweis,vermutet,verkettung,nein,"details == null ? """" : "" "" + details",ohne_soll_stelle,
+176,241,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

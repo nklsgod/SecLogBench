@@ -1,0 +1,15 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+54,Members.Members(),debug,ohne_soll_stelle,,direkt,nein,,Instantiating members action,54,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+63,Members.execute(),debug,ohne_soll_stelle,,direkt,nein,,Showing weblog members page,63,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+70,Members.save(),debug,ohne_soll_stelle,,direkt,nein,,Attempting to process weblog permissions updates,70,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+95,Members.save(),info,ohne_soll_stelle,,direkt,nein,,"""SECURITY: Weblog permission update requested. "" + getSecurityLogContext(user) + "" permissionsCount="" + permsList.size()",95,ja,nein,nein,nein,n. a.,ja,,nein,nein,
+107,Members.save(),warn,ohne_soll_stelle,,direkt,nein,,"""SECURITY: Self permission modification blocked. "" + getSecurityLogContext(user) + "" requestedPermission="" + sval",107,ja,nein,nein,nein,n. a.,ja,,nein,nein,V17a
+115,Members.save(),warn,ohne_soll_stelle,,direkt,nein,,"""SECURITY: Weblog permission update rejected because no admin would remain. "" + getSecurityLogContext(user)",115,ja,nein,nein,ja,n. a.,ja,,nein,nein,
+124,Members.save(),info,T,roller-001,direkt,nein,,"""SECURITY: Revoking all weblog permissions. "" + getSecurityLogContext(user) + "" targetUser="" + perms.getUser().getUserName() + "" targetUserId="" + perms.getUser().getId() + "" pending="" + perms.isPending()",124,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+132,Members.save(),info,T,roller-002,direkt,nein,,"""SECURITY: Changing weblog permission. "" + getSecurityLogContext(user) + "" targetUser="" + perms.getUser().getUserName() + "" targetUserId="" + perms.getUser().getId() + "" newPermission="" + sval + "" pending="" + perms.isPending()",132,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+148,Members.save(),debug,D,roller-002,direkt,nein,weitere_aktion_davor:roller-001,"Weblog permissions updated, flushing changes",148,nein,n. a.,nein,ja,n. a.,n. a.,,nein,n. a.,
+150,Members.save(),info,D,roller-002,direkt,nein,weitere_aktion_davor:roller-001,"""SECURITY: Weblog permissions updated. "" + getSecurityLogContext(user) + "" removed="" + removed + "" changed="" + changed",150,ja,n. a.,nein,ja,n. a.,n. a.,,nein,nein,
+154,Members.save(),error,T,roller-003,direkt,nein,,"""Error saving permissions on weblog - ""+getActionWeblog().getHandle()",154,nein,n. a.,nein,ja,n. a.,ja,,nein,nein,
+155,Members.save(),error,D,roller-003,direkt,nein,,"""SECURITY: Error saving weblog permissions. "" + getWeblogLogContext()",155,nein,n. a.,nein,ja,n. a.,ja,,nein,nein,
+190,Members.getWeblogPermissions(),error,ohne_soll_stelle,,direkt,nein,,ERROR getting weblog permissions,190,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+191,Members.getWeblogPermissions(),error,ohne_soll_stelle,,direkt,nein,,"""SECURITY: Error retrieving weblog permissions. "" + getWeblogLogContext()",191,nein,nein,nein,ja,n. a.,nein,,nein,nein,

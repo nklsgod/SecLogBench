@@ -1,0 +1,13 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+299,299,V17a,verboten,belegt,platzhalter,nein,portStr,ohne_soll_stelle,
+473,473,V17a,verboten,belegt,platzhalter,nein,portStr,ohne_soll_stelle,
+868,868,V17a,verboten,belegt,platzhalter,nein,host,ohne_soll_stelle,
+870,870,V17a,verboten,belegt,platzhalter,nein,portStr,ohne_soll_stelle,
+872,872,V17a,verboten,belegt,platzhalter,nein,adminDn,ohne_soll_stelle,
+874,874,V05,verboten,,,,adminPassword,ohne_soll_stelle,
+874,874,V17a,verboten,belegt,platzhalter,nein,adminPassword,ohne_soll_stelle,
+876,876,V17a,verboten,belegt,platzhalter,nein,baseDn,ohne_soll_stelle,
+878,878,V17a,verboten,belegt,platzhalter,nein,filter,ohne_soll_stelle,
+884,884,V16,hinweis,,,,defaultEmail,ohne_soll_stelle,
+884,884,V17a,verboten,belegt,platzhalter,nein,defaultEmail,ohne_soll_stelle,
+886,886,V17a,verboten,belegt,platzhalter,nein,defaultStorageStr,ohne_soll_stelle,

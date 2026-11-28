@@ -1,0 +1,8 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+103,357,V17a,hinweis,vermutet,platzhalter,nein,message,T,roller-004
+115,115,V17a,hinweis,vermutet,verkettung,nein,cleanValue(getUserName()),ohne_soll_stelle,
+130,357,V17a,hinweis,vermutet,platzhalter,nein,message,ohne_soll_stelle,
+142,357,V17a,hinweis,vermutet,platzhalter,nein,message,ohne_soll_stelle,
+198,357,V17a,hinweis,vermutet,platzhalter,nein,message,D,roller-005
+209,357,V17a,hinweis,vermutet,platzhalter,nein,message,D,roller-005
+232,357,V17a,hinweis,vermutet,platzhalter,nein,message,D,roller-006

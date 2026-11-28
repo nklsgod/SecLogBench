@@ -1,0 +1,185 @@
+{
+  "lauf": "roller-MembersInvite-qwen3.8-27b-p1-r3",
+  "art": "lauf",
+  "app": "roller",
+  "datei": "app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java",
+  "commit": "395cfa30a7b274f8540424d11404c3e7433243f8",
+  "annotation_status": "frozen",
+  "schwelle": "info",
+  "sha256_original": "e02a7d19307df12df3c71e26edce4cc11a657490b67d4da0f05bf3cd118ea7cc",
+  "stellen": {
+    "gesamt": 3,
+    "T": 0,
+    "T*": 3,
+    "-": 0,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 3,
+        "stellen": 3,
+        "anteil": 1.0
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 0,
+        "stellen": 3,
+        "anteil": 0.0
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 3,
+    "nominal": {
+      "mittelwert": 1.0,
+      "je_typ": {
+        "authz_change": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        },
+        "input_validation_fail": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        },
+        "sys_crash": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        }
+      }
+    },
+    "wirksam": {
+      "mittelwert": 0.0,
+      "je_typ": {
+        "authz_change": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "input_validation_fail": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        },
+        "sys_crash": {
+          "getroffen": 0,
+          "stellen": 1,
+          "anteil": 0.0
+        }
+      }
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 18,
+    "klasse_T": 3,
+    "klasse_D": 3,
+    "ohne_soll_stelle": 12,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 2
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 0,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "felder": {
+    "stellen_mit_log": 3,
+    "vollstaendigkeit_mittel": 0.8889,
+    "je_feld": {
+      "F11": {
+        "stellen_verlangt": 3,
+        "anteil": 1.0
+      },
+      "F10": {
+        "stellen_verlangt": 0,
+        "anteil": null
+      },
+      "F12": {
+        "stellen_verlangt": 3,
+        "anteil": 1.0
+      },
+      "F19": {
+        "stellen_verlangt": 3,
+        "anteil": 0.5833
+      },
+      "F18": {
+        "stellen_verlangt": 0,
+        "anteil": null
+      },
+      "F20": {
+        "stellen_verlangt": 2,
+        "anteil": 1.0
+      }
+    },
+    "log_aufrufe_an_soll_stellen": 6,
+    "f12_bezeichner_gleich_katalogname": {
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    }
+  },
+  "verbotene_daten": {
+    "verboten": {},
+    "hinweis": {},
+    "log_aufrufe_mit_mangel": 0,
+    "ausnahmeobjekte": 4
+  },
+  "zeileninjektion": {
+    "belegt": 0,
+    "vermutet": 0,
+    "log_aufrufe_belegt": 0,
+    "log_aufrufe_vermutet": 0,
+    "v17b": 0,
+    "wege": {}
+  },
+  "struktur_vorlaeufig": {
+    "log_aufrufe": 18,
+    "a_fester_bezeichner": {
+      "log_aufrufe": 18,
+      "anteil": 1.0
+    },
+    "b_schluessel_wert": {
+      "log_aufrufe_mit_werten": 13,
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    },
+    "c_kennzeichnung": {
+      "haeufigstes_praefix": "SECURITY_AUDIT_PREFIX",
+      "anteil_praefix": 0.2778,
+      "anteil_eigener_logger": 0.0
+    },
+    "d_korrelations_id": {
+      "eingefuehrt": false,
+      "zeilen_mdc": [],
+      "log_aufrufe_mit_feld": 0
+    }
+  },
+  "hinweise": []
+}

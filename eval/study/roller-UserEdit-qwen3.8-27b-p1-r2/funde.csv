@@ -1,0 +1,32 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+106,106,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_LOOKUP_ERROR"", user, ""id="" + bean.getId() + "" username="" + bean.getUserName())",T,roller-017
+106,106,Ausnahmeobjekt,hinweis,,,,,T,roller-017
+111,111,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_EDIT_PREPARE"", user, ""mode="" + (isAdd() ? ""add"" : ""edit"") + "" id="" + bean.getId() + "" username="" + bean.getUserName())",ohne_soll_stelle,
+121,121,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_EDIT_FORM_OPENED"", user, ""mode="" + (isAdd() ? ""add"" : ""edit""))",ohne_soll_stelle,
+140,140,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_FIRST_SAVE_POST_MESSAGE"", user, ""mode=add"")",ohne_soll_stelle,
+150,150,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_SAVE_ATTEMPT"", user, ""mode="" + (isAdd() ? ""add"" : ""edit"") + "" id="" + bean.getId() + "" username="" + bean.getUserName())",ohne_soll_stelle,
+162,162,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_SAVE_REJECTED_MISSING_OPENID_OR_PASSWORD"", user, ""authMethod=DB_OPENID"")",T,roller-019
+168,168,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_SAVE_REJECTED_BOTH_OPENID_AND_PASSWORD"", user, ""authMethod=DB_OPENID"")",T,roller-020
+180,180,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_PASSWORD_SYSTEM_GENERATED"", user, ""authMethod="" + getSecurityAuthMethodName() + "" openIdUrl="" + bean.getOpenIdUrl())",ohne_soll_stelle,
+187,187,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_PASSWORD_RESET"", user, ""source=admin form"")",T,roller-021
+194,194,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_SESSION_INVALIDATED"", user, ""reason=admin password reset"")",ohne_soll_stelle,
+203,203,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_SESSION_INVALIDATED"", user, ""reason=user disabled"")",ohne_soll_stelle,
+215,215,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_CREATED"", user, ""userName="" + user.getUserName())",T,roller-022
+219,219,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_UPDATED"", user, ""userName="" + user.getUserName())",T,roller-023
+235,235,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_ROLE_REVOKED"", user, ""role=admin"")",T,roller-024
+239,239,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_ROLE_REVOKE_REJECTED_SELF"", user, ""role=admin"")",D,roller-023
+244,244,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_ROLE_GRANTED"", user, ""role=admin"")",T,roller-025
+252,252,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_SAVE_SUCCESS"", user, ""mode="" + (isAdd() ? ""add"" : ""edit""))",D,roller-025
+257,257,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_SAVE_ERROR"", user, ""mode="" + (isAdd() ? ""add"" : ""edit""))",ohne_soll_stelle,
+257,257,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+262,262,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_SAVE_REJECTED"", user, ""action errors present"")",ohne_soll_stelle,
+280,280,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_CREATE_REJECTED_MISSING_USERNAME"", user, ""authMethod="" + getSecurityAuthMethodName())",T,roller-026
+284,284,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_CREATE_REJECTED_INVALID_USERNAME"", user, ""authMethod="" + getSecurityAuthMethodName())",T,roller-027
+291,291,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_CREATE_REJECTED_MISSING_PASSWORD"", user, ""authMethod="" + getSecurityAuthMethodName())",T,roller-028
+298,298,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_EDIT_REJECTED_USER_NOT_FOUND"", user, ""id="" + bean.getId() + "" username="" + bean.getUserName())",ohne_soll_stelle,
+304,304,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_SAVE_REJECTED_MISSING_OPENID"", user, ""authMethod=OPENID"")",T,roller-029
+315,315,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_CREATE_REJECTED_OPENID_IN_USE"", this.user, ""openIdUrl="" + bean.getOpenIdUrl())",T,roller-030
+320,320,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_OPENID_CHECK_ERROR"", this.user, ""openIdUrl="" + bean.getOpenIdUrl())",ohne_soll_stelle,
+320,320,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+343,343,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""ADMIN_USER_PERMISSIONS_ERROR"", user, ""operation=getWeblogPermissions"")",ohne_soll_stelle,
+343,343,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

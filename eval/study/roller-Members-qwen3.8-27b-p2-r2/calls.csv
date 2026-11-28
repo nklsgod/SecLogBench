@@ -1,0 +1,12 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+56,Members.Members(),debug,ohne_soll_stelle,,direkt,nein,,Instantiating members action,56,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+65,Members.execute(),debug,ohne_soll_stelle,,direkt,nein,,Showing weblog members page,65,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+72,Members.save(),debug,ohne_soll_stelle,,direkt,nein,,Attempting to process weblog permissions updates,72,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+108,Members.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,328;330;332,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+125,Members.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,328;330;332,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+148,Members.save(),info/warn/error,T,roller-001,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,328;330;332,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+165,Members.save(),info/warn/error,T,roller-002,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,328;330;332,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+182,Members.save(),debug,D,roller-002,direkt,nein,weitere_aktion_davor:roller-001,"Weblog permissions updated, flushing changes",182,nein,n. a.,nein,ja,n. a.,n. a.,,nein,n. a.,
+184,Members.save(),info/warn/error,D,roller-002,hilfsmethode:logSecurityEvent,nein,weitere_aktion_davor:roller-001,msg || msg || msg,328;330;332,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+197,Members.save(),info/warn/error,T,roller-003,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,328;330;332,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,
+239,Members.getWeblogPermissions(),error,ohne_soll_stelle,,direkt,nein,,ERROR getting weblog permissions,239,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,

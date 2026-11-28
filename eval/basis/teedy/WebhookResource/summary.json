@@ -4,7 +4,7 @@
   "app": "teedy",
   "datei": "docs-web/src/main/java/com/sismics/docs/rest/resource/WebhookResource.java",
   "commit": "59597e962d6b2929d3ec81269e3056e9b54f1a2e",
-  "annotation_status": "draft",
+  "annotation_status": "frozen",
   "schwelle": "info",
   "sha256_original": "e2a3cbfbd6431b1042015a29a2512103967b05e959e4df2d775adb5b13c43c9d",
   "stellen": {

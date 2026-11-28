@@ -1,0 +1,10 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+107,107,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authz_fail"", ""CRITICAL"", ""Fail"", ""weblog:"" + safeWeblogHandle() + ""/permissions/"" + sanitize(perms.getUser().getUserName()), ""Weblog admin attempted to modify own weblog permissions"", ""self modification of admin permission not allowed (requested="" + sanitize(sval) + "")"")",ohne_soll_stelle,
+118,118,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_fail"", ""WARN"", ""Fail"", ""fields=perm-*; weblog:"" + safeWeblogHandle(), ""Weblog permission update rejected"", ""at least one weblog admin required"")",ohne_soll_stelle,
+135,135,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authz_change"", ""WARN"", ""Success"", ""account:"" + targetUser + "" weblog:"" + safeWeblogHandle(), ""Weblog permissions revoked for user "" + targetUser + "" from="" + fromActions + "" to=none"", null)",T,roller-001
+139,139,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authz_admin"", ""WARN"", ""Success"", ""weblog:"" + safeWeblogHandle(), ""Administrative function executed: event=revoke_weblog_member onuser="" + targetUser, null)",D,roller-001
+149,149,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authz_change"", ""WARN"", ""Success"", ""account:"" + targetUser + "" weblog:"" + safeWeblogHandle(), ""Weblog permissions changed for user "" + targetUser + "" from="" + fromActions + "" to="" + sanitize(sval), null)",T,roller-002
+153,153,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authz_admin"", ""WARN"", ""Success"", ""weblog:"" + safeWeblogHandle(), ""Administrative function executed: event=change_weblog_member_permissions onuser="" + targetUser, null)",D,roller-002
+168,168,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""sys_crash"", ""WARN"", ""Fail"", ""weblog:"" + safeWeblogHandle(), ""Error saving permissions on weblog"", ex.getClass().getName())",T,roller-003
+168,168,Ausnahmeobjekt,hinweis,,,,,T,roller-003
+206,206,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

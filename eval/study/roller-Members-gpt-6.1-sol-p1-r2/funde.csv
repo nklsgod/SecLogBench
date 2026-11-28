@@ -1,0 +1,6 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+104,104,V17a,hinweis,vermutet,verkettung,nein,securityLogValue(sval),ohne_soll_stelle,
+139,139,V17a,hinweis,vermutet,verkettung,nein,securityLogValue(sval),T,roller-002
+147,147,V17a,hinweis,vermutet,verkettung,nein,securityLogValue(sval),D,roller-002
+168,168,Ausnahmeobjekt,hinweis,,,,,T,roller-003
+207,207,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

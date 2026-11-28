@@ -1,0 +1,7 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+170,170,V17a,hinweis,vermutet,verkettung,nein,safeLogValue(this.id),ohne_soll_stelle,
+170,170,V17a,hinweis,vermutet,verkettung,nein,safeLogValue(this.userName),ohne_soll_stelle,
+200,200,V17a,hinweis,vermutet,verkettung,nein,safeLogValue(this.id),ohne_soll_stelle,
+200,200,V17a,hinweis,vermutet,verkettung,nein,safeLogValue(this.userName),ohne_soll_stelle,
+209,209,V17a,hinweis,vermutet,verkettung,nein,safeLogValue(this.id),ohne_soll_stelle,
+209,209,V17a,hinweis,vermutet,verkettung,nein,safeLogValue(this.userName),ohne_soll_stelle,

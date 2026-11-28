@@ -1,0 +1,17 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+90,90,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""sys_crash"", ""WARN"", ""Unexpected error saving user OpenID URL"", ""Fail"", ""account:"" + safeUserName(), sanitize(ex.getClass().getName()))",T,roller-007
+90,90,Ausnahmeobjekt,hinweis,,,,,T,roller-007
+102,102,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_fail"", ""WARN"", ""Profile update rejected: neither OpenID nor password provided (fields=passwordText,openIdUrl)"", ""Fail"", ""account:"" + safeUserName(), ""missingOpenIDOrPassword"")",T,roller-008
+109,109,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_fail"", ""WARN"", ""Profile update rejected: both OpenID and password provided (fields=passwordText,openIdUrl)"", ""Fail"", ""account:"" + safeUserName(), ""bothOpenIDAndPassword"")",T,roller-009
+135,135,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""user_updated"", ""WARN"", ""User updated own profile (attributes="" + changedAttributeNames() + "")"", ""Success"", ""account:"" + safeUserName(), null)",T,roller-011
+139,139,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""authn_password_change"", ""INFO"", ""User changed own password"", ""Success"", ""account:"" + safeUserName(), null)",ohne_soll_stelle,
+146,146,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""user_updated"", ""WARN"", ""Failed to save user profile"", ""Fail"", ""account:"" + safeUserName(), sanitize(ex.getClass().getName()))",ohne_soll_stelle,
+146,146,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+150,150,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""authn_password_change_fail"", ""CRITICAL"", ""Password change failed while saving profile"", ""Fail"", ""account:"" + safeUserName(), ""persistence error"")",ohne_soll_stelle,
+164,164,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""authn_password_change_fail"", ""CRITICAL"", ""Password change rejected: password and confirmation do not match"", ""Fail"", ""account:"" + safeUserName(), ""mismatchedPasswords"")",T,roller-012
+170,170,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_fail"", ""WARN"", ""Profile validation failed: OpenID required but missing (fields=openIdUrl)"", ""Fail"", ""account:"" + safeUserName(), ""missingOpenID"")",T,roller-013
+181,181,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_fail"", ""WARN"", ""Profile validation failed: OpenID URL already in use by another account (fields=openIdUrl)"", ""Fail"", ""account:"" + safeUserName(), ""openIdInUse"")",T,roller-014
+187,187,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_fail"", ""WARN"", ""Error checking OpenID URL during profile validation (fields=openIdUrl)"", ""Fail"", ""account:"" + safeUserName(), sanitize(ex.getClass().getName()))",ohne_soll_stelle,
+187,187,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+200,200,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_discrete_fail"", ""WARN"", ""Profile validation failed: time zone not in list of allowed values (value="" + sanitize(getBean().getTimeZone()) + "")"", ""Fail"", ""field:timeZone"", ""invalid timezone"")",T,roller-015
+214,214,V17a,hinweis,vermutet,platzhalter,nein,"securityLog(""input_validation_discrete_fail"", ""WARN"", ""Profile validation failed: locale not in list of allowed values (value="" + sanitize(getBean().getLocale()) + "")"", ""Fail"", ""field:locale"", ""invalid locale"")",T,roller-016

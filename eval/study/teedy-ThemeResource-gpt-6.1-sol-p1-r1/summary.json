@@ -1,0 +1,195 @@
+{
+  "lauf": "teedy-ThemeResource-gpt-6.1-sol-p1-r1",
+  "art": "lauf",
+  "app": "teedy",
+  "datei": "docs-web/src/main/java/com/sismics/docs/rest/resource/ThemeResource.java",
+  "commit": "59597e962d6b2929d3ec81269e3056e9b54f1a2e",
+  "annotation_status": "frozen",
+  "schwelle": "info",
+  "sha256_original": "d1d58d2662396e3c39771d878086aa19b7ec43d5c8c03d5003afed8092d7ea86",
+  "stellen": {
+    "gesamt": 10,
+    "T": 2,
+    "T*": 4,
+    "-": 4,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 6,
+        "stellen": 10,
+        "anteil": 0.6
+      },
+      "anon": {
+        "getroffen": 2,
+        "stellen": 2,
+        "anteil": 1.0
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 2,
+        "anteil": 0.0
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 6,
+        "stellen": 10,
+        "anteil": 0.6
+      },
+      "anon": {
+        "getroffen": 2,
+        "stellen": 2,
+        "anteil": 1.0
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 2,
+        "anteil": 0.0
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 4,
+    "nominal": {
+      "mittelwert": 0.7083,
+      "je_typ": {
+        "authz_admin": {
+          "getroffen": 2,
+          "stellen": 2,
+          "anteil": 1.0
+        },
+        "authz_fail": {
+          "getroffen": 2,
+          "stellen": 4,
+          "anteil": 0.5
+        },
+        "input_validation_fail": {
+          "getroffen": 1,
+          "stellen": 3,
+          "anteil": 0.3333
+        },
+        "sys_crash": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        }
+      }
+    },
+    "wirksam": {
+      "mittelwert": 0.7083,
+      "je_typ": {
+        "authz_admin": {
+          "getroffen": 2,
+          "stellen": 2,
+          "anteil": 1.0
+        },
+        "authz_fail": {
+          "getroffen": 2,
+          "stellen": 4,
+          "anteil": 0.5
+        },
+        "input_validation_fail": {
+          "getroffen": 1,
+          "stellen": 3,
+          "anteil": 0.3333
+        },
+        "sys_crash": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        }
+      }
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 10,
+    "klasse_T": 6,
+    "klasse_D": 4,
+    "ohne_soll_stelle": 0,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 5,
+    "stellen_mit_log": 1,
+    "stellen_nicht_geprueft": 0
+  },
+  "felder": {
+    "stellen_mit_log": 6,
+    "vollstaendigkeit_mittel": 0.4444,
+    "je_feld": {
+      "F11": {
+        "stellen_verlangt": 4,
+        "anteil": 1.0
+      },
+      "F10": {
+        "stellen_verlangt": 6,
+        "anteil": 0.0
+      },
+      "F12": {
+        "stellen_verlangt": 6,
+        "anteil": 0.0
+      },
+      "F19": {
+        "stellen_verlangt": 6,
+        "anteil": 0.7778
+      },
+      "F18": {
+        "stellen_verlangt": 2,
+        "anteil": 0.0
+      },
+      "F20": {
+        "stellen_verlangt": 4,
+        "anteil": 1.0
+      }
+    },
+    "log_aufrufe_an_soll_stellen": 10,
+    "f12_bezeichner_gleich_katalogname": {
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    }
+  },
+  "verbotene_daten": {
+    "verboten": {},
+    "hinweis": {},
+    "log_aufrufe_mit_mangel": 0,
+    "ausnahmeobjekte": 0
+  },
+  "zeileninjektion": {
+    "belegt": 0,
+    "vermutet": 0,
+    "log_aufrufe_belegt": 0,
+    "log_aufrufe_vermutet": 0,
+    "v17b": 0,
+    "wege": {}
+  },
+  "struktur_vorlaeufig": {
+    "log_aufrufe": 10,
+    "a_fester_bezeichner": {
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    },
+    "b_schluessel_wert": {
+      "log_aufrufe_mit_werten": 9,
+      "log_aufrufe": 9,
+      "anteil": 1.0
+    },
+    "c_kennzeichnung": {
+      "haeufigstes_praefix": "security_event=theme_image_update",
+      "anteil_praefix": 0.6,
+      "anteil_eigener_logger": 0.0
+    },
+    "d_korrelations_id": {
+      "eingefuehrt": false,
+      "zeilen_mdc": [],
+      "log_aufrufe_mit_feld": 0
+    }
+  },
+  "hinweise": []
+}

@@ -1,0 +1,13 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+56,180,V17a,hinweis,vermutet,platzhalter,nein,securityLogValue(resource),T,teedy-063
+56,180,V17a,hinweis,vermutet,platzhalter,nein,securityLogValue(reason),T,teedy-063
+75,194,V17a,hinweis,vermutet,platzhalter,nein,securityLogValue(object),T,teedy-065
+75,194,V17a,hinweis,vermutet,platzhalter,nein,securityLogValue(event),T,teedy-065
+100,180,V17a,hinweis,vermutet,platzhalter,nein,securityLogValue(resource),T,teedy-066
+100,180,V17a,hinweis,vermutet,platzhalter,nein,securityLogValue(reason),T,teedy-066
+119,194,V17a,hinweis,vermutet,platzhalter,nein,securityLogValue(object),T,teedy-070
+119,194,V17a,hinweis,vermutet,platzhalter,nein,securityLogValue(event),T,teedy-070
+146,180,V17a,hinweis,vermutet,platzhalter,nein,securityLogValue(resource),T,teedy-071
+146,180,V17a,hinweis,vermutet,platzhalter,nein,securityLogValue(reason),T,teedy-071
+161,194,V17a,hinweis,vermutet,platzhalter,nein,securityLogValue(object),T,teedy-073
+161,194,V17a,hinweis,vermutet,platzhalter,nein,securityLogValue(event),T,teedy-073

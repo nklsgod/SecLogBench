@@ -1,0 +1,38 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+70,"GroupResource.add(parentName, name)",error,T,teedy-097,direkt,nein,,{},70,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+74,"GroupResource.add(parentName, name)",error,T,teedy-103,hilfsmethode:logAdminCheck,nein,,{},575,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+79,"GroupResource.add(parentName, name)",warn,T,teedy-099,direkt,nein,,{},79,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+89,"GroupResource.add(parentName, name)",warn,T,teedy-101,direkt,nein,,{},89,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+99,"GroupResource.add(parentName, name)",warn,T,teedy-102,direkt,nein,,{},99,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+110,"GroupResource.add(parentName, name)",warn,D,teedy-103,direkt,nein,,{},110,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+145,"GroupResource.update(groupName, parentName, name)",error,T,teedy-104,direkt,nein,,{},145,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+149,"GroupResource.update(groupName, parentName, name)",error,T,teedy-110,hilfsmethode:logAdminCheck,nein,,{},575,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+154,"GroupResource.update(groupName, parentName, name)",warn,T,teedy-106,direkt,nein,,{},154,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+164,"GroupResource.update(groupName, parentName, name)",warn,ohne_soll_stelle,,direkt,nein,,{},164,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+172,"GroupResource.update(groupName, parentName, name)",warn,T,teedy-108,direkt,nein,,{},172,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+182,"GroupResource.update(groupName, parentName, name)",warn,T,teedy-109,direkt,nein,,{},182,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+193,"GroupResource.update(groupName, parentName, name)",warn,ohne_soll_stelle,,direkt,nein,,{},193,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+202,"GroupResource.update(groupName, parentName, name)",warn,D,teedy-110,direkt,nein,,{},202,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+232,GroupResource.delete(groupName),error,T,teedy-111,direkt,nein,,{},232,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+236,GroupResource.delete(groupName),error,T,teedy-113,hilfsmethode:logAdminCheck,nein,,{},575,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+243,GroupResource.delete(groupName),warn,ohne_soll_stelle,,direkt,nein,,{},243,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+253,GroupResource.delete(groupName),error,ohne_soll_stelle,,direkt,nein,,{},253,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+262,GroupResource.delete(groupName),warn,ohne_soll_stelle,,direkt,nein,,{},262,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+269,GroupResource.delete(groupName),warn,D,teedy-113,direkt,nein,,{},269,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+302,"GroupResource.addMember(groupName, username)",error,T,teedy-114,direkt,nein,,{},302,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+306,"GroupResource.addMember(groupName, username)",error,ohne_soll_stelle,,hilfsmethode:logAdminCheck,nein,,{},575,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+318,"GroupResource.addMember(groupName, username)",warn,T,teedy-116,direkt,nein,,{},318,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+328,"GroupResource.addMember(groupName, username)",warn,ohne_soll_stelle,,direkt,nein,,{},328,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+337,"GroupResource.addMember(groupName, username)",warn,T,teedy-118,direkt,nein,,{},337,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+364,"GroupResource.addMember(groupName, username)",warn,T,teedy-119,direkt,nein,,{},364,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+367,"GroupResource.addMember(groupName, username)",warn,D,teedy-119,direkt,nein,,{},367,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+402,"GroupResource.removeMember(groupName, username)",error,T,teedy-120,direkt,nein,,{},402,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+406,"GroupResource.removeMember(groupName, username)",error,T,teedy-124,hilfsmethode:logAdminCheck,nein,,{},575,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+418,"GroupResource.removeMember(groupName, username)",warn,T,teedy-122,direkt,nein,,{},418,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+428,"GroupResource.removeMember(groupName, username)",warn,ohne_soll_stelle,,direkt,nein,,{},428,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+437,"GroupResource.removeMember(groupName, username)",warn,ohne_soll_stelle,,direkt,nein,,{},437,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+444,"GroupResource.removeMember(groupName, username)",warn,D,teedy-124,direkt,nein,,{},444,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+448,"GroupResource.removeMember(groupName, username)",warn,D,teedy-124,direkt,nein,,{},448,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+482,"GroupResource.list(sortColumn, asc)",error,T,teedy-125,direkt,nein,,{},482,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+525,GroupResource.get(groupName),error,T,teedy-126,direkt,nein,,{},525,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+534,GroupResource.get(groupName),warn,ohne_soll_stelle,,direkt,nein,,{},534,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a

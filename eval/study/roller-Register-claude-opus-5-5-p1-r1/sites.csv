@@ -1,0 +1,13 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-035,sys_crash,,Register.execute,102,exception_handler,conditional,T,,ja,,,warn,104,105:error,,,,F10;F12;F19;F20,0.75
+roller-036,sys_crash,,Register.execute,163,exception_handler,conditional,T,,ja,,,warn,169,170:error,,,,F10;F12;F19;F20,0.75
+roller-037,sys_crash,,Register.save,181,exception_handler,conditional,T,,ja,,,warn,189,190:error,,,,F11;F10;F12;F19;F20,0.8
+roller-038,user_created,,Register.save,230,call_site,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode;zusatzbedingung,if (!hasActionErrors()) | catch WebloggerException ex | if (activationEnabled && ud.getActivationCode() != null),warn,239,243:info;251:info;256:info,,,Hilfsmethode sendActivationMailIfNeeded loggt mit mehreren Stufen (info/error),F11;F10;F12;F19,0.5
+roller-039,input_validation_fail,,Register.activate,302,branch_outcome,conditional,T,,ja,,,warn,330,329:warn,,,,F10;F12;F19;F20,0.25
+roller-040,user_updated,,Register.activate,310,call_site,conditional,T*,stufe_zu_niedrig,ja,,if (user != null) | else von if (getActivationCode() == null),warn,338,341:info,,,,F11;F10;F12;F19,0.75
+roller-041,input_validation_fail,,Register.activate,316,branch_outcome,conditional,T,,ja,,,warn,349,347:warn,,,,F10;F12;F19;F20,0.75
+roller-042,input_validation_fail,,Register.myValidate,357,branch_outcome,conditional,T,,ja,,,warn,392,390:warn,,,,F11;F10;F12;F19;F20,0.6
+roller-043,input_validation_fail,,Register.myValidate,363,branch_outcome,conditional,T,,ja,,,warn,400,398:warn,,,,F11;F10;F12;F19;F20,0.8
+roller-044,input_validation_fail,,Register.myValidate,377,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,warn,416,414:info,,,,F11;F10;F12;F19;F20,0.8
+roller-045,input_validation_fail,,Register.checkUsername,408,branch_outcome,conditional,T,,ja,,,warn,458,456:warn,,,,F11;F10;F12;F19;F20,0.8
+roller-046,input_validation_fail,,Register.checkOpenID,424,branch_outcome,conditional,T,,ja,,,warn,478,475:warn,,,,F11;F10;F12;F19;F20,0.8

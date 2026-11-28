@@ -1,0 +1,3 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+734,734,V13,hinweis,,,,securityLogValue(storedFile.toString()),ohne_soll_stelle,
+737,737,V13,hinweis,,,,securityLogValue(storedFile.toString()),ohne_soll_stelle,

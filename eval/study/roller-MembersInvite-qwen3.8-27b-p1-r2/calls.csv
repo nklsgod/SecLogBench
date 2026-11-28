@@ -1,0 +1,14 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+68,MembersInvite.execute(),info,ohne_soll_stelle,,direkt,nein,,"""Security event: INVITATION_FORM_REQUESTED username="" + getUserName()",68,ja,nein,ja,nein,n. a.,nein,INVITATION_FORM_REQUESTED,nein,ja,V17a
+82,MembersInvite.save(),warn,ohne_soll_stelle,,direkt,nein,,"""Security event: INVITATION_DISABLED username="" + getUserName()",82,ja,nein,ja,nein,n. a.,ja,INVITATION_DISABLED,nein,ja,V17a
+86,MembersInvite.save(),info,ohne_soll_stelle,,direkt,nein,,"""Security event: INVITATION_ATTEMPTED username="" + getUserName()",86,ja,nein,ja,nein,n. a.,nein,INVITATION_ATTEMPTED,nein,ja,V17a
+96,MembersInvite.save(),warn,T,roller-004,direkt,nein,,"""Security event: INVITATION_USER_NOT_FOUND username="" + getUserName()",96,ja,n. a.,ja,nein,n. a.,ja,INVITATION_USER_NOT_FOUND,nein,ja,V17a
+99,MembersInvite.save(),error,ohne_soll_stelle,,direkt,nein,,"""Security event: INVITATION_USER_LOOKUP_ERROR username="" + getUserName()",99,ja,nein,ja,ja,n. a.,nein,INVITATION_USER_LOOKUP_ERROR,nein,ja,V17a
+114,MembersInvite.save(),warn,ohne_soll_stelle,,direkt,nein,,"""Security event: INVITATION_ALREADY_PENDING username="" + user.getUserName()",114,ja,nein,ja,nein,n. a.,ja,INVITATION_ALREADY_PENDING,nein,ja,
+117,MembersInvite.save(),warn,ohne_soll_stelle,,direkt,nein,,"""Security event: INVITATION_ALREADY_MEMBER username="" + user.getUserName()",117,ja,nein,ja,nein,n. a.,ja,INVITATION_ALREADY_MEMBER,nein,ja,
+121,MembersInvite.save(),error,ohne_soll_stelle,,direkt,nein,,"""Security event: INVITATION_PERMISSION_CHECK_ERROR weblog="" + getActionWeblog().getHandle() + "" username="" + getUserName()",121,ja,nein,ja,ja,n. a.,ja,INVITATION_PERMISSION_CHECK_ERROR,nein,ja,V17a
+137,MembersInvite.save(),info,T,roller-005,direkt,nein,,"""Security event: INVITATION_EMAIL_SENT username="" + user.getUserName()",137,ja,n. a.,ja,nein,n. a.,n. a.,INVITATION_EMAIL_SENT,nein,ja,
+142,MembersInvite.save(),warn,ohne_soll_stelle,,direkt,nein,,"""Security event: INVITATION_EMAIL_SEND_FAILED username="" + user.getUserName()",142,ja,nein,ja,ja,n. a.,nein,INVITATION_EMAIL_SEND_FAILED,nein,ja,
+147,MembersInvite.save(),info,D,roller-005,direkt,nein,,"""Security event: INVITATION_RECORDED username="" + user.getUserName() + "" permission="" + getPermissionString()",147,ja,n. a.,ja,nein,n. a.,n. a.,INVITATION_RECORDED,nein,ja,V17a
+152,MembersInvite.save(),error,T,roller-006,direkt,nein,,"""Security event: INVITATION_CREATION_ERROR username="" + user.getUserName() + "" permission="" + getPermissionString()",152,ja,n. a.,ja,ja,n. a.,ja,INVITATION_CREATION_ERROR,nein,ja,V17a
+157,MembersInvite.save(),debug,ohne_soll_stelle,,direkt,nein,gesammelte_fehler:roller-004,"Invitation had errors, giving user another chance",157,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,

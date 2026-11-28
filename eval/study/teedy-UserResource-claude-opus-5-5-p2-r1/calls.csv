@@ -1,0 +1,74 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+97,"UserResource.register(username, password, email, storageQuotaStr)",error,T,teedy-001,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+101,"UserResource.register(username, password, email, storageQuotaStr)",error,T,teedy-002,hilfsmethode:logIfNotAdmin,nein,,SEC_LOG_FORMAT,101,nein,nein,ja,nein,nein,nein,SEC_LOG_FORMAT,nein,n. a.,
+119,"UserResource.register(username, password, email, storageQuotaStr)",warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+139,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-010,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+143,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-011,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+149,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-009,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,nein,n. a.,,nein,nein,V17a
+151,"UserResource.register(username, password, email, storageQuotaStr)",warn,D,teedy-009,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,nein,n. a.,,nein,nein,V17a
+183,"UserResource.update(password, email)",error,T,teedy-012;teedy-013,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.|ja,nein,nein,nein,nein,nein,,nein,nein,V17a
+192,"UserResource.update(password, email)",error,T,teedy-014,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+199,"UserResource.update(password, email)",warn,T,teedy-015,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+212,"UserResource.update(password, email)",warn,T,teedy-016,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+220,"UserResource.update(password, email)",info,T,teedy-017,hilfsmethode:secInfo,nein,weitere_aktion_davor:teedy-016,SEC_LOG_FORMAT,1432,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+262,"UserResource.update(username, password, email, storageQuotaStr, disabled)",error,T,teedy-018,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+266,"UserResource.update(username, password, email, storageQuotaStr, disabled)",error,T,teedy-019,hilfsmethode:logIfNotAdmin,nein,,SEC_LOG_FORMAT,266,ja,nein,ja,nein,nein,nein,SEC_LOG_FORMAT,nein,n. a.,V17a
+273,"UserResource.update(username, password, email, storageQuotaStr, disabled)",error,T,teedy-020,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+280,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,T,teedy-021,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+289,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+304,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+315,"UserResource.update(username, password, email, storageQuotaStr, disabled)",error,ohne_soll_stelle,,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+333,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,T,teedy-024,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,nein,n. a.,,nein,nein,V17a
+336,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,D,teedy-024,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,nein,n. a.,,nein,nein,V17a
+342,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,D,teedy-024,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,nein,n. a.,,nein,nein,V17a
+345,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,D,teedy-024,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,nein,n. a.,,nein,nein,V17a
+352,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,T,teedy-025,hilfsmethode:secInfo,nein,weitere_aktion_davor:teedy-023+teedy-024,SEC_LOG_FORMAT,1432,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+446,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-026,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+455,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-027,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+465,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+471,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-029,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+495,"UserResource.login(username, password, validationCodeStr, longLasted)",info,T,teedy-030,hilfsmethode:secInfo,nein,,SEC_LOG_FORMAT,1432,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+523,UserResource.logout(),error,T,teedy-031,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+539,UserResource.logout(),error,T,teedy-032,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+548,UserResource.logout(),warn,T,teedy-033,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+554,UserResource.logout(),info,ohne_soll_stelle,,hilfsmethode:secInfo,nein,,SEC_LOG_FORMAT,1432,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+581,UserResource.delete(),error,T,teedy-034,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+588,UserResource.delete(),error,T,teedy-035,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,ja,nein,nein,nein,nein,nein,,nein,nein,V17a
+596,UserResource.delete(),warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+610,UserResource.delete(),warn,T,teedy-036,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+657,UserResource.delete(username),error,T,teedy-037,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+661,UserResource.delete(username),error,T,teedy-038,hilfsmethode:logIfNotAdmin,nein,,SEC_LOG_FORMAT,661,ja,nein,ja,nein,nein,nein,SEC_LOG_FORMAT,nein,n. a.,V17a
+666,UserResource.delete(username),error,ohne_soll_stelle,,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+675,UserResource.delete(username),warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+684,UserResource.delete(username),error,ohne_soll_stelle,,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+692,UserResource.delete(username),warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+705,UserResource.delete(username),warn,T,teedy-039,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,nein,n. a.,,nein,nein,V17a
+707,UserResource.delete(username),warn,D,teedy-039,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,nein,n. a.,,nein,nein,V17a
+752,UserResource.disableTotpUsername(username),error,T,teedy-040,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+756,UserResource.disableTotpUsername(username),error,T,teedy-041,hilfsmethode:logIfNotAdmin,nein,,SEC_LOG_FORMAT,756,ja,nein,ja,nein,nein,nein,SEC_LOG_FORMAT,nein,n. a.,V17a
+763,UserResource.disableTotpUsername(username),warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+771,UserResource.disableTotpUsername(username),warn,T,teedy-042,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,nein,n. a.,,nein,nein,V17a
+773,UserResource.disableTotpUsername(username),warn,D,teedy-042,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,nein,n. a.,,nein,nein,V17a
+884,UserResource.view(username),error,T,teedy-043,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+892,UserResource.view(username),warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+952,"UserResource.list(sortColumn, asc, groupName)",error,T,teedy-044,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+1012,UserResource.session(),error,T,teedy-045,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+1061,UserResource.deleteSession(),error,T,teedy-046;teedy-047,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.|ja,nein,nein,nein,nein,nein,,nein,nein,V17a
+1072,UserResource.deleteSession(),info,ohne_soll_stelle,,hilfsmethode:secInfo,nein,,SEC_LOG_FORMAT,1432,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1099,UserResource.onboarded(),error,T,teedy-048,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+1135,UserResource.enableTotp(),error,T,teedy-050;teedy-051,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.|ja,nein,nein,nein,nein,nein,,nein,nein,V17a
+1149,UserResource.enableTotp(),warn,T,teedy-052,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+1176,UserResource.testTotp(validationCodeStr),error,T,teedy-053;teedy-054,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.|ja,nein,nein,nein,nein,nein,,nein,nein,V17a
+1191,UserResource.testTotp(validationCodeStr),warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1197,UserResource.testTotp(validationCodeStr),warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1229,UserResource.disableTotp(password),error,T,teedy-056;teedy-057,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.|ja,nein,nein,nein,nein,nein,,nein,nein,V17a
+1238,UserResource.disableTotp(password),warn,T,teedy-058,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1247,UserResource.disableTotp(password),warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1255,UserResource.disableTotp(password),warn,T,teedy-059,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+1289,UserResource.passwordLost(username),warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1303,UserResource.passwordLost(username),warn,ohne_soll_stelle,,hilfsmethode:secWarn,nein,,SEC_LOG_FORMAT,1439,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1321,UserResource.passwordLost(username),info,ohne_soll_stelle,,hilfsmethode:secInfo,nein,,SEC_LOG_FORMAT,1432,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1358,"UserResource.passwordReset(passwordResetKey, password)",error,ohne_soll_stelle,,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1365,"UserResource.passwordReset(passwordResetKey, password)",error,T,teedy-060,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1374,"UserResource.passwordReset(passwordResetKey, password)",error,T,teedy-061,hilfsmethode:secError,nein,,SEC_LOG_FORMAT,1446,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+1389,"UserResource.passwordReset(passwordResetKey, password)",info,T,teedy-062,hilfsmethode:secInfo,nein,,SEC_LOG_FORMAT,1432,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a

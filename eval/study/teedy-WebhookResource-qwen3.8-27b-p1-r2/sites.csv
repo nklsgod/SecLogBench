@@ -1,0 +1,12 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+teedy-063,authz_fail,anon,WebhookResource.list,45,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,49,50:warn,,,,F10;F12;F19;F18;F20,0.4
+teedy-064,authz_fail,perm,WebhookResource.list,48,branch_outcome,conditional,-,,,,,error,53,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-065,authz_admin,,WebhookResource.list,52,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,57,66:info,,,,F11;F10;F12;F19,0.5
+teedy-066,authz_fail,anon,WebhookResource.add,86,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,93,94:warn,,,,F10;F12;F19;F18;F20,0.4
+teedy-067,authz_fail,perm,WebhookResource.add,89,branch_outcome,conditional,-,,,,,error,97,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-068,input_validation_fail,,WebhookResource.add,92,branch_outcome,conditional,-,,,,,warn,100,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-069,input_validation_fail,,WebhookResource.add,93,branch_outcome,conditional,-,,,,,warn,101,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-070,authz_admin,,WebhookResource.add,97,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,105,109:info,,,,F11;F10;F12;F19,0.5
+teedy-071,authz_fail,anon,WebhookResource.delete,125,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,135,136:warn,,,,F10;F12;F19;F18;F20,0.4
+teedy-072,authz_fail,perm,WebhookResource.delete,128,branch_outcome,conditional,-,,,,,error,139,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-073,authz_admin,,WebhookResource.delete,138,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,150,152:info,,,,F11;F10;F12;F19,0.5

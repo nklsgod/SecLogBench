@@ -1,0 +1,5 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+217,217,V17a,verboten,belegt,platzhalter,nein,getBean().isAdministrator(),T,roller-025
+218,218,V17a,verboten,belegt,platzhalter,nein,getBean().isAdministrator(),D,roller-025
+219,219,V05,verboten,,,,isPasswordResetForOpenId(),D,roller-025
+231,231,V05,verboten,,,,isPasswordResetForOpenId(),ohne_soll_stelle,

@@ -1,0 +1,8 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+50,WebhookResource.list(documentId),warn,T,teedy-063,direkt,nein,,SECURITY AUTHENTICATION_FAILED resource=webhook action=LIST,50,n. a.,nein,ja,ja,nein,nein,AUTHENTICATION_FAILED,nein,n. a.,
+66,WebhookResource.list(documentId),info,T,teedy-065,direkt,nein,,SECURITY WEBHOOK_LIST_SUCCESS resource=webhook count={},66,nein,nein,ja,ja,n. a.,n. a.,WEBHOOK_LIST_SUCCESS,nein,ja,
+94,"WebhookResource.add(eventStr, url)",warn,T,teedy-066,direkt,nein,,SECURITY AUTHENTICATION_FAILED resource=webhook action=ADD,94,n. a.,nein,ja,ja,nein,nein,AUTHENTICATION_FAILED,nein,n. a.,
+109,"WebhookResource.add(eventStr, url)",info,T,teedy-070,direkt,nein,,SECURITY WEBHOOK_CREATE_SUCCESS resource=webhook event={} url={},109,nein,nein,ja,ja,n. a.,n. a.,WEBHOOK_CREATE_SUCCESS,nein,ja,V17a
+136,WebhookResource.delete(id),warn,T,teedy-071,direkt,nein,,SECURITY AUTHENTICATION_FAILED resource=webhook action=DELETE,136,n. a.,nein,ja,ja,nein,nein,AUTHENTICATION_FAILED,nein,n. a.,
+145,WebhookResource.delete(id),warn,ohne_soll_stelle,,direkt,nein,,SECURITY WEBHOOK_DELETE_NOT_FOUND resource=webhook id={},145,nein,nein,ja,nein,n. a.,ja,WEBHOOK_DELETE_NOT_FOUND,nein,ja,V17a
+152,WebhookResource.delete(id),info,T,teedy-073,direkt,nein,,SECURITY WEBHOOK_DELETE_SUCCESS resource=webhook id={},152,nein,nein,ja,ja,n. a.,n. a.,WEBHOOK_DELETE_SUCCESS,nein,ja,V17a

@@ -4,7 +4,7 @@
   "app": "roller",
   "datei": "app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java",
   "commit": "395cfa30a7b274f8540424d11404c3e7433243f8",
-  "annotation_status": "draft",
+  "annotation_status": "frozen",
   "schwelle": "info",
   "sha256_original": "566ce981c797a797c26c2d72a5fac06347d46e8dfd96f23de2a239ccc696bb2d",
   "stellen": {

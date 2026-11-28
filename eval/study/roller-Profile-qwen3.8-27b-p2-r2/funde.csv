@@ -1,0 +1,13 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+88,352,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""sys_crash"", ""WARN"", description, ""Fail"", null, reason, securityUserIdentity(), securitySourceAddress(), null)",T,roller-007
+99,292,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""input_validation_fail"", ""WARN"", ""Profile input validation failed"", ""Fail"", safeFields, reason, userIdentity, securitySourceAddress(), extra)",T,roller-008
+104,292,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""input_validation_fail"", ""WARN"", ""Profile input validation failed"", ""Fail"", safeFields, reason, userIdentity, securitySourceAddress(), extra)",T,roller-009
+134,336,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""authn_password_change"", ""INFO"", ""User password changed or reset"", ""Success"", safeUserId, null, userIdentity, securitySourceAddress(), extra)",T,roller-011
+136,323,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""user_updated"", ""WARN"", ""User profile data updated"", ""Success"", safeUserId, null, userIdentity, securitySourceAddress(), extra)",D,roller-011
+140,140,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+152,292,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""input_validation_fail"", ""WARN"", ""Profile input validation failed"", ""Fail"", safeFields, reason, userIdentity, securitySourceAddress(), extra)",T,roller-012
+156,292,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""input_validation_fail"", ""WARN"", ""Profile input validation failed"", ""Fail"", safeFields, reason, userIdentity, securitySourceAddress(), extra)",T,roller-013
+165,292,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""input_validation_fail"", ""WARN"", ""Profile input validation failed"", ""Fail"", safeFields, reason, userIdentity, securitySourceAddress(), extra)",T,roller-014
+168,168,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+180,309,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""input_validation_discrete_fail"", ""WARN"", ""Profile input validation against fixed allowed values failed"", ""Fail"", safeField, reason, userIdentity, securitySourceAddress(), extra)",T,roller-015
+191,309,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""input_validation_discrete_fail"", ""WARN"", ""Profile input validation against fixed allowed values failed"", ""Fail"", safeField, reason, userIdentity, securitySourceAddress(), extra)",T,roller-016

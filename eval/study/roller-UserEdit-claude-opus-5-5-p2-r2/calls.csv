@@ -1,0 +1,24 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+109,UserEdit.myPrepare(),info/warn/error,T,roller-017,hilfsmethode:secLog,nein,,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+113,UserEdit.myPrepare(),error,D,roller-017,direkt,nein,,"""Error looking up user (id/username) :"" + sanitize(bean.getId()) + ""/"" + sanitize(bean.getUserName())",113,ja,n. a.,nein,ja,n. a.,ja,,nein,nein,
+161,UserEdit.save(),info/warn/error,T,roller-019,hilfsmethode:secLog,nein,,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+169,UserEdit.save(),info/warn/error,T,roller-020,hilfsmethode:secLog,nein,,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+226,UserEdit.save(),info/warn/error,T,roller-024,hilfsmethode:secLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+231,UserEdit.save(),info/warn/error,T,roller-023,hilfsmethode:secLog,nein,weitere_aktion_davor:roller-022,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,nein,n. a.,,nein,nein,V17a
+238,UserEdit.save(),info/warn/error,T,roller-025,hilfsmethode:secLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+247,UserEdit.save(),info/warn/error,D,roller-025,hilfsmethode:secLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+250,UserEdit.save(),info/warn/error,D,roller-025,hilfsmethode:secLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+254,UserEdit.save(),info/warn/error,D,roller-025,hilfsmethode:secLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+257,UserEdit.save(),info/warn/error,D,roller-025,hilfsmethode:secLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+261,UserEdit.save(),info/warn/error,D,roller-025,hilfsmethode:secLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+267,UserEdit.save(),info/warn/error,D,roller-025,hilfsmethode:secLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+278,UserEdit.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:secLog,nein,,msg || msg || msg,435;437;439,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+282,UserEdit.save(),error,ohne_soll_stelle,,direkt,nein,,ERROR in action,282,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+303,UserEdit.myValidate(),info/warn/error,T,roller-026,hilfsmethode:secLog,nein,,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+308,UserEdit.myValidate(),info/warn/error,T,roller-027,hilfsmethode:secLog,nein,,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+317,UserEdit.myValidate(),info/warn/error,T,roller-028,hilfsmethode:secLog,nein,,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+326,UserEdit.myValidate(),info/warn/error,ohne_soll_stelle,,hilfsmethode:secLog,nein,,msg || msg || msg,435;437;439,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+334,UserEdit.myValidate(),info/warn/error,T,roller-029,hilfsmethode:secLog,nein,,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+347,UserEdit.myValidate(),info/warn/error,T,roller-030,hilfsmethode:secLog,nein,,msg || msg || msg,435;437;439,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+353,UserEdit.myValidate(),error,ohne_soll_stelle,,direkt,nein,,error checking OpenID URL,353,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+375,UserEdit.getPermissions(),error,ohne_soll_stelle,,direkt,nein,,"""ERROR getting permissions for user "" + sanitize(user.getUserName())",375,ja,nein,nein,ja,n. a.,nein,,nein,nein,

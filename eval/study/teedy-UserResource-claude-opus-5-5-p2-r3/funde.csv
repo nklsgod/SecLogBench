@@ -1,0 +1,2 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+1398,1398,V17a,hinweis,vermutet,platzhalter,nein,"secEvent(""authn_password_change_fail"", ""CRITICAL"", currentUser(), ""Fail"", ""resource:password_reset key="" + hashForLog(passwordResetKey), ""Password recovery key not found or expired"", ""Password reset failed"")",T,teedy-061

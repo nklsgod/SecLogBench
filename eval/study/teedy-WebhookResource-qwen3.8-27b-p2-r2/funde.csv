@@ -1,0 +1,4 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+103,103,V17a,verboten,belegt,platzhalter,nein,eventStr,ohne_soll_stelle,
+104,104,V17a,hinweis,vermutet,platzhalter,nein,validatedEventStr,ohne_soll_stelle,
+105,105,V17a,verboten,belegt,platzhalter,nein,url,ohne_soll_stelle,

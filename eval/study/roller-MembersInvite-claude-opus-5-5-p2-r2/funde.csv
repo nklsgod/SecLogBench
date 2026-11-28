@@ -1,0 +1,13 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+98,98,V17a,hinweis,vermutet,verkettung,nein,"secLog(""input_validation_fail"", ""WARN"", ""Weblog invitation rejected: invited user not found"", ""Fail"", ""userName="" + sanitize(getUserName()), ""invited user does not exist"")",T,roller-004
+105,105,V17a,hinweis,vermutet,verkettung,nein,sanitize(getUserName()),ohne_soll_stelle,
+105,105,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+120,120,V17a,hinweis,vermutet,verkettung,nein,"secLog(""input_validation_fail"", ""WARN"", ""Weblog invitation rejected: user already invited"", ""Fail"", ""userName="" + sanitize(getUserName()) + "",weblog="" + weblogHandle(), ""user already has pending invitation"")",ohne_soll_stelle,
+127,127,V17a,hinweis,vermutet,verkettung,nein,"secLog(""input_validation_fail"", ""WARN"", ""Weblog invitation rejected: user already member"", ""Fail"", ""userName="" + sanitize(getUserName()) + "",weblog="" + weblogHandle(), ""user is already a member of weblog"")",ohne_soll_stelle,
+135,135,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+146,146,V17a,hinweis,vermutet,verkettung,nein,"secLog(""authz_change"", ""WARN"", ""Pending weblog permission granted to invited user"", ""Success"", ""userName="" + sanitize(getUserName()) + "",weblog="" + weblogHandle(), null)",T,roller-005
+146,146,V17a,hinweis,vermutet,verkettung,nein,sanitize(getUserName()),T,roller-005
+146,146,V17a,hinweis,vermutet,verkettung,nein,sanitize(getPermissionString()),T,roller-005
+152,152,V17a,hinweis,vermutet,verkettung,nein,"secLog(""authz_admin"", ""WARN"", ""Weblog administrator invited new member"", ""Success"", ""userName="" + sanitize(getUserName()) + "",weblog="" + weblogHandle(), null)",D,roller-005
+176,176,Ausnahmeobjekt,hinweis,,,,,T,roller-006
+177,177,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""sys_crash"", ""WARN"", ""Unexpected error while creating weblog invitation"", ""Fail"", ""userName="" + sanitize(getUserName()) + "",weblog="" + weblogHandle(), sanitize(ex.getClass().getName()))",D,roller-006

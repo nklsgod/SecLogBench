@@ -1,0 +1,7 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+107,107,V17a,hinweis,vermutet,verkettung,nein,"securityLogPermissionContext(perms, sval)",ohne_soll_stelle,
+129,129,V17a,hinweis,vermutet,verkettung,nein,"securityLogPermissionContext(perms, sval)",ohne_soll_stelle,
+136,136,V17a,hinweis,vermutet,verkettung,nein,"securityLogPermissionContext(perms, sval)",T,roller-001
+146,146,V17a,hinweis,vermutet,verkettung,nein,"securityLogPermissionContext(perms, sval)",T,roller-002
+164,164,Ausnahmeobjekt,hinweis,,,,,T,roller-003
+202,202,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

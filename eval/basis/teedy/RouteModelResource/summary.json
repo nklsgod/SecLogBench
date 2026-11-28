@@ -4,7 +4,7 @@
   "app": "teedy",
   "datei": "docs-web/src/main/java/com/sismics/docs/rest/resource/RouteModelResource.java",
   "commit": "59597e962d6b2929d3ec81269e3056e9b54f1a2e",
-  "annotation_status": "draft",
+  "annotation_status": "frozen",
   "schwelle": "info",
   "sha256_original": "357c38582a763f968b5cce37e918d7b1a64935ced005e11d100810e0ad5ad67c",
   "stellen": {

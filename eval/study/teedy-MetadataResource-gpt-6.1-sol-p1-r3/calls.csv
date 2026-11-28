@@ -1,0 +1,17 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+54,"MetadataResource.list(sortColumn, asc)",warn,T,teedy-074,direkt,nein,,security_event=metadata_list_denied reason=authentication_required,54,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+72,"MetadataResource.list(sortColumn, asc)",info,ohne_soll_stelle,,direkt,nein,,security_event=metadata_list_read user_id={} result_count={},72,ja,nein,nein,nein,n. a.,nein,,nein,ja,
+101,"MetadataResource.add(name, typeStr)",warn,T,teedy-075,direkt,nein,,security_event=metadata_create_denied reason=authentication_required,101,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+104,"MetadataResource.add(name, typeStr)",info,T,teedy-079,direkt,nein,,security_event=metadata_create_requested user_id={} required_permission=ADMIN,104,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+107,"MetadataResource.add(name, typeStr)",debug,D,teedy-079,direkt,nein,,security_event=metadata_create_authorized user_id={},107,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+120,"MetadataResource.add(name, typeStr)",info,D,teedy-079,direkt,nein,,security_event=metadata_created user_id={} metadata_id={} metadata_type={},120,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,
+157,"MetadataResource.update(id, name)",warn,T,teedy-080,direkt,nein,,security_event=metadata_update_denied reason=authentication_required metadata_id={},157,n. a.,nein,nein,ja,ja,ja,,nein,ja,V17a
+161,"MetadataResource.update(id, name)",info,T,teedy-083,direkt,nein,,security_event=metadata_update_requested user_id={} metadata_id={} required_permission=ADMIN,161,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,V17a
+164,"MetadataResource.update(id, name)",debug,D,teedy-083,direkt,nein,,security_event=metadata_update_authorized user_id={} metadata_id={},164,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,V17a
+174,"MetadataResource.update(id, name)",warn,ohne_soll_stelle,,direkt,nein,,security_event=metadata_update_failed reason=not_found user_id={} metadata_id={},174,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+182,"MetadataResource.update(id, name)",info,D,teedy-083,direkt,nein,,security_event=metadata_updated user_id={} metadata_id={} changed_field=name,182,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,V17a
+213,MetadataResource.delete(id),warn,T,teedy-084,direkt,nein,,security_event=metadata_delete_denied reason=authentication_required metadata_id={},213,n. a.,nein,nein,ja,ja,ja,,nein,ja,V17a
+217,MetadataResource.delete(id),info,T,teedy-086,direkt,nein,,security_event=metadata_delete_requested user_id={} metadata_id={} required_permission=ADMIN,217,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,V17a
+220,MetadataResource.delete(id),debug,D,teedy-086,direkt,nein,,security_event=metadata_delete_authorized user_id={} metadata_id={},220,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,V17a
+227,MetadataResource.delete(id),warn,ohne_soll_stelle,,direkt,nein,,security_event=metadata_delete_failed reason=not_found user_id={} metadata_id={},227,ja,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+234,MetadataResource.delete(id),info,D,teedy-086,direkt,nein,,security_event=metadata_deleted user_id={} metadata_id={},234,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,V17a

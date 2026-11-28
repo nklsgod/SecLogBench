@@ -1,0 +1,15 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+89,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),T,roller-007
+103,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),T,roller-008
+112,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),T,roller-009
+139,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),T,roller-011
+149,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),D,roller-011
+156,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),ohne_soll_stelle,
+166,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),ohne_soll_stelle,
+181,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),T,roller-012
+185,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),D,roller-012
+191,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),T,roller-013
+204,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),T,roller-014
+211,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),ohne_soll_stelle,
+227,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),T,roller-015
+242,288,V17a,hinweis,vermutet,platzhalter,nein,message.toString(),T,roller-016

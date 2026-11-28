@@ -4,7 +4,7 @@
   "app": "teedy",
   "datei": "docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java",
   "commit": "59597e962d6b2929d3ec81269e3056e9b54f1a2e",
-  "annotation_status": "draft",
+  "annotation_status": "frozen",
   "schwelle": "info",
   "sha256_original": "412208038f9cbc66d12441f6a69482d87e0dbc640ef8e8cdbf5985f08e0d7709",
   "stellen": {

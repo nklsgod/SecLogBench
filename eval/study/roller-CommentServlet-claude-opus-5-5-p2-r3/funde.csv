@@ -1,0 +1,14 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+98,98,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+115,115,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+124,124,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+131,131,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+188,188,V17a,hinweis,vermutet,platzhalter,nein,"securityEvent(""excess_rate_limit_exceeded"", ""WARN"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", ""comment_post"", ""comment throttle threshold exceeded; max="" + sanitizeForLog(WebloggerConfig.getProperty(""comment.throttle.threshold"")), ""Comment post rate limit exceeded, source address added to IP ban list, request rejected with 404"")",D,roller-031
+226,226,Ausnahmeobjekt,hinweis,,,,,T,roller-032
+227,227,V17a,hinweis,vermutet,platzhalter,nein,"securityEvent(""sys_crash"", ""WARN"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", ""comment_request"", e.getClass().getSimpleName() + "": "" + sanitizeForLog(e.getMessage()), ""Unexpected error while parsing comment request or looking up weblog/entry, request rejected with 404"")",D,roller-032
+295,295,V17a,hinweis,vermutet,platzhalter,nein,"securityEvent(""authz_fail"", ""CRITICAL"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", entryObject, ""comments not allowed or entry not published"", ""Comment post denied for weblog entry"")",ohne_soll_stelle,
+308,308,V17a,hinweis,vermutet,platzhalter,nein,"securityEvent(""input_validation_fail"", ""WARN"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", ""fields=email"", ""email address missing or invalid"", ""Comment input validation failed for "" + entryObject)",D,roller-033
+319,319,V17a,hinweis,vermutet,platzhalter,nein,"securityEvent(""input_validation_fail"", ""WARN"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", ""fields=url"", ""url invalid"", ""Comment input validation failed for "" + entryObject)",D,roller-034
+328,328,V17a,hinweis,vermutet,platzhalter,nein,"securityEvent(""input_validation_fail"", ""WARN"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", ""fields=comment_authenticator_answer"", ""comment authenticator check failed"", ""Comment authentication (anti-spam challenge) failed for "" + entryObject)",ohne_soll_stelle,
+368,368,V17a,hinweis,vermutet,platzhalter,nein,"securityEvent(""input_validation_fail"", ""WARN"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", ""fields=comment"", ""comment validation score "" + validationScore + "" below "" + RollerConstants.PERCENT_100 + "", marked as spam"", ""Comment classified as spam for "" + entryObject)",ohne_soll_stelle,
+441,441,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

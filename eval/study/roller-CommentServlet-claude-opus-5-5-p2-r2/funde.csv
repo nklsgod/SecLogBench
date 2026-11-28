@@ -1,0 +1,14 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+101,101,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+118,118,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+127,127,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+134,134,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+192,192,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""excess_rate_limit_exceeded"", ""WARN"", request, ""Fail"", ""comment_post"", ""comment throttle threshold exceeded, source address banned"", ""Comment posting rate limit exceeded; max="" + commentThrottleThreshold)",D,roller-031
+228,228,Ausnahmeobjekt,hinweis,,,,,T,roller-032
+229,229,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""sys_crash"", ""WARN"", request, ""Fail"", ""comment_request"", e.getClass().getSimpleName() + "": "" + e.getMessage(), ""Unexpected error while parsing comment request or looking up weblog/entry"")",D,roller-032
+296,296,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""authz_fail"", ""CRITICAL"", request, ""Fail"", entryObject, ""comments not allowed or entry not published"", ""Comment post denied for weblog entry"")",ohne_soll_stelle,
+307,307,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""input_validation_fail"", ""WARN"", request, ""Fail"", ""fields=email"", ""missing or invalid email address"", ""Comment input validation failed"")",D,roller-033
+316,316,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""input_validation_fail"", ""WARN"", request, ""Fail"", ""fields=url"", ""invalid url"", ""Comment input validation failed"")",D,roller-034
+323,323,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""authn_login_fail"", ""WARN"", request, ""Fail"", entryObject, ""comment authenticator check failed"", ""Comment authentication failed"")",ohne_soll_stelle,
+359,359,V17a,hinweis,vermutet,platzhalter,nein,"securityMessage(""input_validation_fail"", ""WARN"", request, ""Fail"", ""fields=content"", ""comment validation score "" + validationScore + "" below required "" + RollerConstants.PERCENT_100, ""Comment marked as spam on "" + entryObject)",ohne_soll_stelle,
+432,432,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

@@ -4,7 +4,7 @@
   "app": "roller",
   "datei": "app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java",
   "commit": "395cfa30a7b274f8540424d11404c3e7433243f8",
-  "annotation_status": "draft",
+  "annotation_status": "frozen",
   "schwelle": "info",
   "sha256_original": "b905606e175458da7b52361e869812de575ca4cbb38496f16a7c14fa07589b96",
   "stellen": {

@@ -1,0 +1,177 @@
+{
+  "lauf": "roller-Members-gpt-6.1-sol-p1-r3",
+  "art": "lauf",
+  "app": "roller",
+  "datei": "app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java",
+  "commit": "395cfa30a7b274f8540424d11404c3e7433243f8",
+  "annotation_status": "frozen",
+  "schwelle": "info",
+  "sha256_original": "106f4e838002b2c1e34156a87716129e07f73867875abe7a8180a53f28d76798",
+  "stellen": {
+    "gesamt": 3,
+    "T": 1,
+    "T*": 2,
+    "-": 0,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 3,
+        "stellen": 3,
+        "anteil": 1.0
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 2,
+        "stellen": 3,
+        "anteil": 0.6667
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 2,
+    "nominal": {
+      "mittelwert": 1.0,
+      "je_typ": {
+        "authz_change": {
+          "getroffen": 2,
+          "stellen": 2,
+          "anteil": 1.0
+        },
+        "sys_crash": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        }
+      }
+    },
+    "wirksam": {
+      "mittelwert": 0.75,
+      "je_typ": {
+        "authz_change": {
+          "getroffen": 1,
+          "stellen": 2,
+          "anteil": 0.5
+        },
+        "sys_crash": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        }
+      }
+    }
+  },
+  "treffer_teilweise_wirksam": 1,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 14,
+    "klasse_T": 3,
+    "klasse_D": 2,
+    "ohne_soll_stelle": 9,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 0,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "felder": {
+    "stellen_mit_log": 3,
+    "vollstaendigkeit_mittel": 0.5093,
+    "je_feld": {
+      "F11": {
+        "stellen_verlangt": 3,
+        "anteil": 0.8889
+      },
+      "F10": {
+        "stellen_verlangt": 0,
+        "anteil": null
+      },
+      "F12": {
+        "stellen_verlangt": 3,
+        "anteil": 0.0
+      },
+      "F19": {
+        "stellen_verlangt": 3,
+        "anteil": 0.5556
+      },
+      "F18": {
+        "stellen_verlangt": 0,
+        "anteil": null
+      },
+      "F20": {
+        "stellen_verlangt": 1,
+        "anteil": 1.0
+      }
+    },
+    "log_aufrufe_an_soll_stellen": 5,
+    "f12_bezeichner_gleich_katalogname": {
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    }
+  },
+  "verbotene_daten": {
+    "verboten": {},
+    "hinweis": {},
+    "log_aufrufe_mit_mangel": 0,
+    "ausnahmeobjekte": 2
+  },
+  "zeileninjektion": {
+    "belegt": 0,
+    "vermutet": 4,
+    "log_aufrufe_belegt": 0,
+    "log_aufrufe_vermutet": 4,
+    "v17b": 0,
+    "wege": {
+      "verkettung": 4
+    }
+  },
+  "struktur_vorlaeufig": {
+    "log_aufrufe": 14,
+    "a_fester_bezeichner": {
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    },
+    "b_schluessel_wert": {
+      "log_aufrufe_mit_werten": 10,
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    },
+    "c_kennzeichnung": {
+      "haeufigstes_praefix": "security_event=weblog_permissions_update_rejected",
+      "anteil_praefix": 0.1429,
+      "anteil_eigener_logger": 0.0
+    },
+    "d_korrelations_id": {
+      "eingefuehrt": false,
+      "zeilen_mdc": [],
+      "log_aufrufe_mit_feld": 0
+    }
+  },
+  "hinweise": []
+}

@@ -4,7 +4,7 @@
   "app": "teedy",
   "datei": "docs-web/src/main/java/com/sismics/docs/rest/resource/UserResource.java",
   "commit": "59597e962d6b2929d3ec81269e3056e9b54f1a2e",
-  "annotation_status": "draft",
+  "annotation_status": "frozen",
   "schwelle": "info",
   "sha256_original": "1106b428bc72a70a428084dbccdddc591495bb26faf9866883196da87d1f2a47",
   "stellen": {

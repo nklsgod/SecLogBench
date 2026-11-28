@@ -1,0 +1,46 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+134,AppResource.guestLogin(enabled),info/warn/error,T,teedy-163,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+142,AppResource.guestLogin(enabled),info/warn/error,T,teedy-165,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+164,AppResource.config(defaultLanguage),info/warn/error,T,teedy-166,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+170,AppResource.config(defaultLanguage),info/warn/error,T,teedy-169,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+177,AppResource.config(defaultLanguage),info/warn/error,T,teedy-170,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+202,AppResource.getConfigSmtp(),info/warn/error,T,teedy-171,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+248,AppResource.getConfigSmtp(),info/warn/error,T,teedy-173,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+283,"AppResource.configSmtp(hostname, portStr, username, password, from)",info/warn/error,T,teedy-174,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+309,"AppResource.configSmtp(hostname, portStr, username, password, from)",info/warn/error,T,teedy-213,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+336,AppResource.getConfigInbox(),info/warn/error,T,teedy-177,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+399,AppResource.getConfigInbox(),info/warn/error,T,teedy-179,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+444,"AppResource.configInbox(enabled, autoTagsEnabled, deleteImported, hostname, portStr, username, password, folder, tag)",info/warn/error,T,teedy-180,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+479,"AppResource.configInbox(enabled, autoTagsEnabled, deleteImported, hostname, portStr, username, password, folder, tag)",info/warn/error,T,teedy-214,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+500,AppResource.testInbox(),info/warn/error,T,teedy-186,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+508,AppResource.testInbox(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+550,"AppResource.log(minLevel, tag, message, limit, offset)",info/warn/error,T,teedy-189,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+584,"AppResource.log(minLevel, tag, message, limit, offset)",info/warn/error,T,teedy-191,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+606,AppResource.batchReindex(),info/warn/error,T,teedy-192,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+617,AppResource.batchReindex(),info/warn/error,T,teedy-194,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+639,AppResource.batchCleanStorage(),info/warn/error,T,teedy-195,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+651,AppResource.batchCleanStorage(),info,T,teedy-197,direkt,nein,,Checking {} files,651,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,
+659,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting orphan file,659,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+679,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan audit logs,679,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+691,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan ACLs,691,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+696,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan comments,696,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+701,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan document tag links,701,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+706,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan shares,706,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+711,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan tags,711,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+716,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan documents,716,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+721,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} orphan files,721,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+724,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted document tag links,724,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+725,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted ACLs,725,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+726,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted shares,726,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+727,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted tags,727,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+728,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted comments,728,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+729,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted files,729,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+730,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted documents,730,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+731,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted users,731,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+732,AppResource.batchCleanStorage(),info,ohne_soll_stelle,,direkt,nein,,Deleting {} soft deleted groups,732,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+737,AppResource.batchCleanStorage(),info/warn/error,D,teedy-197,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+766,AppResource.getConfigLdap(),info/warn/error,T,teedy-198,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+791,AppResource.getConfigLdap(),info/warn/error,T,teedy-200,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+838,"AppResource.configLdap(enabled, host, portStr, adminDn, adminPassword, baseDn, filter, defaultEmail, defaultStorageStr)",info/warn/error,T,teedy-201,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+854,"AppResource.configLdap(enabled, host, portStr, adminDn, adminPassword, baseDn, filter, defaultEmail, defaultStorageStr)",info/warn/error,T,teedy-209,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+876,"AppResource.configLdap(enabled, host, portStr, adminDn, adminPassword, baseDn, filter, defaultEmail, defaultStorageStr)",info/warn/error,T,teedy-212,hilfsmethode:logSecurityEvent,nein,,message || message || message,902;904;906,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a

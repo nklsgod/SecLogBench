@@ -1,0 +1,3 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+168,CreateUserBean.copyTo(dataHolder),warn,ohne_soll_stelle,,hilfsmethode:logUserCreated,nein,,message,218,ja,nein,ja,ja,n. a.,nein,user_created,ja,ja,V17a
+193,CreateUserBean.copyFrom(dataHolder),warn,ohne_soll_stelle,,hilfsmethode:logSysCrash,nein,,message,234,ja,nein,ja,ja,n. a.,ja,sys_crash,ja,ja,

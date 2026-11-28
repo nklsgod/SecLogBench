@@ -1,0 +1,8 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+414,414,V05,verboten,,,,"changedFields(""hostname"", hostname, ""port"", portStr, ""username"", username, ""password"", password, ""from"", from)",T,teedy-213
+414,414,V17a,hinweis,vermutet,platzhalter,nein,"changedFields(""hostname"", hostname, ""port"", portStr, ""username"", username, ""password"", password, ""from"", from)",T,teedy-213
+593,593,V05,verboten,,,,"changedFields(""hostname"", hostname, ""port"", portStr, ""username"", username, ""password"", password, ""folder"", folder, ""tag"", tag)",T,teedy-214
+593,593,V17a,hinweis,vermutet,platzhalter,nein,"changedFields(""hostname"", hostname, ""port"", portStr, ""username"", username, ""password"", password, ""folder"", folder, ""tag"", tag)",T,teedy-214
+790,790,V13,hinweis,,,,storedFile,ohne_soll_stelle,
+795,795,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+1012,1012,V16,hinweis,,,,sanitizeForLog(defaultEmail),ohne_soll_stelle,

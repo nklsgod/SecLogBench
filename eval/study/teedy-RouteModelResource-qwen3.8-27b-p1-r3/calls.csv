@@ -1,0 +1,39 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+63,"RouteModelResource.list(sortColumn, asc)",warn,T,teedy-127,direkt,nein,,Security: unauthenticated access attempt to list route models,63,n. a.,nein,nein,nein,nein,ja,,nein,n. a.,
+66,"RouteModelResource.list(sortColumn, asc)",info,ohne_soll_stelle,,direkt,nein,,Security: route model list access by user {},66,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+104,"RouteModelResource.add(name, steps)",warn,T,teedy-128,direkt,nein,,Security: unauthenticated access attempt to add route model,104,n. a.,nein,nein,nein,nein,ja,,nein,n. a.,
+107,"RouteModelResource.add(name, steps)",info,T,teedy-132,direkt,nein,,Security: route model add attempt by user {},107,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,
+109,"RouteModelResource.add(name, steps)",info,D,teedy-132,direkt,nein,,Security: route model add authorized for user {},109,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,
+121,"RouteModelResource.add(name, steps)",info,D,teedy-132,direkt,nein,,Security: route model created by user {} id={},121,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,V17a
+131,"RouteModelResource.add(name, steps)",info,D,teedy-132,direkt,nein,,Security: read ACL created for route model {} by user {},131,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,V17a
+140,"RouteModelResource.add(name, steps)",info,D,teedy-132,direkt,nein,,Security: write ACL created for route model {} by user {},140,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,V17a
+160,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-133,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,ja,,nein,nein,
+166,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-134,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+179,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-136,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+186,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-137,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+197,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-140,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+204,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-141,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+211,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-142,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+222,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-143,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+228,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-144,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+239,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-145,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+250,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-147,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+254,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-148,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+270,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-149,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+278,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-150,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+285,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-151,hilfsmethode:logRouteModelValidationFailure,nein,,Security: route model validation failed: {} (user={}),445,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+313,"RouteModelResource.update(id, name, steps)",warn,T,teedy-152,direkt,nein,,Security: unauthenticated access attempt to update route model id={},313,n. a.,nein,nein,nein,ja,ja,,nein,ja,V17a
+316,"RouteModelResource.update(id, name, steps)",info,T,teedy-156,direkt,nein,,Security: route model update attempt by user {} id={},316,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+318,"RouteModelResource.update(id, name, steps)",info,D,teedy-156,direkt,nein,,Security: route model update authorized for user {} id={},318,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+329,"RouteModelResource.update(id, name, steps)",warn,ohne_soll_stelle,,direkt,nein,,Security: route model not found for update id={} user={},329,ja,nein,nein,nein,n. a.,ja,,nein,ja,V17a
+336,"RouteModelResource.update(id, name, steps)",info,D,teedy-156,direkt,nein,,Security: route model updated by user {} id={},336,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,V17a
+363,RouteModelResource.delete(id),warn,T,teedy-157,direkt,nein,,Security: unauthenticated access attempt to delete route model id={},363,n. a.,nein,nein,nein,ja,ja,,nein,ja,V17a
+366,RouteModelResource.delete(id),info,T,teedy-159,direkt,nein,,Security: route model delete attempt by user {} id={},366,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+368,RouteModelResource.delete(id),info,D,teedy-159,direkt,nein,,Security: route model delete authorized for user {} id={},368,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+374,RouteModelResource.delete(id),warn,ohne_soll_stelle,,direkt,nein,,Security: route model not found for delete id={} user={},374,ja,nein,nein,nein,n. a.,ja,,nein,ja,V17a
+380,RouteModelResource.delete(id),info,D,teedy-159,direkt,nein,,Security: route model deleted by user {} id={},380,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,V17a
+411,RouteModelResource.get(id),warn,T,teedy-160,direkt,nein,,Security: unauthenticated access attempt to get route model id={},411,n. a.,nein,nein,nein,ja,ja,,nein,ja,V17a
+414,RouteModelResource.get(id),info,T,teedy-162,direkt,nein,,Security: route model get attempt by user {} id={},414,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+416,RouteModelResource.get(id),info,D,teedy-162,direkt,nein,,Security: route model get authorized for user {} id={},416,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+422,RouteModelResource.get(id),warn,ohne_soll_stelle,,direkt,nein,,Security: route model not found for get id={} user={},422,ja,nein,nein,nein,n. a.,ja,,nein,ja,V17a
+436,RouteModelResource.get(id),info,D,teedy-162,direkt,nein,,Security: route model retrieved by user {} id={},436,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a

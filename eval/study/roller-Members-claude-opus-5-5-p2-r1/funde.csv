@@ -1,0 +1,12 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+108,108,V17a,hinweis,vermutet,verkettung,nein,"secLog(""input_validation_fail"", ""WARN"", ""Weblog admin attempted to modify own weblog permissions"", ""Fail"", ""weblog="" + sanitize(weblogHandle()) + "" field=perm-"" + sanitize(perms.getUser().getId()), ""self modification of permissions not allowed"")",ohne_soll_stelle,
+108,108,V17a,hinweis,vermutet,verkettung,nein,sanitize(sval),ohne_soll_stelle,
+123,123,V17a,hinweis,vermutet,verkettung,nein,"secLog(""input_validation_fail"", ""WARN"", ""Weblog permissions update would leave weblog without an admin"", ""Fail"", ""weblog="" + sanitize(weblogHandle()), ""at least one admin required"")",ohne_soll_stelle,
+142,142,V17a,hinweis,vermutet,verkettung,nein,"secLog(""authz_change"", ""WARN"", ""Weblog member permissions revoked"", ""Success"", ""account="" + targetUser + "" weblog="" + sanitize(weblogHandle()), null)",T,roller-001
+149,149,V17a,hinweis,vermutet,verkettung,nein,"secLog(""authz_admin"", ""WARN"", ""Weblog admin removed member from weblog"", ""Success"", ""account="" + targetUser + "" weblog="" + sanitize(weblogHandle()), null)",D,roller-001
+161,161,V17a,hinweis,vermutet,verkettung,nein,"secLog(""authz_change"", ""WARN"", ""Weblog member permissions changed"", ""Success"", ""account="" + targetUser + "" weblog="" + sanitize(weblogHandle()), null)",T,roller-002
+161,161,V17a,hinweis,vermutet,verkettung,nein,sanitize(sval),T,roller-002
+168,168,V17a,hinweis,vermutet,verkettung,nein,"secLog(""authz_admin"", ""WARN"", ""Weblog admin changed member permissions"", ""Success"", ""account="" + targetUser + "" weblog="" + sanitize(weblogHandle()), null)",D,roller-002
+185,185,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""sys_crash"", ""WARN"", ""Unexpected error saving permissions on weblog"", ""Fail"", ""weblog="" + sanitize(weblogHandle()), sanitize(ex.getClass().getName()))",T,roller-003
+185,185,Ausnahmeobjekt,hinweis,,,,,T,roller-003
+224,224,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

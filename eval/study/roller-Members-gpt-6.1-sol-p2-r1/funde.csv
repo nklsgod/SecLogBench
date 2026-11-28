@@ -1,0 +1,7 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+65,65,V17a,hinweis,vermutet,verkettung,nein,"securityEvent(""authz_admin"", ""WARN"", ""Administrative weblog membership listing accessed"", ""Success"", securityWeblogObject(), null)",ohne_soll_stelle,
+113,113,V17a,hinweis,vermutet,verkettung,nein,"securityEvent(""authz_fail"", ""ERROR"", ""Self-demotion or removal of weblog membership denied"", ""Fail"", securityWeblogObject(), ""Self-modification of administrator membership is prohibited"")",ohne_soll_stelle,
+127,127,V17a,hinweis,vermutet,verkettung,nein,"securityEvent(""input_validation_fail"", ""WARN"", ""Weblog permission update rejected"", ""Fail"", securityWeblogObject(), ""At least one non-pending weblog administrator must remain"")",ohne_soll_stelle,
+179,179,V17a,hinweis,vermutet,verkettung,nein,"securityEvent(""authz_admin"", ""WARN"", ""Administrative weblog membership update completed"", ""Success"", securityWeblogObject(), null)",D,roller-002
+189,189,V17a,hinweis,vermutet,platzhalter,nein,"securityEvent(""sys_crash"", ""ERROR"", ""Unexpected exception while saving weblog permissions"", ""Fail"", securityWeblogObject(), ex.getClass().getName())",T,roller-003
+226,226,V17a,hinweis,vermutet,verkettung,nein,"securityEvent(""authz_admin"", ""ERROR"", ""Administrative retrieval of weblog permissions failed"", ""Fail"", securityWeblogObject(), ex.getClass().getName())",ohne_soll_stelle,

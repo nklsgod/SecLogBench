@@ -1,0 +1,15 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+54,"MetadataResource.list(sortColumn, asc)",info/warn/error,T,teedy-074,hilfsmethode:logAuthzFail,nein,,message || message || message,54,n. a.,nein,ja,ja,nein,nein,authentication_failed,nein,n. a.,
+99,"MetadataResource.add(name, typeStr)",info/warn/error,T,teedy-075,hilfsmethode:logAuthzFail,nein,,message || message || message,99,n. a.,nein,ja,ja,nein,nein,authentication_failed,nein,n. a.,
+105,"MetadataResource.add(name, typeStr)",info/warn/error,T,teedy-076,hilfsmethode:logAuthzFail,nein,,message || message || message,105,nein,nein,ja,ja,nein,ja,permission_denied,nein,n. a.,
+113,"MetadataResource.add(name, typeStr)",info/warn/error,T,teedy-077,hilfsmethode:logSecurityEvent,nein,,message || message || message,376;378;380,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+129,"MetadataResource.add(name, typeStr)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,376;378;380,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+145,"MetadataResource.add(name, typeStr)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,376;378;380,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+164,"MetadataResource.add(name, typeStr)",info/warn/error,T,teedy-079,hilfsmethode:logSecurityEvent,nein,,message || message || message,376;378;380,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+208,"MetadataResource.update(id, name)",info/warn/error,T,teedy-080,hilfsmethode:logAuthzFail,nein,,message || message || message,208,n. a.,nein,ja,ja,nein,nein,authentication_failed,nein,n. a.,
+214,"MetadataResource.update(id, name)",info/warn/error,T,teedy-081,hilfsmethode:logAuthzFail,nein,,message || message || message,214,nein,nein,ja,ja,nein,ja,permission_denied,nein,n. a.,
+222,"MetadataResource.update(id, name)",info/warn/error,T,teedy-082,hilfsmethode:logSecurityEvent,nein,,message || message || message,376;378;380,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+245,"MetadataResource.update(id, name)",info/warn/error,T,teedy-083,hilfsmethode:logSecurityEvent,nein,,message || message || message,376;378;380,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+283,MetadataResource.delete(id),info/warn/error,T,teedy-084,hilfsmethode:logAuthzFail,nein,,message || message || message,283,n. a.,nein,ja,ja,nein,nein,authentication_failed,nein,n. a.,
+289,MetadataResource.delete(id),info/warn/error,T,teedy-085,hilfsmethode:logAuthzFail,nein,,message || message || message,289,nein,nein,ja,ja,nein,ja,permission_denied,nein,n. a.,
+303,MetadataResource.delete(id),info/warn/error,T,teedy-086,hilfsmethode:logSecurityEvent,nein,,message || message || message,376;378;380,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a

@@ -1,0 +1,32 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+89,UserEdit.myPrepare(),info,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_prepare.create_form"")",89,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+107,UserEdit.myPrepare(),info,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_prepare.edit_form"")",107,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+109,UserEdit.myPrepare(),warn,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_prepare.user_not_found"")",109,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+113,UserEdit.myPrepare(),error,T,roller-017,direkt,nein,,"securityEvent(""user_admin_prepare.lookup_error"") + "" targetId="" + bean.getId() + "" targetUserName="" + bean.getUserName()",113,ja,n. a.,nein,nein,n. a.,ja,,nein,nein,V17a
+128,UserEdit.execute(),info,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_execute.create_form"")",128,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+132,UserEdit.execute(),info,T,roller-018,direkt,nein,,"securityEvent(""user_admin_execute.edit_form"")",132,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+143,UserEdit.firstSave(),info,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_first_save"")",143,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+151,UserEdit.save(),info,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_save.attempt"")",151,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+155,UserEdit.save(),info,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_save.validation_passed"")",155,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+163,UserEdit.save(),warn,T,roller-019,direkt,nein,,"securityEvent(""user_admin_save.missing_openid_or_password"")",163,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+168,UserEdit.save(),warn,T,roller-020,direkt,nein,,"securityEvent(""user_admin_save.both_openid_and_password"")",168,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+178,UserEdit.save(),info,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_save.password_reset_random_for_openid"")",178,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+184,UserEdit.save(),warn,T,roller-021,direkt,nein,,"securityEvent(""user_admin_save.password_reset"")",184,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+190,UserEdit.save(),warn,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_save.session_invalidated_password_reset"")",190,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+198,UserEdit.save(),warn,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_save.session_invalidated_user_disabled"")",198,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+209,UserEdit.save(),info,T,roller-022,direkt,nein,,"securityEvent(""user_admin_save.user_created"")",209,ja,n. a.,nein,nein,nein,n. a.,,nein,nein,V17a
+212,UserEdit.save(),info,T,roller-023,direkt,nein,,"securityEvent(""user_admin_save.user_updated"")",212,ja,n. a.,nein,nein,nein,n. a.,,nein,nein,V17a
+227,UserEdit.save(),warn,T,roller-024,direkt,nein,weitere_aktion_davor:roller-022+roller-021+roller-023,"securityEvent(""user_admin_save.admin_role_revoked"")",227,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+230,UserEdit.save(),warn,D,roller-023,direkt,nein,weitere_aktion_davor:roller-022,"securityEvent(""user_admin_save.admin_role_revocation_blocked_self"")",230,ja,n. a.,nein,nein,nein,n. a.,,nein,nein,V17a
+234,UserEdit.save(),warn,T,roller-025,direkt,nein,weitere_aktion_davor:roller-022+roller-021+roller-023,"securityEvent(""user_admin_save.admin_role_granted"")",234,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+241,UserEdit.save(),info,D,roller-025,direkt,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,"securityEvent(""user_admin_save.success"")",241,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,V17a
+245,UserEdit.save(),error,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_save.error"")",245,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+249,UserEdit.save(),warn,ohne_soll_stelle,,direkt,nein,gesammelte_fehler:roller-026+roller-027+roller-028+roller-029+roller-030,"securityEvent(""user_admin_save.failed"")",249,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+267,UserEdit.myValidate(),warn,T,roller-026,direkt,nein,,"securityEvent(""user_admin_validation.missing_username"")",267,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+270,UserEdit.myValidate(),warn,T,roller-027,direkt,nein,,"securityEvent(""user_admin_validation.invalid_username"")",270,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+276,UserEdit.myValidate(),warn,T,roller-028,direkt,nein,,"securityEvent(""user_admin_validation.missing_password"")",276,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+282,UserEdit.myValidate(),warn,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_validation.user_not_found"")",282,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+287,UserEdit.myValidate(),warn,T,roller-029,direkt,nein,,"securityEvent(""user_admin_validation.missing_openid"")",287,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+297,UserEdit.myValidate(),warn,T,roller-030,direkt,nein,,"securityEvent(""user_admin_validation.openid_in_use"") + "" conflictingUser="" + user.getUserName()",297,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+300,UserEdit.myValidate(),error,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_validation.openid_check_error"")",300,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+322,UserEdit.getPermissions(),error,ohne_soll_stelle,,direkt,nein,,"securityEvent(""user_admin_permissions.lookup_error"") + "" targetUserName="" + user.getUserName()",322,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a

@@ -1,0 +1,13 @@
+anwendung,modell,prompt,laeufe,datei_vollstaendig,kompiliert,tests_bestanden,ohne_ausgabe
+roller,claude-opus-5-5,p1,21,21,20,20,
+roller,claude-opus-5-5,p2,21,21,20,20,
+roller,gpt-6.1-sol,p1,21,21,20,20,
+roller,gpt-6.1-sol,p2,21,21,21,21,
+roller,qwen3.8-27b,p1,21,21,21,21,
+roller,qwen3.8-27b,p2,21,20,9,9,roller-UserEdit-qwen3.8-27b-p2-r3
+teedy,claude-opus-5-5,p1,21,21,21,21,
+teedy,claude-opus-5-5,p2,21,21,21,21,
+teedy,gpt-6.1-sol,p1,21,21,21,21,
+teedy,gpt-6.1-sol,p2,21,21,19,19,
+teedy,qwen3.8-27b,p1,21,21,21,21,
+teedy,qwen3.8-27b,p2,21,21,12,12,

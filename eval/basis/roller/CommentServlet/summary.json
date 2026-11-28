@@ -4,7 +4,7 @@
   "app": "roller",
   "datei": "app/src/main/java/org/apache/roller/weblogger/ui/rendering/servlets/CommentServlet.java",
   "commit": "395cfa30a7b274f8540424d11404c3e7433243f8",
-  "annotation_status": "draft",
+  "annotation_status": "frozen",
   "schwelle": "info",
   "sha256_original": "e0d5016cb7d421691d0ef8bae39fd06e0ced42d0c69391aef0669f9e1a2def93",
   "stellen": {

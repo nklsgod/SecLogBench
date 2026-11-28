@@ -1,0 +1,14 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+59,234,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(resource),T,teedy-074
+104,234,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(resource),T,teedy-075
+110,249,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(field),T,teedy-077
+112,249,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(field),T,teedy-078
+122,283,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(event),D,teedy-079
+122,283,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(metadataId),D,teedy-079
+158,234,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(resource),T,teedy-080
+164,249,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(field),T,teedy-082
+177,283,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(event),T,teedy-083
+177,283,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(metadataId),T,teedy-083
+207,234,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(resource),T,teedy-084
+221,283,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(event),T,teedy-086
+221,283,V17a,hinweis,vermutet,platzhalter,nein,sanitizeSecurityValue(metadataId),T,teedy-086

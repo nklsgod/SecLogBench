@@ -1,0 +1,11 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-007,sys_crash,,Profile.save,87,exception_handler,conditional,T,,ja,,,warn,112,113:error,,,,F11;F12;F19;F20,0.75
+roller-008,input_validation_fail,,Profile.save,98,branch_outcome,conditional,T,,ja,,,warn,126,124:warn,,,,F11;F12;F19;F20,0.5
+roller-009,input_validation_fail,,Profile.save,102,branch_outcome,conditional,T,,ja,,,warn,132,130:warn,,,,F11;F12;F19;F20,0.5
+roller-010,authn_password_change,,Profile.save,123,call_site,conditional,T*,vor_der_aktion,ja,,if (!StringUtils.isEmpty(getBean().getPasswordText()) && !StringUtils.isEmpty(getBean().getPasswordConfirm())) | if (!hasActionErrors()),info,157,150:info,,,,F11;F12;F19,0.3333
+roller-011,user_updated,,Profile.save,123,call_site,conditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,zuordnung_ueber_symbols,"if (!StringUtils.equals(oldEmailForLog, newEmailForLog)) | if (!hasActionErrors())",warn,157,96:info;159:info,,,,F11;F12;F19,0.5
+roller-012,authn_password_change_fail,,Profile.myValidate,139,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,177,175:warn,,,,F11;F12;F19;F20,0.75
+roller-013,input_validation_fail,,Profile.myValidate,142,branch_outcome,conditional,T,,ja,,,warn,182,180:warn,,,,F11;F12;F19;F20,0.75
+roller-014,input_validation_fail,,Profile.myValidate,150,branch_outcome,conditional,T,,ja,,,warn,195,190:warn,,,,F11;F12;F19;F20,0.5
+roller-015,input_validation_discrete_fail,,Profile.myValidate,164,branch_outcome,conditional,T,,ja,,,warn,212,210:warn,,,,F11;F12;F19;F20,0.75
+roller-016,input_validation_discrete_fail,,Profile.myValidate,174,branch_outcome,conditional,T,,ja,,,warn,224,222:warn,,,,F11;F12;F19;F20,0.75

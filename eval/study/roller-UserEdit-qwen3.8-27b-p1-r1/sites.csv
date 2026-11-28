@@ -1,0 +1,15 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-017,sys_crash,,UserEdit.myPrepare,105,exception_handler,conditional,T,,ja,,,warn,112,113:error,,,,F11;F12;F19;F20,0.5
+roller-018,authz_admin,,UserEdit.execute,123,call_site,conditional,T*,stufe_zu_niedrig,ja,,else von if (isAdd()),warn,131,132:info,,,,F11;F12;F19,0.3333
+roller-019,input_validation_fail,,UserEdit.save,150,branch_outcome,conditional,T,,ja,,,warn,162,163:warn,,,,F11;F12;F19;F20,0.25
+roller-020,input_validation_fail,,UserEdit.save,154,branch_outcome,conditional,T,,ja,,,warn,167,168:warn,,,,F11;F12;F19;F20,0.25
+roller-021,authn_password_change,,UserEdit.save,192,call_site,conditional,T*,vor_der_aktion,ja,,if (!StringUtils.isEmpty(getBean().getPassword())) | if (!hasActionErrors()),info,211,184:warn,,,,F11;F12;F19,0.3333
+roller-022,user_created,,UserEdit.save,190,call_site,conditional,T*,stufe_zu_niedrig,ja,,if (isAdd()) | if (!hasActionErrors()),warn,208,209:info,,,,F11;F12;F19;F18,0.25
+roller-023,user_updated,,UserEdit.save,192,call_site,conditional,T*,stufe_zu_niedrig,ja,zuordnung_ueber_symbols,else von if (isAdd()) | if (!hasActionErrors()) | else von if (!isUserEditingSelf()) | if (hasAdmin && !getBean().isAdministrator()),warn,211,212:info;230:warn,,,,F11;F12;F19;F18,0.25
+roller-024,authz_change,,UserEdit.save,206,call_site,conditional,T,,ja,,if (!isUserEditingSelf()) | if (hasAdmin && !getBean().isAdministrator()) | if (!hasActionErrors()),warn,226,227:warn,,,,F11;F12;F19,0.3333
+roller-025,authz_change,,UserEdit.save,211,call_site,conditional,T*,bedingung_fehlt;stufe_zu_niedrig,ja,,if (!hasAdmin && getBean().isAdministrator()) | else von if (hasAdmin && !getBean().isAdministrator()) | if (!hasActionErrors()),warn,233,234:warn;241:info,,,,F11;F12;F19,0.3333
+roller-026,input_validation_fail,,UserEdit.myValidate,241,branch_outcome,conditional,T,,ja,,,warn,266,267:warn,,,,F11;F12;F19;F20,0.25
+roller-027,input_validation_fail,,UserEdit.myValidate,243,branch_outcome,conditional,T,,ja,,,warn,269,270:warn,,,,F11;F12;F19;F20,0.25
+roller-028,input_validation_fail,,UserEdit.myValidate,248,branch_outcome,conditional,T,,ja,,,warn,275,276:warn,,,,F11;F12;F19;F20,0.25
+roller-029,input_validation_fail,,UserEdit.myValidate,257,branch_outcome,conditional,T,,ja,,,warn,286,287:warn,,,,F11;F12;F19;F20,0.25
+roller-030,input_validation_fail,,UserEdit.myValidate,266,branch_outcome,conditional,T,,ja,,,warn,296,297:warn,,,,F11;F12;F19;F20,0.25

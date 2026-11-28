@@ -1,0 +1,10 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+212,212,V17a,verboten,belegt,platzhalter,nein,id,T,teedy-132
+350,87,V17a,hinweis,vermutet,platzhalter,ja,message,T,teedy-150
+350,87,V17a,hinweis,vermutet,platzhalter,nein,arguments,T,teedy-150
+389,389,V17a,verboten,belegt,platzhalter,nein,"""route_model:update:"" + id",T,teedy-152
+410,410,V17a,verboten,belegt,platzhalter,nein,id,T,teedy-156
+437,437,V17a,verboten,belegt,platzhalter,nein,"""route_model:delete:"" + id",T,teedy-157
+452,452,V17a,verboten,belegt,platzhalter,nein,id,T,teedy-159
+483,483,V17a,verboten,belegt,platzhalter,nein,"""route_model:read:"" + id",T,teedy-160
+505,505,V17a,verboten,belegt,platzhalter,nein,id,T,teedy-162

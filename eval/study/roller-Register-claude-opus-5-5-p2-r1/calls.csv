@@ -1,0 +1,23 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+104,Register.execute(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+110,Register.execute(),error,T,roller-035,direkt,nein,,Error checking user count,110,n. a.,nein,nein,ja,n. a.,ja,,nein,n. a.,
+111,Register.execute(),info/warn/error,D,roller-035,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+174,Register.execute(),error,T,roller-036,direkt,nein,,Error reading SSO user data,174,n. a.,nein,nein,ja,n. a.,ja,,nein,n. a.,
+175,Register.execute(),info/warn/error,D,roller-036,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+192,Register.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+198,Register.save(),error,T,roller-037,direkt,nein,,Error checking user count,198,nein,nein,nein,ja,n. a.,ja,,nein,n. a.,
+199,Register.save(),info/warn/error,D,roller-037,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+254,Register.save(),error,ohne_soll_stelle,,hilfsmethode:sendActivationMailIfNeeded,nein,,"""Error sending activation email to user - "" + sanitize(ud.getUserName())",316,ja,nein,nein,ja,n. a.,nein,,nein,nein,
+265,Register.save(),info/warn/error,T,roller-038,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+278,Register.save(),error,ohne_soll_stelle,,direkt,nein,,Error adding new user,278,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+332,Register.activate(),info/warn/error,T,roller-039,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+347,Register.activate(),info/warn/error,T,roller-040,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,nein,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+353,Register.activate(),info/warn/error,T,roller-041,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+361,Register.activate(),error,ohne_soll_stelle,,direkt,nein,,ERROR in activateUser,361,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+397,Register.myValidate(),info/warn/error,T,roller-042,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+406,Register.myValidate(),info/warn/error,T,roller-043,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+423,Register.myValidate(),info/warn/error,T,roller-044,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+457,Register.checkUsername(),info/warn/error,T,roller-045,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+464,Register.checkUsername(),error,ohne_soll_stelle,,direkt,nein,,error checking for user,464,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+476,Register.checkOpenID(),info/warn/error,T,roller-046,hilfsmethode:logSecurityEvent,nein,,msg || msg || msg,512;514;516,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+483,Register.checkOpenID(),error,ohne_soll_stelle,,direkt,nein,,error checking OpenID URL,483,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,

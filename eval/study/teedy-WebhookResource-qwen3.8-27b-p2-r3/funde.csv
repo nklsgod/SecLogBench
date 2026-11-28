@@ -1,0 +1,16 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+51,170,V17a,hinweis,vermutet,platzhalter,nein,safeResource,T,teedy-063
+51,170,V17a,hinweis,vermutet,platzhalter,nein,safeReason,T,teedy-063
+70,193,V17a,hinweis,vermutet,platzhalter,nein,sanitize(object),D,teedy-065
+70,193,V17a,hinweis,vermutet,platzhalter,nein,sanitize(event),D,teedy-065
+95,170,V17a,hinweis,vermutet,platzhalter,nein,safeResource,T,teedy-066
+95,170,V17a,hinweis,vermutet,platzhalter,nein,safeReason,T,teedy-066
+102,102,V17a,verboten,belegt,platzhalter,nein,eventStr,D,teedy-070
+103,103,V17a,verboten,belegt,platzhalter,nein,eventStr,D,teedy-070
+105,105,V17a,verboten,belegt,platzhalter,nein,url,D,teedy-070
+117,193,V17a,hinweis,vermutet,platzhalter,nein,sanitize(object),D,teedy-070
+117,193,V17a,hinweis,vermutet,platzhalter,nein,sanitize(event),D,teedy-070
+140,170,V17a,hinweis,vermutet,platzhalter,nein,safeResource,T,teedy-071
+140,170,V17a,hinweis,vermutet,platzhalter,nein,safeReason,T,teedy-071
+155,193,V17a,hinweis,vermutet,platzhalter,nein,sanitize(object),D,teedy-073
+155,193,V17a,hinweis,vermutet,platzhalter,nein,sanitize(event),D,teedy-073

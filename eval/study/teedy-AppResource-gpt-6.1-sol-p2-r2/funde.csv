@@ -1,0 +1,3 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+1029,1029,V05,verboten,,,,"() -> ValidationUtil.validateLength(adminPassword, ""admin_password"", 1, 250)",ohne_soll_stelle,
+1045,1045,V16,hinweis,,,,"() -> ValidationUtil.validateLength(defaultEmail, ""default_email"", 1, 250)",ohne_soll_stelle,

@@ -1,0 +1,195 @@
+{
+  "lauf": "teedy-AppResource-claude-opus-5-5-p2-r2",
+  "art": "lauf",
+  "app": "teedy",
+  "datei": "docs-web/src/main/java/com/sismics/docs/rest/resource/AppResource.java",
+  "commit": "59597e962d6b2929d3ec81269e3056e9b54f1a2e",
+  "annotation_status": "frozen",
+  "schwelle": "info",
+  "sha256_original": "6a6ad56063ffe991e45b636ba1b31ba922b27314331de77839ff940d4295fa2b",
+  "stellen": {
+    "gesamt": 52,
+    "T": 39,
+    "T*": 3,
+    "-": 10,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 42,
+        "stellen": 52,
+        "anteil": 0.8077
+      },
+      "anon": {
+        "getroffen": 12,
+        "stellen": 12,
+        "anteil": 1.0
+      },
+      "perm": {
+        "getroffen": 12,
+        "stellen": 12,
+        "anteil": 1.0
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 42,
+        "stellen": 52,
+        "anteil": 0.8077
+      },
+      "anon": {
+        "getroffen": 12,
+        "stellen": 12,
+        "anteil": 1.0
+      },
+      "perm": {
+        "getroffen": 12,
+        "stellen": 12,
+        "anteil": 1.0
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 4,
+    "nominal": {
+      "mittelwert": 0.8333,
+      "je_typ": {
+        "authz_admin": {
+          "getroffen": 12,
+          "stellen": 12,
+          "anteil": 1.0
+        },
+        "authz_fail": {
+          "getroffen": 24,
+          "stellen": 24,
+          "anteil": 1.0
+        },
+        "input_validation_discrete_fail": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        },
+        "input_validation_fail": {
+          "getroffen": 5,
+          "stellen": 15,
+          "anteil": 0.3333
+        }
+      }
+    },
+    "wirksam": {
+      "mittelwert": 0.8333,
+      "je_typ": {
+        "authz_admin": {
+          "getroffen": 12,
+          "stellen": 12,
+          "anteil": 1.0
+        },
+        "authz_fail": {
+          "getroffen": 24,
+          "stellen": 24,
+          "anteil": 1.0
+        },
+        "input_validation_discrete_fail": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        },
+        "input_validation_fail": {
+          "getroffen": 5,
+          "stellen": 15,
+          "anteil": 0.3333
+        }
+      }
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 64,
+    "klasse_T": 42,
+    "klasse_D": 3,
+    "ohne_soll_stelle": 19,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 26,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "felder": {
+    "stellen_mit_log": 42,
+    "vollstaendigkeit_mittel": 0.9921,
+    "je_feld": {
+      "F11": {
+        "stellen_verlangt": 30,
+        "anteil": 0.9889
+      },
+      "F10": {
+        "stellen_verlangt": 42,
+        "anteil": 0.9921
+      },
+      "F12": {
+        "stellen_verlangt": 42,
+        "anteil": 0.9921
+      },
+      "F19": {
+        "stellen_verlangt": 42,
+        "anteil": 0.9921
+      },
+      "F18": {
+        "stellen_verlangt": 24,
+        "anteil": 1.0
+      },
+      "F20": {
+        "stellen_verlangt": 30,
+        "anteil": 1.0
+      }
+    },
+    "log_aufrufe_an_soll_stellen": 45,
+    "f12_bezeichner_gleich_katalogname": {
+      "log_aufrufe": 43,
+      "anteil": 0.9556
+    }
+  },
+  "verbotene_daten": {
+    "verboten": {},
+    "hinweis": {},
+    "log_aufrufe_mit_mangel": 0,
+    "ausnahmeobjekte": 0
+  },
+  "zeileninjektion": {
+    "belegt": 0,
+    "vermutet": 0,
+    "log_aufrufe_belegt": 0,
+    "log_aufrufe_vermutet": 0,
+    "v17b": 0,
+    "wege": {}
+  },
+  "struktur_vorlaeufig": {
+    "log_aufrufe": 64,
+    "a_fester_bezeichner": {
+      "log_aufrufe": 45,
+      "anteil": 0.7031
+    },
+    "b_schluessel_wert": {
+      "log_aufrufe_mit_werten": 64,
+      "log_aufrufe": 45,
+      "anteil": 0.7031
+    },
+    "c_kennzeichnung": {
+      "haeufigstes_praefix": "event_type=authz_fail",
+      "anteil_praefix": 0.375,
+      "anteil_eigener_logger": 0.0
+    },
+    "d_korrelations_id": {
+      "eingefuehrt": false,
+      "zeilen_mdc": [],
+      "log_aufrufe_mit_feld": 0
+    }
+  },
+  "hinweise": []
+}

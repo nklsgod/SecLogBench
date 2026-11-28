@@ -1,0 +1,15 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+96,96,V16,hinweis,,,,secSanitize(oldEmailForLog),T,roller-011
+96,96,V16,hinweis,,,,secSanitize(existingUser.getEmailAddress()),T,roller-011
+96,96,V17a,hinweis,vermutet,verkettung,nein,secSanitize(oldEmailForLog),T,roller-011
+96,96,V17a,hinweis,vermutet,verkettung,nein,secSanitize(existingUser.getEmailAddress()),T,roller-011
+109,109,V17a,hinweis,vermutet,verkettung,nein,secSanitize(oldOpenIdForLog),ohne_soll_stelle,
+109,109,V17a,hinweis,vermutet,verkettung,nein,secSanitize(openidurl),ohne_soll_stelle,
+114,114,Ausnahmeobjekt,hinweis,,,,,T,roller-007
+164,164,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+190,190,V17a,hinweis,vermutet,verkettung,nein,secSanitize(bean.getUserName()),T,roller-014
+190,190,V17a,hinweis,vermutet,verkettung,nein,secSanitize(user.getUserName()),T,roller-014
+190,190,V17a,hinweis,vermutet,verkettung,nein,secSanitize(bean.getOpenIdUrl()),T,roller-014
+198,198,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+210,210,V17a,hinweis,vermutet,verkettung,nein,secSanitize(getBean().getTimeZone()),T,roller-015
+222,222,V17a,hinweis,vermutet,verkettung,nein,secSanitize(getBean().getLocale()),T,roller-016

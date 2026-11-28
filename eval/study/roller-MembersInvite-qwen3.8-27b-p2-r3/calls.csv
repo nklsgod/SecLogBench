@@ -1,0 +1,14 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+74,MembersInvite.execute(),debug,ohne_soll_stelle,,direkt,nein,,Showing weblog invitation form,74,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+91,MembersInvite.save(),debug,ohne_soll_stelle,,direkt,nein,,Attempting to process weblog invitation,91,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+101,MembersInvite.save(),warn,T,roller-004,hilfsmethode:securityLogWarn,nein,,sb.toString().trim(),286,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,
+112,MembersInvite.save(),error,ohne_soll_stelle,,direkt,nein,,"""Error looking up user by id - "" + safeLogValue(getUserName()) + "": "" + exceptionReason(ex)",112,ja,nein,nein,ja,n. a.,nein,,nein,nein,V17a
+127,MembersInvite.save(),warn,ohne_soll_stelle,,hilfsmethode:securityLogWarn,nein,,sb.toString().trim(),286,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+138,MembersInvite.save(),warn,ohne_soll_stelle,,hilfsmethode:securityLogWarn,nein,,sb.toString().trim(),286,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+150,MembersInvite.save(),error,ohne_soll_stelle,,direkt,nein,,"""Error looking up permissions for weblog - "" + safeLogValue(actionWeblogHandle()) + "": "" + exceptionReason(ex)",150,nein,nein,nein,ja,n. a.,nein,,nein,nein,
+174,MembersInvite.save(),debug,T,roller-005,direkt,nein,,Invitation successfully recorded,174,nein,n. a.,nein,nein,n. a.,n. a.,,nein,n. a.,
+184,MembersInvite.save(),warn,D,roller-005,hilfsmethode:securityLogWarn,nein,,sb.toString().trim(),286,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+194,MembersInvite.save(),warn,D,roller-005,hilfsmethode:securityLogWarn,nein,,sb.toString().trim(),286,nein,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+206,MembersInvite.save(),error,T,roller-006,direkt,nein,,"""Error creating user invitation: "" + exceptionReason(ex)",206,nein,n. a.,nein,ja,n. a.,nein,,nein,nein,
+209,MembersInvite.save(),warn,D,roller-006,hilfsmethode:securityLogWarn,nein,,sb.toString().trim(),286,nein,n. a.,nein,nein,n. a.,nein,,nein,nein,
+219,MembersInvite.save(),debug,ohne_soll_stelle,,direkt,nein,gesammelte_fehler:roller-004,"Invitation had errors, giving user another chance",219,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,

@@ -1,0 +1,17 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+89,89,Ausnahmeobjekt,hinweis,,,,,T,roller-007
+90,90,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""sys_crash"", ""WARN"", ""Fail"", ""account:"" + getUserIdForLog(), ""unexpected exception: "" + ex.getClass().getSimpleName(), ""Unexpected error while setting OpenID URL during profile save"")",D,roller-007
+102,102,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_fail"", ""WARN"", ""Fail"", ""fields:passwordText,openIdUrl"", ""neither OpenID URL nor password provided"", ""Profile save rejected: missing OpenID URL or password"")",T,roller-008
+109,109,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_fail"", ""WARN"", ""Fail"", ""fields:passwordText,openIdUrl"", ""both OpenID URL and password provided"", ""Profile save rejected: both OpenID URL and password provided"")",T,roller-009
+137,137,V05,verboten,,,,"secLog(""user_updated"", ""WARN"", ""Success"", ""account:"" + getUserIdForLog(), null, ""User updated own profile; attributes=screenName,fullName,emailAddress,locale,timeZone,openIdUrl"" + (passwordChangedForLog ? "",password"" : """"))",T,roller-011
+137,137,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""user_updated"", ""WARN"", ""Success"", ""account:"" + getUserIdForLog(), null, ""User updated own profile; attributes=screenName,fullName,emailAddress,locale,timeZone,openIdUrl"" + (passwordChangedForLog ? "",password"" : """"))",T,roller-011
+141,141,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authn_password_change"", ""INFO"", ""Success"", ""account:"" + getUserIdForLog(), null, ""User changed own password via profile"")",T,roller-010
+147,147,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+148,148,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""user_updated"", ""WARN"", ""Fail"", ""account:"" + getUserIdForLog(), ""persistence error: "" + ex.getClass().getSimpleName(), ""Saving user profile failed"")",ohne_soll_stelle,
+152,152,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authn_password_change_fail"", ""CRITICAL"", ""Fail"", ""account:"" + getUserIdForLog(), ""persistence error while saving new password"", ""Password change via profile failed"")",ohne_soll_stelle,
+166,166,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authn_password_change_fail"", ""CRITICAL"", ""Fail"", ""account:"" + getUserIdForLog(), ""password and confirmation do not match"", ""Password change via profile rejected"")",T,roller-012
+172,172,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_fail"", ""WARN"", ""Fail"", ""fields:openIdUrl"", ""OpenID URL required but missing"", ""Profile validation failed"")",T,roller-013
+183,183,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_fail"", ""WARN"", ""Fail"", ""fields:openIdUrl"", ""OpenID URL already in use by another account"", ""Profile validation failed"")",T,roller-014
+189,189,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+200,200,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_discrete_fail"", ""WARN"", ""Fail"", ""field:timeZone"", ""value not in list of available time zones"", ""Profile validation failed"")",T,roller-015
+213,213,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_discrete_fail"", ""WARN"", ""Fail"", ""field:locale"", ""value not in list of available locales"", ""Profile validation failed"")",T,roller-016

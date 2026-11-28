@@ -1,0 +1,25 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+100,100,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""authz_fail"", ""CRITICAL"", ""Access to user registration denied because registration is disabled"", ""Fail"", ""resource=register.execute"", ""registration disabled"")",ohne_soll_stelle,
+106,106,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""sys_crash"", ""WARN"", ""Unexpected error checking user count during registration"", ""Fail"", ""resource=register.execute"", e.getClass().getSimpleName())",T,roller-035
+106,106,Ausnahmeobjekt,hinweis,,,,,T,roller-035
+169,169,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""sys_crash"", ""WARN"", ""Unexpected error reading SSO user data during registration"", ""Fail"", ""resource=register.execute"", ex.getClass().getSimpleName())",T,roller-036
+169,169,Ausnahmeobjekt,hinweis,,,,,T,roller-036
+186,186,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""authz_fail"", ""CRITICAL"", ""Attempt to create user account denied because registration is disabled"", ""Fail"", ""resource=register.save"", ""registration disabled"")",ohne_soll_stelle,
+192,192,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""sys_crash"", ""WARN"", ""Unexpected error checking user count during registration save"", ""Fail"", ""resource=register.save"", e.getClass().getSimpleName())",T,roller-037
+192,192,Ausnahmeobjekt,hinweis,,,,,T,roller-037
+229,302,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""user_created"", ""WARN"", ""Could not generate unique activation code for new user account"", ""Fail"", ""newuserid="" + sanitize(getBean().getUserName()), ""activation code collision"")",ohne_soll_stelle,
+246,246,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""user_created"", ""WARN"", ""New user account registered"", ""Success"", ""newuserid="" + sanitize(ud.getUserName()) + "" attributes=[enabled="" + ud.getEnabled() + "",activationRequired="" + activationEnabled + "",authMethod="" + sanitize(getAuthMethod()) + "",openIdProvided="" + (ud.getOpenIdUrl() != null) + "",locale="" + sanitize(ud.getLocale()) + "",timeZone="" + sanitize(ud.getTimeZone()) + ""]"", null)",T,roller-038
+259,318,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+273,273,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""user_created"", ""ERROR"", ""Error adding new user account"", ""Fail"", ""newuserid="" + sanitize(getBean().getUserName()), ex.getClass().getSimpleName())",ohne_soll_stelle,
+273,273,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+335,335,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""input_validation_fail"", ""WARN"", ""User activation attempted without activation code"", ""Fail"", ""fields=activationCode"", ""missing activation code"")",T,roller-039
+350,350,V17a,hinweis,vermutet,platzhalter,nein,"secMsgUser(sanitize(user.getUserName()), ""user_updated"", ""WARN"", ""User account activated via activation code"", ""Success"", ""onuserid="" + sanitize(user.getUserName()) + "" attributes=[enabled]"", null)",T,roller-040
+358,358,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""input_validation_fail"", ""WARN"", ""User activation attempted with invalid activation code"", ""Fail"", ""fields=activationCode"", ""invalid activation code"")",T,roller-041
+366,366,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+402,402,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""input_validation_fail"", ""WARN"", ""Registration username contains disallowed characters"", ""Fail"", ""fields=userName"", ""disallowed characters in username"")",T,roller-042
+411,411,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""input_validation_fail"", ""WARN"", ""Registration password is empty"", ""Fail"", ""fields=password"", ""empty password"")",T,roller-043
+428,428,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""input_validation_fail"", ""WARN"", ""Registration password and confirmation do not match"", ""Fail"", ""fields=password,passwordConfirm"", ""password mismatch"")",T,roller-044
+462,462,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""input_validation_fail"", ""WARN"", ""Registration attempted with username already in use"", ""Fail"", ""fields=userName"", ""username already in use"")",T,roller-045
+469,469,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+481,481,V17a,hinweis,vermutet,platzhalter,nein,"secMsg(""input_validation_fail"", ""WARN"", ""Registration attempted with OpenID URL already in use"", ""Fail"", ""fields=openIdUrl"", ""OpenID URL already in use"")",T,roller-046
+488,488,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
