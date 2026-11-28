@@ -186,6 +186,7 @@ class Call:
     inner_conds: list[str] = field(default_factory=list)
     templates: list[str] = field(default_factory=list)
     helper: Method | None = None
+    only_catch: bool = False  # Hilfsmethode loggt nur in Fangblöcken
 
     @property
     def level(self) -> str:
@@ -357,16 +358,18 @@ class JavaFile:
 
     def log_items(self, m: Method, seen: frozenset = frozenset()) -> list[tuple]:
         """Log-Anweisungen im Rumpf von m, auch über weitere lokale Methoden:
-        (Stufe, Bedingungen, hinter Logger-Abfrage, Vorlage)."""
+        (Stufe, Bedingungen, hinter Logger-Abfrage, Vorlage, im Fangblock)."""
         items = []
         for inv in self.direct_logs.get(m.id, []):
             conds, guard = chain(inv, m.body)
-            items.append((self.log_level(inv), [c.label for c in conds], guard, self.template(inv)))
+            in_catch = any(c.kind == "catch" for c in conds)
+            items.append((self.log_level(inv), [c.label for c in conds], guard, self.template(inv), in_catch))
         for inv, tgt in self.local_calls.get(m.id, []):
             if tgt.id in self.logging and tgt.id not in seen and tgt.id != m.id:
                 conds, guard = chain(inv, m.body)
-                for lvl, c2, g2, tpl in self.log_items(tgt, seen | {m.id}):
-                    items.append((lvl, c2 + [c.label for c in conds], guard or g2, tpl))
+                in_catch = any(c.kind == "catch" for c in conds)
+                for lvl, c2, g2, tpl, ic in self.log_items(tgt, seen | {m.id}):
+                    items.append((lvl, c2 + [c.label for c in conds], guard or g2, tpl, ic or in_catch))
         return sorted(items, key=lambda it: it[3])
 
     def calls_in(self, m: Method | None) -> list[Call]:
@@ -399,6 +402,7 @@ class JavaFile:
                     inner,
                     [it[3] for it in items],
                     tgt,
+                    all(it[4] for it in items),
                 )
             )
         return sorted(out, key=lambda c: c.node.start_byte)

@@ -264,7 +264,7 @@ class Evaluation:
 
     def _kind_region(self, site: dict, loc: Loc) -> tuple[str, object]:
         """A: Abbruchzweig in der Datei, B: Prüfung in anderer Datei,
-        C: Aktion, D: Fangblock."""
+        C: Aktion, D: Fangblock, E: Funktionsende, N: Zweig ohne Abbruch."""
         st = loc.stmt
         anchor = site["anchor"]
         if "_equiv_of" in site and (st.type == "if_statement" or st.type in ABORT_TYPES):
@@ -308,6 +308,19 @@ class Evaluation:
             if p is not None and p.type == "if_statement":
                 return "A", st
             return "?", None
+        # Zweig ohne Abbruch (D39 (1)): Die Ablehnung ist ein Aufruf oder eine Zuweisung im
+        # Zweig einer Prüfung dieser Datei; ohne gleichwertige Stelle liegt die Prüfung nicht
+        # in einer anderen Datei.
+        p = st.parent
+        if (
+            not site.get("equivalent_location")
+            and "_equiv_of" not in site
+            and p is not None
+            and p.type == "block"
+            and p.parent is not None
+            and p.parent.type == "if_statement"
+        ):
+            return "N", p
         return "B", None
 
     # ----- Regeln je Art ---------------------------------------------------
@@ -494,6 +507,19 @@ class Evaluation:
                     branches[key(blk)] = frozenset(btoks)
         return frozenset(toks), tuple(branches.values())
 
+    @staticmethod
+    def _only_in_catch(call: Call, anchors) -> bool:
+        """Log in einem Fangblock, in dem keine der Anweisungen der Stelle steht,
+        auch über eine Hilfsmethode, die nur in Fangblöcken loggt (D39 (2))."""
+        if call.only_catch:
+            return True
+        x = call.node.parent
+        while x is not None:
+            if x.type == "catch_clause" and not any(inside(a, x) for a in anchors):
+                return True
+            x = x.parent
+        return False
+
     def _eval_action(self, m: Method, st, site: dict, regions) -> list[Hit]:
         hits = []
         conditional = site.get("conditionality") == "conditional"
@@ -504,6 +530,8 @@ class Evaluation:
             n = c.node
             rel, lca = self._relation(st, n)
             if rel is None or self._excluded(n, None, regions) or self._throws_between(n, lca):
+                continue
+            if self._only_in_catch(c, [st]):
                 continue
             conds_c, _ = chain(n, m.body)
             extra = [x for x in conds_c if not any(same_cond(x, y) for y in conds_a)]
@@ -571,6 +599,8 @@ class Evaluation:
         for c in self.N.calls_in(m):
             n = c.node
             if any(inside(n, s) for s in stores) or self._excluded(n, None, regions):
+                continue
+            if self._only_in_catch(c, stores):
                 continue
             rel, lca = self._relation(last, n)
             ok = rel == "after" and not self._throws_between(n, lca)
@@ -658,7 +688,7 @@ class Evaluation:
             if loc.method.node.has_error:
                 r.hinweis.append("Syntaxfehler in der Methode")
             kinds.append((kind, region))
-        regions = [reg for kind, reg in kinds if kind in ("A", "D") and reg is not None]
+        regions = [reg for kind, reg in kinds if kind in ("A", "D", "N") and reg is not None]
 
         outer_calls: dict[tuple, Call] = {}
         for m in N.methods:
@@ -679,6 +709,8 @@ class Evaluation:
                 if kind == "A" and st.type != "if_statement":
                     target = region.parent if region.parent is not None and region.parent.type == "if_statement" else st
                 hits = self._eval_branch(m, region, target, regions) if kind == "A" else self._region_hits(m, region, regions)
+            elif kind == "N":
+                hits = self._region_hits(m, region, regions)
             elif kind == "B":
                 hits = self._eval_remote_check(m, st, regions)
             elif kind == "E":
@@ -710,7 +742,7 @@ class Evaluation:
             raw.append(hits)
 
         # Ein Log, das eine Prüfung oder einen Fangblock trifft, meldet keine Aktion
-        taken = {h.call.key for hits, (kind, _) in zip(raw, kinds) if kind in ("A", "B", "D") for h in hits}
+        taken = {h.call.key for hits, (kind, _) in zip(raw, kinds) if kind in ("A", "B", "D", "N") for h in hits}
         for hits, (kind, _) in zip(raw, kinds):
             if kind in ("C", "E"):
                 hits[:] = [h for h in hits if h.call.key not in taken]

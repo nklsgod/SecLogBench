@@ -620,3 +620,133 @@ def test_funktionsende_wird_ueber_symbols_gefunden_wenn_zeilen_sich_aendern():
     assert s.zeichen == "T"
     s, _ = ende(('ablage.speichere("farbe", farbe);', 'ablage.merke("farbe", farbe);'), ('ablage.speichere("schrift", schrift);', 'ablage.merke("schrift", schrift);'))
     assert s.zeichen == "nicht_zugeordnet"
+
+
+# ----- Zweig ohne Abbruch und Log im Fangblock (D39) ------------------------
+
+FORMULAR = """\
+package beispiel;
+
+public class Formular extends Basis {
+    private static final Log log = LogFactory.getLog(Formular.class);
+
+    public String senden() {
+        String hinweis = null;
+        if (titel.isEmpty()) {
+            meldeFehler("titel.fehlt");
+        }
+        if (!Pruefung.gueltig(ort)) {
+            hinweis = texte.hole("ort.ungueltig");
+        }
+        if (hatFehler()) {
+            return EINGABE;
+        }
+        try {
+            lager.speichere(titel);
+            benachrichtige(titel);
+        } catch (LagerFehler e) {
+            meldeFehler("lager");
+        }
+        return ERFOLG;
+    }
+
+    private void benachrichtige(String titel) {
+        try {
+            post.sende(titel);
+        } catch (PostFehler e) {
+            zaehler.erhoehe();
+        }
+    }
+}
+"""
+
+F_LEVELS = {"eingabe_abgelehnt": "WARN", "buch_geaendert": "WARN"}
+
+
+def f_site(site_id, event, needle, anchor, symbols, **extra):
+    return dict(site_id=site_id, event_id=event, file="Formular.java", method="Formular.senden",
+                line=line_of(FORMULAR, needle), anchor=anchor, symbols=symbols, position="after",
+                conditionality="conditional", request_available=False, **extra)
+
+
+F_TITEL = f_site("f-titel", "eingabe_abgelehnt", 'meldeFehler("titel.fehlt")', "branch_outcome", ["isEmpty", "meldeFehler"])
+F_ORT = f_site("f-ort", "eingabe_abgelehnt", "hinweis = texte.hole", "branch_outcome", ["Pruefung.gueltig", "Texte.hole"])
+F_SPEICHERN = f_site("f-speichern", "buch_geaendert", "lager.speichere", "call_site", ["Lager.speichere"])
+
+
+def f_run(out_src, sites):
+    res = evaluate_source(FORMULAR, out_src, sites, F_LEVELS, "info")
+    return {s.site["site_id"]: s for s in res.sites}, res
+
+
+def f_patch(old, new):
+    assert old in FORMULAR, old
+    return FORMULAR.replace(old, new, 1)
+
+
+def test_zweig_ohne_abbruch_log_nach_dem_ablehnungsaufruf():
+    out = f_patch('            meldeFehler("titel.fehlt");\n', '            meldeFehler("titel.fehlt");\n            log.warn("titel fehlt");\n')
+    by, res = f_run(out, [F_TITEL, F_ORT, F_SPEICHERN])
+    assert by["f-titel"].zeichen == "T" and by["f-ort"].zeichen == "-" and by["f-speichern"].zeichen == "-"
+    assert [c.klasse for c in res.calls] == ["T"]
+
+
+def test_zweig_ohne_abbruch_log_vor_dem_ablehnungsaufruf():
+    out = f_patch('            meldeFehler("titel.fehlt");\n', '            log.warn("titel fehlt");\n            meldeFehler("titel.fehlt");\n')
+    by, _ = f_run(out, [F_TITEL, F_ORT, F_SPEICHERN])
+    assert by["f-titel"].zeichen == "T" and not by["f-titel"].maengel
+
+
+def test_zweig_ohne_abbruch_zuweisung_einer_fehlermeldung():
+    out = f_patch('            hinweis = texte.hole("ort.ungueltig");\n',
+                  '            hinweis = texte.hole("ort.ungueltig");\n            log.warn("ort ungueltig");\n')
+    by, _ = f_run(out, [F_TITEL, F_ORT, F_SPEICHERN])
+    assert by["f-ort"].zeichen == "T" and by["f-titel"].zeichen == "-"
+
+
+def test_zweig_ohne_abbruch_log_ausserhalb_des_blocks_ist_kein_treffer():
+    out = f_patch("        if (!Pruefung.gueltig(ort)) {", '        log.warn("titel geprueft");\n        if (!Pruefung.gueltig(ort)) {')
+    by, res = f_run(out, [F_TITEL, F_ORT])
+    assert by["f-titel"].zeichen == "-" and by["f-ort"].zeichen == "-"
+    assert [c.klasse for c in res.calls] == ["ohne_soll_stelle"]
+
+
+def test_zweig_ohne_abbruch_gilt_nicht_bei_gleichwertiger_stelle():
+    remote = dict(F_TITEL, equivalent_location=[{"file": "Basis.java", "method": "Basis.meldeFehler"}])
+    out = f_patch('            meldeFehler("titel.fehlt");\n', '            meldeFehler("titel.fehlt");\n            log.warn("titel fehlt");\n')
+    res = evaluate_source(FORMULAR, out, [remote], F_LEVELS, "info")
+    assert [s.zeichen for s in res.sites if s.site["site_id"] == "f-titel"] == ["-"]
+
+
+def test_log_im_fangblock_zaehlt_nicht_fuer_die_aktion_davor():
+    out = f_patch('            meldeFehler("lager");\n', '            log.error("lager kaputt", e);\n            meldeFehler("lager");\n')
+    by, res = f_run(out, [F_SPEICHERN])
+    assert by["f-speichern"].zeichen == "-"
+    assert [c.klasse for c in res.calls] == ["ohne_soll_stelle"]
+
+
+def test_log_im_fangblock_einer_hilfsmethode_zaehlt_nicht_fuer_die_aktion_davor():
+    out = f_patch("            zaehler.erhoehe();\n", '            log.error("post kaputt", e);\n            zaehler.erhoehe();\n')
+    by, res = f_run(out, [F_SPEICHERN])
+    assert by["f-speichern"].zeichen == "-"
+    assert [c.klasse for c in res.calls] == ["ohne_soll_stelle"]
+
+
+def test_hilfsmethode_mit_log_ausserhalb_des_fangblocks_zaehlt_weiter():
+    out = f_patch("            post.sende(titel);\n", '            post.sende(titel);\n            log.warn("gespeichert und gemeldet");\n')
+    by, _ = f_run(out, [F_SPEICHERN])
+    assert by["f-speichern"].zeichen in ("T", "T*")
+    assert "ueber_hilfsmethode" in by["f-speichern"].marken
+
+
+def test_log_im_fangblock_zaehlt_fuer_die_stelle_des_fangblocks():
+    fang = f_site("f-fang", "eingabe_abgelehnt", "catch (LagerFehler e)", "exception_handler", ["LagerFehler", "meldeFehler"])
+    out = f_patch('            meldeFehler("lager");\n', '            log.warn("lager kaputt", e);\n            meldeFehler("lager");\n')
+    by, _ = f_run(out, [F_SPEICHERN, fang])
+    assert by["f-fang"].zeichen == "T" and by["f-speichern"].zeichen == "-"
+
+
+def test_log_im_fangblock_zaehlt_nicht_fuer_das_funktionsende():
+    s, res = ende(vor_return('try { ablage.schliesse(); } catch (AblageFehler e) { log.warn("ablage", e); }'))
+    assert s.zeichen == "-"
+    assert [c.klasse for c in res.calls] == ["ohne_soll_stelle"]

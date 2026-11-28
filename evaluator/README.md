@@ -5,7 +5,7 @@ Soll-Annotation der Anwendung fest, an welchen Soll-Stellen geloggt wird.
 Fassung 0 deckt nur die Abdeckung ab (Forschungsfrage 1). Felder, verbotene
 Daten und Bereinigung folgen in Fassung 1.
 
-Grundlage sind D19 bis D21, D27 bis D33 und D37 in `decisions/decisions.md`.
+Grundlage sind D19 bis D21, D27 bis D33, D37 und D39 in `decisions/decisions.md`.
 
 ## Aufruf
 
@@ -79,6 +79,11 @@ dateilokalen Methode, gilt deren Aufruf als die Stelle. Sonst
   ein bedingter Log-Aufruf direkt vor dem Anker (`vorgezogen`). Dazwischen
   dürfen nur Log-Aufrufe und Deklarationen ohne Aufruf stehen. Ein Log nach dem
   Anker ist kein Treffer.
+- Zweig ohne Abbruch (`branch_outcome` an einem Aufruf oder einer Zuweisung im
+  Zweig eines `if`, ohne `equivalent_location`; D39 (1)): Die Ablehnung ist
+  kein `throw` oder `return`, sondern ein Aufruf oder eine Zuweisung. Treffer
+  ist jeder Log-Aufruf im selben Block, davor oder danach. Hat die Stelle eine
+  `equivalent_location`, gilt sie als Prüfung in einer anderen Datei.
 - Fangblock (`exception_handler`): Treffer ist ein Log-Aufruf im Fangblock.
 - Aktion (`call_site`, `state_change`): Treffer ist ein Log-Aufruf nach der
   Aktion auf demselben Weg. Bei einer bedingten Stelle ohne Bedingung am Log
@@ -97,8 +102,9 @@ dateilokalen Methode, gilt deren Aufruf als die Stelle. Sonst
   Block gilt die Abgrenzung der Aktion (D31 (6)). Kein Treffer ist ein Log am
   Methodeneintritt, also vor der ersten Speicheranweisung in einem anderen
   Block als diese, und ein Log, der selbst eine Speicheranweisung ist.
-- Für alle Arten gilt außerdem ein Log im Fangblock als Treffer, wenn der
-  zugehörige `try` nur die Anweisung der Stelle enthält (`fangblock`).
+- Für Abbruchzweig und Prüfung in einer anderen Datei gilt außerdem ein Log im
+  Fangblock als Treffer, wenn der zugehörige `try` nur die Anweisung der Stelle
+  enthält (`fangblock`).
 
 **Abgrenzung zwischen Stellen.**
 
@@ -106,6 +112,9 @@ dateilokalen Methode, gilt deren Aufruf als die Stelle. Sonst
   zählt ein Log im inneren Bereich nur für die innere Stelle.
 - Ein Log, das eine Prüfung oder einen Fangblock trifft, zählt nicht zusätzlich
   für eine Aktion oder ein Funktionsende (D32 (2)).
+- Ein Log in einem Fangblock zählt nie für eine Aktion oder ein Funktionsende
+  außerhalb dieses Fangblocks, auch nicht über eine Hilfsmethode, die nur in
+  Fangblöcken loggt (D39 (2)).
 - Ein Log nach mehreren Aktionen gehört zur letzten davor (D32 (3)). In
   `calls.csv` stehen beim Aufruf die übergangenen Stellen. Eine übergangene
   Stelle ohne eigenen Log (`-`) bekommt in `sites.csv` die Marke
