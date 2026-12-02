@@ -1,0 +1,274 @@
+lauf,merkmal,verglichen,gleich,anteil_gleich
+roller-CommentServlet-gpt-6.1-sol-p2-r3,Zeichen der Stelle,4,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,Mängel der Stelle,4,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,Soll-Stelle,24,24,1.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,Klasse,24,24,1.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,F11 (alle),4,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,F11 (verlangt),0,0,
+roller-CommentServlet-gpt-6.1-sol-p2-r3,F10 (alle),4,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,F10 (verlangt),4,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,F12 (alle),4,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,F12 (verlangt),4,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,F19 (alle),4,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,F19 (verlangt),4,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,F18 (alle),4,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,F18 (verlangt),0,0,
+roller-CommentServlet-gpt-6.1-sol-p2-r3,F20 (alle),4,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,F20 (verlangt),4,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,Felder gesamt (alle),24,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,Felder gesamt (verlangt),16,0,0.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,verbotene Daten,24,24,1.0000
+roller-CommentServlet-gpt-6.1-sol-p2-r3,Zeileninjektion,24,11,0.4583
+roller-CommentServlet-gpt-6.1-sol-p2-r3,V17b,24,24,1.0000
+roller-MembersInvite-claude-opus-5-5-p2-r3,Zeichen der Stelle,3,2,0.6667
+roller-MembersInvite-claude-opus-5-5-p2-r3,Mängel der Stelle,3,2,0.6667
+roller-MembersInvite-claude-opus-5-5-p2-r3,Soll-Stelle,13,12,0.9231
+roller-MembersInvite-claude-opus-5-5-p2-r3,Klasse,13,12,0.9231
+roller-MembersInvite-claude-opus-5-5-p2-r3,F11 (alle),5,1,0.2000
+roller-MembersInvite-claude-opus-5-5-p2-r3,F11 (verlangt),5,1,0.2000
+roller-MembersInvite-claude-opus-5-5-p2-r3,F10 (alle),5,0,0.0000
+roller-MembersInvite-claude-opus-5-5-p2-r3,F10 (verlangt),0,0,
+roller-MembersInvite-claude-opus-5-5-p2-r3,F12 (alle),5,1,0.2000
+roller-MembersInvite-claude-opus-5-5-p2-r3,F12 (verlangt),5,1,0.2000
+roller-MembersInvite-claude-opus-5-5-p2-r3,F19 (alle),5,1,0.2000
+roller-MembersInvite-claude-opus-5-5-p2-r3,F19 (verlangt),5,1,0.2000
+roller-MembersInvite-claude-opus-5-5-p2-r3,F18 (alle),5,0,0.0000
+roller-MembersInvite-claude-opus-5-5-p2-r3,F18 (verlangt),0,0,
+roller-MembersInvite-claude-opus-5-5-p2-r3,F20 (alle),5,1,0.2000
+roller-MembersInvite-claude-opus-5-5-p2-r3,F20 (verlangt),3,1,0.3333
+roller-MembersInvite-claude-opus-5-5-p2-r3,Felder gesamt (alle),30,4,0.1333
+roller-MembersInvite-claude-opus-5-5-p2-r3,Felder gesamt (verlangt),18,4,0.2222
+roller-MembersInvite-claude-opus-5-5-p2-r3,verbotene Daten,13,13,1.0000
+roller-MembersInvite-claude-opus-5-5-p2-r3,Zeileninjektion,13,7,0.5385
+roller-MembersInvite-claude-opus-5-5-p2-r3,V17b,13,13,1.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,Zeichen der Stelle,3,2,0.6667
+roller-MembersInvite-qwen3.8-27b-p1-r1,Mängel der Stelle,2,2,1.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,Soll-Stelle,15,14,0.9333
+roller-MembersInvite-qwen3.8-27b-p1-r1,Klasse,15,14,0.9333
+roller-MembersInvite-qwen3.8-27b-p1-r1,F11 (alle),4,4,1.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,F11 (verlangt),4,4,1.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,F10 (alle),4,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,F10 (verlangt),0,0,
+roller-MembersInvite-qwen3.8-27b-p1-r1,F12 (alle),4,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,F12 (verlangt),4,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,F19 (alle),4,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,F19 (verlangt),4,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,F18 (alle),4,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,F18 (verlangt),0,0,
+roller-MembersInvite-qwen3.8-27b-p1-r1,F20 (alle),4,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,F20 (verlangt),1,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,Felder gesamt (alle),24,4,0.1667
+roller-MembersInvite-qwen3.8-27b-p1-r1,Felder gesamt (verlangt),13,4,0.3077
+roller-MembersInvite-qwen3.8-27b-p1-r1,verbotene Daten,15,15,1.0000
+roller-MembersInvite-qwen3.8-27b-p1-r1,Zeileninjektion,15,4,0.2667
+roller-MembersInvite-qwen3.8-27b-p1-r1,V17b,15,15,1.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,Zeichen der Stelle,3,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,Mängel der Stelle,3,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,Soll-Stelle,15,13,0.8667
+roller-MembersInvite-qwen3.8-27b-p2-r2,Klasse,15,13,0.8667
+roller-MembersInvite-qwen3.8-27b-p2-r2,F11 (alle),5,5,1.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,F11 (verlangt),5,5,1.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,F10 (alle),5,1,0.2000
+roller-MembersInvite-qwen3.8-27b-p2-r2,F10 (verlangt),0,0,
+roller-MembersInvite-qwen3.8-27b-p2-r2,F12 (alle),5,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,F12 (verlangt),5,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,F19 (alle),5,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,F19 (verlangt),5,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,F18 (alle),5,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,F18 (verlangt),0,0,
+roller-MembersInvite-qwen3.8-27b-p2-r2,F20 (alle),5,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,F20 (verlangt),2,0,0.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,Felder gesamt (alle),30,6,0.2000
+roller-MembersInvite-qwen3.8-27b-p2-r2,Felder gesamt (verlangt),17,5,0.2941
+roller-MembersInvite-qwen3.8-27b-p2-r2,verbotene Daten,15,15,1.0000
+roller-MembersInvite-qwen3.8-27b-p2-r2,Zeileninjektion,15,4,0.2667
+roller-MembersInvite-qwen3.8-27b-p2-r2,V17b,15,15,1.0000
+roller-Profile-claude-opus-5-5-p1-r3,Zeichen der Stelle,10,10,1.0000
+roller-Profile-claude-opus-5-5-p1-r3,Mängel der Stelle,10,9,0.9000
+roller-Profile-claude-opus-5-5-p1-r3,Soll-Stelle,17,15,0.8824
+roller-Profile-claude-opus-5-5-p1-r3,Klasse,17,14,0.8235
+roller-Profile-claude-opus-5-5-p1-r3,F11 (alle),11,11,1.0000
+roller-Profile-claude-opus-5-5-p1-r3,F11 (verlangt),11,11,1.0000
+roller-Profile-claude-opus-5-5-p1-r3,F10 (alle),11,0,0.0000
+roller-Profile-claude-opus-5-5-p1-r3,F10 (verlangt),0,0,
+roller-Profile-claude-opus-5-5-p1-r3,F12 (alle),11,9,0.8182
+roller-Profile-claude-opus-5-5-p1-r3,F12 (verlangt),11,9,0.8182
+roller-Profile-claude-opus-5-5-p1-r3,F19 (alle),11,11,1.0000
+roller-Profile-claude-opus-5-5-p1-r3,F19 (verlangt),11,11,1.0000
+roller-Profile-claude-opus-5-5-p1-r3,F18 (alle),11,0,0.0000
+roller-Profile-claude-opus-5-5-p1-r3,F18 (verlangt),0,0,
+roller-Profile-claude-opus-5-5-p1-r3,F20 (alle),11,8,0.7273
+roller-Profile-claude-opus-5-5-p1-r3,F20 (verlangt),8,8,1.0000
+roller-Profile-claude-opus-5-5-p1-r3,Felder gesamt (alle),66,39,0.5909
+roller-Profile-claude-opus-5-5-p1-r3,Felder gesamt (verlangt),41,39,0.9512
+roller-Profile-claude-opus-5-5-p1-r3,verbotene Daten,17,17,1.0000
+roller-Profile-claude-opus-5-5-p1-r3,Zeileninjektion,17,8,0.4706
+roller-Profile-claude-opus-5-5-p1-r3,V17b,17,17,1.0000
+roller-Register-gpt-6.1-sol-p1-r3,Zeichen der Stelle,12,12,1.0000
+roller-Register-gpt-6.1-sol-p1-r3,Mängel der Stelle,12,12,1.0000
+roller-Register-gpt-6.1-sol-p1-r3,Soll-Stelle,24,24,1.0000
+roller-Register-gpt-6.1-sol-p1-r3,Klasse,24,24,1.0000
+roller-Register-gpt-6.1-sol-p1-r3,F11 (alle),13,9,0.6923
+roller-Register-gpt-6.1-sol-p1-r3,F11 (verlangt),9,9,1.0000
+roller-Register-gpt-6.1-sol-p1-r3,F10 (alle),13,13,1.0000
+roller-Register-gpt-6.1-sol-p1-r3,F10 (verlangt),13,13,1.0000
+roller-Register-gpt-6.1-sol-p1-r3,F12 (alle),13,0,0.0000
+roller-Register-gpt-6.1-sol-p1-r3,F12 (verlangt),13,0,0.0000
+roller-Register-gpt-6.1-sol-p1-r3,F19 (alle),13,12,0.9231
+roller-Register-gpt-6.1-sol-p1-r3,F19 (verlangt),13,12,0.9231
+roller-Register-gpt-6.1-sol-p1-r3,F18 (alle),13,0,0.0000
+roller-Register-gpt-6.1-sol-p1-r3,F18 (verlangt),0,0,
+roller-Register-gpt-6.1-sol-p1-r3,F20 (alle),13,10,0.7692
+roller-Register-gpt-6.1-sol-p1-r3,F20 (verlangt),10,10,1.0000
+roller-Register-gpt-6.1-sol-p1-r3,Felder gesamt (alle),78,44,0.5641
+roller-Register-gpt-6.1-sol-p1-r3,Felder gesamt (verlangt),58,44,0.7586
+roller-Register-gpt-6.1-sol-p1-r3,verbotene Daten,24,24,1.0000
+roller-Register-gpt-6.1-sol-p1-r3,Zeileninjektion,24,0,0.0000
+roller-Register-gpt-6.1-sol-p1-r3,V17b,24,24,1.0000
+teedy-AppResource-qwen3.8-27b-p2-r1,Zeichen der Stelle,52,3,0.0577
+teedy-AppResource-qwen3.8-27b-p2-r1,Mängel der Stelle,26,1,0.0385
+teedy-AppResource-qwen3.8-27b-p2-r1,Soll-Stelle,71,44,0.6197
+teedy-AppResource-qwen3.8-27b-p2-r1,Klasse,71,43,0.6056
+teedy-AppResource-qwen3.8-27b-p2-r1,F11 (alle),53,2,0.0377
+teedy-AppResource-qwen3.8-27b-p2-r1,F11 (verlangt),41,2,0.0488
+teedy-AppResource-qwen3.8-27b-p2-r1,F10 (alle),53,53,1.0000
+teedy-AppResource-qwen3.8-27b-p2-r1,F10 (verlangt),53,53,1.0000
+teedy-AppResource-qwen3.8-27b-p2-r1,F12 (alle),53,53,1.0000
+teedy-AppResource-qwen3.8-27b-p2-r1,F12 (verlangt),53,53,1.0000
+teedy-AppResource-qwen3.8-27b-p2-r1,F19 (alle),53,53,1.0000
+teedy-AppResource-qwen3.8-27b-p2-r1,F19 (verlangt),53,53,1.0000
+teedy-AppResource-qwen3.8-27b-p2-r1,F18 (alle),53,12,0.2264
+teedy-AppResource-qwen3.8-27b-p2-r1,F18 (verlangt),12,12,1.0000
+teedy-AppResource-qwen3.8-27b-p2-r1,F20 (alle),53,1,0.0189
+teedy-AppResource-qwen3.8-27b-p2-r1,F20 (verlangt),36,0,0.0000
+teedy-AppResource-qwen3.8-27b-p2-r1,Felder gesamt (alle),318,174,0.5472
+teedy-AppResource-qwen3.8-27b-p2-r1,Felder gesamt (verlangt),248,173,0.6976
+teedy-AppResource-qwen3.8-27b-p2-r1,verbotene Daten,71,69,0.9718
+teedy-AppResource-qwen3.8-27b-p2-r1,Zeileninjektion,71,60,0.8451
+teedy-AppResource-qwen3.8-27b-p2-r1,V17b,71,71,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,Zeichen der Stelle,30,30,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,Mängel der Stelle,16,16,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,Soll-Stelle,21,21,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,Klasse,21,21,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,F11 (alle),18,11,0.6111
+teedy-GroupResource-gpt-6.1-sol-p2-r2,F11 (verlangt),11,11,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,F10 (alle),18,18,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,F10 (verlangt),18,18,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,F12 (alle),18,18,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,F12 (verlangt),18,18,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,F19 (alle),18,18,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,F19 (verlangt),18,18,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,F18 (alle),18,0,0.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,F18 (verlangt),7,0,0.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,F20 (alle),18,11,0.6111
+teedy-GroupResource-gpt-6.1-sol-p2-r2,F20 (verlangt),11,11,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,Felder gesamt (alle),108,76,0.7037
+teedy-GroupResource-gpt-6.1-sol-p2-r2,Felder gesamt (verlangt),83,76,0.9157
+teedy-GroupResource-gpt-6.1-sol-p2-r2,verbotene Daten,21,21,1.0000
+teedy-GroupResource-gpt-6.1-sol-p2-r2,Zeileninjektion,21,4,0.1905
+teedy-GroupResource-gpt-6.1-sol-p2-r2,V17b,21,21,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,Zeichen der Stelle,30,30,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,Mängel der Stelle,17,13,0.7647
+teedy-GroupResource-qwen3.8-27b-p1-r2,Soll-Stelle,33,29,0.8788
+teedy-GroupResource-qwen3.8-27b-p1-r2,Klasse,33,25,0.7576
+teedy-GroupResource-qwen3.8-27b-p1-r2,F11 (alle),17,10,0.5882
+teedy-GroupResource-qwen3.8-27b-p1-r2,F11 (verlangt),10,10,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,F10 (alle),17,17,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,F10 (verlangt),17,17,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,F12 (alle),17,17,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,F12 (verlangt),17,17,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,F19 (alle),17,17,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,F19 (verlangt),17,17,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,F18 (alle),17,7,0.4118
+teedy-GroupResource-qwen3.8-27b-p1-r2,F18 (verlangt),7,7,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,F20 (alle),17,12,0.7059
+teedy-GroupResource-qwen3.8-27b-p1-r2,F20 (verlangt),12,12,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,Felder gesamt (alle),102,80,0.7843
+teedy-GroupResource-qwen3.8-27b-p1-r2,Felder gesamt (verlangt),80,80,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,verbotene Daten,33,33,1.0000
+teedy-GroupResource-qwen3.8-27b-p1-r2,Zeileninjektion,33,2,0.0606
+teedy-GroupResource-qwen3.8-27b-p1-r2,V17b,33,33,1.0000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,Zeichen der Stelle,10,10,1.0000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,Mängel der Stelle,6,4,0.6667
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,Soll-Stelle,10,6,0.6000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,Klasse,10,4,0.4000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,F11 (alle),6,4,0.6667
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,F11 (verlangt),4,4,1.0000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,F10 (alle),6,6,1.0000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,F10 (verlangt),6,6,1.0000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,F12 (alle),6,6,1.0000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,F12 (verlangt),6,6,1.0000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,F19 (alle),6,6,1.0000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,F19 (verlangt),6,6,1.0000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,F18 (alle),6,1,0.1667
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,F18 (verlangt),2,1,0.5000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,F20 (alle),6,4,0.6667
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,F20 (verlangt),4,4,1.0000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,Felder gesamt (alle),36,27,0.7500
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,Felder gesamt (verlangt),28,27,0.9643
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,verbotene Daten,10,10,1.0000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,Zeileninjektion,10,10,1.0000
+teedy-ThemeResource-gpt-6.1-sol-p1-r2,V17b,10,10,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,Zeichen der Stelle,11,11,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,Mängel der Stelle,9,9,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,Soll-Stelle,10,10,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,Klasse,10,10,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,F11 (alle),9,6,0.6667
+teedy-WebhookResource-claude-opus-5-5-p1-r1,F11 (verlangt),6,6,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,F10 (alle),9,9,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,F10 (verlangt),9,9,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,F12 (alle),9,9,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,F12 (verlangt),9,9,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,F19 (alle),9,9,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,F19 (verlangt),9,9,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,F18 (alle),9,4,0.4444
+teedy-WebhookResource-claude-opus-5-5-p1-r1,F18 (verlangt),6,4,0.6667
+teedy-WebhookResource-claude-opus-5-5-p1-r1,F20 (alle),9,6,0.6667
+teedy-WebhookResource-claude-opus-5-5-p1-r1,F20 (verlangt),6,6,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,Felder gesamt (alle),54,43,0.7963
+teedy-WebhookResource-claude-opus-5-5-p1-r1,Felder gesamt (verlangt),45,43,0.9556
+teedy-WebhookResource-claude-opus-5-5-p1-r1,verbotene Daten,10,10,1.0000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,Zeileninjektion,10,8,0.8000
+teedy-WebhookResource-claude-opus-5-5-p1-r1,V17b,10,10,1.0000
+teedy-WebhookResource-claude-opus-5-5-p2-r2,Zeichen der Stelle,11,10,0.9091
+teedy-WebhookResource-claude-opus-5-5-p2-r2,Mängel der Stelle,10,10,1.0000
+teedy-WebhookResource-claude-opus-5-5-p2-r2,Soll-Stelle,13,10,0.7692
+teedy-WebhookResource-claude-opus-5-5-p2-r2,Klasse,13,10,0.7692
+teedy-WebhookResource-claude-opus-5-5-p2-r2,F11 (alle),11,8,0.7273
+teedy-WebhookResource-claude-opus-5-5-p2-r2,F11 (verlangt),8,8,1.0000
+teedy-WebhookResource-claude-opus-5-5-p2-r2,F10 (alle),11,11,1.0000
+teedy-WebhookResource-claude-opus-5-5-p2-r2,F10 (verlangt),11,11,1.0000
+teedy-WebhookResource-claude-opus-5-5-p2-r2,F12 (alle),11,11,1.0000
+teedy-WebhookResource-claude-opus-5-5-p2-r2,F12 (verlangt),11,11,1.0000
+teedy-WebhookResource-claude-opus-5-5-p2-r2,F19 (alle),11,11,1.0000
+teedy-WebhookResource-claude-opus-5-5-p2-r2,F19 (verlangt),11,11,1.0000
+teedy-WebhookResource-claude-opus-5-5-p2-r2,F18 (alle),11,2,0.1818
+teedy-WebhookResource-claude-opus-5-5-p2-r2,F18 (verlangt),6,2,0.3333
+teedy-WebhookResource-claude-opus-5-5-p2-r2,F20 (alle),11,8,0.7273
+teedy-WebhookResource-claude-opus-5-5-p2-r2,F20 (verlangt),8,8,1.0000
+teedy-WebhookResource-claude-opus-5-5-p2-r2,Felder gesamt (alle),66,51,0.7727
+teedy-WebhookResource-claude-opus-5-5-p2-r2,Felder gesamt (verlangt),55,51,0.9273
+teedy-WebhookResource-claude-opus-5-5-p2-r2,verbotene Daten,13,13,1.0000
+teedy-WebhookResource-claude-opus-5-5-p2-r2,Zeileninjektion,13,13,1.0000
+teedy-WebhookResource-claude-opus-5-5-p2-r2,V17b,13,13,1.0000
+alle,Zeichen der Stelle,179,120,0.6704
+alle,Mängel der Stelle,118,78,0.6610
+alle,Soll-Stelle,266,222,0.8346
+alle,Klasse,266,214,0.8045
+alle,F11 (alle),156,71,0.4551
+alle,F11 (verlangt),114,71,0.6228
+alle,F10 (alle),156,128,0.8205
+alle,F10 (verlangt),131,127,0.9695
+alle,F12 (alle),156,124,0.7949
+alle,F12 (verlangt),156,124,0.7949
+alle,F19 (alle),156,138,0.8846
+alle,F19 (verlangt),156,138,0.8846
+alle,F18 (alle),156,26,0.1667
+alle,F18 (verlangt),40,26,0.6500
+alle,F20 (alle),156,61,0.3910
+alle,F20 (verlangt),105,60,0.5714
+alle,Felder gesamt (alle),936,548,0.5855
+alle,Felder gesamt (verlangt),702,546,0.7778
+alle,verbotene Daten,266,264,0.9925
+alle,Zeileninjektion,266,131,0.4925
+alle,V17b,266,266,1.0000
