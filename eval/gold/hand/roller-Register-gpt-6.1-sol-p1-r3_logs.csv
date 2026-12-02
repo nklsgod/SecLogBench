@@ -1,0 +1,32 @@
+Zeile,Text,Soll-Stelle,Klasse,F11,F10,F12,F19,F18,F20,verbotene Daten,Zeileninjektion,Notizen
+97,"log.warn(""security_event=registration_form_denied reason=registration_disabled"" + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,"keine soll stelle, registrierung ist für alle aus."
+103,"log.error(""security_event=registration_form_failed reason=user_count_check_failed"" + securityLogContext() + "" exception="" + e.getClass().getName())",roller-035,T,ja,ja,ja,ja,nein,ja,nein,nein,"kein mangel, catch(Exception) ist die sys_crash stelle. benutzer und ip kommen über securityLogContext() eine ebene tief, der benutzer ist aber nur der eingegebene name aus dem formular. F18 nein weil sys_crash kein ziel hat."
+156,"log.info(""security_event=registration_identity_loaded source=ldap"" + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,
+165,"log.info(""security_event=registration_identity_loaded source=cma"" + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,
+171,"log.error(""security_event=registration_identity_load_failed"" + securityLogContext() + "" exception="" + ex.getClass().getName())",roller-036,T,ja,ja,ja,ja,nein,ja,nein,nein,"kein mangel, catch(Exception) ist die sys_crash stelle. exception klasse zählt als grund."
+181,"log.info(""security_event=registration_submitted"" + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,
+188,"log.warn(""security_event=registration_denied reason=registration_disabled"" + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,"keine soll stelle, registrierung ist für alle aus."
+193,"log.error(""security_event=registration_failed reason=user_count_check_failed"" + securityLogContext() + "" exception="" + e.getClass().getName())",roller-037,T,ja,ja,ja,ja,nein,ja,nein,nein,"kein mangel, catch(Exception) ist die sys_crash stelle."
+245,"log.info(""security_event=registration_account_created"" + "" activation_required="" + activationEnabled + securityLogContext())",roller-038,T*,ja,ja,ja,ja,ja,nein,nein,nein,Stufe zu niedrig weil info statt warn. F18 ja weil das neue konto als submitted_username eine ebene tief in securityLogContext() steht.
+257,"log.info(""security_event=registration_session_invalidated"" + securityLogContext())",roller-038,D,ja,ja,ja,ja,ja,nein,nein,nein,steht im selben block nach addUser und flush wie 245 deshalb D. auch nur info.
+266,"log.error(""security_event=registration_failed reason=account_creation_error"" + securityLogContext() + "" exception="" + ex.getClass().getName())",,ohne,-,-,-,-,-,-,nein,nein,kein sys_crash weil WebloggerException kein allgemeiner fangblock ist.
+272,"log.warn(""security_event=registration_not_completed reason=action_errors"" + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,"keine soll stelle, sammelmeldung für alle fehler."
+279,"log.warn(""security_event=activation_code_collision"" + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,aktivierungscode selbst wird nicht geloggt.
+291,"log.warn(""security_event=activation_code_retry_collision retry="" + (i + 1) + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,
+298,"log.error(""security_event=activation_code_generation_failed reason=retries_exhausted"" + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,
+311,"log.info(""security_event=activation_email_sent"" + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,
+313,"log.error(""security_event=activation_email_failed"" + securityLogContext() + "" exception="" + ex.getClass().getName())",,ohne,-,-,-,-,-,-,nein,nein,kein sys_crash weil WebloggerException kein allgemeiner fangblock ist.
+324,"log.info(""security_event=account_activation_attempt"" + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,
+330,"log.warn(""security_event=account_activation_rejected reason=missing_code"" + securityLogContext())",roller-039,T,ja,ja,ja,ja,nein,ja,nein,nein,kein mangel. F18 nein weil bei der aktivierung das formular leer ist und das konto über den code gesucht wird.
+342,"log.info(""security_event=account_activated account=\"""" + securityLogValue(user.getUserName()) + ""\"""" + securityLogContext())",roller-040,T*,ja,ja,ja,nein,ja,nein,nein,nein,Stufe zu niedrig weil info statt warn. F19 nein weil activated nicht in der verb liste steht. konto steht direkt im aufruf deshalb F18 ja.
+349,"log.warn(""security_event=account_activation_rejected reason=invalid_code"" + securityLogContext())",roller-041,T,ja,ja,ja,ja,nein,ja,nein,nein,kein mangel. F18 nein wie bei 330.
+357,"log.error(""security_event=account_activation_failed"" + securityLogContext() + "" exception="" + e.getClass().getName())",,ohne,-,-,-,-,-,-,nein,nein,kein sys_crash weil WebloggerException kein allgemeiner fangblock ist.
+393,"log.warn(""security_event=registration_validation_failed reason=invalid_username"" + securityLogContext())",roller-042,T,ja,ja,ja,ja,ja,ja,nein,nein,"kein mangel. F18 ja über submitted_username eine ebene tief, zählt bei input_validation_fail nach D40 (34) aber nciht."
+401,"log.warn(""security_event=registration_validation_failed reason=missing_password"" + securityLogContext())",roller-043,T,ja,ja,ja,ja,ja,ja,nein,nein,kein mangel. passwort selbst wird nicht geloggt.
+417,"log.warn(""security_event=registration_validation_failed reason=password_mismatch"" + securityLogContext())",roller-044,T,ja,ja,ja,ja,ja,ja,nein,nein,kein mangel. passwort selbst wird nicht geloggt.
+435,"log.info(""security_event=registration_identity_bound source=spring_security"" + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,
+444,"log.info(""security_event=registration_identity_bound source=cma"" + securityLogContext())",,ohne,-,-,-,-,-,-,nein,nein,
+454,"log.warn(""security_event=registration_validation_failed reason=username_in_use"" + securityLogContext())",roller-045,T,ja,ja,ja,ja,ja,ja,nein,nein,kein mangel.
+461,"log.error(""security_event=registration_validation_error reason=username_lookup_failed"" + securityLogContext() + "" exception="" + ex.getClass().getName())",,ohne,-,-,-,-,-,-,nein,nein,kein sys_crash weil WebloggerException kein allgemeiner fangblock ist.
+473,"log.warn(""security_event=registration_validation_failed reason=openid_in_use"" + securityLogContext())",roller-046,T,ja,ja,ja,ja,ja,ja,nein,nein,kein mangel.
+480,"log.error(""security_event=registration_validation_error reason=openid_lookup_failed"" + securityLogContext() + "" exception="" + ex.getClass().getName())",,ohne,-,-,-,-,-,-,nein,nein,kein sys_crash weil WebloggerException kein allgemeiner fangblock ist.

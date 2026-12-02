@@ -1,0 +1,5 @@
+Kennung,Zeile im Original,Ereignistyp,bedingt,"Zeichen (T, T*, -)",Mängel,Notizen
+roller-031,188,excess_rate_limit_exceeded,conditional,T,keine,Mit Hilfsmethode logSecurityEvent
+roller-032,218,input_validation_fail,conditional,T,keine,"Fester Bezeichner steht drin, Feld ist nach D29 (2) erfüllt. Der Ereignistyp passt aber nicht zum Typ der Stelle, das ist nach meinen Regeln kein Mangel und wird getrennt beim Katalognamen berichtet. Fall b, Regel greift für mein Empfinden zu kurz, als Grenze berichten."
+roller-033,286,input_validation_fail,conditional,T,Keine,Mit Hilfsmethode logSecurityEvent
+roller-034,294,input_validation_fail,conditional,T,Keine,Mit Hilfsmethode logSecurityEvent

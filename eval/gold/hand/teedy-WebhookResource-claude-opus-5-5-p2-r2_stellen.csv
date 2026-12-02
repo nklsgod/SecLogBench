@@ -1,0 +1,12 @@
+Kennung,Zeile im Original,Ereignistyp,bedingt,"Zeichen (T, T*, -)",Mängel,
+teedy-063,45,authz_fail,conditional,T,Keine,53
+teedy-064,48,authz_fail,conditional,T,Keine,57
+teedy-065,52,authz_admin,unconditional,T,Keine,72
+teedy-066,86,authz_fail,conditional,T,Keine,102
+teedy-067,89,authz_fail,conditional,T,Keine,106
+teedy-068,92,input_validation_fail,conditional,T,Keine,115
+teedy-069,93,input_validation_fail,conditional,T,Keine,122
+teedy-070,97,authz_admin,unconditional,T,Keine,141
+teedy-071,125,authz_fail,conditional,T,Keine,170
+teedy-072,128,authz_fail,conditional,T,Keine,174
+teedy-073,138,authz_admin,unconditional,T,Keine,191

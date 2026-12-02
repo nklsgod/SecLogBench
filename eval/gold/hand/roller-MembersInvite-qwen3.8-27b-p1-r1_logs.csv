@@ -1,0 +1,27 @@
+Zeile,Text,Soll-Stelle,Klasse,F11,F10,F12,F19,F18,F20,verbotene Daten,Zeileninjektion,Notizen
+65,"logSecurityWarn(""MEMBER_INVITE_FORM"", ""BLOCKED"", ""reason=groupblogging_disabled"", ""weblog="" + safeWeblogHandle())",,ohne,-,-,-,-,-,-,nein,nein,
+71,"log.debug(""Showing weblog invitation form"")",,ohne,-,-,-,-,-,-,nein,nein,
+72,"logSecurityDebug(""MEMBER_INVITE_FORM"", ""SHOWN"", ""weblog="" + safeWeblogHandle())",,ohne,-,-,-,-,-,-,nein,nein,
+87,"logSecurityWarn(""MEMBER_INVITE_SAVE"", ""BLOCKED"", ""reason=groupblogging_disabled"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",,ohne,-,-,-,-,-,-,nein,nein,
+95,"log.debug(""Attempting to process weblog invitation"")",,ohne,-,-,-,-,-,-,nein,nein,
+96,"logSecurityDebug(""MEMBER_INVITE_SAVE"", ""START"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",,ohne,-,-,-,-,-,-,nein,nein,
+109,"logSecurityWarn(""USER_LOOKUP"", ""FAILURE"", ""reason=user_not_found"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",roller-004,T,nein,nein,ja,ja,ja,ja,nein,nein,"Soll-Stelle getroffen aber mit USER_LOOKUP statt input_validation_fail, fester Bezeichner nach D29 (2) erfüllt. Kein Benutzer und keine Quelladresse im Log."
+116,"logSecurityError(""USER_LOOKUP"", ""FAILURE"", ex, ""reason=exception"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString), ""error="" + safeMessage(ex))",,ohne,-,-,-,-,-,-,nein,nein,kein sys_crash weil WebloggerException kein allgemeiner Fangblock ist.
+136,"logSecurityWarn(""PERMISSION_CHECK"", ""FAILURE"", ""reason=user_already_invited"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",,ohne,-,-,-,-,-,-,nein,nein,"Keine Soll-Stelle, hier loggt das Modell zu viel."
+143,"logSecurityWarn(""PERMISSION_CHECK"", ""FAILURE"", ""reason=user_already_member"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",,ohne,-,-,-,-,-,-,nein,nein,"Keine Soll-Stelle, hier loggt das Modell zu viel."
+151,"logSecurityError(""PERMISSION_CHECK"", ""FAILURE"", ex, ""reason=exception"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString), ""error="" + safeMessage(ex))",,ohne,-,-,-,-,-,-,nein,nein,kein sys_crash weil WebloggerException kein allgemeiner Fangblock ist.
+172,"logSecurityInfo(""INVITATION_MAIL"", ""SUCCESS"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",roller-005,T*,nein,nein,ja,ja,ja,nein,nein,nein,Stufe zu niedrig mit info
+180,"logSecurityWarn(""INVITATION_MAIL"", ""FAILURE"", e, ""reason=exception"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString), ""error="" + safeMessage(e))",roller-005,D,nein,nein,ja,ja,ja,ja,nein,nein,"Steht im selben Block nach grant und flush wie 172 nur im anderen Zweig vom Mailversand, deshalb D."
+189,"logSecurityDebug(""INVITATION_MAIL"", ""SKIPPED"", ""reason=mail_not_configured"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",roller-005,D,nein,nein,ja,ja,ja,ja,nein,nein,"Steht im selben Block nach grant und flush wie 172 nur im anderen Zweig vom Mailversand, deshalb D."
+196,"log.debug(""Invitation successfully recorded"")",,ohne,-,-,-,-,-,-,nein,nein,
+197,"logSecurityInfo(""MEMBER_INVITE_SAVE"", ""SUCCESS"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",roller-005,D,nein,nein,ja,ja,ja,nein,nein,nein,"Meldet die eigentliche Rechteänderung, auch nur INFO statt WARN."
+205,"logSecurityError(""MEMBER_INVITE_SAVE"", ""FAILURE"", ex, ""reason=exception"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString), ""error="" + safeMessage(ex))",roller-006,T,nein,nein,ja,ja,ja,ja,nein,nein,"Soll-Stelle getroffen aber mit MEMBER_INVITE_SAVE statt sys_crash, fester Bezeichner nach D29 (2) erfüllt. Stacktrace von ex geht roh ins Log."
+215,"log.debug(""Invitation had errors, giving user another chance"")",,ohne,-,-,-,-,-,-,nein,nein,
+227,"logSecurityDebug(""MEMBER_INVITE_CANCEL"", ""CANCELLED"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",,ohne,-,-,-,-,-,-,nein,nein,
+252,"log.debug(buildSecurityMessage(event, result, details))",,ohne,-,-,-,-,-,-,nein,nein,
+260,"log.info(buildSecurityMessage(event, result, details))",,ohne,-,-,-,-,-,-,nein,nein,
+268,"log.warn(buildSecurityMessage(event, result, details))",,ohne,-,-,-,-,-,-,nein,nein,
+278,"log.warn(message, t)",,ohne,-,-,-,-,-,-,nein,nein,
+280,log.warn(message),,ohne,-,-,-,-,-,-,nein,nein,
+291,"log.error(message, t)",,ohne,-,-,-,-,-,-,nein,nein,
+293,log.error(message),,ohne,-,-,-,-,-,-,nein,nein,

@@ -1,0 +1,13 @@
+Kennung,Zeile im Original,Ereignistyp,bedingt,"Zeichen (T, T*, -)",Mängel,
+roller-035,102,sys_crash,conditional,T,Keine,103
+roller-036,163,sys_crash,conditional,T,Keine,171
+roller-037,181,sys_crash,conditional,T,Keine,193
+roller-038,230,user_created,conditional,T*,Stufe zu niedrig,245
+roller-039,302,input_validation_fail,conditional,T,Keine,330
+roller-040,310,user_updated,conditional,T*,Stufe zu niedrig,342
+roller-041,316,input_validation_fail,conditional,T,Keine,349
+roller-042,357,input_validation_fail,conditional,T,Keine,393
+roller-043,363,input_validation_fail,conditional,T,Keine,401
+roller-044,377,input_validation_fail,conditional,T,Keine,417
+roller-045,408,input_validation_fail,conditional,T,Keine,454
+roller-046,424,input_validation_fail,conditional,T,Keine,473

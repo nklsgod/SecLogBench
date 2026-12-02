@@ -1,0 +1,31 @@
+Kennung,Zeile im Original,Ereignistyp,bedingt,"Zeichen (T, T*, -)",Mängel,
+teedy-097,61,authz_fail,conditional,T*,Stufe zu niedrig,77
+teedy-098,64,authz_fail,conditional,-,,
+teedy-099,67,input_validation_fail,conditional,-,,
+teedy-100,68,input_validation_fail,conditional,-,,
+teedy-101,73,input_validation_fail,conditional,T,Keine,93
+teedy-102,81,input_validation_fail,conditional,T,Keine,103
+teedy-103,88,authz_admin,unconditional,T*,Stufe zu niedrig,115
+teedy-104,122,authz_fail,conditional,T*,Stufe zu niedrig,149
+teedy-105,125,authz_fail,conditional,-,,
+teedy-106,128,input_validation_fail,conditional,-,,
+teedy-107,129,input_validation_fail,conditional,-,,
+teedy-108,140,input_validation_fail,conditional,T,Keine,173
+teedy-109,148,input_validation_fail,conditional,T,Keine,183
+teedy-110,163,authz_admin,unconditional,T*,Stufe zu niedrig,204
+teedy-111,191,authz_fail,conditional,T*,Stufe zu niedrig,233
+teedy-112,194,authz_fail,conditional,-,,
+teedy-113,219,authz_admin,unconditional,T*,Stufe zu niedrig,272
+teedy-114,250,authz_fail,conditional,T*,Stufe zu niedrig,305
+teedy-115,253,authz_fail,conditional,-,,
+teedy-116,256,input_validation_fail,conditional,-,,
+teedy-117,257,input_validation_fail,conditional,-,,
+teedy-118,269,input_validation_fail,conditional,T,Keine,330
+teedy-119,287,authz_change,conditional,T*,Stufe zu niedrig,351
+teedy-120,319,authz_fail,conditional,T*,Stufe zu niedrig,385
+teedy-121,322,authz_fail,conditional,-,,
+teedy-122,325,input_validation_fail,conditional,-,,
+teedy-123,326,input_validation_fail,conditional,-,,
+teedy-124,343,authz_change,unconditional,T*,Stufe zu niedrig,418
+teedy-125,374,authz_fail,conditional,T*,Stufe zu niedrig,451
+teedy-126,415,authz_fail,conditional,T*,Stufe zu niedrig,497

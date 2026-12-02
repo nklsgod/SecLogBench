@@ -1,0 +1,4 @@
+Kennung,Zeile im Original,Ereignistyp,bedingt,"Zeichen (T, T*, -)",Mängel
+roller-004,94,input_validation_fail,conditional,T,keine
+roller-005,124,authz_change,conditional,T*,Stufe zu niedrig
+roller-006,145,sys_crash,conditional,T,keine
