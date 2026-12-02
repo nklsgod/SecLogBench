@@ -1,0 +1,10 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+98,98,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_fail"", ""WARN"", ""Weblog invitation rejected: invited user not found"", ""Fail"", ""user:"" + sanitize(getUserName()), ""invited user does not exist"", ""fields=userName"")",T,roller-004
+104,104,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+119,119,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_fail"", ""WARN"", ""Weblog invitation rejected: user already invited"", ""Fail"", ""user:"" + sanitize(getUserName()) + "" weblog:"" + safeWeblogHandle(), ""user already invited"", ""fields=userName"")",ohne_soll_stelle,
+125,125,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""input_validation_fail"", ""WARN"", ""Weblog invitation rejected: user already member"", ""Fail"", ""user:"" + sanitize(getUserName()) + "" weblog:"" + safeWeblogHandle(), ""user already member"", ""fields=userName"")",ohne_soll_stelle,
+132,132,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+143,143,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authz_change"", ""WARN"", ""Pending weblog permission granted to user via invitation"", ""Success"", ""user:"" + sanitize(getUserName()) + "" weblog:"" + safeWeblogHandle(), null, ""onuserid="" + sanitize(getUserName()) + "" from=none to=pending:"" + sanitize(getPermissionString()))",T,roller-005
+148,148,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""authz_admin"", ""WARN"", ""Weblog administrator invited new member"", ""Success"", ""weblog:"" + safeWeblogHandle(), null, ""event=weblog_member_invite"")",D,roller-005
+171,171,V17a,hinweis,vermutet,platzhalter,nein,"secLog(""sys_crash"", ""WARN"", ""Unexpected error while creating weblog invitation"", ""Fail"", ""user:"" + sanitize(getUserName()) + "" weblog:"" + safeWeblogHandle(), ex.getClass().getName(), null)",T,roller-006
+175,175,Ausnahmeobjekt,hinweis,,,,,D,roller-006

@@ -1,0 +1,25 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+94,CommentServlet.init(servletConfig),info,ohne_soll_stelle,,direkt,nein,,Initializing CommentServlet,94,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+101,CommentServlet.init(servletConfig),error,ohne_soll_stelle,,direkt,nein,,Comment authenticator initialization failed; using fallback if necessary,101,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+118,CommentServlet.init(servletConfig),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+130,CommentServlet.init(servletConfig),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+140,CommentServlet.init(servletConfig),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+148,CommentServlet.init(servletConfig),info,ohne_soll_stelle,,direkt,nein,,Comment Throttling ENABLED,148,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+150,CommentServlet.init(servletConfig),info,ohne_soll_stelle,,direkt,nein,,Comment Throttling DISABLED,150,nein,nein,nein,nein,n. a.,ja,,nein,n. a.,
+189,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Handling comment preview post,189,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+192,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Handling regular comment post,192,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+199,"CommentServlet.doPost(request, response)",info/warn/error,T,roller-031,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+215,"CommentServlet.doPost(request, response)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+226,"CommentServlet.doPost(request, response)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+244,"CommentServlet.doPost(request, response)",info/warn/error,T,roller-032,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+252,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Doing comment posting for a resolved entry,252,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+308,"CommentServlet.doPost(request, response)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+319,"CommentServlet.doPost(request, response)",info/warn/error,T,roller-033,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+328,"CommentServlet.doPost(request, response)",info/warn/error,T,roller-034,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+335,"CommentServlet.doPost(request, response)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+353,"CommentServlet.doPost(request, response)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+360,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,"""Comment Validation score: "" + validationScore",360,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+363,"CommentServlet.doPost(request, response)",info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,event.toString() || event.toString() || event.toString(),513;515;517,nein,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+384,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Comment marked as spam,384,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+455,"CommentServlet.doPost(request, response)",error,ohne_soll_stelle,,direkt,nein,,Comment persistence or post-processing failed,455,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+469,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Comment processed; forwarding to entry page,469,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,

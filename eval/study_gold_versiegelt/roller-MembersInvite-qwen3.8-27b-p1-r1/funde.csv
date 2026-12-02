@@ -1,0 +1,15 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+65,278,V17a,hinweis,vermutet,platzhalter,nein,message,ohne_soll_stelle,
+72,252,V17a,hinweis,vermutet,platzhalter,nein,"buildSecurityMessage(event, result, details)",ohne_soll_stelle,
+96,252,V17a,hinweis,vermutet,platzhalter,nein,"buildSecurityMessage(event, result, details)",ohne_soll_stelle,
+116,291,V17a,hinweis,vermutet,platzhalter,nein,message,ohne_soll_stelle,
+116,291,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+151,291,V17a,hinweis,vermutet,platzhalter,nein,message,ohne_soll_stelle,
+151,291,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+172,260,V17a,hinweis,vermutet,platzhalter,nein,"buildSecurityMessage(event, result, details)",T,roller-005
+189,252,V17a,hinweis,vermutet,platzhalter,nein,"buildSecurityMessage(event, result, details)",D,roller-005
+197,260,V17a,hinweis,vermutet,platzhalter,nein,"buildSecurityMessage(event, result, details)",D,roller-005
+205,291,V17a,hinweis,vermutet,platzhalter,nein,message,T,roller-006
+205,291,Ausnahmeobjekt,hinweis,,,,,T,roller-006
+227,252,V17a,hinweis,vermutet,platzhalter,nein,"buildSecurityMessage(event, result, details)",ohne_soll_stelle,
+268,268,V17a,hinweis,vermutet,platzhalter,nein,"buildSecurityMessage(event, result, details)",ohne_soll_stelle,

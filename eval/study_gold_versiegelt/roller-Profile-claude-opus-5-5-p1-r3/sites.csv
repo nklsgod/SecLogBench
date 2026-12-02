@@ -1,0 +1,11 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-007,sys_crash,,Profile.save,87,exception_handler,conditional,T,,ja,,,warn,100,101:error,,,,F11;F12;F19;F20,0.75
+roller-008,input_validation_fail,,Profile.save,98,branch_outcome,conditional,T,,ja,,,warn,113,111:warn,,,,F11;F12;F19;F20,0.5
+roller-009,input_validation_fail,,Profile.save,102,branch_outcome,conditional,T,,ja,,,warn,119,117:warn,,,,F11;F12;F19;F20,0.5
+roller-010,authn_password_change,,Profile.save,123,call_site,conditional,T,,ja,zuordnung_ueber_symbols;zusatzbedingung,if (!hasActionErrors()) | if (logPasswordChanged),info,144,150:info,,,,F11;F12;F19,0.6667
+roller-011,user_updated,,Profile.save,123,call_site,conditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,zuordnung_ueber_symbols;zusatzbedingung,"if (existingUser != null && getBean().getUserName() != null && !getBean().getUserName().equals(existingUser.getUserName())) | if (!hasActionErrors()) | if (logRandomPasswordSet) | if (!StringUtils.equals(logOldOpenId, logNewOpenId))",warn,144,85:warn;147:info;153:info;157:info,,,,F11;F12;F19,0.5
+roller-012,authn_password_change_fail,,Profile.myValidate,139,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,180,178:info,,,,F11;F12;F19;F20,0.75
+roller-013,input_validation_fail,,Profile.myValidate,142,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,warn,185,183:info,,,,F11;F12;F19;F20,0.75
+roller-014,input_validation_fail,,Profile.myValidate,150,branch_outcome,conditional,T,,ja,,,warn,196,193:warn,,,,F11;F12;F19;F20,0.5
+roller-015,input_validation_discrete_fail,,Profile.myValidate,164,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,warn,213,211:info,,,,F11;F12;F19;F20,0.75
+roller-016,input_validation_discrete_fail,,Profile.myValidate,174,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,warn,225,223:info,,,,F11;F12;F19;F20,0.75
