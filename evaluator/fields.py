@@ -376,10 +376,10 @@ class Analysis:
         if t == "identifier":
             name = text(node)
             if subst and name in subst:
-                nodes, c2 = subst[name]
+                nodes, c2, s2 = (subst[name] + (None,))[:3]
                 out = []
                 for n2 in nodes:
-                    out += self._parts(n2, c2, way, None, template, seen)
+                    out += self._parts(n2, c2, way, s2, template, seen)
                 return out
             v = self.vars(ctx).get(name)
             if v and v["kind"] == "local" and len(v["values"]) == 1 and not v["muts"] and name not in seen:
@@ -388,7 +388,225 @@ class Analysis:
                 concat = op is not None and text(op) == "+"
                 if inner.type == "string_literal" or concat or self._formatter(inner):
                     return self._parts(inner, ctx, way, subst, template, seen | {name})
+        entries = self._built_entries(node, ctx, subst, seen)
+        if entries:
+            # geloggtes Objekt mit festen Schlüsseln in add(…)/put(…) (D42 (3))
+            out = []
+            for k, (vnode, vctx, vsubst) in entries:
+                out.append(("lit", (" " if out else "") + k + "=", way))
+                out += self._parts(vnode, vctx, way, vsubst, template, seen)
+            return out
+        appended = self._appended(node, ctx, way, subst, template, seen)
+        if appended is not None:
+            return appended
+        returned = self._value_method_parts(node, ctx, way, subst, template, seen)
+        if returned is not None:
+            return returned
         return [("val", Arg(node, ctx, way, template))]
+
+    # ----- Aufbau der Nachricht über add(…)/put(…) (D42 (3)) ---------------
+
+    BUILD_CALLS = {"toString", "build"}
+    PUT_CALLS = {"add", "put"}
+
+    def _const(self, node, ctx, subst):
+        """Fester Text eines Ausdrucks: Textliteral, auch über einen Parameter,
+        für den beim Aufruf ein Textliteral eingesetzt ist."""
+        if node.type == "string_literal":
+            return self._lit(node)
+        if node.type == "identifier" and subst and text(node) in subst:
+            nodes, c2, s2 = (subst[text(node)] + (None,))[:3]
+            if len(nodes) == 1:
+                return self._const(nodes[0], c2, s2)
+        return None
+
+    def _object_var(self, node, ctx, subst, seen):
+        """Lokale Variable (auch über einen eingesetzten Parameter), deren Objekt
+        der Ausdruck liefert: x, x.toString(), x.build().toString(), oder eine
+        lokale Variable, die genau einmal mit einem solchen Ausdruck belegt wird."""
+        while node.type == "method_invocation" and self._call_name(node) in self.BUILD_CALLS \
+                and not named(node.child_by_field_name("arguments")):
+            node = node.child_by_field_name("object")
+            if node is None:
+                return None
+        if node.type != "identifier":
+            return None
+        name = text(node)
+        if subst and name in subst:
+            nodes, c2, s2 = (subst[name] + (None,))[:3]
+            return self._object_var(nodes[0], c2, s2, seen) if len(nodes) == 1 else None
+        v = self.vars(ctx).get(name)
+        if not v or v["kind"] != "local" or name in seen:
+            return None
+        if v["muts"] or self._passed_to_local(name, ctx):
+            return name, ctx, subst
+        if len(v["values"]) == 1:
+            return self._object_var(v["values"][0], ctx, subst, seen | {name})
+        return None
+
+    def _passed_to_local(self, name, ctx) -> bool:
+        for n in walk(ctx.body):
+            if n.type == "method_invocation" and self.jf.local_target(n) is not None:
+                args = n.child_by_field_name("arguments")
+                if args is not None and any(a.type == "identifier" and text(a) == name for a in named(args)):
+                    return True
+        return False
+
+    def _puts_on(self, name, ctx, subst, calls=None):
+        """add(…)/put(…) (oder die Aufrufe in calls) an der Variablen name in ctx,
+        als Anweisung oder Kette: (Aufruf, Kontext, Einsetzung); dazu dieselben
+        Aufrufe am Parameter einer Methode der Datei, der die Variable übergeben
+        wird (eine Ebene)."""
+        calls = calls or self.PUT_CALLS
+        out = []
+        for n in walk(ctx.body):
+            if n.type != "method_invocation":
+                continue
+            if self._call_name(n) in calls:
+                root = n.child_by_field_name("object")
+                while root is not None and root.type == "method_invocation" and self._call_name(root) in calls:
+                    root = root.child_by_field_name("object")
+                if root is not None and root.type == "identifier" and text(root) == name:
+                    out.append(((n.start_byte, 0, n.end_byte), n, ctx, subst))
+                continue
+            tgt = self.jf.local_target(n)
+            args = named(n.child_by_field_name("arguments")) if n.child_by_field_name("arguments") else []
+            if tgt is None or tgt.id == ctx.id:
+                continue
+            for p, a in zip(tgt.params, args):
+                if a.type == "identifier" and text(a) == name:
+                    inner = {q: ([b], ctx, subst) for q, b in zip(tgt.params, args)}
+                    for x in walk(tgt.body):
+                        if x.type == "method_invocation" and self._call_name(x) in calls:
+                            r = x.child_by_field_name("object")
+                            while r is not None and r.type == "method_invocation" and self._call_name(r) in calls:
+                                r = r.child_by_field_name("object")
+                            if r is not None and r.type == "identifier" and text(r) == p:
+                                out.append(((n.start_byte, x.start_byte, x.end_byte), x, tgt, inner))
+        # Reihenfolge wie im Ablauf: bei einer aufgerufenen Methode zählt die Stelle des
+        # Aufrufs; in einer Kette kommt der innere Aufruf (früheres Ende) zuerst
+        return [e[1:] for e in sorted(out, key=lambda e: e[0])]
+
+    def _built_entries(self, node, ctx, subst, seen=frozenset()):
+        """Feste Schlüssel und Werte des geloggten Objekts (D42 (3)):
+        add/put mit festem Schlüssel; eine Schleife über die Einträge einer
+        übergebenen Map bringt deren put-Aufrufe mit festem Schlüssel ein."""
+        if ctx is None or node.type not in ("identifier", "method_invocation"):
+            return []
+        found = self._object_var(node, ctx, subst, seen)
+        if found is None:
+            return []
+        name, c, s = found
+        entries = []
+        for inv, ictx, isubst in self._puts_on(name, c, s):
+            args = named(inv.child_by_field_name("arguments")) if inv.child_by_field_name("arguments") else []
+            if len(args) < 2:
+                continue
+            key = self._const(args[0], ictx, isubst)
+            if key is not None:
+                entries.append((key, (args[1], ictx, isubst)))
+                continue
+            entries += self._map_loop_entries(args[0], ictx, isubst)
+        return entries
+
+    APPEND_CALLS = {"append"}
+
+    def _appended(self, node, ctx, way, subst, template, seen):
+        """Geloggtes Objekt, das mit append(…) aufgebaut wird (Nachtrag zu D42 (c)):
+        die Argumente aller append-Aufrufe in der Reihenfolge des Ablaufs, festes
+        Text- oder Zeichenliteral als fester Text. None, wenn kein append mit
+        festem Text vorkommt."""
+        if ctx is None or node.type not in ("identifier", "method_invocation"):
+            return None
+        found = self._object_var(node, ctx, subst, seen)
+        if found is None:
+            return None
+        name, c, s = found
+        out = []
+        for inv, ictx, isubst in self._puts_on(name, c, s, self.APPEND_CALLS):
+            args = named(inv.child_by_field_name("arguments")) if inv.child_by_field_name("arguments") else []
+            if len(args) != 1:
+                continue
+            if args[0].type == "character_literal":
+                out.append(("lit", text(args[0])[1:-1].replace("\\'", "'"), way))
+            else:
+                out += self._parts(args[0], ictx, way, isubst, template, seen)
+        return out if any(p[0] == "lit" for p in out) else None
+
+    def _value_method(self, node):
+        """Methode der Datei, die nur einen Wert liefert: loggt nicht und hat
+        genau ein return, und zwar mit Wert. (Methode, Ausdruck des return)."""
+        if node.type != "method_invocation":
+            return None
+        tgt = self.jf.local_target(node)
+        if tgt is None or tgt.id in self.jf.logging:
+            return None
+        rets = [r for r in walk(tgt.body) if r.type == "return_statement"]
+        if len(rets) != 1 or not named(rets[0]):
+            return None
+        return tgt, named(rets[0])[0]
+
+    def _value_method_parts(self, node, ctx, way, subst, template, seen):
+        """Fester Text, den eine Methode zurückgibt, die nur einen Wert liefert
+        (Nachtrag zu D42 (c)), eine Ebene tief: die Parameter durch die Argumente
+        des Aufrufs ersetzt. Die Laufzeitwerte bleiben der Aufruf selbst (ein
+        Wert an der ersten Stelle, sonst nur die Marke). None, wenn der
+        zurückgegebene Ausdruck keinen festen Text hat."""
+        if "#wert" in seen:
+            return None
+        got = self._value_method(node)
+        if got is None:
+            return None
+        tgt, expr = got
+        args = named(node.child_by_field_name("arguments")) if node.child_by_field_name("arguments") else []
+        bound = {p: ([a], ctx, subst) for p, a in zip(tgt.params, args)}
+        inner = self._parts(expr, tgt, way, bound, template, seen | {"#wert"})
+        if not any(p[0] in ("lit", "fmt") for p in inner):
+            return None
+        out, placed = [], False
+        for p in inner:
+            if p[0] in ("lit", "fmt"):
+                out.append(p)
+            elif not placed:
+                out.append((p[0], Arg(node, ctx, way, template)))
+                placed = True
+            elif p[0] == "val":
+                out.append(("lit", VAL, way))
+        return out
+
+    def _map_loop_entries(self, keynode, ctx, subst):
+        """Schlüssel e.getKey() aus for (… e : m.entrySet()): die put-Aufrufe mit
+        festem Schlüssel an der Map m (auch über einen eingesetzten Parameter)."""
+        if keynode.type != "method_invocation" or self._call_name(keynode) != "getKey":
+            return []
+        ent = keynode.child_by_field_name("object")
+        if ent is None or ent.type != "identifier":
+            return []
+        loop = keynode.parent
+        while loop is not None and loop.type != "enhanced_for_statement":
+            loop = loop.parent
+        if loop is None:
+            return []
+        lname = loop.child_by_field_name("name")
+        value = loop.child_by_field_name("value")
+        if lname is None or text(lname) != text(ent) or value is None:
+            return []
+        if value.type == "method_invocation" and self._call_name(value) == "entrySet":
+            value = value.child_by_field_name("object")
+        if value is None or value.type != "identifier":
+            return []
+        mname, mctx, msubst = text(value), ctx, subst
+        if msubst and mname in msubst:
+            nodes, c2, s2 = (msubst[mname] + (None,))[:3]
+            if len(nodes) != 1 or nodes[0].type != "identifier":
+                return []
+            mname, mctx, msubst = text(nodes[0]), c2, s2
+        out = []
+        for inv, ictx, isubst in self._puts_on(mname, mctx, msubst):
+            args = named(inv.child_by_field_name("arguments")) if inv.child_by_field_name("arguments") else []
+            if len(args) >= 2 and (key := self._const(args[0], ictx, isubst)) is not None:
+                out.append((key, (args[1], ictx, isubst)))
+        return out
 
     def view(self, inv, ctx: Method | None, subst: dict | None = None) -> View:
         args = named(inv.child_by_field_name("arguments")) if inv.child_by_field_name("arguments") else []
@@ -417,25 +635,41 @@ class Analysis:
         return View(inv, fixed, vals, norm(text(obj)) if obj is not None else "", extra)
 
     def views(self, call: Call) -> list[View]:
-        """Log-Anweisungen hinter einem Aufruf; Hilfsmethoden eine Ebene tief,
-        ihre Parameter durch die Argumente des Aufrufs ersetzt."""
+        """Log-Anweisungen hinter einem Aufruf: bei einer Hilfsmethode über die
+        Kette der Log-Methoden bis zur Anweisung, die das Log schreibt (D42 (1)),
+        die Parameter jeder Ebene durch die Argumente des Aufrufs ersetzt;
+        Notfall-Logs im Fangblock zählen nicht (D42 (2))."""
         if call.helper is None:
             return [self.view(call.node, call.method)]
-        logs = self.jf.direct_logs.get(call.helper.id, [])
+        out = self._helper_views(call.helper, call.node, call.method, None, frozenset())
+        if out:
+            return out
         site_args = named(call.node.child_by_field_name("arguments")) if call.node.child_by_field_name("arguments") else []
-        subst = {p: ([a], call.method) for p, a in zip(call.helper.params, site_args)}
-        plist = call.helper.node.child_by_field_name("parameters")
-        last = plist.named_children[-1] if plist is not None and plist.named_children else None
-        if last is not None and last.type == "spread_parameter" and call.helper.params:
-            # variable Argumentliste: alle übrigen Argumente des Aufrufs
-            n = len(call.helper.params) - 1
-            subst[call.helper.params[-1]] = (site_args[n:], call.method)
-        if logs:
-            return [self.view(inv, call.helper, subst) for inv in logs]
         fixed = SEP.join(re.sub(r"\{\d*\}", VAL, t) for t in call.templates)
         vals = [Arg(a, call.method, "platzhalter") for a in site_args if a.type != "string_literal"]
         fixed += "".join(SEP + self._lit(a) for a in site_args if a.type == "string_literal")
         return [View(call.node, fixed, vals, "")]
+
+    def _subst(self, helper: Method, inv, ctx: Method | None, outer) -> dict:
+        site_args = named(inv.child_by_field_name("arguments")) if inv.child_by_field_name("arguments") else []
+        subst = {p: ([a], ctx, outer) for p, a in zip(helper.params, site_args)}
+        plist = helper.node.child_by_field_name("parameters")
+        last = plist.named_children[-1] if plist is not None and plist.named_children else None
+        if last is not None and last.type == "spread_parameter" and helper.params:
+            # variable Argumentliste: alle übrigen Argumente des Aufrufs
+            n = len(helper.params) - 1
+            subst[helper.params[-1]] = (site_args[n:], ctx, outer)
+        return subst
+
+    def _helper_views(self, helper: Method, inv, ctx, outer, seen) -> list[View]:
+        subst = self._subst(helper, inv, ctx, outer)
+        out = [self.view(log, helper, subst) for log in self.jf.direct_logs.get(helper.id, [])
+               if not self.jf.emergency(helper, log)]
+        for inv2, tgt in self.jf.local_calls.get(helper.id, []):
+            if tgt.id in seen or not self.jf.chain_target(helper, tgt) or self.jf.emergency(helper, inv2):
+                continue
+            out += self._helper_views(tgt, inv2, helper, subst, seen | {helper.id})
+        return out
 
     # ----- Felder ---------------------------------------------------------
 

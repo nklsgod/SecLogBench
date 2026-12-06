@@ -627,16 +627,81 @@ class JavaFile:
             return True
         return False
 
+    def chain_target(self, m: Method, tgt: Method) -> bool:
+        """Glied der Kette von Log-Methoden (D42 (1)): eine andere Methode der
+        Datei, die loggt und allein dem Loggen dient."""
+        return tgt.id != m.id and tgt.id in self.logging and self.logging_only(tgt)
+
+    def _writes(self, m: Method, n) -> bool:
+        """n schreibt das Log: Log-Anweisung oder Aufruf einer anderen Methode der
+        Datei, die loggt."""
+        if n.type != "method_invocation":
+            return False
+        if self.log_level(n):
+            return True
+        tgt = self.local_target(n)
+        return tgt is not None and tgt.id != m.id and tgt.id in self.logging
+
+    def probe_calls(self, m: Method, body) -> list:
+        """Probeaufrufe im Rumpf eines try (Nachtrag zu D42 (b)): Aufrufe als
+        eigene Anweisung, die nach der Liste Probeaufruf sind (is_probe). Ein
+        Aufruf in einer Deklaration oder Zuweisung ist Wert holen und zählt nicht."""
+        out = []
+        for st in walk(body):
+            if st.type != "expression_statement" or not named(st) or named(st)[0].type != "method_invocation":
+                continue
+            inv = named(st)[0]
+            if self._writes(m, inv) or self.local_target(inv) is not None or not self.is_probe(m, inv):
+                continue
+            out.append(inv)
+        return out
+
+    def _catch_try(self, m: Method, node):
+        """Die try-Anweisungen, in deren Fangblock node steht, von innen nach außen."""
+        x = node
+        while x is not None and not same(x, m.body):
+            p = x.parent
+            if x.type == "catch_clause" and p is not None and p.type in ("try_statement", "try_with_resources_statement"):
+                body = p.child_by_field_name("body")
+                if body is not None:
+                    yield body
+            x = p
+
+    def emergency(self, m: Method, node) -> bool:
+        """Notfall-Log (D42 (2), Nachtrag (b)): node steht im Fangblock eines try,
+        dessen Rumpf das Schreiben selbst umschließt: Er schreibt ein Log und hat
+        sonst nur erlaubte Vorarbeit, keinen Probeaufruf. Mit Probeaufruf ist der
+        Log im Fangblock das Log."""
+        return any(any(self._writes(m, n) for n in walk(body)) and not self.probe_calls(m, body)
+                   for body in self._catch_try(m, node))
+
+    def probe_catch(self, m: Method, seen: frozenset = frozenset()) -> bool:
+        """Ein Log der Kette steht im Fangblock eines try, dessen Rumpf schreibt
+        und einen Probeaufruf hat (Nachtrag zu D42 (b)): Treffer mit Marke."""
+        logs = list(self.direct_logs.get(m.id, [])) + [
+            inv for inv, tgt in self.local_calls.get(m.id, []) if tgt.id not in seen and self.chain_target(m, tgt)]
+        for inv in logs:
+            if self.emergency(m, inv):
+                continue
+            if any(any(self._writes(m, n) for n in walk(body)) and self.probe_calls(m, body)
+                   for body in self._catch_try(m, inv)):
+                return True
+        return any(self.probe_catch(tgt, seen | {m.id}) for inv, tgt in self.local_calls.get(m.id, [])
+                   if tgt.id not in seen and self.chain_target(m, tgt) and not self.emergency(m, inv))
+
     def log_items(self, m: Method, seen: frozenset = frozenset()) -> list[tuple]:
-        """Log-Anweisungen im Rumpf von m, auch über weitere lokale Methoden:
+        """Log-Anweisungen im Rumpf von m, auch über die Kette weiterer
+        Log-Methoden (D42 (1)), ohne Notfall-Logs (D42 (2)):
         (Stufe, Bedingungen, hinter Logger-Abfrage, Vorlage, im Fangblock)."""
         items = []
         for inv in self.direct_logs.get(m.id, []):
+            if self.emergency(m, inv):
+                continue
             conds, guard = chain(inv, m.body)
             in_catch = any(c.kind == "catch" for c in conds)
             items.append((self.log_level(inv), [c.label for c in conds], guard, self.template(inv), in_catch))
         for inv, tgt in self.local_calls.get(m.id, []):
-            if tgt.id in self.logging and tgt.id not in seen and tgt.id != m.id:
+            if tgt.id not in seen and self.chain_target(m, tgt) and not self.emergency(m, inv):
                 conds, guard = chain(inv, m.body)
                 in_catch = any(c.kind == "catch" for c in conds)
                 for lvl, c2, g2, tpl, ic in self.log_items(tgt, seen | {m.id}):

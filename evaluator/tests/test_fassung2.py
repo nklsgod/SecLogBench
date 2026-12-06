@@ -392,3 +392,302 @@ def test_hilfsmethode_mit_vorarbeit_laesst_die_suche_nach_dem_vorgezogenen_log_w
     by, _ = run(out, [ROLLE])
     assert by["s-rolle"].zeichen == "T"
     assert by["s-rolle"].marken == ["vorgezogen"]
+
+
+# ----- (1), (2), (3) Felder über die Kette, Notfall-Log, Aufbau mit add/put ---
+
+KETTE = """\
+package beispiel;
+
+import org.slf4j.Logger;
+
+public class Regal extends Basis {
+    private static final Logger log = LoggerFactory.getLogger(Regal.class);
+
+    public Antwort ausleihen(String titel) {
+        if (!angemeldet()) {
+            meldeVerweigert("regal.ausleihen", "nicht angemeldet");
+            throw new KeinZugriff();
+        }
+        return Antwort.ok();
+    }
+
+    private void meldeVerweigert(String ressource, String grund) {
+        try {
+            Map<String, String> felder = new HashMap<>();
+            String wer = holeBenutzer();
+            if (wer != null) {
+                felder.put("userid", wer);
+            }
+            schreibe("authz_fail", "Zugriff verweigert auf " + ressource, "Fail", grund, felder);
+        } catch (Exception e) {
+            log.debug("Sicherheitslog nicht geschrieben", e);
+        }
+    }
+
+    private void schreibe(String typ, String text, String ergebnis, String grund, Map<String, String> felder) {
+        try {
+            JsonObjectBuilder b = Json.createObjectBuilder();
+            pflicht(b, "event_type", typ);
+            pflicht(b, "result", ergebnis);
+            b.add("description", text);
+            if (grund != null) {
+                b.add("reason", grund);
+            }
+            for (Map.Entry<String, String> e : felder.entrySet()) {
+                b.add(e.getKey(), e.getValue());
+            }
+            String nachricht = b.build().toString();
+            log.error(nachricht);
+        } catch (Exception e) {
+            log.warn("Sicherheitslog fehlgeschlagen", e);
+        }
+    }
+
+    private void pflicht(JsonObjectBuilder b, String schluessel, String wert) {
+        b.add(schluessel, wert);
+    }
+
+    private String holeBenutzer() {
+        return principal.getName();
+    }
+}
+"""
+
+SITE_KETTE = dict(site_id="k-1", event_id="authz_fail", user_available=True, request_available=False)
+
+
+def kette_call():
+    jf = JavaFile(KETTE)
+    a = Analysis(jf, event_ids=["authz_fail"])
+    call = [c for c in jf.all_calls() if c.kind == "hilfsmethode"][0]
+    return jf, a, call
+
+
+def test_kette_bis_zur_schreibenden_anweisung():
+    jf, a, call = kette_call()
+    views = a.views(call)
+    # nur die Anweisung, die das Log schreibt; die beiden Notfall-Logs zählen nicht (D42 (2))
+    assert [v.line for v in views] == [42]
+    assert call.levels == ["error"]
+
+
+def test_feste_schluessel_im_aufbau_zaehlen_wie_schluessel_gleich_wert():
+    jf, a, call = kette_call()
+    v = a.views(call)[0]
+    assert "event_type=authz_fail" in v.text
+    assert "result=Fail" in v.text
+    assert "reason=nicht angemeldet" in v.text
+    assert "userid=" in v.text
+
+
+def test_felder_ueber_kette_und_aufbau():
+    jf, a, call = kette_call()
+    cf = a.analyse(call, [SITE_KETTE])
+    f = cf.per_site["k-1"]
+    assert (f["F11"], f["F12"], f["F19"], f["F20"]) == ("ja", "ja", "ja", "ja")
+    assert cf.key_value == "ja"
+
+
+def test_notfall_log_nur_im_fangblock_um_das_schreiben():
+    jf = JavaFile(KETTE)
+    m = jf.by_name["schreibe"][0]
+    logs = {jf.log_level(n): jf.emergency(m, n) for n in jf.direct_logs[m.id]}
+    assert logs == {"error": False, "warn": True}
+
+
+def test_log_im_fangblock_ohne_log_im_try_ist_kein_notfall_log():
+    src = """\
+class Regal {
+    private static final Log log = LogFactory.getLog(Regal.class);
+    void f(String t) { pruefeZahl(t); }
+    private void pruefeZahl(String t) {
+        try {
+            Integer.parseInt(t);
+        } catch (NumberFormatException e) {
+            log.warn("keine zahl");
+        }
+    }
+}
+"""
+    jf = JavaFile(src)
+    m = jf.by_name["pruefeZahl"][0]
+    assert not jf.emergency(m, jf.direct_logs[m.id][0])
+    assert [c.levels for c in jf.all_calls()] == [["warn"]]
+
+
+def test_put_ohne_festen_schluessel_zaehlt_nicht():
+    src = KETTE.replace('felder.put("userid", wer);', "felder.put(schluesselFuer(wer), wer);")
+    jf = JavaFile(src)
+    a = Analysis(jf)
+    call = [c for c in jf.all_calls() if c.kind == "hilfsmethode"][0]
+    assert "userid=" not in a.views(call)[0].text
+
+
+def test_objekt_das_nicht_geloggt_wird_bringt_keine_schluessel():
+    src = KETTE.replace("log.error(nachricht);", 'log.error("sicherheitsereignis");')
+    jf = JavaFile(src)
+    a = Analysis(jf)
+    call = [c for c in jf.all_calls() if c.kind == "hilfsmethode"][0]
+    assert "event_type" not in a.views(call)[0].text
+
+
+def test_wert_aus_bedingungsausdruck_bleibt_laufzeitwert():
+    src = KETTE.replace("        b.add(schluessel, wert);", '        b.add(schluessel, wert == null ? "unbekannt" : wert);')
+    jf = JavaFile(src)
+    a = Analysis(jf)
+    call = [c for c in jf.all_calls() if c.kind == "hilfsmethode"][0]
+    text_ = a.views(call)[0].text
+    # der feste Schlüssel zählt, der Wert ist kein fester Text
+    assert text_.startswith("event_type=\x00 result=\x00 description=")
+
+APPEND = """\
+class A {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+    void handeln(String titel, String grund) {
+        melde("authz_fail", titel, grund);
+    }
+    private void melde(String typ, String titel, String grund) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("event_type=").append(typ);
+        sb.append(" object=").append(titel);
+        if (grund != null) {
+            sb.append(' ').append("reason=").append(grund);
+        }
+        log.warn(sb.toString());
+    }
+}
+"""
+
+WERT = """\
+class A {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+    void handeln(String titel) {
+        log.warn(nachricht("authz_fail", titel));
+    }
+    private String nachricht(String typ, String titel) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("event_type=").append(typ).append(" object=").append(sauber(titel));
+        return sb.toString();
+    }
+    private String sauber(String w) {
+        return "[" + w + "]";
+    }
+}
+"""
+
+
+def _fixed(src, name="handeln"):
+    jf = JavaFile(src)
+    an = Analysis(jf)
+    call = [c for c in jf.all_calls() if c.method.name == name][0]
+    return [v.text.replace("\x00", "<W>").replace("\x01", "|") for v in an.views(call)]
+
+
+def test_aufbau_ueber_append_mit_festem_text():
+    assert _fixed(APPEND) == ["event_type=authz_fail object=<W> reason=<W>"]
+
+
+def test_fester_text_einer_wert_methode_eine_ebene_tief():
+    jf = JavaFile(WERT)
+    an = Analysis(jf)
+    call = [c for c in jf.all_calls() if c.method.name == "handeln"][0]
+    (v,) = an.views(call)
+    assert v.text.replace("\x00", "<W>") == "event_type=authz_fail object=<W>"
+    # Laufzeitwert bleibt der Aufruf selbst
+    assert [text(a.node) for a in v.args] == ['nachricht("authz_fail", titel)']
+
+
+def test_wert_methode_mit_zwei_return_bleibt_laufzeitwert():
+    src = WERT.replace("        return sb.toString();", "        if (titel == null) {\n            return \"-\";\n        }\n        return sb.toString();")
+    assert _fixed(src) == ["<W>"]
+
+
+def test_append_ohne_festen_text_bleibt_laufzeitwert():
+    src = APPEND.replace('sb.append("event_type=").append(typ);\n', "").replace(
+        'sb.append(" object=").append(titel);\n', "").replace("sb.append(' ').append(\"reason=\").append(grund);", "sb.append(grund);")
+    assert _fixed(src) == ["<W>"]
+
+
+def test_log_im_fangblock_um_die_pruefung_ist_das_log():
+    src = """\
+class A {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+    void handeln(String zahl) {
+        pruefe(zahl);
+    }
+    private void pruefe(String zahl) {
+        try {
+            Integer.parseInt(zahl);
+        } catch (NumberFormatException e) {
+            log.warn("event_type=input_validation_fail zahl={}", zahl);
+        }
+    }
+}
+"""
+    jf = JavaFile(src)
+    m = jf.by_name["pruefe"][0]
+    assert jf.is_helper(m)
+    assert [it[0] for it in jf.log_items(m)] == ["warn"]
+
+NOTFALL_PROBE = """\
+class A {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+    void handeln(String zahl) {
+        melde(zahl);
+    }
+    private void melde(String zahl) {
+        try {
+            VORARBEIT
+            log.info("zahl {}", zahl);
+        } catch (RuntimeException e) {
+            log.warn("event_type=input_validation_fail zahl={}", zahl);
+        }
+    }
+}
+"""
+
+
+def _probe(vorarbeit, schreiben='log.info("zahl {}", zahl);'):
+    src = NOTFALL_PROBE.replace("VORARBEIT", vorarbeit).replace('log.info("zahl {}", zahl);', schreiben)
+    jf = JavaFile(src)
+    m = jf.by_name["melde"][0]
+    return sorted(it[0] for it in jf.log_items(m)), jf.probe_catch(m)
+
+
+def test_try_mit_probeaufruf_macht_den_fangblock_zum_log_mit_marke():
+    assert _probe("Integer.parseInt(zahl);") == (["info", "warn"], True)
+    assert _probe("if (zahl != null) { Long.valueOf(zahl); }") == (["info", "warn"], True)
+
+
+def test_try_mit_erlaubter_vorarbeit_bleibt_notfall_log():
+    assert _probe("String z = zahl.trim();") == (["info"], False)
+    # Wert holen nach der Liste zu (11), auch mit einem solchen Aufruf im Wert
+    assert _probe("int n = Integer.valueOf(zahl);") == (["info"], False)
+    assert _probe("") == (["info"], False)
+
+
+def test_probeaufruf_im_argument_des_schreibens_zaehlt_nicht():
+    assert _probe("", 'log.info("zahl {}", Integer.parseInt(zahl));') == (["info"], False)
+
+
+def test_marke_am_treffer_bei_probeaufruf():
+    src = """\
+class A {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+    void handeln(String zahl) {
+        melde(zahl);
+    }
+    private void melde(String zahl) {
+        try {
+            Integer.parseInt(zahl);
+            log.info("zahl {}", zahl);
+        } catch (NumberFormatException e) {
+            log.warn("zahl {}", zahl);
+        }
+    }
+}
+"""
+    jf = JavaFile(src)
+    (c,) = jf.calls_in(jf.by_name["handeln"][0])
+    assert c.inner_conds == [] and jf.probe_catch(c.helper)

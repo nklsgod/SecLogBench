@@ -196,7 +196,9 @@ von `String.format` und `MessageFormat.format`) sind fester Text, alles andere
 sind Werte. Bei einer loggenden Hilfsmethode werden ihre Parameter durch die
 Argumente des Aufrufs ersetzt; ein dort übergebenes Literal ist fester Text.
 Hat eine Hilfsmethode mehrere Log-Anweisungen, gilt ein Feld nur als erfüllt,
-wenn jede Anweisung es erfüllt.
+wenn jede Anweisung es erfüllt. Seit Fassung 2 über die ganze Kette der
+Hilfsmethoden, ohne Notfall-Logs und mit dem Aufbau über `add`/`put` (siehe
+„Änderungen in Fassung 2“, (1) bis (3)).
 
 **Felder (FF2 a, D20, D29, D30, D40).** Geprüft wird jeder Log-Aufruf; in die
 Kennzahl gehen die Aufrufe an einer Soll-Stelle ein (T, T*, D).
@@ -331,8 +333,91 @@ weiteren Hilfsmethode), gilt der Aufruf als bedingter Log (wie in Fassung 1).
 Ein solcher Treffer bekommt die Marke `bedingung_in_hilfsmethode`, ohne Mangel.
 Ob die Bedingung dieselbe ist wie die der Prüfung, wird nicht bewiesen.
 
+**(1) Felder über die Kette.** Bei einem Aufruf einer Hilfsmethode liest der
+Bewerter jede Log-Anweisung, die über die Kette der Hilfsmethoden erreicht
+wird (Hilfsmethode, die eine Hilfsmethode aufruft, beliebig tief innerhalb der
+Datei), bis zu der Anweisung, die das Log schreibt. Auf jeder Ebene werden die
+Parameter durch die Argumente des Aufrufs ersetzt; ein Argument, das selbst ein
+Parameter der aufrufenden Hilfsmethode ist, wird weiter bis zum äußeren Aufruf
+ersetzt. Ein Feld ist wie bisher nur erfüllt, wenn jede so erreichte Anweisung
+es erfüllt. Die Stufe des Aufrufs kommt aus denselben Anweisungen. Für Methoden,
+die nur einen Wert liefern (`holeBenutzer()`), gilt weiter die Grenze „eine
+Ebene tief“ (D40 (4), D41 (6)): Namen im Rumpf der direkt aufgerufenen Methode
+zählen, tiefer nicht.
+
+**(2) Notfall-Log.** Eine Log-Anweisung (oder ein Aufruf einer Hilfsmethode)
+im Fangblock eines `try` in einer Hilfsmethode ist ein Notfall-Log, wenn der
+Rumpf dieses `try` selbst eine Log-Anweisung oder den Aufruf einer Methode
+enthält, die loggt. Ein Notfall-Log ist nicht das Log des Aufrufs: Stufe,
+Bedingungen und Felder werden daran nicht geprüft. Ein Log im Fangblock eines
+`try`, in dem nicht geloggt wird (`Integer.parseInt` im `try`), ist kein
+Notfall-Log: Ein Notfall-Log liegt nur vor, wenn das `try` das Schreiben selbst
+umschließt (Nachtrag zu D42 (b)), also im `try` ausschließlich das Schreiben
+und erlaubte Vorarbeit nach D42 (6) stehen. Ein Probeaufruf im `try` macht den
+Log im Fangblock zum echten Log; der Treffer bekommt dann die Marke
+`bedingung_in_hilfsmethode`. Mechanisches Kriterium:
+
+- Probeaufruf ist ein Aufruf als eigene Anweisung im Rumpf des `try` (auch in
+  inneren Blöcken), der nach der Liste zu (11) Probeaufruf ist: eine
+  statische Umwandlung (`parseInt`, `parseLong`, `valueOf`, `fromString` an
+  einem Klassennamen) oder dieselbe Prüfung wie der Aufhänger, der am Aufruf
+  der Log-Methode als nächste Anweisung steht;
+- erlaubte Vorarbeit nach der Liste zu (11), also kein Probeaufruf: jede
+  Deklaration und jede Zuweisung an eine lokale Variable, auch mit einem
+  solchen Aufruf im Wert, ein Aufruf, dessen Kette an einem Parameter oder
+  einer lokalen Variablen beginnt (`p.trim();`, `sb.append(…);`), der Aufruf
+  einer Methode der Datei und jeder Aufruf in den Argumenten des Schreibens;
+- jeder andere Aufruf als eigene Anweisung im `try` (`userDao.delete(id);`,
+  `Files.delete(pfad);`) macht die Methode nach (11) zur Methode mit eigener
+  Aufgabe; sie ist dann keine Hilfsmethode.
+
+
+**(3) Aufbau der Nachricht über `add`/`put`.** Wird ein Objekt geloggt, das
+mit `add(…)` oder `put(…)` aufgebaut wird, steht jeder feste Schlüssel als
+`Schlüssel=Wert` im festen Text, in der Reihenfolge des Ablaufs, der Wert wie
+ein Argument (fester Text, wenn er ein Textliteral ist, sonst Laufzeitwert).
+Erkannte Formen:
+
+- geloggt wird `x`, `x.toString()`, `x.build().toString()` oder eine lokale
+  Variable, die genau einmal mit einem solchen Ausdruck belegt wird; `x` ist
+  eine lokale Variable (auch über einen ersetzten Parameter);
+- `x.add("schluessel", wert)`, `x.put("schluessel", wert)`, auch als Kette
+  (`x.add(…).add(…)`);
+- der Schlüssel ist ein Textliteral oder ein Parameter, für den beim Aufruf
+  ein Textliteral eingesetzt ist;
+- `x` wird einer Methode der Datei übergeben, die am Parameter `add`/`put`
+  aufruft (`pflicht(b, "event_type", typ)` mit `b.add(schluessel, wert)`;
+  eine Ebene);
+- `x.add(e.getKey(), …)` in `for (… e : m.entrySet())`: die `put`-Aufrufe mit
+  festem Schlüssel an der Map `m`, auch wenn `m` als Parameter übergeben wird.
+
+Nachtrag zu D42 (c), dazu erkannt:
+
+- Aufbau über `append`: geloggt wird ein Objekt wie oben (`sb`,
+  `sb.toString()`), und an `sb` steht mindestens ein `append` mit festem Text.
+  Dann steht der Text aller `append(…)`-Aufrufe an `sb` (als Anweisung oder
+  Kette, auch am Parameter einer Methode der Datei, der `sb` übergeben wird;
+  eine Ebene) in der Reihenfolge des Ablaufs im festen Text. Ein Text- oder
+  Zeichenliteral ist fester Text, jedes andere Argument ein Laufzeitwert.
+- Fester Text einer Methode, die nur einen Wert liefert: Das geloggte Argument
+  ist der Aufruf einer Methode der Datei, die nicht loggt und genau ein
+  `return` hat, und zwar mit Wert. Der feste Text des zurückgegebenen
+  Ausdrucks (auch über `append` oder `add`/`put` darin) steht im festen Text,
+  die Parameter durch die Argumente des Aufrufs ersetzt. Eine Ebene tief: Ein
+  Aufruf einer weiteren Methode im zurückgegebenen Ausdruck bleibt ein
+  Laufzeitwert. Als Laufzeitwert zählt der Aufruf selbst wie bisher (für
+  verbotene Daten und Zeileninjektion ändert sich nichts).
+
+Nicht erkannt: andere Methodennamen (`addNull`, `set…`), Schlüssel aus
+Variablen oder Konstanten, ein Wert aus einem Bedingungsausdruck als fester
+Text.
+
 ## Grenzen
 
+- Probeaufruf und Notfall-Log (Nachtrag zu D42 (b), Wahl (a)): Ein Aufruf im
+  Wert einer Deklaration gilt als Vorarbeit (`int n = Integer.parseInt(p);`).
+  Steht im selben `try` ein Log, bleibt der Log im Fangblock ein Notfall-Log,
+  auch wenn die Umwandlung die eigentliche Prüfung ist.
 - „Dieselbe Prüfung“ beim Probeaufruf (Nachtrag zu D42 (b), technische
   Festlegung): verglichen werden der Methodenname und die Zahl der Argumente,
   nicht die Argumente selbst und nicht das Objekt des Aufrufs.
