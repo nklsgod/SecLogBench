@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Listen zur Handeinordnung aus der Rechnung mit Bewerter Fassung 2 (D42 (12), (15)):
 
-    python evaluator/listen_handeinordnung.py
+    python evaluator/listen_handeinordnung.py [--fassung 3]
+
+Ohne Angabe aus der Rechnung mit Fassung 2 (eval/study_v2/), mit --fassung 3 aus
+eval/study_v3/ (Bewerter Fassung 3).
 
 - eval/study_v2/tabellen/nicht_zugeordnet.csv: nicht zugeordnete Soll-Stellen
   mit den Zeilen der Kandidaten in der Ausgabe und leeren Spalten für die
@@ -144,8 +147,11 @@ def sample_e_s(plan: list[dict], sealed: set[str]) -> None:
     print(f"Stichprobe E/S: {len(rows)} von {len(keys)} Codestellen in {len(strata)} Dateien")
 
 
-def main() -> int:
-    au.configure(2)
+def main(argv=None) -> int:
+    import argparse  # noqa: PLC0415
+    ap = argparse.ArgumentParser(description="Listen zur Handeinordnung")
+    ap.add_argument("--fassung", type=int, choices=(2, 3), default=2)
+    au.configure(ap.parse_args(argv).fassung)
     plan = au.read_csv(au.STUDY / "plan.csv")
     sealed = au.sample_ids()
     if len(sealed) != au.SAMPLE_SIZE:
