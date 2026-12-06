@@ -68,7 +68,8 @@ Tests gesetzt; unter `runs/` wird für Tests nichts angelegt.
 Mängel: `stufe_zu_niedrig`, `vor_der_aktion`, `sachfremde_bedingung`,
 `bedingung_fehlt`. Marken: `vorgezogen`, `ueber_hilfsmethode`,
 `zusatzbedingung`, `fangblock`, `gleichwertige_stelle`,
-`zuordnung_ueber_symbols`, `weitere_aktion_davor`, `gesammelte_fehler`. Marken sind keine Mängel,
+`zuordnung_ueber_symbols`, `weitere_aktion_davor`, `gesammelte_fehler`, seit Fassung 2
+`bedingung_in_hilfsmethode`. Marken sind keine Mängel,
 sondern Hinweise zum Nachschauen von Hand.
 
 ## Regeln in der Umsetzung
@@ -316,6 +317,19 @@ Hilfsmethode: Ihre Log-Anweisungen zählen dort, wo sie stehen, als direkte
 Log-Anweisungen ihrer Methode. Liegt der Aufhänger einer Soll-Stelle im Rumpf
 einer solchen Methode, treffen die Logs dort die Stelle selbst; der Aufruf der
 Methode ist kein Log-Aufruf.
+
+**(6) Hilfsmethode mit Vorarbeit.** Der Aufruf einer Hilfsmethode nach (11)
+gilt überall als Log-Aufruf, auch „direkt vor der Prüfung“ (D29 (1), D31 (6)):
+Zwischen einem vorgezogenen Log und dem Anker und zwischen einem Fangblock und
+der einzigen Anweisung im `try` darf er stehen, auch wenn die Hilfsmethode
+vorher Werte holt oder aufbereitet. Eine Methode, die selbst prüft und abbricht,
+ist nach (11) keine Hilfsmethode und unterbricht die Suche weiter (D32 (4)).
+
+**(7) Eigene Bedingung in der Hilfsmethode.** Stehen alle Log-Anweisungen
+einer Hilfsmethode unter einer Bedingung in ihrem Rumpf (oder im Rumpf einer
+weiteren Hilfsmethode), gilt der Aufruf als bedingter Log (wie in Fassung 1).
+Ein solcher Treffer bekommt die Marke `bedingung_in_hilfsmethode`, ohne Mangel.
+Ob die Bedingung dieselbe ist wie die der Prüfung, wird nicht bewiesen.
 
 ## Grenzen
 

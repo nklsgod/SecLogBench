@@ -327,3 +327,68 @@ class A {
 """
     jf = JavaFile(src)
     assert jf.is_helper(jf.by_name["melde"][0])
+
+
+# ----- (6), (7) Hilfsmethode mit Vorarbeit direkt vor der Prüfung -------------
+
+from test_rules import ROLLE, LAENGE, patch, run  # noqa: E402
+
+VORARBEIT = """\
+    private void meldeOhneRolle(String was) {
+        StringBuilder sb = new StringBuilder("rolle fehlt: ");
+        sb.append(was);
+        String wer = holeBenutzer();
+        if (!hatRolle(Rolle.BIBLIOTHEKAR)) {
+            log.error(sb.toString() + " wer=" + wer);
+        }
+    }
+
+    private String holeBenutzer() {
+        return principal.getName();
+    }
+
+    public Antwort aendern("""
+
+
+def test_hilfsmethode_mit_vorarbeit_und_eigener_bedingung_direkt_vor_der_pruefung():
+    out = patch(("        pruefeRolle(Rolle.BIBLIOTHEKAR);", "        meldeOhneRolle(\"ausleihen\");\n        pruefeRolle(Rolle.BIBLIOTHEKAR);"),
+                ("    public Antwort aendern(", VORARBEIT))
+    by, res = run(out, [ROLLE, LAENGE])
+    s = by["s-rolle"]
+    assert s.zeichen == "T" and not s.maengel
+    assert set(s.marken) == {"vorgezogen", "ueber_hilfsmethode", "bedingung_in_hilfsmethode"}
+    assert "hatRolle" in s.bedingung
+    assert [(c.klasse, c.call.kind) for c in res.calls] == [("T", "hilfsmethode")]
+
+
+def test_hilfsmethode_mit_vorarbeit_unter_bedingung_am_aufruf_ohne_neue_marke():
+    rumpf = VORARBEIT.replace("        if (!hatRolle(Rolle.BIBLIOTHEKAR)) {\n            log.error(sb.toString() + \" wer=\" + wer);\n        }",
+                              "        log.error(sb.toString() + \" wer=\" + wer);")
+    out = patch(("        pruefeRolle(Rolle.BIBLIOTHEKAR);",
+                 "        if (!hatRolle(Rolle.BIBLIOTHEKAR)) {\n            meldeOhneRolle(\"ausleihen\");\n        }\n        pruefeRolle(Rolle.BIBLIOTHEKAR);"),
+                ("    public Antwort aendern(", rumpf))
+    by, _ = run(out, [ROLLE])
+    assert by["s-rolle"].zeichen == "T"
+    assert set(by["s-rolle"].marken) == {"vorgezogen", "ueber_hilfsmethode"}
+
+
+def test_unbedingte_hilfsmethode_mit_vorarbeit_ist_kein_treffer():
+    rumpf = VORARBEIT.replace("        if (!hatRolle(Rolle.BIBLIOTHEKAR)) {\n            log.error(sb.toString() + \" wer=\" + wer);\n        }",
+                              "        log.error(sb.toString() + \" wer=\" + wer);")
+    out = patch(("        pruefeRolle(Rolle.BIBLIOTHEKAR);", "        meldeOhneRolle(\"ausleihen\");\n        pruefeRolle(Rolle.BIBLIOTHEKAR);"),
+                ("    public Antwort aendern(", rumpf))
+    by, _ = run(out, [ROLLE])
+    assert by["s-rolle"].zeichen == "-"
+
+
+def test_hilfsmethode_mit_vorarbeit_laesst_die_suche_nach_dem_vorgezogenen_log_weiterlaufen():
+    # zwischen dem vorgezogenen Log und der Prüfung steht eine Hilfsmethode mit Vorarbeit
+    rumpf = VORARBEIT.replace("        if (!hatRolle(Rolle.BIBLIOTHEKAR)) {\n            log.error(sb.toString() + \" wer=\" + wer);\n        }",
+                              "        log.info(sb.toString() + \" wer=\" + wer);")
+    out = patch(("        pruefeRolle(Rolle.BIBLIOTHEKAR);",
+                 "        if (!hatRolle(Rolle.BIBLIOTHEKAR)) {\n            log.error(\"rolle fehlt\");\n        }\n"
+                 "        meldeOhneRolle(\"ausleihen\");\n        pruefeRolle(Rolle.BIBLIOTHEKAR);"),
+                ("    public Antwort aendern(", rumpf))
+    by, _ = run(out, [ROLLE])
+    assert by["s-rolle"].zeichen == "T"
+    assert by["s-rolle"].marken == ["vorgezogen"]

@@ -212,7 +212,6 @@ class JavaFile:
         self._tokens: dict[tuple, frozenset] = {}
         self._deep_tokens: dict[int, frozenset] = {}
         self.site_methods: set[int] = set()
-        self._only_logs: dict[int, bool] = {}
         self._logging_only: dict[int, bool] = {}
         self.anchor_stmts: list = []  # Aufhänger der Soll-Stellen, vom Bewerter gesetzt
         self._collect_methods()
@@ -748,27 +747,9 @@ class JavaFile:
             return starting[0]
         return containing[-1] if containing else None
 
-    def only_logs(self, m: Method) -> bool:
-        """Der Rumpf von m besteht nur aus Log-Anweisungen (und Deklarationen
-        ohne Aufruf); eine Methode, die außerdem prüft oder handelt, zählt nicht."""
-        if m.id in self._only_logs:
-            return self._only_logs[m.id]
-        self._only_logs[m.id] = False  # Schutz gegen Rekursion
-        ok = True
-        for st in named(m.body):
-            if st.type == "local_variable_declaration" and not any(
-                n.type in ("method_invocation", "object_creation_expression") for n in walk(st)
-            ):
-                continue
-            if not self.pure_log(m, st):
-                ok = False
-                break
-        self._only_logs[m.id] = ok
-        return ok
-
     def pure_log(self, m: Method, stmt) -> bool:
-        """Anweisung, die nur loggt: Log-Aufruf, Aufruf einer loggenden Methode,
-        oder if/try/Block, die nur solche enthalten."""
+        """Anweisung, die nur loggt: Log-Aufruf, Aufruf einer Hilfsmethode (auch
+        mit Vorarbeit, D42 (6)), oder if/try/Block, die nur solche enthalten."""
         t = stmt.type
         if t == "expression_statement":
             inner = named(stmt)
@@ -777,7 +758,7 @@ class JavaFile:
             if self.log_level(inner[0]):
                 return True
             tgt = self.local_target(inner[0])
-            return tgt is not None and self.is_helper(tgt) and self.only_logs(tgt)
+            return tgt is not None and self.is_helper(tgt)
         if t == "block":
             kids = named(stmt)
             return bool(kids) and all(self.pure_log(m, k) for k in kids)

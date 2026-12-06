@@ -867,6 +867,9 @@ class Evaluation:
             for h in hits:
                 if h.call.kind == "hilfsmethode":
                     h.marken.add("ueber_hilfsmethode")
+                    if h.call.inner_conds:
+                        # eigene Bedingung in der Hilfsmethode: Treffer mit Marke, kein Mangel (D42 (7))
+                        h.marken.add("bedingung_in_hilfsmethode")
             raw.append(hits)
 
         # Ein Sammel-Log zählt für keine Soll-Stelle (D39 (5))
