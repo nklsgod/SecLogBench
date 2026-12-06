@@ -672,3 +672,21 @@ Festlegungen zu den Stichproben (06.12., im Dialog gewählt): Zufallswert 202612
 Folgen: neue Fassung des Bewerters mit eigenem Tag (evaluator-v2), je Punkt mit berichteter Wirkung; alle Läufe neu gerechnet, Tabellen alt und neu nebeneinander; Abgleich mit den zwölf Läufen wiederholt. Von Hand offen: zweite Stichprobe (4 Läufe), 18 nicht zugeordnete Stellen, 60 Codestellen E/S. Die Zahlen vom 28.11. (D41) bleiben als erste Rechnung erhalten.
 
 Erwähnen in: Implementierung (Bewerter und Absicherung), Evaluation (beide Rechnungen, Übereinstimmung vorher/nachher/zweite Stichprobe), Validität (Bewerter nach Kenntnis vorläufiger Ergebnisse berichtigt; Handeinordnung nicht blind; statische Näherungen).
+
+Nachtrag vom 06.12.2026 (Rückfragen an Haltepunkt 3 von Auftrag B12)
+
+(a) Zu (8): Ein am Aufruf aufgelöster Vergleich zählt nicht als Bedingung des Logs. Begründung: „Weil am Aufruf ohnehin feststeht, welcher Zweig läuft, und jeder Zweig loggt, sodass das Log an dieser Stelle immer ausgeführt wird und gar nicht bedingt ist.“
+
+(b) Zu (6) und (11): Ein Aufruf an einem anderen Objekt ist in einer Log-Methode erlaubt, wenn er im try steht und nur die Log-Bedingung prüft; der Log im Fangblock ist dann das Log. Ein Notfall-Log nach (2) liegt nur vor, wenn das try das Schreiben selbst umschließt. Ein return ohne Wert ist erlaubt. Ein Fangblock ist nur dann ein Notfall-Log, wenn im try ausschließlich das Schreiben und erlaubte Vorarbeit nach D42 (6) stehen, während ein Probeaufruf wie parseInt oder valueOf ihn zum echten Log mit Marke macht. Es gilt der Wortlaut von D42 (6). Ein Rückgabewert zählt mechanisch als nicht weiterverwendet, solange der Aufruf überall als eigene Anweisung steht. Begründung: „Weil der Fangblock hier kein fehlgeschlagenes Schreiben des Logs abfängt, sondern selbst die eigentliche Bedingung darstellt, die bei einer fehlerhaften Eingabe das Sicherheits-Log auslöst.“
+
+Zum Probeaufruf gilt Möglichkeit (a): Ein Aufruf im Wert einer Deklaration gilt als Vorarbeit; steht im selben try ein Log, bleibt der Log im Fangblock ein Notfall-Log. Begründung: „Ich nehme (a), weil (b) das Notfall-Log aus logSecurity wieder zum echten Log machen und damit D42 (2) genau in dem betreffenden Lauf aushebeln würde, während sich die schmale Lücke bei (a) einfach als Grenze dokumentieren lässt und der Umbau für eine dritte Fassung nicht lohnt.“
+
+Probeaufruf ist nur, nach dem Vorbild der Encoder-Liste aus D40 (39): 1. statische Umwandlungen der Laufzeitbibliothek: parseInt, parseLong, valueOf, fromString (Liste im README, was dort nicht steht, zählt nicht); 2. der Aufruf, der an der Aufrufstelle direkt nach der Log-Methode steht und Aufhänger der Soll-Stelle ist (dieselbe Prüfung, vorab ausprobiert). Jeder andere Aufruf als eigene Anweisung im try, der kein Schreiben und keine erlaubte Vorarbeit ist, macht die Methode zur Methode mit eigener Aufgabe nach D42 (11). Begründung: „Weil so eine Methode nach D42 (11) Arbeit der Anwendung erledigt und keine Hilfsmethode ist.“
+
+Technische Festlegungen dazu (bestätigt am 06.12.2026): Ein Klassenname vor einer statischen Umwandlung wird am Großbuchstaben am Anfang seines letzten Namensteils erkannt; ob die Klasse zur Laufzeitbibliothek gehört, wird nicht geprüft. „Dieselbe Prüfung“ heißt: gleicher Methodenname und gleiche Zahl der Argumente, die Argumente selbst werden nicht verglichen.
+
+(c) Zu (3): Es zählen auch ein fester Schlüssel, der über eine Methode der Datei an add weitergereicht wird, put an einer Map, die ins geloggte Objekt eingeht, der Aufbau über StringBuilder.append mit festem Text, und fester Text, den eine Methode zurückgibt, die nur einen Wert liefert (eine Ebene tief). Begründung: „Weil am Ende exakt dieselbe feste Information im Log ankommt und ich messe, was tatsächlich geloggt wird – nicht, über welche Java-Syntax der Text zusammengebaut wurde.“
+
+(d) Zu (4): replace mit den Zeichen '\r' und '\n' zählt wie die Schreibweise als Text. Begründung: „Weil die Schreibweise mit einfachen Anführungszeichen als char zur Laufzeit exakt dieselbe Wirkung hat wie ein String mit doppelten Anführungszeichen und es nach D40 (16) auf den Inhalt statt die Schreibweise ankommt.“
+
+(e) Folge von (11), ohne neue Entscheidung: In Prüfstein 2 sinken die Log-Aufrufe von 40 auf 37 und die Logs der Klasse T von 26 auf 23; die Zeichen der Stellen bleiben gleich.
