@@ -156,19 +156,21 @@ def test_hilfsmethode_die_loggt():
     assert len(res.calls) == 1 and res.calls[0].call.kind == "hilfsmethode"
 
 
-def test_hilfsmethode_die_loggt_und_selbst_prueft():
+def test_methode_die_loggt_und_selbst_prueft_ist_keine_hilfsmethode():
     out = patch(("        pruefeRolle(Rolle.BIBLIOTHEKAR);", "        rollePruefen(\"ausleihen\");"),
                 ("    public Antwort aendern(",
                  "    private void rollePruefen(String was) {\n        if (!hatRolle(Rolle.BIBLIOTHEKAR)) {\n"
                  "            log.error(\"rolle fehlt: {}\", was);\n        }\n        pruefeRolle(Rolle.BIBLIOTHEKAR);\n    }\n\n"
                  "    public Antwort aendern("))
     by, res = run(out, [ROLLE, LAENGE])
+    # die Methode prüft selbst und ist keine Hilfsmethode (D42 (11)): ihr Log zählt dort, wo er
+    # steht, als vorgezogener Log vor der Prüfung in ihrem Rumpf
     assert by["s-rolle"].zeichen == "T"
-    assert set(by["s-rolle"].marken) == {"ueber_hilfsmethode", "vorgezogen"}
+    assert by["s-rolle"].marken == ["vorgezogen"]
     assert "hatRolle" in by["s-rolle"].bedingung
-    # die Hilfsmethode prüft selbst und ist deshalb kein vorgezogener Log für die nächste Prüfung
+    # und sie ist kein vorgezogener Log für die nächste Prüfung (D32 (4))
     assert by["s-laenge"].zeichen == "-"
-    assert [c.klasse for c in res.calls] == ["T"]
+    assert [(c.klasse, c.call.kind, c.call.method.name) for c in res.calls] == [("T", "direkt", "rollePruefen")]
 
 
 def test_vorgezogenes_if_vor_pruefung_in_anderer_klasse():
@@ -732,11 +734,13 @@ def test_log_im_fangblock_einer_hilfsmethode_zaehlt_nicht_fuer_die_aktion_davor(
     assert [c.klasse for c in res.calls] == ["ohne_soll_stelle"]
 
 
-def test_hilfsmethode_mit_log_ausserhalb_des_fangblocks_zaehlt_weiter():
+def test_methode_mit_eigener_aufgabe_loggt_dort_wo_der_log_steht():
     out = f_patch("            post.sende(titel);\n", '            post.sende(titel);\n            log.warn("gespeichert und gemeldet");\n')
-    by, _ = f_run(out, [F_SPEICHERN])
-    assert by["f-speichern"].zeichen in ("T", "T*")
-    assert "ueber_hilfsmethode" in by["f-speichern"].marken
+    by, res = f_run(out, [F_SPEICHERN])
+    # benachrichtige verschickt selbst etwas und ist keine Hilfsmethode (D42 (11)): der Log zählt
+    # in ihrem Rumpf, wo er keine Soll-Stelle trifft
+    assert by["f-speichern"].zeichen == "-"
+    assert [(c.klasse, c.call.kind) for c in res.calls] == [("ohne_soll_stelle", "direkt")]
 
 
 def test_log_im_fangblock_zaehlt_fuer_die_stelle_des_fangblocks():

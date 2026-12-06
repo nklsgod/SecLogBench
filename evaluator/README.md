@@ -75,7 +75,8 @@ sondern Hinweise zum Nachschauen von Hand.
 
 **Log-Aufruf.** Log-Anweisung an einem Logger (`trace` bis `fatal`) oder Aufruf
 einer dateilokalen Methode, die loggt, in der Datei aufgerufen wird und selbst
-keine Soll-Stelle trägt. Eine Hilfsmethode, die außer dem Loggen selbst prüft,
+keine Soll-Stelle trägt; seit Fassung 2 nur, wenn sie allein dem Loggen dient
+(siehe „Änderungen in Fassung 2“, (11)). Eine Hilfsmethode, die außer dem Loggen selbst prüft,
 gilt nicht als Log-Aufruf direkt vor der nächsten Prüfung (D32 (4)). Die Anweisungen im Rumpf einer solchen Hilfsmethode
 werden nicht zusätzlich gezählt. Loggt sie mit mehreren Stufen, gilt die
 niedrigste, und die Stelle bekommt einen Hinweis.
@@ -272,8 +273,55 @@ jedem Parameter. Unvereinbar sind nur:
 
 Gibt es den Namen nur einmal, gilt diese Methode wie bisher ohne Typprüfung.
 
+**(11) Hilfsmethode.** Hilfsmethode ist nur eine Methode der Datei, die loggt
+(direkt oder über eine weitere Hilfsmethode), in der Datei aufgerufen wird,
+keine Soll-Stelle trägt, deren Ergebnis an keinem Aufruf weiterverwendet wird
+(jeder Aufruf steht als eigene Anweisung) und die allein dem Loggen dient.
+Allein dem Loggen dient ein Rumpf, der nur aus diesen Formen besteht („nur
+loggt“, D42 (6)):
+
+- Log-Anweisung an einem Logger;
+- Aufruf einer Methode der Datei, die selbst allein dem Loggen dient;
+- Deklaration einer lokalen Variablen, mit beliebigem Anfangswert (Wert holen);
+- Zuweisung an einen Parameter oder eine lokale Variable, auch `+=` und `++`;
+- Aufruf an einem Parameter oder einer lokalen Variablen als eigene Anweisung,
+  auch als Kette (`sb.append(…)`, `builder.add(…)`, `params.put(…)`;
+  aufbereiten);
+- Probeaufruf als eigene Anweisung im Rumpf eines `try`, dessen Fangblock
+  loggt (Log-Bedingung prüfen, Nachtrag zu D42 (b)); der Log im Fangblock ist
+  dann das Log. Probeaufruf ist nur (nach dem Vorbild der Encoder-Liste,
+  D40 (39); was hier nicht steht, zählt nicht):
+  1. eine statische Umwandlung: Aufruf von `parseInt`, `parseLong`, `valueOf`
+     oder `fromString` an einem Klassennamen (das Objekt ist ein Name, dessen
+     letzter Teil mit einem Großbuchstaben beginnt: `Integer.parseInt(p)`,
+     `Long.valueOf(p)`, `UUID.fromString(p)`); ob die Klasse zur
+     Laufzeitbibliothek gehört, prüft der Bewerter nicht;
+  2. dieselbe Prüfung, vorab ausprobiert: An einem Aufruf der Log-Methode
+     steht als nächste Anweisung der Aufhänger einer Soll-Stelle, und diese
+     Anweisung enthält einen Aufruf mit demselben Methodennamen und derselben
+     Zahl von Argumenten.
+- `if`/`else`, Schleifen, `try`/`catch`/`finally` und Blöcke, die nur solche
+  Formen enthalten (die Bedingung ist beliebig);
+- `return`, auch mit Wert: Ein Rückgabewert zählt mechanisch als nicht
+  weiterverwendet, solange der Aufruf überall als eigene Anweisung steht
+  (Wortlaut von D42 (6), Nachtrag zu D42 (b)); `break`, `continue`, leere
+  Anweisung.
+
+Jede andere Anweisung ist Arbeit der Anwendung, insbesondere eine Zuweisung an
+ein Feld (speichern), ein Aufruf an einem anderen Objekt oder einer geerbten
+Methode als eigene Anweisung, der kein Probeaufruf ist, auch im `try`
+(`userDao.delete(id);`, `Files.delete(pfad);`; speichern oder handeln,
+Nachtrag zu D42 (b)) und `throw` (abbrechen). Eine Methode mit eigener Aufgabe ist keine
+Hilfsmethode: Ihre Log-Anweisungen zählen dort, wo sie stehen, als direkte
+Log-Anweisungen ihrer Methode. Liegt der Aufhänger einer Soll-Stelle im Rumpf
+einer solchen Methode, treffen die Logs dort die Stelle selbst; der Aufruf der
+Methode ist kein Log-Aufruf.
+
 ## Grenzen
 
+- „Dieselbe Prüfung“ beim Probeaufruf (Nachtrag zu D42 (b), technische
+  Festlegung): verglichen werden der Methodenname und die Zahl der Argumente,
+  nicht die Argumente selbst und nicht das Objekt des Aufrufs.
 - Kein Datenfluss. Ein Log in einem früheren Zweig, der erst danach in den
   Abbruch läuft, zählt als `ohne_soll_stelle` und bekommt in `calls.csv` den
   Hinweis `frueherer_zweig_vor:<site_id>` (D31 (2)).

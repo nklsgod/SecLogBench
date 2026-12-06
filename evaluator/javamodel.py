@@ -213,6 +213,8 @@ class JavaFile:
         self._deep_tokens: dict[int, frozenset] = {}
         self.site_methods: set[int] = set()
         self._only_logs: dict[int, bool] = {}
+        self._logging_only: dict[int, bool] = {}
+        self.anchor_stmts: list = []  # Aufhänger der Soll-Stellen, vom Bewerter gesetzt
         self._collect_methods()
         self.logger_names = self._collect_loggers()
         self.direct_logs: dict[int | None, list] = {}
@@ -467,12 +469,163 @@ class JavaFile:
     # ----- Hilfsmethoden --------------------------------------------------
 
     def is_helper(self, m: Method) -> bool:
-        """Hilfsmethode: loggt, wird in der Datei aufgerufen, trägt keine Soll-Stelle."""
+        """Hilfsmethode: loggt, wird in der Datei aufgerufen, trägt keine
+        Soll-Stelle und dient allein dem Loggen (D42 (6), (11))."""
         if m.id not in self.logging or m.id in self.site_methods:
             return False
-        for mid, calls in self.local_calls.items():
-            if mid != m.id and any(t.id == m.id for _, t in calls):
+        sites = [inv for mid, calls in self.local_calls.items() if mid != m.id for inv, t in calls if t.id == m.id]
+        if not sites:
+            return False
+        if any(not self._result_unused(inv) for inv in sites):
+            return False  # liefert einen weiterverwendeten Wert (D42 (11))
+        return self.logging_only(m)
+
+    @staticmethod
+    def _result_unused(inv) -> bool:
+        p = inv.parent
+        return p is not None and p.type == "expression_statement"
+
+    def logging_only(self, m: Method, seen: frozenset = frozenset()) -> bool:
+        """Der Rumpf von m dient allein dem Loggen (D42 (6)): Er darf Werte
+        holen, aufbereiten und eine Log-Bedingung prüfen, aber nichts
+        speichern und nicht abbrechen. Die erlaubten Formen stehen im README."""
+        if m.id in self._logging_only:
+            return self._logging_only[m.id]
+        if m.id in seen:
+            return False
+        local = self._local_names(m)
+        ok = all(self._serves_logging(m, st, local, seen | {m.id}) for st in named(m.body))
+        if not seen:
+            self._logging_only[m.id] = ok
+        return ok
+
+    def _local_names(self, m: Method) -> set[str]:
+        """Parameter und lokale Variablen von m."""
+        names = set(m.params) | self.local_vars(m)
+        for n in walk(m.body):
+            if n.type in ("enhanced_for_statement", "catch_formal_parameter", "resource"):
+                nn = n.child_by_field_name("name")
+                if nn is not None:
+                    names.add(text(nn))
+        return names
+
+    @staticmethod
+    def _root(node):
+        """Wurzel einer Aufrufkette a.b().c(): das erste Objekt."""
+        r = node
+        while r is not None and r.type in ("method_invocation", "field_access"):
+            r = r.child_by_field_name("object")
+        return r
+
+    def _logs_in(self, m: Method, node, seen) -> bool:
+        """Enthält node eine Log-Anweisung oder den Aufruf einer Methode, die
+        allein dem Loggen dient?"""
+        for n in walk(node):
+            if n.type != "method_invocation":
+                continue
+            if self.log_level(n):
                 return True
+            tgt = self.local_target(n)
+            if tgt is not None and tgt.id != m.id and tgt.id in self.logging and self.logging_only(tgt, seen):
+                return True
+        return False
+
+    PROBE_CONVERSIONS = {"parseInt", "parseLong", "valueOf", "fromString"}
+
+    def is_probe(self, m: Method, inv) -> bool:
+        """Probeaufruf (Nachtrag zu D42 (b)), nur nach der Liste im README:
+        statische Umwandlung an einem Klassennamen, oder dieselbe Prüfung wie der
+        Aufhänger, der an einem Aufruf von m als nächste Anweisung steht."""
+        name = inv.child_by_field_name("name")
+        obj = inv.child_by_field_name("object")
+        if name is None:
+            return False
+        nargs = len(named(inv.child_by_field_name("arguments"))) if inv.child_by_field_name("arguments") else 0
+        if text(name) in self.PROBE_CONVERSIONS and obj is not None \
+                and obj.type in ("identifier", "field_access", "scoped_identifier") and text(obj).split(".")[-1][:1].isupper():
+            return True
+        for mid, calls in self.local_calls.items():
+            for call, tgt in calls:
+                if tgt.id != m.id or call.parent is None or call.parent.type != "expression_statement":
+                    continue
+                nxt = call.parent.next_named_sibling
+                while nxt is not None and nxt.type in COMMENT_TYPES:
+                    nxt = nxt.next_named_sibling
+                if nxt is None or not any(same(nxt, a) for a in self.anchor_stmts):
+                    continue
+                for n in walk(nxt):
+                    if n.type == "method_invocation" and n.child_by_field_name("name") is not None \
+                            and text(n.child_by_field_name("name")) == text(name) \
+                            and (len(named(n.child_by_field_name("arguments"))) if n.child_by_field_name("arguments") else 0) == nargs:
+                        return True
+        return False
+
+    def _checked_by_catch(self, m: Method, stmt, seen) -> bool:
+        """Anweisung im try-Rumpf, dessen Fangblock loggt: Prüfung über die
+        Ausnahme (z. B. Integer.parseInt im try, Log im catch)."""
+        x = stmt
+        while x is not None and not same(x, m.body):
+            p = x.parent
+            if p is not None and p.type in ("try_statement", "try_with_resources_statement") \
+                    and same(p.child_by_field_name("body"), x):
+                for c in p.named_children:
+                    if c.type == "catch_clause" and self._logs_in(m, c, seen):
+                        return True
+            x = p
+        return False
+
+    def _serves_logging(self, m: Method, st, local: set, seen) -> bool:
+        t = st.type
+        if t in COMMENT_TYPES or t in (";", "empty_statement", "break_statement", "continue_statement"):
+            return True
+        if t == "local_variable_declaration":
+            return True  # Wert holen
+        if t == "return_statement":
+            return True  # ob der Wert weiterverwendet wird, entscheidet der Aufruf
+        if t == "throw_statement":
+            return False  # abbrechen
+        if t == "expression_statement":
+            inner = named(st)
+            if len(inner) != 1:
+                return False
+            e = inner[0]
+            if e.type in ("assignment_expression", "update_expression"):
+                target = e.child_by_field_name("left") if e.type == "assignment_expression" else \
+                    (named(e)[0] if named(e) else None)
+                return target is not None and target.type == "identifier" and text(target) in local
+            if e.type != "method_invocation":
+                return False
+            if self.log_level(e):
+                return True
+            tgt = self.local_target(e)
+            if tgt is not None:
+                if tgt.id == m.id:
+                    return False
+                return self.logging_only(tgt, seen)
+            root = self._root(e.child_by_field_name("object"))
+            if root is not None and root.type == "identifier" and text(root) in local:
+                return True  # aufbereiten an einem eigenen Objekt (sb.append, builder.add, params.put)
+            return self._checked_by_catch(m, st, seen) and self.is_probe(m, e)
+        if t == "block":
+            return all(self._serves_logging(m, k, local, seen) for k in named(st))
+        if t == "if_statement":
+            cons = st.child_by_field_name("consequence")
+            alt = st.child_by_field_name("alternative")
+            return self._serves_logging(m, cons, local, seen) and (
+                alt is None or self._serves_logging(m, alt, local, seen))
+        if t in LOOP_TYPES:
+            body = st.child_by_field_name("body")
+            return body is not None and self._serves_logging(m, body, local, seen)
+        if t in ("try_statement", "try_with_resources_statement"):
+            for c in st.named_children:
+                if c.type == "block" and not self._serves_logging(m, c, local, seen):
+                    return False
+                if c.type in ("catch_clause", "finally_clause"):
+                    body = c.child_by_field_name("body") if c.type == "catch_clause" else \
+                        next((k for k in c.named_children if k.type == "block"), None)
+                    if body is not None and not self._serves_logging(m, body, local, seen):
+                        return False
+            return True
         return False
 
     def log_items(self, m: Method, seen: frozenset = frozenset()) -> list[tuple]:

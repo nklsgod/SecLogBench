@@ -117,3 +117,213 @@ class Regal {
 """
     jf = JavaFile(src)
     assert jf.local_target(calls_named(jf, "melde")[0]) is not None
+
+
+# ----- (11) Hilfsmethode dient allein dem Loggen ------------------------------
+
+def klasse(rumpf: str, aufruf: str = "melde(titel);") -> str:
+    return f"""\
+class Regal {{
+    private static final Log log = LogFactory.getLog(Regal.class);
+    private String zuletzt;
+
+    void ausleihen(String titel) {{
+        {aufruf}
+    }}
+
+{rumpf}
+}}
+"""
+
+
+def helper(src: str, name: str = "melde") -> bool:
+    jf = JavaFile(src)
+    return jf.is_helper(jf.by_name[name][0])
+
+
+def test_hilfsmethode_mit_vorarbeit_dient_allein_dem_loggen():
+    rumpf = """\
+    private void melde(String titel) {
+        StringBuilder sb = new StringBuilder("ausleihe");
+        Map<String, String> felder = new HashMap<>();
+        felder.put("titel", titel);
+        for (Map.Entry<String, String> e : felder.entrySet()) {
+            sb.append(' ').append(e.getKey()).append('=').append(e.getValue());
+        }
+        String wer = holeBenutzer();
+        if (wer != null) {
+            sb.append(" wer=").append(wer);
+        }
+        try {
+            log.warn(sb.toString());
+        } catch (Exception e) {
+            // Loggen darf nichts ändern
+        }
+    }
+
+    private String holeBenutzer() {
+        return principal.getName();
+    }"""
+    assert helper(klasse(rumpf))
+
+
+def test_methode_die_ein_feld_setzt_ist_keine_hilfsmethode():
+    rumpf = """\
+    private void melde(String titel) {
+        zuletzt = titel;
+        log.warn("ausleihe {}", titel);
+    }"""
+    assert not helper(klasse(rumpf))
+
+
+def test_methode_die_an_fremdem_objekt_handelt_ist_keine_hilfsmethode():
+    rumpf = """\
+    private void melde(String titel) {
+        lager.verleihe(titel);
+        log.warn("ausleihe {}", titel);
+    }"""
+    src = klasse(rumpf)
+    assert not helper(src)
+    jf = JavaFile(src)
+    # der Log zählt dort, wo er steht
+    assert [(c.kind, c.line, c.method.name) for c in jf.all_calls()] == [("direkt", 11, "melde")]
+
+
+def test_methode_die_abbricht_ist_keine_hilfsmethode():
+    rumpf = """\
+    private void melde(String titel) {
+        if (titel == null) {
+            log.warn("ohne titel");
+            throw new Abgelehnt();
+        }
+    }"""
+    assert not helper(klasse(rumpf))
+
+
+def test_methode_mit_weiterverwendetem_wert_ist_keine_hilfsmethode():
+    rumpf = """\
+    private String melde(String titel) {
+        log.warn("ausleihe {}", titel);
+        return titel.trim();
+    }"""
+    assert not helper(klasse(rumpf, "titel = melde(titel);"))
+    assert helper(klasse(rumpf, "melde(titel);"))
+
+
+def test_pruefung_ueber_die_ausnahme_ist_eine_log_bedingung():
+    rumpf = """\
+    private void melde(String titel) {
+        try {
+            Integer.parseInt(titel);
+        } catch (NumberFormatException e) {
+            log.warn("titel ist keine zahl");
+        }
+    }"""
+    assert helper(klasse(rumpf))
+    ohne_log = rumpf.replace('log.warn("titel ist keine zahl");', "zaehler.erhoehe();")
+    assert not helper(klasse(ohne_log + "\n    private void x() { log.warn(\"x\"); }"))
+
+
+def test_kette_von_hilfsmethoden():
+    rumpf = """\
+    private void melde(String titel) {
+        String wer = holeBenutzer();
+        schreibe("ausleihe", wer);
+    }
+
+    private void schreibe(String ereignis, String wer) {
+        log.warn("{} {}", ereignis, wer);
+    }
+
+    private String holeBenutzer() {
+        return principal.getName();
+    }"""
+    src = klasse(rumpf)
+    assert helper(src) and helper(src, "schreibe")
+    rumpf2 = rumpf.replace('schreibe("ausleihe", wer);', 'schreibe("ausleihe", wer);\n        lager.verleihe(wer);')
+    assert not helper(klasse(rumpf2))
+
+PROBE_KLASSE = """\
+class A {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+    private UserDao userDao;
+    void handeln(String id, java.nio.file.Path pfad) {
+        melde(id, pfad);
+    }
+    private void melde(String id, java.nio.file.Path pfad) {
+        try {
+            AUFRUF
+        } catch (Exception e) {
+            log.warn("event_type=input_validation_fail id={}", id);
+        }
+    }
+}
+"""
+
+
+def _melde_ist_hilfsmethode(aufruf):
+    jf = JavaFile(PROBE_KLASSE.replace("AUFRUF", aufruf))
+    return jf.is_helper(jf.by_name["melde"][0])
+
+
+def test_aufruf_an_einem_feld_im_try_ist_eigene_aufgabe():
+    assert not _melde_ist_hilfsmethode("userDao.delete(id);")
+
+
+def test_aufruf_an_einer_klasse_ausserhalb_der_liste_ist_eigene_aufgabe():
+    assert not _melde_ist_hilfsmethode("Files.delete(pfad);")
+
+
+def test_statische_umwandlung_der_liste_ist_probeaufruf():
+    assert _melde_ist_hilfsmethode("Integer.parseInt(id);")
+    assert _melde_ist_hilfsmethode("java.util.UUID.fromString(id);")
+    assert not _melde_ist_hilfsmethode("Integer.decode(id);")
+
+
+def test_dieselbe_pruefung_wie_der_aufhaenger_ist_probeaufruf():
+    src = """\
+class A {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+    private Pruefer pruefer;
+    void handeln(String id) {
+        melde(id);
+        pruefer.pruefe(id);
+    }
+    void anders(String id) {
+        melde(id);
+    }
+    private void melde(String id) {
+        try {
+            pruefer.pruefe(id);
+        } catch (Exception e) {
+            log.warn("event_type=authz_fail id={}", id);
+        }
+    }
+}
+"""
+    jf = JavaFile(src)
+    m = jf.by_name["melde"][0]
+    assert not jf.is_helper(m)
+    handeln = jf.by_name["handeln"][0]
+    anker = [s for s in handeln.body.named_children if "pruefer" in text(s)][0]
+    jf.anchor_stmts.append(anker)
+    jf._logging_only.clear()
+    assert jf.is_helper(m)
+
+def test_return_ohne_wert_ist_in_der_log_methode_erlaubt():
+    src = """\
+class A {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+    void handeln(String titel) {
+        melde(titel);
+    }
+    private void melde(String titel) {
+        if (titel == null) {
+            return;
+        }
+        log.warn("titel {}", titel);
+    }
+}
+"""
+    jf = JavaFile(src)
+    assert jf.is_helper(jf.by_name["melde"][0])

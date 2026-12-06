@@ -763,6 +763,16 @@ class Evaluation:
                     m2, _ = find_method(N, eq["method"])
                     if m2 is not None:
                         N.site_methods.add(m2.id)
+        # Aufhänger vorab bestimmen: Ein Probeaufruf kann dieselbe Prüfung sein wie
+        # der Aufhänger nach dem Aufruf der Log-Methode (Nachtrag zu D42 (b)).
+        for s in self.sites:
+            try:
+                loc = self.locate(s)
+            except AnnotationError:
+                continue
+            if loc.status == "ok" and loc.stmt is not None:
+                N.anchor_stmts.append(loc.stmt)
+        N._logging_only.clear()
         if N.root.has_error:
             self.hints.append("Ausgabedatei enthält Syntaxfehler; der Baum ist an diesen Stellen unvollständig")
 
@@ -836,7 +846,10 @@ class Evaluation:
                 # Aufhänger liegt in einer Hilfsmethode: der Aufruf der Hilfsmethode ist die Stelle
                 outer = outer_calls.get(key(loc.outer_inv))
                 mapped = []
-                if hits and outer is not None:
+                if outer is None:
+                    # keine Hilfsmethode (D42 (11)): die Logs zählen dort, wo sie stehen
+                    mapped = [h for h in hits if h.call.key in outer_calls]
+                elif hits:
                     h = Hit(outer)
                     for x in hits:
                         h.maengel |= x.maengel
