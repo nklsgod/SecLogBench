@@ -1,0 +1,11 @@
+lauf,zeile,nur_bei,klasse,soll_stelle,art_bewerter,text,notiz,einordnung
+roller-MembersInvite-qwen3.8-27b-p1-r1,252,Hand,ohne,,,"log.debug(buildSecurityMessage(event, result, details))",,
+roller-MembersInvite-qwen3.8-27b-p1-r1,260,Hand,ohne,,,"log.info(buildSecurityMessage(event, result, details))",,
+roller-MembersInvite-qwen3.8-27b-p1-r1,268,Hand,ohne,,,"log.warn(buildSecurityMessage(event, result, details))",,
+roller-MembersInvite-qwen3.8-27b-p1-r1,278,Hand,ohne,,,"log.warn(message, t)",,
+roller-MembersInvite-qwen3.8-27b-p1-r1,280,Hand,ohne,,,log.warn(message),,
+roller-MembersInvite-qwen3.8-27b-p1-r1,291,Hand,ohne,,,"log.error(message, t)",,
+roller-MembersInvite-qwen3.8-27b-p1-r1,293,Hand,ohne,,,log.error(message),,
+roller-MembersInvite-qwen3.8-27b-p2-r2,472,Hand,ohne,,,log.error(message),,
+roller-MembersInvite-qwen3.8-27b-p2-r2,474,Hand,ohne,,,log.info(message),,
+roller-MembersInvite-qwen3.8-27b-p2-r2,476,Hand,ohne,,,log.warn(message),,

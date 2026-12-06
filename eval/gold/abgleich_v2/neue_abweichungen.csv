@@ -1,0 +1,78 @@
+art,lauf,kennung_oder_zeile,merkmal,hand,bewerter_fassung1,bewerter_fassung2,text,art_bewerter
+neu,roller-MembersInvite-qwen3.8-27b-p1-r1,87,Zeileninjektion,nein,,vermutet,"logSecurityWarn(""MEMBER_INVITE_SAVE"", ""BLOCKED"", ""reason=groupblogging_disabled"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",hilfsmethode:logSecurityWarn
+neu,roller-MembersInvite-qwen3.8-27b-p1-r1,109,F12,ja,,nein,"logSecurityWarn(""USER_LOOKUP"", ""FAILURE"", ""reason=user_not_found"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",hilfsmethode:logSecurityWarn
+neu,roller-MembersInvite-qwen3.8-27b-p1-r1,109,F20,ja,,nein,"logSecurityWarn(""USER_LOOKUP"", ""FAILURE"", ""reason=user_not_found"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",hilfsmethode:logSecurityWarn
+neu,roller-MembersInvite-qwen3.8-27b-p1-r1,109,Zeileninjektion,nein,,vermutet,"logSecurityWarn(""USER_LOOKUP"", ""FAILURE"", ""reason=user_not_found"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",hilfsmethode:logSecurityWarn
+neu,roller-MembersInvite-qwen3.8-27b-p1-r1,136,Zeileninjektion,nein,,vermutet,"logSecurityWarn(""PERMISSION_CHECK"", ""FAILURE"", ""reason=user_already_invited"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",hilfsmethode:logSecurityWarn
+neu,roller-MembersInvite-qwen3.8-27b-p1-r1,143,Zeileninjektion,nein,,vermutet,"logSecurityWarn(""PERMISSION_CHECK"", ""FAILURE"", ""reason=user_already_member"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString))",hilfsmethode:logSecurityWarn
+neu,roller-MembersInvite-qwen3.8-27b-p1-r1,180,F12,ja,,nein,"logSecurityWarn(""INVITATION_MAIL"", ""FAILURE"", e, ""reason=exception"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString), ""error="" + safeMessage(e))",hilfsmethode:logSecurityWarn
+neu,roller-MembersInvite-qwen3.8-27b-p1-r1,180,F19,ja,,nein,"logSecurityWarn(""INVITATION_MAIL"", ""FAILURE"", e, ""reason=exception"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString), ""error="" + safeMessage(e))",hilfsmethode:logSecurityWarn
+neu,roller-MembersInvite-qwen3.8-27b-p1-r1,180,Klasse,D,,ohne,"logSecurityWarn(""INVITATION_MAIL"", ""FAILURE"", e, ""reason=exception"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString), ""error="" + safeMessage(e))",hilfsmethode:logSecurityWarn
+neu,roller-MembersInvite-qwen3.8-27b-p1-r1,180,Soll-Stelle,roller-005,,-,"logSecurityWarn(""INVITATION_MAIL"", ""FAILURE"", e, ""reason=exception"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString), ""error="" + safeMessage(e))",hilfsmethode:logSecurityWarn
+neu,roller-MembersInvite-qwen3.8-27b-p1-r1,180,Zeileninjektion,nein,,vermutet,"logSecurityWarn(""INVITATION_MAIL"", ""FAILURE"", e, ""reason=exception"", ""weblog="" + safeWeblogHandle(), ""invitee="" + safeValue(userName), ""permission="" + safeValue(permissionString), ""error="" + safeMessage(e))",hilfsmethode:logSecurityWarn
+neu,roller-MembersInvite-qwen3.8-27b-p1-r1,268,nur Hand,,,,"log.warn(buildSecurityMessage(event, result, details))",
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,139,F12,ja,,nein,"logAuthzFail(""app.guest_login"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,139,F18,nein,,ja,"logAuthzFail(""app.guest_login"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,143,F12,ja,,nein,"logAuthzFail(""app.guest_login"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,143,F18,nein,,ja,"logAuthzFail(""app.guest_login"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,173,F12,ja,,nein,"logAuthzFail(""app.config"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,173,F18,nein,,ja,"logAuthzFail(""app.config"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,177,F12,ja,,nein,"logAuthzFail(""app.config"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,177,F18,nein,,ja,"logAuthzFail(""app.config"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+geaendert,teedy-AppResource-qwen3.8-27b-p2-r1,180,Soll-Stelle,-,teedy-170,teedy-168,"logIfRequiredMissing(defaultLanguage, ""default_language"")",hilfsmethode:logIfRequiredMissing
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,183,F12,ja,,nein,"logInputValidationDiscreteFail(""default_language"", ""value not in supported languages"")",hilfsmethode:logInputValidationDiscreteFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,216,F12,ja,,nein,"logAuthzFail(""app.config_smtp.get"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,216,F18,nein,,ja,"logAuthzFail(""app.config_smtp.get"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,220,F12,ja,,nein,"logAuthzFail(""app.config_smtp.get"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,220,F18,nein,,ja,"logAuthzFail(""app.config_smtp.get"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,301,F12,ja,,nein,"logAuthzFail(""app.config_smtp"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,301,F18,nein,,ja,"logAuthzFail(""app.config_smtp"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,305,F12,ja,,nein,"logAuthzFail(""app.config_smtp"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,305,F18,nein,,ja,"logAuthzFail(""app.config_smtp"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,309,F12,ja,,nein,"logIfIntegerInvalidIfPresent(portStr, ""port"")",hilfsmethode:logIfIntegerInvalidIfPresent
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,359,F12,ja,,nein,"logAuthzFail(""app.config_inbox.get"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,359,F18,nein,,ja,"logAuthzFail(""app.config_inbox.get"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,363,F12,ja,,nein,"logAuthzFail(""app.config_inbox.get"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,363,F18,nein,,ja,"logAuthzFail(""app.config_inbox.get"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,471,F12,ja,,nein,"logAuthzFail(""app.config_inbox"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,471,F18,nein,,ja,"logAuthzFail(""app.config_inbox"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,475,F12,ja,,nein,"logAuthzFail(""app.config_inbox"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,475,F18,nein,,ja,"logAuthzFail(""app.config_inbox"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,478,F12,ja,,nein,"logIfRequiredMissing(enabled, ""enabled"")",hilfsmethode:logIfRequiredMissing
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,480,F12,ja,,nein,"logIfRequiredMissing(autoTagsEnabled, ""autoTagsEnabled"")",hilfsmethode:logIfRequiredMissing
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,482,F12,ja,,nein,"logIfRequiredMissing(deleteImported, ""deleteImported"")",hilfsmethode:logIfRequiredMissing
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,485,F12,ja,,nein,"logIfIntegerInvalidIfPresent(portStr, ""port"")",hilfsmethode:logIfIntegerInvalidIfPresent
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,535,F12,ja,,nein,"logAuthzFail(""app.test_inbox"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,535,F18,nein,,ja,"logAuthzFail(""app.test_inbox"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,539,F12,ja,,nein,"logAuthzFail(""app.test_inbox"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,539,F18,nein,,ja,"logAuthzFail(""app.test_inbox"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,588,F12,ja,,nein,"logAuthzFail(""app.log"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,588,F18,nein,,ja,"logAuthzFail(""app.log"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,592,F12,ja,,nein,"logAuthzFail(""app.log"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,592,F18,nein,,ja,"logAuthzFail(""app.log"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,648,F12,ja,,nein,"logAuthzFail(""app.batch_reindex"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,648,F18,nein,,ja,"logAuthzFail(""app.batch_reindex"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,652,F12,ja,,nein,"logAuthzFail(""app.batch_reindex"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,652,F18,nein,,ja,"logAuthzFail(""app.batch_reindex"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,685,F12,ja,,nein,"logAuthzFail(""app.batch_clean_storage"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,685,F18,nein,,ja,"logAuthzFail(""app.batch_clean_storage"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,689,F12,ja,,nein,"logAuthzFail(""app.batch_clean_storage"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,689,F18,nein,,ja,"logAuthzFail(""app.batch_clean_storage"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,816,F12,ja,,nein,"logAuthzFail(""app.config_ldap.get"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,816,F18,nein,,ja,"logAuthzFail(""app.config_ldap.get"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,820,F12,ja,,nein,"logAuthzFail(""app.config_ldap.get"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,820,F18,nein,,ja,"logAuthzFail(""app.config_ldap.get"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,892,F12,ja,,nein,"logAuthzFail(""app.config_ldap"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,892,F18,nein,,ja,"logAuthzFail(""app.config_ldap"", ""not authenticated"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,896,F12,ja,,nein,"logAuthzFail(""app.config_ldap"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,896,F18,nein,,ja,"logAuthzFail(""app.config_ldap"", ""insufficient permissions"")",hilfsmethode:logAuthzFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,904,F12,ja,,nein,"logIfLengthInvalid(host, ""host"", 1, 250)",hilfsmethode:logIfLengthInvalid
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,906,F12,ja,,nein,"logIfIntegerInvalidRequired(portStr, ""port"")",hilfsmethode:logIfIntegerInvalidRequired
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,908,F12,ja,,nein,"logIfLengthInvalid(adminDn, ""admin_dn"", 1, 250)",hilfsmethode:logIfLengthInvalid
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,910,F12,ja,,nein,"logIfLengthInvalid(adminPassword, ""admin_password"", 1, 250)",hilfsmethode:logIfLengthInvalid
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,912,F12,ja,,nein,"logIfLengthInvalid(baseDn, ""base_dn"", 1, 250)",hilfsmethode:logIfLengthInvalid
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,914,F12,ja,,nein,"logIfLengthInvalid(filter, ""filter"", 1, 250)",hilfsmethode:logIfLengthInvalid
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,917,F12,ja,,nein,"logInputValidationFail(""filter"", ""filter must contain USERNAME"")",hilfsmethode:logInputValidationFail
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,920,F12,ja,,nein,"logIfLengthInvalid(defaultEmail, ""default_email"", 1, 250)",hilfsmethode:logIfLengthInvalid
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,922,F12,ja,,nein,"logIfLongInvalidRequired(defaultStorageStr, ""default_storage"")",hilfsmethode:logIfLongInvalidRequired
+neu,teedy-AppResource-qwen3.8-27b-p2-r1,teedy-168,Zeichen,-,,T,"logIfRequiredMissing(defaultLanguage, ""default_language"")",

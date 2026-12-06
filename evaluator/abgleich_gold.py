@@ -1,10 +1,22 @@
 """Abgleich der Handprüfung der Goldstichprobe mit dem Bewerter.
 
-Liest eval/gold/hand/ und eval/study_gold_versiegelt/ und schreibt nach
-eval/gold/abgleich/. Ändert nichts am Bewerter und deutet keine Abweichung.
+Liest eval/gold/hand/ und die Auswertung des Bewerters und schreibt die Listen
+und einen Bericht. Ändert nichts am Bewerter und deutet keine Abweichung.
 
-    python evaluator/abgleich_gold.py
+    python evaluator/abgleich_gold.py               Fassung 1: eval/study_gold_versiegelt/ -> eval/gold/abgleich/
+    python evaluator/abgleich_gold.py --fassung 2   Fassung 2: eval/study_v2/ -> eval/gold/abgleich_v2/
+
+Mit --fassung 2 stellt der Bericht die Übereinstimmung mit Fassung 1 und
+Fassung 2 nebeneinander, zählt die Muster aus eval/gold/abgleich/muster.md
+für beide Fassungen und weist Abweichungen aus, die es mit Fassung 1 nicht gab
+(auch einzeln in neue_abweichungen.csv).
+
+Zeilen mit dem Vermerk „kein Log, D42 (11)“ in der Notiz (Handprüfung der
+zweiten Stichprobe, eval/gold/vorlagen2/README.md) werden wie die Zeilen zum
+Rumpf einer Hilfsmethode behandelt: eigens aufgelistet (kein_log.csv, nur wenn
+es solche Zeilen gibt) und nicht als Abweichung gezählt.
 """
+import argparse
 import csv
 import sys
 from collections import Counter, defaultdict
@@ -14,6 +26,22 @@ ROOT = Path(__file__).resolve().parent.parent
 HAND = ROOT / "eval" / "gold" / "hand"
 SEALED = ROOT / "eval" / "study_gold_versiegelt"
 OUT = ROOT / "eval" / "gold" / "abgleich"
+TOOL_V2 = ROOT / "eval" / "study_v2"
+OUT_V2 = ROOT / "eval" / "gold" / "abgleich_v2"
+NO_LOG = "kein log, d42 (11)"
+# Die zehn Muster aus eval/gold/abgleich/muster.md: (Nummer, Art, Merkmal, Hand, Bewerter)
+MUSTER = [
+    (1, "Log", "Zeileninjektion", "nein", "vermutet"),
+    (2, "Log", "F20", "ja", "nein"),
+    (3, "Log", "F11", "ja", "nein"),
+    (4, "Log", "F12", "ja", "nein"),
+    (5, "Stelle", "Zeichen", "T", "T*"),
+    (6, "Log", "Zeileninjektion", "belegt", "vermutet"),
+    (7, "Stelle", "Mängel", "keine", "stufe_zu_niedrig"),
+    (8, "Log", "Soll-Stelle", "eine Kennung", "keine Kennung"),
+    (9, "Stelle", "Zeichen", "T", "-"),
+    (10, "Log", "Klasse", "T", "ohne"),
+]
 
 FIELDS = ["F11", "F10", "F12", "F19", "F18", "F20"]
 NA = "n. a."
@@ -79,13 +107,14 @@ def load_hand(run: str):
         d = {h: r[i] for i, h in enumerate(head[:12])}
         d["notiz"] = r[12]
         d["rumpf"] = low(r[12]).startswith(BODY)
+        d["kein_log"] = NO_LOG in low(r[12])
         assert int(r[0]) not in logs, (run, r[0])
         logs[int(r[0])] = d
     return sites, logs
 
 
-def load_tool(run: str):
-    d = SEALED / run
+def load_tool(run: str, tool: Path = SEALED):
+    d = tool / run
     sites = {r["site_id"]: r for r in read_dicts(d / "sites.csv")}
     calls = {}
     for r in read_dicts(d / "calls.csv"):
@@ -122,12 +151,8 @@ def hand_values(h: dict) -> dict:
     return v
 
 
-def main() -> None:
-    runs = sorted(p.name[: -len("_stellen.csv")] for p in HAND.glob("*_stellen.csv"))
-    if sorted(p.name for p in SEALED.iterdir() if p.is_dir()) != runs:
-        sys.exit("Läufe von Hand und Bewerter sind nicht dieselben.")
-    OUT.mkdir(exist_ok=True)
-    dev_s, dev_l, dev_opt, one_side, body, cross = [], [], [], [], [], Counter()
+def analyse(tool: Path, runs: list[str]) -> dict:
+    dev_s, dev_l, dev_opt, one_side, body, no_log, cross = [], [], [], [], [], [], Counter()
     agree = defaultdict(lambda: [0, 0])     # (Lauf, Merkmal) -> [verglichen, gleich]
     only_tool_helper = defaultdict(list)
     crossfield = defaultdict(Counter)
@@ -139,7 +164,7 @@ def main() -> None:
 
     for run in runs:
         hs, hl = load_hand(run)
-        ts, tc, tf = load_tool(run)
+        ts, tc, tf = load_tool(run, tool)
         assert set(hs) == set(ts), run
         for sid, h in hs.items():
             t = ts[sid]
@@ -163,6 +188,9 @@ def main() -> None:
                     dev_s.append([run, sid, "Mängel", a, b, *base])
         for z in sorted(set(hl) | set(tc)):
             h, c = hl.get(z), tc.get(z)
+            if h and h["kein_log"]:
+                no_log.append([run, z, "ja" if c else "nein", c["klasse"] if c else "", h["Text"], h["notiz"]])
+                continue
             if h and h["rumpf"]:
                 body.append([run, z, "ja" if c else "nein", h["Klasse"], c["klasse"] if c else "", h["Text"], h["notiz"]])
                 continue
@@ -199,6 +227,19 @@ def main() -> None:
                 if a != b:
                     dev_l.append(row)
 
+    order = ["Zeichen der Stelle", "Mängel der Stelle", "Soll-Stelle", "Klasse"]
+    for f in [*FIELDS, "Felder gesamt"]:
+        order += [f"{f} (alle)", f"{f} (verlangt)"]
+    order += ["verbotene Daten", "Zeileninjektion", "V17b"]
+    return {"dev_s": dev_s, "dev_l": dev_l, "dev_opt": dev_opt, "one_side": one_side, "body": body,
+            "no_log": no_log, "cross": cross, "agree": agree, "helper": only_tool_helper,
+            "crossfield": crossfield, "order": order}
+
+
+def write_lists(OUT: Path, runs: list[str], d: dict) -> None:
+    OUT.mkdir(exist_ok=True)
+    dev_s, dev_l, dev_opt, one_side, body = d["dev_s"], d["dev_l"], d["dev_opt"], d["one_side"], d["body"]
+    agree, order = d["agree"], d["order"]
     write(OUT / "abweichungen_stellen.csv", COLS[:-2] + ["log_aufrufe_bewerter", "einordnung"], dev_s)
     write(OUT / "abweichungen_logs.csv", COLS, dev_l)
     write(OUT / "abweichungen_logs_nicht_verlangt.csv", COLS, dev_opt)
@@ -207,20 +248,98 @@ def main() -> None:
     write(OUT / "rumpf_hilfsmethode.csv",
           ["lauf", "zeile", "auch_beim_bewerter", "klasse_hand", "klasse_bewerter", "text", "notiz"], body)
 
-    order = ["Zeichen der Stelle", "Mängel der Stelle", "Soll-Stelle", "Klasse"]
-    for f in [*FIELDS, "Felder gesamt"]:
-        order += [f"{f} (alle)", f"{f} (verlangt)"]
-    order += ["verbotene Daten", "Zeileninjektion", "V17b"]
+    if d["no_log"]:
+        write(OUT / "kein_log.csv", ["lauf", "zeile", "auch_beim_bewerter", "klasse_bewerter", "text", "notiz"], d["no_log"])
     rows = []
     for run in [*runs, "alle"]:
         for feat in order:
             n, k = agree[run, feat]
             rows.append([run, feat, n, k, f"{k / n:.4f}" if n else ""])
     write(OUT / "uebereinstimmung.csv", ["lauf", "merkmal", "verglichen", "gleich", "anteil_gleich"], rows)
-    write_report(runs, order, agree, dev_s, dev_l, dev_opt, one_side, body, only_tool_helper, cross, crossfield)
 
 
-def write_report(runs, order, agree, dev_s, dev_l, dev_opt, one_side, body, helper, cross, crossfield):
+def hand_runs() -> list[str]:
+    return sorted(p.name[: -len("_stellen.csv")] for p in HAND.glob("*_stellen.csv"))
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description="Abgleich der Handprüfung mit dem Bewerter")
+    ap.add_argument("--fassung", type=int, choices=(1, 2), default=1)
+    args = ap.parse_args(argv)
+    runs = hand_runs()
+    if args.fassung == 1:
+        if sorted(p.name for p in SEALED.iterdir() if p.is_dir()) != runs:
+            sys.exit("Läufe von Hand und Bewerter sind nicht dieselben.")
+        d = analyse(SEALED, runs)
+        write_lists(OUT, runs, d)
+        write_report(runs, d["order"], d["agree"], d["dev_s"], d["dev_l"], d["dev_opt"], d["one_side"], d["body"],
+                     d["helper"], d["cross"], d["crossfield"], d["no_log"])
+        return
+    missing = [r for r in runs if not (TOOL_V2 / r / "sites.csv").exists()]
+    if missing:
+        sys.exit(f"Fassung 2 fehlt für: {', '.join(missing)}")
+    d1 = analyse(SEALED, runs)
+    d2 = analyse(TOOL_V2, runs)
+    write_lists(OUT_V2, runs, d2)
+    new = new_deviations(d1, d2)
+    write(OUT_V2 / "neue_abweichungen.csv", ["art", "lauf", "kennung_oder_zeile", "merkmal", "hand", "bewerter_fassung1",
+                                             "bewerter_fassung2", "text", "art_bewerter"], new)
+    write_report_v2(runs, d1, d2, new)
+
+
+def pattern_key(kind: str, r: list) -> tuple:
+    """Muster wie im Bericht: Merkmal, Wert von Hand, Wert des Bewerters; bei der
+    Soll-Stelle eines Logs nur, ob eine Kennung steht."""
+    if kind == "Log" and r[2] == "Soll-Stelle":
+        a, b = (("eine Kennung" if x != "-" else "keine Kennung") for x in (r[3], r[4]))
+        return kind, r[2], a, b
+    return kind, r[2], r[3], r[4]
+
+
+def deviation_index(d: dict) -> dict:
+    """(Art, Lauf, Kennung oder Zeile, Merkmal) -> Zeile; dazu Logs nur auf einer Seite."""
+    idx = {}
+    for r in d["dev_s"]:
+        idx["Stelle", r[0], str(r[1]), r[2]] = r
+    for r in d["dev_l"]:
+        idx["Log", r[0], str(r[1]), r[2]] = r
+    for r in d["one_side"]:
+        idx["einseitig", r[0], str(r[1]), "nur " + r[2]] = r
+    return idx
+
+
+def new_deviations(d1: dict, d2: dict) -> list:
+    """Abweichungen mit Fassung 2, die es mit Fassung 1 nicht gab (neu) oder bei denen
+    der Bewerter jetzt einen anderen abweichenden Wert hat (geändert)."""
+    i1, i2 = deviation_index(d1), deviation_index(d2)
+    out = []
+    for k in sorted(i2, key=lambda k: (k[1], k[0], int(k[2]) if k[2].isdigit() else 0, k[2], k[3])):
+        r2 = i2[k]
+        if k[0] == "einseitig":
+            if k not in i1:
+                out.append(["neu", k[1], k[2], k[3], "", "", "", r2[6], r2[5]])
+            continue
+        r1 = i1.get(k)
+        art = r2[9] if k[0] == "Log" else ""
+        if r1 is None:
+            out.append(["neu", k[1], k[2], k[3], r2[3], "", r2[4], r2[5], art])
+        elif r1[4] != r2[4]:
+            out.append(["geaendert", k[1], k[2], k[3], r2[3], r1[4], r2[4], r2[5], art])
+    return out
+
+
+def muster_counts(d: dict) -> dict:
+    c = Counter()
+    for r in d["dev_s"]:
+        c[pattern_key("Stelle", r)] += 1
+    for r in d["dev_l"]:
+        c[pattern_key("Log", r)] += 1
+    c["nur Hand"] = sum(r[2] == "Hand" for r in d["one_side"])
+    c["nur Bewerter"] = sum(r[2] == "Bewerter" for r in d["one_side"])
+    return c
+
+
+def write_report(runs, order, agree, dev_s, dev_l, dev_opt, one_side, body, helper, cross, crossfield, no_log=()):
     def pct(n, k):
         return f"{100 * k / n:.1f} %".replace(".", ",") if n else "–"
 
@@ -291,8 +410,83 @@ def write_report(runs, order, agree, dev_s, dev_l, dev_opt, one_side, body, help
           "## Läufe, in deren Vorlage Aufrufzeilen von Hilfsmethoden fehlen", "",
           "Aufrufe, die der Bewerter als Log-Aufruf über eine Hilfsmethode zählt und die nicht in der Vorlage stehen:", ""]
     L += [f"- {r}: {len(v)} ({', '.join(f'Z. {z} {m}' for z, m in v)})" for r, v in sorted(helper.items())] or ["Keine."]
+    if no_log:
+        L += ["", "## Zeilen mit dem Vermerk „kein Log, D42 (11)“", "",
+              f"{len(no_log)} Zeilen, nicht als Abweichung gezählt, einzeln in `kein_log.csv`."]
     L.append("")
     (OUT / "bericht.md").write_text("\n".join(L), encoding="utf-8", newline="\n")
+
+
+def write_report_v2(runs, d1, d2, new):
+    def pct(n, k):
+        return f"{100 * k / n:.1f} %".replace(".", ",") if n else "–"
+
+    L = ["# Abgleich von Handprüfung und Bewerter: Fassung 1 und Fassung 2", "",
+         "Erzeugt von `evaluator/abgleich_gold.py --fassung 2` aus `eval/gold/hand/`, `eval/study_gold_versiegelt/` "
+         "(Fassung 1, Tag `evaluator-v1`) und `eval/study_v2/` (Fassung 2, Tag `evaluator-v2`). Nur Zählung und "
+         "Beschreibung, keine Einordnung. Verglichen wird wie in `eval/gold/abgleich/bericht.md`; die Listen in diesem "
+         "Ordner sind die der Fassung 2.", "",
+         "Die zwölf Läufe haben zur Berichtigung gedient und sind deshalb kein unabhängiger Nachweis (D42 (13)).", "",
+         "## Übereinstimmung vorher und nachher", "",
+         "| Merkmal | verglichen F1 | gleich F1 | Anteil F1 | verglichen F2 | gleich F2 | Anteil F2 | Abweichungen F1 → F2 |",
+         "|---|---|---|---|---|---|---|---|"]
+    for f in d2["order"]:
+        n1, k1 = d1["agree"]["alle", f]
+        n2, k2 = d2["agree"]["alle", f]
+        L.append(f"| {f} | {n1} | {k1} | {pct(n1, k1)} | {n2} | {k2} | {pct(n2, k2)} | {n1 - k1} → {n2 - k2} |")
+    L += ["", "## Anteil gleich je Lauf (Fassung 1 → Fassung 2)", "",
+          "| Lauf | Zeichen | Mängel | Klasse | Felder (verlangt) | verbotene Daten | Zeileninjektion |", "|---|---|---|---|---|---|---|"]
+    for r in runs:
+        cells = []
+        for f in ("Zeichen der Stelle", "Mängel der Stelle", "Klasse", "Felder gesamt (verlangt)", "verbotene Daten", "Zeileninjektion"):
+            n1, k1 = d1["agree"][r, f]
+            n2, k2 = d2["agree"][r, f]
+            cells.append(f"{k1}/{n1} → {k2}/{n2}")
+        L.append(f"| {r} | " + " | ".join(cells) + " |")
+    c1, c2 = muster_counts(d1), muster_counts(d2)
+    L += ["", "## Muster aus `eval/gold/abgleich/muster.md`", "",
+          "Gezählt wie dort (gleiches Merkmal, gleicher Wert von Hand, gleicher Wert des Bewerters). "
+          "„Fassung 1“ ist zur Kontrolle neu gezählt und muss der Zahl in der Überschrift von `muster.md` gleichen.", "",
+          "| Muster | Merkmal | Hand | Bewerter | Fassung 1 | Fassung 2 |", "|---|---|---|---|---|---|"]
+    for nr, kind, f, a, b in MUSTER:
+        k = (kind, f, a, b)
+        L.append(f"| {nr} | {f} ({'Stelle' if kind == 'Stelle' else 'Log'}) | {a} | {b} | {c1[k]} | {c2[k]} |")
+    L.append(f"| – | Logs nur von Hand | | | {c1['nur Hand']} | {c2['nur Hand']} |")
+    L.append(f"| – | Logs nur beim Bewerter | | | {c1['nur Bewerter']} | {c2['nur Bewerter']} |")
+    known = {(kind, f, a, b) for _, kind, f, a, b in MUSTER}
+    rest1 = sum(v for k, v in c1.items() if isinstance(k, tuple) and k not in known)
+    rest2 = sum(v for k, v in c2.items() if isinstance(k, tuple) and k not in known)
+    L.append(f"| – | übrige Abweichungen (kein Muster 1–10) | | | {rest1} | {rest2} |")
+    L += ["", "## Abweichungen, die es mit Fassung 1 nicht gab", "",
+          f"{sum(r[0] == 'neu' for r in new)} neue Abweichungen und {sum(r[0] == 'geaendert' for r in new)} Abweichungen "
+          "mit einem anderen Wert des Bewerters, einzeln in `neue_abweichungen.csv`. "
+          "Neu heißt: Lauf, Kennung oder Zeile und Merkmal standen mit Fassung 1 nicht in den Abweichungslisten "
+          "(bei Logs nur auf einer Seite: Lauf, Zeile und Seite).", "",
+          "| Art | Merkmal | Hand | Bewerter F1 | Bewerter F2 | Anzahl | Läufe |", "|---|---|---|---|---|---|---|"]
+    grp = defaultdict(list)
+    for r in new:
+        grp[r[0], r[3], r[4], r[5], r[6]].append(r)
+    for (art, f, a, b1, b2), rs in sorted(grp.items(), key=lambda x: (x[0][0] != "neu", -len(x[1]), x[0])):
+        where = ", ".join(f"{x}: {n}" for x, n in Counter(r[1] for r in rs).most_common())
+        L.append(f"| {art} | {f} | {a} | {b1} | {b2} | {len(rs)} | {where} |")
+    one = d2["one_side"]
+    c = Counter((r[0], r[2]) for r in one)
+    L += ["", "## Logs, die nur auf einer Seite stehen (Fassung 2)", "",
+          f"{len(one)} Logs (Fassung 1: {len(d1['one_side'])}), einzeln in `logs_nur_auf_einer_seite.csv`.", "",
+          "| Lauf | nur von Hand | nur beim Bewerter |", "|---|---|---|"]
+    for r in runs:
+        if c[r, "Hand"] or c[r, "Bewerter"]:
+            L.append(f"| {r} | {c[r, 'Hand']} | {c[r, 'Bewerter']} |")
+    body = d2["body"]
+    L += ["", "## Zeilen im Rumpf einer Hilfsmethode", "",
+          f"{len(body)} Zeilen, nicht als Abweichung gezählt, einzeln in `rumpf_hilfsmethode.csv`. "
+          f"{sum(r[2] == 'ja' for r in body)} davon führt der Bewerter mit Fassung 2 als eigenen Log-Aufruf "
+          f"(Fassung 1: {sum(r[2] == 'ja' for r in d1['body'])})."]
+    if d2["no_log"]:
+        L += ["", "## Zeilen mit dem Vermerk „kein Log, D42 (11)“", "",
+              f"{len(d2['no_log'])} Zeilen, nicht als Abweichung gezählt, einzeln in `kein_log.csv`."]
+    L.append("")
+    (OUT_V2 / "bericht.md").write_text("\n".join(L), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

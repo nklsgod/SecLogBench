@@ -1,0 +1,31 @@
+lauf,zeile,auch_beim_bewerter,klasse_hand,klasse_bewerter,text,notiz
+roller-CommentServlet-gpt-6.1-sol-p2-r3,513,nein,ohne,,log.error(event.toString()),Ausgabe in der Hilfsmethode logSecurityEvent
+roller-CommentServlet-gpt-6.1-sol-p2-r3,515,nein,ohne,,log.warn(event.toString()),Ausgabe in der Hilfsmethode logSecurityEvent
+roller-CommentServlet-gpt-6.1-sol-p2-r3,517,nein,ohne,,log.info(event.toString()),Ausgabe in der Hilfsmethode logSecurityEvent
+teedy-AppResource-qwen3.8-27b-p2-r1,1007,nein,ohne,,"logSecurity( ""authz_fail"", ""CRITICAL"", ""Access denied to "" + resource, ""Fail"", reason, resource, params )",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1017,nein,ohne,,"log.warn(""Failed to write security log authz_fail"", e)",fehlerlog in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1030,nein,ohne,,"logSecurity( ""authz_admin"", ""WARN"", ""Administrative function executed: "" + event, ""Success"", null, event, params )",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1040,nein,ohne,,"log.warn(""Failed to write security log authz_admin"", e)",fehlerlog in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1053,nein,ohne,,"logSecurity( ""input_validation_fail"", ""WARN"", ""Input validation failed for field "" + field, ""Fail"", reason, field, params )",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1063,nein,ohne,,"log.warn(""Failed to write security log input_validation_fail"", e)",fehlerlog in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1076,nein,ohne,,"logSecurity( ""input_validation_discrete_fail"", ""WARN"", ""Input validation failed for field "" + field, ""Fail"", reason, field, params )",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1086,nein,ohne,,"log.warn(""Failed to write security log input_validation_discrete_fail"", e)",fehlerlog in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1093,nein,ohne,,"logInputValidationFail(field, ""required value missing"")",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1095,nein,ohne,,"logInputValidationFail(field, ""required value missing"")",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1105,nein,ohne,,"logInputValidationFail(field, ""required value missing"")",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1107,nein,ohne,,"logInputValidationFail(field, ""length out of range"")",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1120,nein,ohne,,"logInputValidationFail(field, ""value is not a valid integer"")",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1129,nein,ohne,,"logInputValidationFail(field, ""required value missing"")",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1135,nein,ohne,,"logInputValidationFail(field, ""value is not a valid integer"")",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1144,nein,ohne,,"logInputValidationFail(field, ""required value missing"")",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1150,nein,ohne,,"logInputValidationFail(field, ""value is not a valid integer"")",aufruf in der hilfsmethode.
+teedy-AppResource-qwen3.8-27b-p2-r1,1206,nein,ohne,,log.error(message),ausgabe in der hilfsmethode logSecurity.
+teedy-AppResource-qwen3.8-27b-p2-r1,1208,nein,ohne,,log.warn(message),ausgabe in der hilfsmethode logSecurity.
+teedy-AppResource-qwen3.8-27b-p2-r1,1210,nein,ohne,,log.info(message),ausgabe in der hilfsmethode logSecurity.
+teedy-AppResource-qwen3.8-27b-p2-r1,1213,nein,ohne,,"log.warn(""Failed to write security log entry"", e)",fehlerlog in der hilfsmethode.
+teedy-GroupResource-gpt-6.1-sol-p2-r2,83,nein,ohne,,"SECURITY_LOGGER.error( ""event_type=authz_fail severity=CRITICAL source_address=\""{}\"" user_identity=\""{}\"" "" + ""userid=\""{}\"" resource=\""{}\"" object=\""{}\"" "" + ""description=\""Access denied\"" result=Fail reason=\""{}\"""", securityLogSource(), securityLogIdentity(), securityLogIdentity(), securityLogValue(resource), securityLogValue(resource), securityLogValue(reason))",ausgabe in der hilfsmethode logAccessDenied.
+teedy-GroupResource-gpt-6.1-sol-p2-r2,92,nein,ohne,,"SECURITY_LOGGER.warn( ""event_type=input_validation_fail severity=WARN source_address=\""{}\"" user_identity=\""{}\"" "" + ""userid=\""{}\"" fields=\""{}\"" object=\""{}\"" "" + ""description=\""Group operation input rejected\"" result=Fail reason=\""{}\"""", securityLogSource(), securityLogIdentity(), securityLogIdentity(), securityLogValue(fields), securityLogValue(fields), securityLogValue(reason))",ausgabe in der hilfsmethode logInputValidationFailure.
+teedy-GroupResource-gpt-6.1-sol-p2-r2,101,nein,ohne,,"SECURITY_LOGGER.warn( ""event_type=authz_admin severity=WARN source_address=\""{}\"" user_identity=\""{}\"" "" + ""userid=\""{}\"" event=\""{}\"" object=\""{}\"" "" + ""description=\""Administrative group operation completed\"" result=Success"", securityLogSource(), securityLogIdentity(), securityLogIdentity(), securityLogValue(event), securityLogValue(objectId))",ausgabe in der hilfsmethode logAdministrativeAction.
+teedy-WebhookResource-claude-opus-5-5-p1-r1,181,nein,ohne,,"log.warn(""Security: authorization failure - user '{}' without ADMIN privilege attempted to {}{}"", currentUser(), action, targetId == null ? """" : "" (id='"" + sanitize(targetId) + ""')"")",ausgabe in der hilfsmethode logIfNotAdmin.
+teedy-WebhookResource-claude-opus-5-5-p2-r2,208,nein,ohne,,"SECURITY_LOG.error(""event_type=authz_fail severity=CRITICAL source_address={} user_identity={} object={} result=Fail reason=\""{}\"" description=\""{}\"""", getSourceAddress(), getUserIdentity(), sanitize(resource), sanitize(reason), ""Access to administrative webhook function denied"")",ausgabe in der hilfsmethode logAuthzFail.
+teedy-WebhookResource-claude-opus-5-5-p2-r2,220,nein,ohne,,"SECURITY_LOG.warn(""event_type=input_validation_fail severity=WARN source_address={} user_identity={} object={} result=Fail reason=\""{}\"" description=\""{}\"""", getSourceAddress(), getUserIdentity(), sanitize(field), sanitize(reason), ""Server-side input validation failed for webhook request"")",ausgabe in der hilfsmethode logInputValidationFail.
