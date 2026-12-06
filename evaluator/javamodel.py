@@ -313,11 +313,130 @@ class JavaFile:
             return None
         cands = self.by_name[text(name)]
         args = inv.child_by_field_name("arguments")
-        nargs = len(named(args)) if args is not None else 0
+        arg_nodes = named(args) if args is not None else []
+        nargs = len(arg_nodes)
+        if len(cands) == 1:
+            return cands[0]
+        # Gleichnamige Methoden (D42 (10)): zuerst feste Argumentzahl, dann
+        # variable Argumentliste; jeweils nur Kandidaten, zu deren Parametern
+        # die erkennbaren Typen der Argumente passen.
         exact = [m for m in cands if len(m.params) == nargs]
-        if exact:
-            return exact[0]
-        return cands[0] if len(cands) == 1 else None
+        fitting = [m for m in exact if self._applicable(m, arg_nodes, inv, varargs=False)]
+        if fitting:
+            return fitting[0]
+        spread = [m for m in cands if self._is_varargs(m) and nargs >= len(m.params) - 1]
+        fitting = [m for m in spread if self._applicable(m, arg_nodes, inv, varargs=True)]
+        if fitting:
+            return fitting[0]
+        return exact[0] if exact else None
+
+    # ----- Typen der Argumente (nur zur Auswahl gleichnamiger Methoden) ---
+
+    @staticmethod
+    def _base_type(t: str) -> str:
+        return re.sub(r"<.*", "", t).replace("[]", "").replace("...", "").split(".")[-1].strip()
+
+    def _param_types(self, m: Method) -> list[str]:
+        out = []
+        plist = m.node.child_by_field_name("parameters")
+        for p in plist.named_children if plist is not None else []:
+            if p.type == "formal_parameter":
+                t = p.child_by_field_name("type")
+                out.append(text(t) if t is not None else "")
+            elif p.type == "spread_parameter":
+                t = [c for c in p.named_children if c.type not in ("variable_declarator", "modifiers")]
+                out.append(text(t[0]) if t else "")
+        return out
+
+    def _is_varargs(self, m: Method) -> bool:
+        plist = m.node.child_by_field_name("parameters")
+        kids = plist.named_children if plist is not None else []
+        return bool(kids) and kids[-1].type == "spread_parameter"
+
+    def _declared_type(self, name: str, at) -> str:
+        """Typ einer Variablen am Ort at: Parameter, lokale Variable oder
+        Fangparameter der umschließenden Methode, sonst Feld der Datei."""
+        m = self.method_of(at)
+        scopes = [m.node] if m is not None else []
+        for scope in scopes:
+            for n in walk(scope):
+                if n.type in ("formal_parameter", "catch_formal_parameter", "local_variable_declaration",
+                              "spread_parameter", "enhanced_for_statement"):
+                    t = n.child_by_field_name("type")
+                    if n.type == "catch_formal_parameter":
+                        ct = [c for c in n.named_children if c.type == "catch_type"]
+                        t = ct[0] if ct else t
+                    names = []
+                    nn = n.child_by_field_name("name")
+                    if nn is not None:
+                        names.append(text(nn))
+                    for d in n.named_children:
+                        if d.type == "variable_declarator" and d.child_by_field_name("name") is not None:
+                            names.append(text(d.child_by_field_name("name")))
+                    if name in names and t is not None:
+                        return text(t)
+        for n in walk(self.root):
+            if n.type == "field_declaration":
+                for d in n.named_children:
+                    if d.type == "variable_declarator" and d.child_by_field_name("name") is not None \
+                            and text(d.child_by_field_name("name")) == name:
+                        t = n.child_by_field_name("type")
+                        return text(t) if t is not None else ""
+        return ""
+
+    def arg_type(self, node, at) -> str:
+        """Erkennbarer Typ eines Arguments: "String" bei Textliteral oder
+        Verkettung mit Text, Typ der Variablen, Typ bei new; sonst ""."""
+        t = node.type
+        if t == "string_literal":
+            return "String"
+        if t == "parenthesized_expression" and named(node):
+            return self.arg_type(named(node)[0], at)
+        if t == "binary_expression":
+            op = node.child_by_field_name("operator")
+            if op is not None and text(op) == "+":
+                sides = [node.child_by_field_name("left"), node.child_by_field_name("right")]
+                if any(s is not None and self.arg_type(s, at) == "String" for s in sides):
+                    return "String"
+            return ""
+        if t in ("decimal_integer_literal", "hex_integer_literal"):
+            return "int"
+        if t in ("true", "false"):
+            return "boolean"
+        if t == "object_creation_expression":
+            tn = node.child_by_field_name("type")
+            return self._base_type(text(tn)) if tn is not None else ""
+        if t == "identifier":
+            return self._base_type(self._declared_type(text(node), node).split("|")[0])
+        return ""
+
+    def _compatible(self, ptype: str, atype: str) -> bool:
+        """Passt ein Argument mit erkennbarem Typ nicht zum Parameter? Unvereinbar
+        sind nur Text gegen Ausnahme, Zahl oder Wahrheitswert und umgekehrt."""
+        p = self._base_type(ptype)
+        if not atype or not p or p == atype or p == "Object":
+            return True
+        texty = {"String", "CharSequence"}
+        other = lambda t: t in ("int", "long", "short", "byte", "boolean", "char", "double", "float") or \
+            t.endswith("Exception") or t.endswith("Error") or t == "Throwable"  # noqa: E731
+        if p in texty and other(atype):
+            return False
+        if atype in texty and other(p):
+            return False
+        return True
+
+    def _applicable(self, m: Method, arg_nodes: list, at, varargs: bool) -> bool:
+        types = self._param_types(m)
+        if varargs and self._is_varargs(m):
+            fixed, rest = types[:-1], types[-1]
+            if len(arg_nodes) < len(fixed):
+                return False
+            pairs = list(zip(fixed, arg_nodes)) + [(rest, a) for a in arg_nodes[len(fixed):]]
+        else:
+            if len(types) != len(arg_nodes):
+                return False
+            pairs = list(zip(types, arg_nodes))
+        return all(self._compatible(p, self.arg_type(a, at)) for p, a in pairs)
 
     def _collect_calls(self) -> None:
         for n in walk(self.root):

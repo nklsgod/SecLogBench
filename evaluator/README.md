@@ -241,6 +241,37 @@ Anteil der Aufrufe an einem Logger mit `security` oder `audit` im Namen;
 (d) Korrelations-ID über `MDC`/`ThreadContext` oder ein Feld der Liste.
 Gezählt werden alle Log-Aufrufe der Datei, auch die des Originals.
 
+## Änderungen in Fassung 2 (D42)
+
+Umgesetzt sind die Punkte (1) bis (11) aus D42. Die Listen unten nennen jede
+erkannte Form; was eine Liste nicht nennt, zählt nicht. Die Wortlisten
+(`wortlisten.yaml`) sind unverändert.
+
+**(10) Gleichnamige Methoden** (technische Berichtigung, keine neue Zählregel).
+Ruft die Datei eine Methode auf, die es unter diesem Namen mehrmals gibt, wird
+die aufgerufene Methode so bestimmt:
+
+1. Methoden mit genau so vielen Parametern wie Argumenten, deren Parametertypen
+   zu den erkennbaren Typen der Argumente passen; bei mehreren die erste in der
+   Datei.
+2. Sonst Methoden mit variabler Argumentliste (`String... details`), bei denen
+   die festen Parameter und alle übrigen Argumente gegen den Typ der Liste
+   passen; bei mehreren die erste in der Datei.
+3. Sonst wie in Fassung 1 die erste Methode mit gleicher Parameterzahl, sonst
+   keine.
+
+Erkennbare Typen eines Arguments: Textliteral und Verkettung mit einem
+Textliteral (`String`), Zahl- und Wahrheitsliteral, `new Typ(…)`, eine Variable
+mit ihrem deklarierten Typ (Parameter, lokale Variable, Fangparameter, Feld der
+Datei; bei `catch (A | B e)` der erste Typ). Alle anderen Argumente passen zu
+jedem Parameter. Unvereinbar sind nur:
+
+- ein Text (`String`, `CharSequence`) gegen einen Parameter vom Typ Zahl,
+  Wahrheitswert, `Throwable` oder einer Klasse auf `…Exception` oder `…Error`,
+- und umgekehrt.
+
+Gibt es den Namen nur einmal, gilt diese Methode wie bisher ohne Typprüfung.
+
 ## Grenzen
 
 - Kein Datenfluss. Ein Log in einem früheren Zweig, der erst danach in den
