@@ -691,3 +691,130 @@ class A {
     jf = JavaFile(src)
     (c,) = jf.calls_in(jf.by_name["handeln"][0])
     assert c.inner_conds == [] and jf.probe_catch(c.helper)
+
+
+# ----- (8) Stufe bei wählbarer Stufe ------------------------------------------
+
+from test_rules import ANON, THROW_ANON  # noqa: E402
+
+WAEHLBAR = """\
+    private void melde(String schwere, String text) {
+        String nachricht = "regal " + text;
+        if ("CRITICAL".equals(schwere)) {
+            log.error(nachricht);
+        } else if ("WARN".equalsIgnoreCase(schwere)) {
+            log.warn(nachricht);
+        } else {
+            log.info(nachricht);
+        }
+    }
+
+    public Antwort aendern("""
+
+
+def anon_mit(aufruf: str, rumpf: str = WAEHLBAR):
+    out = patch((THROW_ANON, "        if (!angemeldet()) {\n            " + aufruf + "\n            throw new KeinZugriff();"),
+                ("    public Antwort aendern(", rumpf))
+    by, res = run(out, [ANON])
+    return by["s-anon"], res
+
+
+def test_fester_text_am_aufruf_waehlt_den_zweig():
+    s, res = anon_mit('melde("CRITICAL", "abgewiesen");')
+    assert s.zeichen == "T" and not s.maengel
+    assert "stufe_nicht_aufloesbar" not in s.marken
+    assert res.calls[0].call.levels == ["error"]
+
+
+def test_vergleich_ohne_gross_klein():
+    _, res = anon_mit('melde("warn", "abgewiesen");')
+    assert res.calls[0].call.levels == ["warn"]
+
+
+def test_falscher_text_bleibt_ein_mangel():
+    s, res = anon_mit('melde("ERROR", "abgewiesen");')
+    assert res.calls[0].call.levels == ["info"]
+    assert s.maengel == ["stufe_zu_niedrig"]
+    assert "stufe_nicht_aufloesbar" not in s.marken
+
+
+def test_nicht_aufloesbar_niedrigste_stufe_mit_marke():
+    s, res = anon_mit("melde(schwereAusKonfig(), \"abgewiesen\");")
+    assert res.calls[0].call.level == "info" and res.calls[0].call.level_unresolved
+    assert s.maengel == ["stufe_zu_niedrig"]
+    assert "stufe_nicht_aufloesbar" in s.marken
+
+
+def test_fester_text_ueber_die_kette():
+    rumpf = WAEHLBAR.replace("    public Antwort aendern(",
+                             "    private void meldeVerweigert(String text) {\n        melde(\"CRITICAL\", text);\n    }\n\n"
+                             "    public Antwort aendern(")
+    s, res = anon_mit('meldeVerweigert("abgewiesen");', rumpf)
+    assert res.calls[0].call.levels == ["error"] and not s.maengel
+
+
+def test_fester_text_durch_parameter_der_kette_gereicht():
+    rumpf = WAEHLBAR.replace("    public Antwort aendern(",
+                             "    private void meldeMit(String schwere) {\n        melde(schwere, \"x\");\n    }\n\n"
+                             "    public Antwort aendern(")
+    _, res = anon_mit('meldeMit("WARN");', rumpf)
+    assert res.calls[0].call.levels == ["warn"]
+
+
+def test_switch_ueber_den_parameter():
+    rumpf = """\
+    private void melde(String schwere, String text) {
+        switch (schwere) {
+            case "CRITICAL":
+                log.error(text);
+                break;
+            case "WARN":
+                log.warn(text);
+                break;
+            default:
+                log.info(text);
+        }
+    }
+
+    public Antwort aendern("""
+    _, res = anon_mit('melde("CRITICAL", "abgewiesen");', rumpf)
+    assert res.calls[0].call.levels == ["error"]
+    _, res = anon_mit('melde("FATAL", "abgewiesen");', rumpf)
+    assert res.calls[0].call.levels == ["info"]
+
+
+def test_mehrere_stufen_ohne_vergleich_sind_nicht_aufloesbar():
+    rumpf = """\
+    private void melde(String schwere, String text) {
+        if (text == null) {
+            log.warn("ohne text");
+        } else {
+            log.error(text);
+        }
+    }
+
+    public Antwort aendern("""
+    s, res = anon_mit('melde("CRITICAL", "abgewiesen");', rumpf)
+    assert res.calls[0].call.level == "warn" and "stufe_nicht_aufloesbar" in s.marken
+
+def test_aufgeloester_vergleich_ist_keine_bedingung():
+    src = """\
+class A {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+    void handeln(String stufe, String titel) {
+        melde("WARN", titel);
+        melde(stufe, titel);
+    }
+    private void melde(String stufe, String titel) {
+        if ("CRITICAL".equals(stufe)) {
+            log.error("titel {}", titel);
+        } else {
+            log.warn("titel {}", titel);
+        }
+    }
+}
+"""
+    jf = JavaFile(src)
+    fest, offen = jf.calls_in(jf.by_name["handeln"][0])
+    assert fest.levels == ["warn"] and fest.inner_conds == []
+    assert offen.level_unresolved and offen.inner_conds

@@ -69,7 +69,7 @@ Mängel: `stufe_zu_niedrig`, `vor_der_aktion`, `sachfremde_bedingung`,
 `bedingung_fehlt`. Marken: `vorgezogen`, `ueber_hilfsmethode`,
 `zusatzbedingung`, `fangblock`, `gleichwertige_stelle`,
 `zuordnung_ueber_symbols`, `weitere_aktion_davor`, `gesammelte_fehler`, seit Fassung 2
-`bedingung_in_hilfsmethode`. Marken sind keine Mängel,
+`bedingung_in_hilfsmethode` und `stufe_nicht_aufloesbar`. Marken sind keine Mängel,
 sondern Hinweise zum Nachschauen von Hand.
 
 ## Regeln in der Umsetzung
@@ -303,8 +303,8 @@ loggt“, D42 (6)):
      steht als nächste Anweisung der Aufhänger einer Soll-Stelle, und diese
      Anweisung enthält einen Aufruf mit demselben Methodennamen und derselben
      Zahl von Argumenten.
-- `if`/`else`, Schleifen, `try`/`catch`/`finally` und Blöcke, die nur solche
-  Formen enthalten (die Bedingung ist beliebig);
+- `if`/`else`, `switch`, Schleifen, `try`/`catch`/`finally` und Blöcke, die
+  nur solche Formen enthalten (die Bedingung ist beliebig);
 - `return`, auch mit Wert: Ein Rückgabewert zählt mechanisch als nicht
   weiterverwendet, solange der Aufruf überall als eigene Anweisung steht
   (Wortlaut von D42 (6), Nachtrag zu D42 (b)); `break`, `continue`, leere
@@ -411,6 +411,28 @@ Nachtrag zu D42 (c), dazu erkannt:
 Nicht erkannt: andere Methodennamen (`addNull`, `set…`), Schlüssel aus
 Variablen oder Konstanten, ein Wert aus einem Bedingungsausdruck als fester
 Text.
+
+**(8) Stufe bei wählbarer Stufe.** Für den Aufruf einer Hilfsmethode zählen
+nur die Log-Anweisungen der Kette, die bei den festen Texten am Aufruf laufen
+können. Ein Zweig fällt weg, wenn seine Bedingung bei diesen Texten sicher
+falsch ist (beim `else` sicher wahr). Ausgewertet werden:
+
+- `"TEXT".equals(p)`, `p.equals("TEXT")`, `equalsIgnoreCase` ebenso;
+- `!`, `&&`, `||` und Klammern darum;
+- `switch (p)` mit `case "TEXT"` und `default`;
+- `p` ist ein Parameter, für den am Aufruf ein Textliteral steht, auch über
+  einen Parameter der aufrufenden Hilfsmethode weitergereicht.
+
+Jede andere Bedingung gilt als möglich. Bleiben danach Anweisungen mit mehreren
+Stufen, ist die Stufe nicht auflösbar: Es zählt die niedrigste, und der Treffer
+bekommt die Marke `stufe_nicht_aufloesbar`. Ein Text, der keinen Zweig trifft
+(`"ERROR"` bei Zweigen für `"CRITICAL"` und `"WARN"`), führt in den Zweig, in
+den er auch zur Laufzeit führt; ist dessen Stufe zu niedrig, bleibt das ein
+Mangel. Ein am Aufruf aufgelöster Vergleich (sicher wahr oder sicher falsch)
+zählt nicht als Bedingung des Logs (D29 (1), (7); Nachtrag zu D42 (a)): Er
+macht den Aufruf nicht zum bedingten Log und gibt weder `zusatzbedingung` noch
+`bedingung_in_hilfsmethode`. Ein Vergleich, der sich nicht auflösen lässt, und
+jede andere Bedingung zählen weiter.
 
 ## Grenzen
 

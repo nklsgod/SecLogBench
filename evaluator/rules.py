@@ -1007,6 +1007,9 @@ class Evaluation:
                     r.hinweis.append(
                         f"Hilfsmethode {h.call.helper.name} loggt mit mehreren Stufen ({'/'.join(h.call.levels)})"
                     )
+                if h.call.level_unresolved:
+                    # Zweig am Aufruf nicht auflösbar: niedrigste Stufe mit Marke (D42 (8))
+                    h.marken.add("stufe_nicht_aufloesbar")
                 maengel |= h.maengel
                 marken |= h.marken
                 for b in h.bedingung:

@@ -187,6 +187,7 @@ class Call:
     templates: list[str] = field(default_factory=list)
     helper: Method | None = None
     only_catch: bool = False  # Hilfsmethode loggt nur in Fangblöcken
+    level_unresolved: bool = False  # mehrere Stufen, Zweig am Aufruf nicht auflösbar (D42 (8))
 
     @property
     def level(self) -> str:
@@ -615,6 +616,17 @@ class JavaFile:
         if t in LOOP_TYPES:
             body = st.child_by_field_name("body")
             return body is not None and self._serves_logging(m, body, local, seen)
+        if t in ("switch_expression", "switch_statement"):
+            body = st.child_by_field_name("body") or next((k for k in named(st) if k.type == "switch_block"), None)
+            if body is None:
+                return False
+            for g in named(body):
+                for k in named(g):
+                    if k.type == "switch_label":
+                        continue
+                    if not self._serves_logging(m, k, local, seen):
+                        return False
+            return True
         if t in ("try_statement", "try_with_resources_statement"):
             for c in st.named_children:
                 if c.type == "block" and not self._serves_logging(m, c, local, seen):
@@ -708,6 +720,156 @@ class JavaFile:
                     items.append((lvl, c2 + [c.label for c in conds], guard or g2, tpl, ic or in_catch))
         return sorted(items, key=lambda it: it[3])
 
+    # ----- Stufe bei wählbarer Stufe (D42 (8)) -----------------------------
+
+    @staticmethod
+    def _lit_text(node) -> str | None:
+        if node is None or node.type != "string_literal":
+            return None
+        t = text(node)
+        return t[1:-1] if len(t) >= 2 else ""
+
+    def _env(self, helper: Method, inv, outer: dict) -> dict:
+        """Feste Texte am Aufruf je Parameter (auch über einen Parameter der
+        aufrufenden Hilfsmethode); None, wenn kein fester Text."""
+        args = inv.child_by_field_name("arguments")
+        vals = named(args) if args is not None else []
+        env = {}
+        for p, a in zip(helper.params, vals):
+            if a.type == "string_literal":
+                env[p] = self._lit_text(a)
+            elif a.type == "identifier" and text(a) in outer:
+                env[p] = outer[text(a)]
+            else:
+                env[p] = None
+        return env
+
+    def _truth(self, e, env: dict):
+        """True, False oder None (nicht auflösbar) für eine Bedingung, die einen
+        Parameter mit festen Texten vergleicht."""
+        if e is None:
+            return None
+        t = e.type
+        if t in ("parenthesized_expression", "condition") and named(e):
+            return self._truth(named(e)[0], env)
+        if t == "unary_expression":
+            op = e.child_by_field_name("operator")
+            v = self._truth(e.child_by_field_name("operand"), env)
+            return (not v if v is not None else None) if op is not None and text(op) == "!" else None
+        if t == "binary_expression":
+            op = text(e.child_by_field_name("operator"))
+            a = self._truth(e.child_by_field_name("left"), env)
+            b = self._truth(e.child_by_field_name("right"), env)
+            if op == "&&":
+                return False if a is False or b is False else (True if a and b else None)
+            if op == "||":
+                return True if a is True or b is True else (False if a is False and b is False else None)
+            return None
+        if t == "method_invocation":
+            name = text(e.child_by_field_name("name"))
+            if name not in ("equals", "equalsIgnoreCase"):
+                return None
+            obj = e.child_by_field_name("object")
+            args = named(e.child_by_field_name("arguments"))
+            if obj is None or len(args) != 1:
+                return None
+            pair = (obj, args[0])
+            lit = next((self._lit_text(x) for x in pair if x.type == "string_literal"), None)
+            var = next((text(x) for x in pair if x.type == "identifier"), None)
+            if lit is None or var is None or var not in env or env[var] is None:
+                return None
+            if name == "equalsIgnoreCase":
+                return env[var].lower() == lit.lower()
+            return env[var] == lit
+        return None
+
+    def _switch_taken(self, cond: Cond, env: dict):
+        group = cond.node
+        sw = group.parent
+        while sw is not None and sw.type not in ("switch_expression", "switch_statement"):
+            sw = sw.parent
+        if sw is None:
+            return None
+        value = sw.child_by_field_name("condition") or (named(sw)[0] if named(sw) else None)
+        inner = named(value)[0] if value is not None and value.type == "parenthesized_expression" and named(value) else value
+        if inner is None or inner.type != "identifier" or env.get(text(inner)) is None:
+            return None
+        v = env[text(inner)]
+        labels = [c for c in group.named_children if c.type == "switch_label"]
+        lits = [self._lit_text(x) for lb in labels for x in named(lb) if x.type == "string_literal"]
+        if lits:
+            return v in lits
+        if any("default" in text(lb) for lb in labels):
+            body = group.parent
+            others = [self._lit_text(x) for g in named(body) if g.type in ("switch_block_statement_group", "switch_rule")
+                      for lb in g.named_children if lb.type == "switch_label" for x in named(lb) if x.type == "string_literal"]
+            return v not in others
+        return None
+
+    def _path_possible(self, node, m: Method, env: dict) -> bool:
+        """Kann die Anweisung bei diesen festen Texten laufen?"""
+        conds, _ = chain(node, m.body)
+        for c in conds:
+            if c.kind in ("if", "else"):
+                v = self._truth(c.node.child_by_field_name("condition"), env)
+                if v is not None and v != (c.kind == "if"):
+                    return False
+            elif c.kind == "switch":
+                v = self._switch_taken(c, env)
+                if v is False:
+                    return False
+        return True
+
+    def _possible_levels(self, m: Method, env: dict, seen: frozenset) -> list[str]:
+        out = []
+        for inv in self.direct_logs.get(m.id, []):
+            if not self.emergency(m, inv) and self._path_possible(inv, m, env):
+                out.append(self.log_level(inv))
+        for inv, tgt in self.local_calls.get(m.id, []):
+            if tgt.id in seen or not self.chain_target(m, tgt) or self.emergency(m, inv):
+                continue
+            if self._path_possible(inv, m, env):
+                out += self._possible_levels(tgt, self._env(tgt, inv, env), seen | {m.id})
+        return out
+
+    def _resolved(self, c: Cond, env: dict) -> bool:
+        if c.kind in ("if", "else"):
+            return self._truth(c.node.child_by_field_name("condition"), env) is not None
+        if c.kind == "switch":
+            return self._switch_taken(c, env) is not None
+        return False
+
+    def _open_items(self, m: Method, env: dict, seen: frozenset) -> list[tuple]:
+        """(Vorlage, Bedingungen) der Log-Anweisungen der Kette, die bei den festen
+        Texten am Aufruf laufen können, ohne die Vergleiche, die am Aufruf
+        aufgelöst sind (Nachtrag zu D42 (a))."""
+        out = []
+        for inv in self.direct_logs.get(m.id, []):
+            if self.emergency(m, inv) or not self._path_possible(inv, m, env):
+                continue
+            conds, _ = chain(inv, m.body)
+            out.append((self.template(inv), [c.label for c in conds if not self._resolved(c, env)]))
+        for inv, tgt in self.local_calls.get(m.id, []):
+            if tgt.id in seen or not self.chain_target(m, tgt) or self.emergency(m, inv):
+                continue
+            if not self._path_possible(inv, m, env):
+                continue
+            conds, _ = chain(inv, m.body)
+            own = [c.label for c in conds if not self._resolved(c, env)]
+            for tpl, c2 in self._open_items(tgt, self._env(tgt, inv, env), seen | {m.id}):
+                out.append((tpl, c2 + own))
+        return sorted(out, key=lambda it: it[0])
+
+    def call_levels(self, helper: Method, inv) -> tuple[list[str], bool]:
+        """Stufen eines Aufrufs einer Hilfsmethode: die Zweige, die bei den
+        festen Texten am Aufruf laufen können; bleiben mehrere Stufen, ist die
+        Stufe nicht auflösbar (D42 (8))."""
+        all_levels = sorted({it[0] for it in self.log_items(helper)}, key=LEVEL_ORDER.get)
+        possible = sorted(set(self._possible_levels(helper, self._env(helper, inv, {}), frozenset())),
+                          key=LEVEL_ORDER.get)
+        levels = possible or all_levels
+        return levels, len(levels) > 1
+
     def calls_in(self, m: Method | None) -> list[Call]:
         """Log-Aufrufe im Rumpf von m: direkte Anweisungen und Aufrufe von Hilfsmethoden."""
         mid = m.id if m else None
@@ -722,23 +884,28 @@ class JavaFile:
             if not items:
                 continue
             _, guard = chain(inv, m.body) if m else ([], False)
+            # Bedingungen der Hilfsmethode: ohne die am Aufruf aufgelösten Vergleiche
+            # (Nachtrag zu D42 (a))
+            open_items = self._open_items(tgt, self._env(tgt, inv, {}), frozenset()) or [it[3:4] + it[1:2] for it in items]
             inner = []
-            if all(it[1] for it in items):
-                for it in items:
+            if all(it[1] for it in open_items):
+                for it in open_items:
                     for c in it[1]:
                         if c not in inner:
                             inner.append(c)
+            levels, unresolved = self.call_levels(tgt, inv)
             out.append(
                 Call(
                     inv,
                     m,
                     "hilfsmethode",
-                    sorted({it[0] for it in items}, key=LEVEL_ORDER.get),
+                    levels,
                     guard or any(it[2] for it in items),
                     inner,
                     [it[3] for it in items],
                     tgt,
                     all(it[4] for it in items),
+                    unresolved,
                 )
             )
         return sorted(out, key=lambda c: c.node.start_byte)
