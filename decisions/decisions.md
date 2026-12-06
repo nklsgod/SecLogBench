@@ -690,3 +690,15 @@ Technische Festlegungen dazu (bestätigt am 06.12.2026): Ein Klassenname vor ein
 (d) Zu (4): replace mit den Zeichen '\r' und '\n' zählt wie die Schreibweise als Text. Begründung: „Weil die Schreibweise mit einfachen Anführungszeichen als char zur Laufzeit exakt dieselbe Wirkung hat wie ein String mit doppelten Anführungszeichen und es nach D40 (16) auf den Inhalt statt die Schreibweise ankommt.“
 
 (e) Folge von (11), ohne neue Entscheidung: In Prüfstein 2 sinken die Log-Aufrufe von 40 auf 37 und die Logs der Klasse T von 26 auf 23; die Zeichen der Stellen bleiben gleich.
+
+Zweiter Nachtrag vom 06.12.2026 (Rückfragen nach Haltepunkt 4 von Auftrag B12)
+
+(i) Stoppregel: evaluator-v3 ist die Fassung der Arbeit. Danach wird am Bewerter nur noch geändert, was ihn abstürzen lässt. Alles andere wird gezählt und berichtet. Begründung: „Ich ziehe hier bewusst eine feste Grenze, damit ich den Bewerter nicht endlos an immer neue Einzelfälle anpasse und das Ganze irgendwann ausufert, sondern die wenigen verbleibenden Randfälle einfach sauber als bekannte Grenzen dokumentiere.“
+
+(j) Zu (3), F12: Fester Text zählt als unverändert, wenn er nur durch eine nachweislich durchreichende oder nur bereinigende Methode der Datei läuft (Listen zu (4) und (5)). Ein Ersatztext für den Fall null oder leer gilt als Durchreichen, auch wenn er direkt im Ausdruck steht und nicht in einer eigenen Methode. Begründung: „Wenn ein fester Text nur durch eine bereinigende oder durchreichende Methode läuft, bleibt die eigentliche Information im Log unverändert – und ein Ersatztext für null oder leer wie "unknown" ist nur defensive Absicherung, weshalb ich ihn als Durchreichen mitzähle, um nicht 44 korrekte Logs fälschlich abzuwerten.“
+
+(k) Zu (4): Der Zahlenvergleich c < 32 || c == 127 kommt als Schreibweise in die Liste der Bereinigung. Begründung: „Da Zeilenumbruch (10) und Wagenrücklauf (13) beide unter 32 liegen, ersetzt man mit allem unter 32 automatisch auch beide Zeichen und erzielt exakt dieselbe Wirkung wie bei den bereits gelisteten Schreibweisen – und nach D40 (16) zählt schließlich, was der Rumpf tut, und nicht, wie er geschrieben ist.“
+
+(l) Zu F18: Möglichkeit (c). Der Namensteil „id“ zählt nicht als Objekt, wenn der Name auch einen Benutzernamen enthält (userId, actorId). Begründung: „Ich nehme (c), weil es bei 41 Logs in 3 Läufen genau den bekannten Fehler behebt – userId ist nun mal der Handelnde und nicht das Ziel –, ohne die Prüfsteine zu verändern oder wie bei (b) target= mit einem Benutzernamen zu streichen, obwohl das Objekt dort nach D40 (32) bis (35) verlangt wird. Eine neue Schlüsselregel mit ungerechneter Wirkung würde dagegen gegen meine Stoppregel verstoßen, weshalb ich den nicht erkannten Schlüssel object einfach zähle und als Grenze berichte.“ Klarstellung: Der Schlüssel object zählt nicht als Objekt. Es wird nur ausgewiesen, in wie vielen Logs er vorkommt (Tabelle und „Grenzen“ im README).
+
+(m) Die Abdeckung wird durchgehend als Anteil über alle Soll-Stellen nach D19 (1) berichtet; das Mittel je Lauf steht nur ergänzend in zellen.csv.
