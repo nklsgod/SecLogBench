@@ -1,0 +1,4 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-001,authz_change,,Members.save,121,call_site,conditional,T*,stufe_zu_niedrig,ja,,"if (""-1"".equals(sval)) | if (!error && !perms.hasAction(sval)) | if (sval != null) | loop for (WeblogPermission perms : permsList)",warn,129,131:info,,,,F11;F12;F19,0.3333
+roller-002,authz_change,,Members.save,127,call_site,conditional,T*,stufe_zu_niedrig;vor_der_aktion,teilweise,,"else von if (""-1"".equals(sval)) | if (!error && !perms.hasAction(sval)) | if (sval != null) | loop for (WeblogPermission perms : permsList) | if (removed > 0 || changed > 0)",warn,145,139:info;147:info;159:debug;161:info,,,,F11;F12;F19,0.5
+roller-003,sys_crash,,Members.save,140,exception_handler,conditional,T,,ja,,,warn,167,168:error,,,,F11;F12;F19;F20,0.75

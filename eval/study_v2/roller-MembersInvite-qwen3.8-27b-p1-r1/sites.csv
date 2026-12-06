@@ -1,0 +1,4 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-004,input_validation_fail,,MembersInvite.save,94,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,108,109:warn,,,,F11;F12;F19;F20,0.25
+roller-005,authz_change,,MembersInvite.save,124,call_site,conditional,T*,stufe_zu_niedrig,teilweise,ueber_hilfsmethode;zusatzbedingung,if (!hasActionErrors()) | if (MailUtil.isMailConfigured()) | else von if (MailUtil.isMailConfigured()),warn,163,172:info;189:debug;196:debug;197:info,,,,F11;F12;F19,0.25
+roller-006,sys_crash,,MembersInvite.save,145,exception_handler,conditional,T,,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;zusatzbedingung,if (t != null) | else von if (t != null),warn,204,205:error,,,,F11;F12;F19;F20,0.0

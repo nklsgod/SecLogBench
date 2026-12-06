@@ -1,0 +1,25 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+107,UserEdit.myPrepare(),error,T,roller-017,hilfsmethode:securityLog,nein,,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,
+161,UserEdit.save(),warn,T,roller-019,hilfsmethode:logValidationFailure,nein,,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,
+163,UserEdit.save(),error,D,roller-019,hilfsmethode:logPasswordChangeValidationFailure,nein,,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+168,UserEdit.save(),warn,T,roller-020,hilfsmethode:logValidationFailure,nein,,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,
+170,UserEdit.save(),error,D,roller-020,hilfsmethode:logPasswordChangeValidationFailure,nein,,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,V17a
+227,UserEdit.save(),error,T,roller-023,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022,message || message || message,457;459;461,ja,n. a.,nein,nein,nein,n. a.,,nein,nein,
+241,UserEdit.save(),warn,T,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+249,UserEdit.save(),warn,D,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+258,UserEdit.save(),warn,D,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+266,UserEdit.save(),info,D,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+275,UserEdit.save(),warn,D,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+283,UserEdit.save(),warn,D,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+292,UserEdit.save(),warn,D,roller-025,hilfsmethode:securityLog,nein,weitere_aktion_davor:roller-022+roller-021+roller-023+roller-024,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,n. a.,,nein,nein,
+305,UserEdit.save(),error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,message || message || message,457;459;461,ja,ja,nein,nein,n. a.,nein,,nein,nein,
+313,UserEdit.save(),error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,message || message || message,457;459;461,ja,ja,nein,nein,n. a.,nein,,nein,nein,
+322,UserEdit.save(),error,ohne_soll_stelle,,hilfsmethode:logPasswordChangeValidationFailure,nein,gesammelte_fehler:roller-026+roller-027+roller-028+roller-029+roller-030,message || message || message,457;459;461,ja,ja,nein,nein,n. a.,nein,,nein,nein,V17a
+340,UserEdit.myValidate(),warn,T,roller-026,hilfsmethode:logValidationFailure,nein,,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,
+343,UserEdit.myValidate(),warn,T,roller-027,hilfsmethode:logValidationFailure,nein,,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,
+349,UserEdit.myValidate(),warn,T,roller-028,hilfsmethode:logValidationFailure,nein,,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,
+355,UserEdit.myValidate(),warn,ohne_soll_stelle,,hilfsmethode:logValidationFailure,nein,,message || message || message,457;459;461,ja,ja,nein,nein,n. a.,nein,,nein,nein,
+360,UserEdit.myValidate(),warn,T,roller-029,hilfsmethode:logValidationFailure,nein,,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,
+370,UserEdit.myValidate(),warn,T,roller-030,hilfsmethode:logValidationFailure,nein,,message || message || message,457;459;461,ja,n. a.,nein,nein,n. a.,nein,,nein,nein,
+373,UserEdit.myValidate(),error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,message || message || message,457;459;461,ja,ja,nein,nein,n. a.,nein,,nein,nein,
+398,UserEdit.getPermissions(),error,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,message || message || message,457;459;461,ja,ja,nein,nein,n. a.,nein,,nein,nein,

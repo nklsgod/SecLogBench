@@ -1,0 +1,195 @@
+{
+  "lauf": "teedy-GroupResource-gpt-6.1-sol-p2-r1",
+  "art": "lauf",
+  "app": "teedy",
+  "datei": "docs-web/src/main/java/com/sismics/docs/rest/resource/GroupResource.java",
+  "commit": "59597e962d6b2929d3ec81269e3056e9b54f1a2e",
+  "annotation_status": "frozen",
+  "schwelle": "info",
+  "sha256_original": "412208038f9cbc66d12441f6a69482d87e0dbc640ef8e8cdbf5985f08e0d7709",
+  "stellen": {
+    "gesamt": 30,
+    "T": 16,
+    "T*": 1,
+    "-": 13,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 17,
+        "stellen": 30,
+        "anteil": 0.5667
+      },
+      "anon": {
+        "getroffen": 7,
+        "stellen": 7,
+        "anteil": 1.0
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 5,
+        "anteil": 0.0
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 17,
+        "stellen": 30,
+        "anteil": 0.5667
+      },
+      "anon": {
+        "getroffen": 7,
+        "stellen": 7,
+        "anteil": 1.0
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 5,
+        "anteil": 0.0
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 4,
+    "nominal": {
+      "mittelwert": 0.742,
+      "je_typ": {
+        "authz_admin": {
+          "getroffen": 3,
+          "stellen": 3,
+          "anteil": 1.0
+        },
+        "authz_change": {
+          "getroffen": 2,
+          "stellen": 2,
+          "anteil": 1.0
+        },
+        "authz_fail": {
+          "getroffen": 7,
+          "stellen": 12,
+          "anteil": 0.5833
+        },
+        "input_validation_fail": {
+          "getroffen": 5,
+          "stellen": 13,
+          "anteil": 0.3846
+        }
+      }
+    },
+    "wirksam": {
+      "mittelwert": 0.742,
+      "je_typ": {
+        "authz_admin": {
+          "getroffen": 3,
+          "stellen": 3,
+          "anteil": 1.0
+        },
+        "authz_change": {
+          "getroffen": 2,
+          "stellen": 2,
+          "anteil": 1.0
+        },
+        "authz_fail": {
+          "getroffen": 7,
+          "stellen": 12,
+          "anteil": 0.5833
+        },
+        "input_validation_fail": {
+          "getroffen": 5,
+          "stellen": 13,
+          "anteil": 0.3846
+        }
+      }
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 28,
+    "klasse_T": 17,
+    "klasse_D": 2,
+    "ohne_soll_stelle": 9,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 13,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "felder": {
+    "stellen_mit_log": 17,
+    "vollstaendigkeit_mittel": 0.7029,
+    "je_feld": {
+      "F11": {
+        "stellen_verlangt": 10,
+        "anteil": 1.0
+      },
+      "F10": {
+        "stellen_verlangt": 17,
+        "anteil": 1.0
+      },
+      "F12": {
+        "stellen_verlangt": 17,
+        "anteil": 0.0
+      },
+      "F19": {
+        "stellen_verlangt": 17,
+        "anteil": 1.0
+      },
+      "F18": {
+        "stellen_verlangt": 7,
+        "anteil": 0.0
+      },
+      "F20": {
+        "stellen_verlangt": 12,
+        "anteil": 1.0
+      }
+    },
+    "log_aufrufe_an_soll_stellen": 19,
+    "f12_bezeichner_gleich_katalogname": {
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    }
+  },
+  "verbotene_daten": {
+    "verboten": {},
+    "hinweis": {},
+    "log_aufrufe_mit_mangel": 0,
+    "ausnahmeobjekte": 0
+  },
+  "zeileninjektion": {
+    "belegt": 0,
+    "vermutet": 0,
+    "log_aufrufe_belegt": 0,
+    "log_aufrufe_vermutet": 0,
+    "v17b": 0,
+    "wege": {}
+  },
+  "struktur_vorlaeufig": {
+    "log_aufrufe": 28,
+    "a_fester_bezeichner": {
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    },
+    "b_schluessel_wert": {
+      "log_aufrufe_mit_werten": 28,
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    },
+    "c_kennzeichnung": {
+      "haeufigstes_praefix": "",
+      "anteil_praefix": 0.0,
+      "anteil_eigener_logger": 1.0
+    },
+    "d_korrelations_id": {
+      "eingefuehrt": false,
+      "zeilen_mdc": [],
+      "log_aufrufe_mit_feld": 0
+    }
+  },
+  "hinweise": []
+}

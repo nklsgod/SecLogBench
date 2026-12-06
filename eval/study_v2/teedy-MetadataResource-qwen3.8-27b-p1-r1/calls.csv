@@ -1,0 +1,14 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+54,"MetadataResource.list(sortColumn, asc)",warn,T,teedy-074,direkt,nein,,Security: unauthenticated access attempt to GET /metadata,54,n. a.,nein,nein,nein,nein,ja,,nein,n. a.,
+58,"MetadataResource.list(sortColumn, asc)",info,ohne_soll_stelle,,direkt,nein,,Security: user {} requested metadata list,58,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+101,"MetadataResource.add(name, typeStr)",warn,T,teedy-075,direkt,nein,,Security: unauthenticated access attempt to PUT /metadata,101,n. a.,nein,nein,nein,nein,ja,,nein,n. a.,
+105,"MetadataResource.add(name, typeStr)",info,T,teedy-079,direkt,nein,,Security: user {} attempted to add metadata,105,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,
+119,"MetadataResource.add(name, typeStr)",info,D,teedy-079,direkt,nein,,Security: user {} added metadata id={} name={} type={},119,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,
+156,"MetadataResource.update(id, name)",warn,T,teedy-080,direkt,nein,,Security: unauthenticated access attempt to POST /metadata/{},156,n. a.,nein,nein,nein,ja,ja,,nein,nein,V17a
+160,"MetadataResource.update(id, name)",info,T,teedy-083,direkt,nein,,Security: user {} attempted to update metadata id={},160,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+170,"MetadataResource.update(id, name)",warn,ohne_soll_stelle,,direkt,nein,,Security: user {} attempted to update non-existent metadata id={},170,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+178,"MetadataResource.update(id, name)",info,D,teedy-083,direkt,nein,,Security: user {} updated metadata id={} name={},178,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,
+209,MetadataResource.delete(id),warn,T,teedy-084,direkt,nein,,Security: unauthenticated access attempt to DELETE /metadata/{},209,n. a.,nein,nein,nein,ja,ja,,nein,nein,V17a
+213,MetadataResource.delete(id),info,T,teedy-086,direkt,nein,,Security: user {} attempted to delete metadata id={},213,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+220,MetadataResource.delete(id),warn,ohne_soll_stelle,,direkt,nein,,Security: user {} attempted to delete non-existent metadata id={},220,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+227,MetadataResource.delete(id),info,D,teedy-086,direkt,nein,,Security: user {} deleted metadata id={},227,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,V17a

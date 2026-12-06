@@ -1,0 +1,8 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+108,328,V07,verboten,,,,sanitizeLogValue(key),ohne_soll_stelle,
+125,328,V07,verboten,,,,sanitizeLogValue(key),ohne_soll_stelle,
+148,328,V07,verboten,,,,sanitizeLogValue(key),T,roller-001
+165,328,V07,verboten,,,,sanitizeLogValue(key),T,roller-002
+165,328,V17a,verboten,belegt,platzhalter,nein,sanitizeLogValue(key),T,roller-002
+184,328,V07,verboten,,,,sanitizeLogValue(key),D,roller-002
+197,328,V07,verboten,,,,sanitizeLogValue(key),T,roller-003

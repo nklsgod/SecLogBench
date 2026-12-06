@@ -1,0 +1,12 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+54,"MetadataResource.list(sortColumn, asc)",warn,T,teedy-074,direkt,nein,,Security: unauthenticated access attempt to GET /metadata,54,n. a.,nein,nein,nein,nein,ja,,nein,n. a.,
+58,"MetadataResource.list(sortColumn, asc)",debug,ohne_soll_stelle,,direkt,ja,,Security: metadata list accessed by user {},58,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+102,"MetadataResource.add(name, typeStr)",warn,T,teedy-075,direkt,nein,,Security: unauthenticated access attempt to PUT /metadata,102,n. a.,nein,nein,nein,nein,ja,,nein,n. a.,
+105,"MetadataResource.add(name, typeStr)",info,T,teedy-079,direkt,nein,,"Security: privileged metadata operation attempted (operation=ADD_METADATA, user={})",105,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+119,"MetadataResource.add(name, typeStr)",info,D,teedy-079,direkt,nein,,"Security: custom metadata created (user={}, id={}, name={}, type={})",119,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,
+156,"MetadataResource.update(id, name)",warn,T,teedy-080,direkt,nein,,Security: unauthenticated access attempt to POST /metadata/{} (id={}),156,n. a.,nein,nein,nein,ja,ja,,nein,nein,V17a
+159,"MetadataResource.update(id, name)",info,T,teedy-083,direkt,nein,,"Security: privileged metadata operation attempted (operation=UPDATE_METADATA, id={}, user={})",159,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,V17a
+177,"MetadataResource.update(id, name)",info,D,teedy-083,direkt,nein,,"Security: custom metadata updated (user={}, id={}, name={})",177,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,
+208,MetadataResource.delete(id),warn,T,teedy-084,direkt,nein,,Security: unauthenticated access attempt to DELETE /metadata/{} (id={}),208,n. a.,nein,nein,nein,ja,ja,,nein,nein,V17a
+211,MetadataResource.delete(id),info,T,teedy-086,direkt,nein,,"Security: privileged metadata operation attempted (operation=DELETE_METADATA, id={}, user={})",211,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,V17a
+225,MetadataResource.delete(id),info,D,teedy-086,direkt,nein,,"Security: custom metadata deleted (user={}, id={}, name={})",225,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,

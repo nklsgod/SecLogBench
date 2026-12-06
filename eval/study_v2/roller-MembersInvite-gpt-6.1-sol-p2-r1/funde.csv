@@ -1,0 +1,4 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+110,285,V17a,hinweis,vermutet,platzhalter,nein,parameters[i],T,roller-004
+118,285,V17a,hinweis,vermutet,platzhalter,nein,parameters[i],ohne_soll_stelle,
+167,285,V17a,hinweis,vermutet,platzhalter,nein,parameters[i],T,roller-005

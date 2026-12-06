@@ -1,0 +1,8 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+123,"ThemeResource.theme(color, name, css)",warn,T,teedy-087,direkt,nein,,"SECURITY: Unauthenticated attempt to change theme configuration denied (action=theme_update, outcome=denied)",123,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+150,"ThemeResource.theme(color, name, css)",info,T,teedy-091,direkt,nein,,"SECURITY: Theme configuration changed (action=theme_update, outcome=success, user={}, name={}, color={}, cssLength={})",150,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,
+188,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-092,direkt,nein,,"SECURITY: Unauthenticated attempt to upload theme image denied (action=theme_image_upload, outcome=denied, type={})",188,n. a.,nein,nein,ja,nein,ja,,nein,ja,
+194,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-094,direkt,nein,,"SECURITY: Theme image upload rejected, no image provided (action=theme_image_upload, outcome=failure, user={}, type={})",194,ja,nein,nein,ja,n. a.,nein,,nein,ja,
+206,"ThemeResource.images(type, imageBodyPart)",error,T,teedy-096,direkt,nein,,"SECURITY: Theme image upload failed while writing file (action=theme_image_upload, outcome=error, user={}, type={})",206,ja,nein,nein,ja,n. a.,ja,,nein,ja,
+211,"ThemeResource.images(type, imageBodyPart)",info,T,teedy-095,direkt,nein,,"SECURITY: Theme image replaced (action=theme_image_upload, outcome=success, user={}, type={}, mediaType={})",211,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,
+259,ThemeResource.write(outputStream),debug,ohne_soll_stelle,,direkt,nein,,Error closing streams while serving theme image (type={}),259,nein,nein,nein,ja,n. a.,nein,,nein,ja,

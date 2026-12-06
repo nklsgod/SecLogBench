@@ -1,0 +1,15 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-017,sys_crash,,UserEdit.myPrepare,105,exception_handler,conditional,T,,ja,ueber_hilfsmethode,,warn,106,107:error,,,,F11;F12;F19;F20,0.25
+roller-018,authz_admin,,UserEdit.execute,123,call_site,conditional,-,,,,,warn,127,,,,,F11;F12;F19,
+roller-019,input_validation_fail,,UserEdit.save,150,branch_outcome,conditional,T,,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;zusatzbedingung,if (!isAdd() && !StringUtils.isEmpty(getBean().getPassword())),warn,160,161:warn;163:error,,,,F11;F12;F19;F20,0.25
+roller-020,input_validation_fail,,UserEdit.save,154,branch_outcome,conditional,T,,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;zusatzbedingung,if (!isAdd() && !StringUtils.isEmpty(getBean().getPassword())),warn,167,168:warn;170:error,,,,F11;F12;F19;F20,0.25
+roller-021,authn_password_change,,UserEdit.save,192,call_site,conditional,-,,,weitere_aktion_davor,,info,210,,,,"weitere_aktion_davor: Log in Zeile 241, 249, 258, 266, 275, 283, 292",F11;F12;F19,
+roller-022,user_created,,UserEdit.save,190,call_site,conditional,-,,,weitere_aktion_davor,,warn,208,,,,"weitere_aktion_davor: Log in Zeile 227, 241, 249, 258, 266, 275, 283, 292",F11;F12;F19;F18,
+roller-023,user_updated,,UserEdit.save,192,call_site,conditional,T,,ja,ueber_hilfsmethode;zuordnung_ueber_symbols,else von if (!isUserEditingSelf()) | if (hasAdmin && !getBean().isAdministrator()),warn,210,227:error,,,,F11;F12;F19;F18,0.25
+roller-024,authz_change,,UserEdit.save,206,call_site,conditional,-,,,weitere_aktion_davor,,warn,224,,,,"weitere_aktion_davor: Log in Zeile 241, 249, 258, 266, 275, 283, 292",F11;F12;F19,
+roller-025,authz_change,,UserEdit.save,211,call_site,conditional,T*,bedingung_fehlt;stufe_zu_niedrig,ja,ueber_hilfsmethode,if (securityCreating) | else von if (securityCreating) | if (securityPreviouslyEnabled && !user.getEnabled()) | if (securityPasswordReset) | if (hasAdmin && !getBean().isAdministrator() && !isUserEditingSelf()) | if (!hasAdmin && getBean().isAdministrator()) | else von if (hasAdmin && !getBean().isAdministrator() && !isUserEditingSelf()),warn,236,241:warn;249:warn;258:warn;266:info;275:warn;283:warn;292:warn,,,,F11;F12;F19,0.3333
+roller-026,input_validation_fail,,UserEdit.myValidate,241,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,339,340:warn,,,,F11;F12;F19;F20,0.25
+roller-027,input_validation_fail,,UserEdit.myValidate,243,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,342,343:warn,,,,F11;F12;F19;F20,0.25
+roller-028,input_validation_fail,,UserEdit.myValidate,248,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,348,349:warn,,,,F11;F12;F19;F20,0.25
+roller-029,input_validation_fail,,UserEdit.myValidate,257,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,359,360:warn,,,,F11;F12;F19;F20,0.25
+roller-030,input_validation_fail,,UserEdit.myValidate,266,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,369,370:warn,,,,F11;F12;F19;F20,0.25

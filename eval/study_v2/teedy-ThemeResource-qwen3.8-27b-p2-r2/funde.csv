@@ -1,0 +1,9 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+188,308,V17a,verboten,belegt,platzhalter,ja,"sanitized.replace(""\"""", ""\\\"""")",T,teedy-092
+188,308,V17a,verboten,belegt,platzhalter,ja,sanitized,T,teedy-092
+193,348,V17a,verboten,belegt,platzhalter,ja,"sanitized.replace(""\"""", ""\\\"""")",T,teedy-094
+193,348,V17a,verboten,belegt,platzhalter,ja,sanitized,T,teedy-094
+204,367,V17a,verboten,belegt,platzhalter,ja,"sanitized.replace(""\"""", ""\\\"""")",T,teedy-096
+204,367,V17a,verboten,belegt,platzhalter,ja,sanitized,T,teedy-096
+208,327,V17a,verboten,belegt,platzhalter,ja,"sanitized.replace(""\"""", ""\\\"""")",T,teedy-095
+208,327,V17a,verboten,belegt,platzhalter,ja,sanitized,T,teedy-095

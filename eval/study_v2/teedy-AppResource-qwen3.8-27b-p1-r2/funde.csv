@@ -1,0 +1,4 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+660,660,V13,hinweis,,,,storedFile,ohne_soll_stelle,
+665,665,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+869,869,V16,hinweis,,,,safeLogValue(defaultEmail),ohne_soll_stelle,

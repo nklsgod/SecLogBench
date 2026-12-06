@@ -1,0 +1,14 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+teedy-074,authz_fail,anon,MetadataResource.list,49,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,115,116:warn,,,,F10;F12;F19;F18;F20,0.6
+teedy-075,authz_fail,anon,MetadataResource.add,93,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,162,163:warn,,,,F10;F12;F19;F18;F20,0.6
+teedy-076,authz_fail,perm,MetadataResource.add,96,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,167,166:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.8333
+teedy-077,input_validation_fail,,MetadataResource.add,99,branch_outcome,conditional,-,,,,,warn,170,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-078,input_validation_fail,,MetadataResource.add,100,branch_outcome,conditional,-,,,,,warn,171,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-079,authz_admin,,MetadataResource.add,107,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,178,180:info,,,,F11;F10;F12;F19,0.5
+teedy-080,authz_fail,anon,MetadataResource.update,142,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,217,218:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-081,authz_fail,perm,MetadataResource.update,145,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,223,222:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.8333
+teedy-082,input_validation_fail,,MetadataResource.update,148,branch_outcome,conditional,-,,,,,warn,226,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-083,authz_admin,,MetadataResource.update,159,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,241,243:info,,,,F11;F10;F12;F19,0.5
+teedy-084,authz_fail,anon,MetadataResource.delete,188,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,274,275:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-085,authz_fail,perm,MetadataResource.delete,191,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,280,279:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.8333
+teedy-086,authz_admin,,MetadataResource.delete,201,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,292,294:info,,,,F11;F10;F12;F19,0.5

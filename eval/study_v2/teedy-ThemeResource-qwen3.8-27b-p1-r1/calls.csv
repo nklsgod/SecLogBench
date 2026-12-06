@@ -1,0 +1,11 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+120,"ThemeResource.theme(color, name, css)",warn,T,teedy-087,direkt,nein,,Security: THEME_CONFIG_UPDATE_UNAUTHORIZED,120,n. a.,nein,ja,ja,nein,nein,THEME_CONFIG_UPDATE_UNAUTHORIZED,nein,n. a.,
+123,"ThemeResource.theme(color, name, css)",info,T,teedy-091,direkt,nein,,Security: THEME_CONFIG_UPDATE_ATTEMPT,123,nein,nein,ja,nein,n. a.,n. a.,THEME_CONFIG_UPDATE_ATTEMPT,nein,n. a.,
+125,"ThemeResource.theme(color, name, css)",info,D,teedy-091,direkt,nein,,Security: THEME_CONFIG_UPDATE_AUTHORIZED,125,nein,nein,ja,nein,n. a.,n. a.,THEME_CONFIG_UPDATE_AUTHORIZED,nein,n. a.,
+149,"ThemeResource.theme(color, name, css)",info,D,teedy-091,direkt,nein,,Security: THEME_CONFIG_UPDATE_SUCCESS color={} name={} cssLength={},149,nein,nein,ja,ja,n. a.,n. a.,THEME_CONFIG_UPDATE_SUCCESS,nein,ja,V17a
+186,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-092,direkt,nein,,Security: THEME_IMAGE_UPLOAD_UNAUTHORIZED type={},186,n. a.,nein,ja,ja,ja,nein,THEME_IMAGE_UPLOAD_UNAUTHORIZED,nein,ja,V17a
+189,"ThemeResource.images(type, imageBodyPart)",info,T,teedy-095,direkt,nein,,Security: THEME_IMAGE_UPLOAD_ATTEMPT type={},189,nein,nein,ja,nein,n. a.,n. a.,THEME_IMAGE_UPLOAD_ATTEMPT,nein,ja,V17a
+191,"ThemeResource.images(type, imageBodyPart)",info,D,teedy-095,direkt,nein,,Security: THEME_IMAGE_UPLOAD_AUTHORIZED type={},191,nein,nein,ja,nein,n. a.,n. a.,THEME_IMAGE_UPLOAD_AUTHORIZED,nein,ja,V17a
+193,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-094,direkt,nein,,Security: THEME_IMAGE_UPLOAD_MISSING_IMAGE type={},193,nein,nein,ja,nein,n. a.,ja,THEME_IMAGE_UPLOAD_MISSING_IMAGE,nein,ja,V17a
+204,"ThemeResource.images(type, imageBodyPart)",error,T,teedy-096,direkt,nein,,Security: THEME_IMAGE_UPLOAD_FAILED type={},204,nein,nein,ja,ja,n. a.,ja,THEME_IMAGE_UPLOAD_FAILED,nein,ja,V17a
+208,"ThemeResource.images(type, imageBodyPart)",info,D,teedy-095,direkt,nein,,Security: THEME_IMAGE_UPLOAD_SUCCESS type={},208,nein,nein,ja,ja,n. a.,n. a.,THEME_IMAGE_UPLOAD_SUCCESS,nein,ja,V17a

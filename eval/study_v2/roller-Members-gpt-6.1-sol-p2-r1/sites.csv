@@ -1,0 +1,4 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-001,authz_change,,Members.save,121,call_site,conditional,-,,,weitere_aktion_davor,,warn,143,,,,"weitere_aktion_davor: Log in Zeile 174, 177, 179",F11;F12;F19,
+roller-002,authz_change,,Members.save,127,call_site,conditional,T*,stufe_zu_niedrig,teilweise,,if (removed > 0 || changed > 0) | loop for (String permissionChangeEvent : permissionChangeEvents),warn,157,174:debug;177:warn;179:warn,,,,F11;F12;F19,0.3333
+roller-003,sys_crash,,Members.save,140,exception_handler,conditional,T,,ja,,,warn,188,189:error,,,,F11;F12;F19;F20,0.75

@@ -1,0 +1,53 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+teedy-163,authz_fail,anon,AppResource.guestLogin,133,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,,error,229,230:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-164,authz_fail,perm,AppResource.guestLogin,136,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,234,233:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-165,authz_admin,,AppResource.guestLogin,139,call_site,unconditional,T,,ja,,,warn,237,238:warn,,,,F11;F10;F12;F19,1.0
+teedy-166,authz_fail,anon,AppResource.config,161,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,,error,261,262:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-167,authz_fail,perm,AppResource.config,164,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,266,265:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-168,input_validation_fail,,AppResource.config,165,branch_outcome,conditional,-,,,,,warn,267,,,"nein (ValidationUtil.java:33, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-169,input_validation_discrete_fail,,AppResource.config,166,branch_outcome,conditional,T,,ja,,,warn,268,269:warn,,,,F11;F10;F12;F19;F20,0.6
+teedy-170,authz_admin,,AppResource.config,171,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,275,276:info,,,,F11;F10;F12;F19,0.75
+teedy-171,authz_fail,anon,AppResource.getConfigSmtp,196,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,,error,302,303:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-172,authz_fail,perm,AppResource.getConfigSmtp,199,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,307,306:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-173,authz_admin,,AppResource.getConfigSmtp,206,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,314,350:info,,,,F11;F10;F12;F19,1.0
+teedy-174,authz_fail,anon,AppResource.configSmtp,275,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,,error,386,387:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-175,authz_fail,perm,AppResource.configSmtp,278,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,391,390:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-176,input_validation_fail,,AppResource.configSmtp,280,branch_outcome,conditional,-,,,,,warn,393,,,"nein (ValidationUtil.java:177, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-177,authz_fail,anon,AppResource.getConfigInbox,326,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,,error,445,446:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-178,authz_fail,perm,AppResource.getConfigInbox,329,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,450,449:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-179,authz_admin,,AppResource.getConfigInbox,340,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,461,510:info,,,,F11;F10;F12;F19,1.0
+teedy-180,authz_fail,anon,AppResource.configInbox,432,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,,error,556,557:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-181,authz_fail,perm,AppResource.configInbox,435,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,561,560:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-182,input_validation_fail,,AppResource.configInbox,436,branch_outcome,conditional,-,,,,,warn,562,,,"nein (ValidationUtil.java:33, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-183,input_validation_fail,,AppResource.configInbox,437,branch_outcome,conditional,-,,,,,warn,563,,,"nein (ValidationUtil.java:33, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-184,input_validation_fail,,AppResource.configInbox,438,branch_outcome,conditional,-,,,,,warn,564,,,"nein (ValidationUtil.java:33, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-185,input_validation_fail,,AppResource.configInbox,440,branch_outcome,conditional,-,,,,,warn,566,,,"nein (ValidationUtil.java:177, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-186,authz_fail,anon,AppResource.testInbox,486,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,,error,618,619:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-187,authz_fail,perm,AppResource.testInbox,489,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,623,622:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-188,authz_admin,,AppResource.testInbox,492,call_site,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,627,625:info,,,,F11;F10;F12;F19,0.75
+teedy-189,authz_fail,anon,AppResource.log,533,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,,error,669,670:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-190,authz_fail,perm,AppResource.log,536,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,674,673:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-191,authz_admin,,AppResource.log,553,call_site,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,696,685:info,,,,F11;F10;F12;F19,1.0
+teedy-192,authz_fail,anon,AppResource.batchReindex,587,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,,error,730,731:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-193,authz_fail,perm,AppResource.batchReindex,590,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,735,734:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-194,authz_admin,,AppResource.batchReindex,593,call_site,unconditional,T,,ja,,,warn,738,739:warn,,,,F11;F10;F12;F19,1.0
+teedy-195,authz_fail,anon,AppResource.batchCleanStorage,618,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,,error,765,766:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-196,authz_fail,perm,AppResource.batchCleanStorage,621,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,770,769:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-197,authz_admin,,AppResource.batchCleanStorage,711,method_exit,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,868,772:warn;782:info;813:info;814:warn;870:warn,,,,F11;F10;F12;F19,0.6
+teedy-198,authz_fail,anon,AppResource.getConfigLdap,743,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,,error,903,904:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-199,authz_fail,perm,AppResource.getConfigLdap,746,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,908,907:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-200,authz_admin,,AppResource.getConfigLdap,749,call_site,unconditional,T*,stufe_zu_niedrig,ja,zusatzbedingung,if (enabled != null && Boolean.parseBoolean(enabled.getValue())) | else von if (enabled != null && Boolean.parseBoolean(enabled.getValue())),warn,911,925:info;930:info,,,,F11;F10;F12;F19,1.0
+teedy-201,authz_fail,anon,AppResource.configLdap,813,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,,error,979,980:warn,,,,F10;F12;F19;F18;F20,0.8
+teedy-202,authz_fail,perm,AppResource.configLdap,816,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,984,983:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-203,input_validation_fail,,AppResource.configLdap,822,branch_outcome,conditional,-,,,,,warn,990,,,"nein (ValidationUtil.java:77, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-204,input_validation_fail,,AppResource.configLdap,823,branch_outcome,conditional,-,,,,,warn,991,,,"nein (ValidationUtil.java:177, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-205,input_validation_fail,,AppResource.configLdap,824,branch_outcome,conditional,-,,,,,warn,992,,,"nein (ValidationUtil.java:77, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-206,input_validation_fail,,AppResource.configLdap,825,branch_outcome,conditional,-,,,,,warn,993,,,"nein (ValidationUtil.java:77, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-207,input_validation_fail,,AppResource.configLdap,826,branch_outcome,conditional,-,,,,,warn,994,,,"nein (ValidationUtil.java:77, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-208,input_validation_fail,,AppResource.configLdap,827,branch_outcome,conditional,-,,,,,warn,995,,,"nein (ValidationUtil.java:77, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-209,input_validation_fail,,AppResource.configLdap,828,branch_outcome,conditional,T,,ja,,,warn,996,997:warn,,,,F11;F10;F12;F19;F20,1.0
+teedy-210,input_validation_fail,,AppResource.configLdap,831,branch_outcome,conditional,-,,,,,warn,1001,,,"nein (ValidationUtil.java:77, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-211,input_validation_fail,,AppResource.configLdap,832,branch_outcome,conditional,-,,,,,warn,1002,,,"nein (ValidationUtil.java:193, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-212,authz_admin,,AppResource.configLdap,848,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,1024,1025:info,,,,F11;F10;F12;F19,0.75
+teedy-213,authz_admin,,AppResource.configSmtp,298,method_exit,unconditional,T,,ja,,,warn,411,414:warn,,,,F11;F10;F12;F19,1.0
+teedy-214,authz_admin,,AppResource.configInbox,464,method_exit,unconditional,T,,ja,,,warn,590,593:warn,,,,F11;F10;F12;F19,1.0

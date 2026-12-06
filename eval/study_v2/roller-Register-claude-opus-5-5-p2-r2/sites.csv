@@ -1,0 +1,13 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-035,sys_crash,,Register.execute,102,exception_handler,conditional,T,,ja,,,warn,105,106:warn,,,,F10;F12;F19;F20,0.25
+roller-036,sys_crash,,Register.execute,163,exception_handler,conditional,T,,ja,,,warn,168,169:warn,,,,F10;F12;F19;F20,0.25
+roller-037,sys_crash,,Register.save,181,exception_handler,conditional,T,,ja,,,warn,191,192:warn,,,,F11;F10;F12;F19;F20,0.4
+roller-038,user_created,,Register.save,230,call_site,conditional,T,,ja,,if (!hasActionErrors()),warn,242,246:warn,,,,F11;F10;F12;F19,0.25
+roller-039,input_validation_fail,,Register.activate,302,branch_outcome,conditional,T,,ja,,,warn,334,335:warn,,,,F10;F12;F19;F20,0.0
+roller-040,user_updated,,Register.activate,310,call_site,conditional,T,,ja,,if (user != null) | else von if (getActivationCode() == null),warn,345,350:warn,,,,F11;F10;F12;F19,0.75
+roller-041,input_validation_fail,,Register.activate,316,branch_outcome,conditional,T,,ja,,,warn,357,358:warn,,,,F10;F12;F19;F20,0.0
+roller-042,input_validation_fail,,Register.myValidate,357,branch_outcome,conditional,T,,ja,,,warn,401,402:warn,,,,F11;F10;F12;F19;F20,0.2
+roller-043,input_validation_fail,,Register.myValidate,363,branch_outcome,conditional,T,,ja,,,warn,410,411:warn,,,,F11;F10;F12;F19;F20,0.2
+roller-044,input_validation_fail,,Register.myValidate,377,branch_outcome,conditional,T,,ja,,,warn,427,428:warn,,,,F11;F10;F12;F19;F20,0.2
+roller-045,input_validation_fail,,Register.checkUsername,408,branch_outcome,conditional,T,,ja,,,warn,461,462:warn,,,,F11;F10;F12;F19;F20,0.2
+roller-046,input_validation_fail,,Register.checkOpenID,424,branch_outcome,conditional,T,,ja,,,warn,480,481:warn,,,,F11;F10;F12;F19;F20,0.2

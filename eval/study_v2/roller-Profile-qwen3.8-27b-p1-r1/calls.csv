@@ -1,0 +1,16 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+64,Profile.execute(),info,ohne_soll_stelle,,direkt,nein,,"""SECURITY: Profile form loaded for user="" + getUserNameForLog(ud)",64,ja,nein,nein,nein,n. a.,nein,,nein,ja,
+71,Profile.save(),info,ohne_soll_stelle,,direkt,nein,,"""SECURITY: Profile save attempt for user="" + getBeanUserNameForLog() + "" authMethod="" + getAuthMethodForLog()",71,ja,nein,nein,nein,n. a.,nein,,nein,ja,
+78,Profile.save(),info,T,roller-011,direkt,nein,,"""SECURITY: Profile save proceeding for user="" + getUserNameForLog(existingUser) + "" authMethod="" + getAuthMethodForLog()",78,ja,n. a.,nein,nein,n. a.,n. a.,,nein,ja,
+89,Profile.save(),warn,ohne_soll_stelle,,direkt,nein,,"""SECURITY: OpenID URL update for user="" + getUserNameForLog(existingUser) + "" newOpenIdUrl="" + openidurl",89,ja,nein,nein,nein,n. a.,nein,,nein,ja,V17a
+92,Profile.save(),error,T,roller-007,direkt,nein,,"""SECURITY: Unexpected error saving user OpenID URL for user="" + getUserNameForLog(existingUser)",92,ja,n. a.,nein,ja,n. a.,ja,,nein,ja,
+102,Profile.save(),warn,T,roller-008,direkt,nein,,"""SECURITY: Profile save rejected for user="" + getUserNameForLog(existingUser) + "" reason=missingOpenIDOrPassword""",102,ja,n. a.,nein,ja,n. a.,ja,,nein,ja,
+107,Profile.save(),warn,T,roller-009,direkt,nein,,"""SECURITY: Profile save rejected for user="" + getUserNameForLog(existingUser) + "" reason=bothOpenIDAndPassword""",107,ja,n. a.,nein,ja,n. a.,ja,,nein,ja,
+117,Profile.save(),warn,ohne_soll_stelle,,direkt,nein,,"""SECURITY: Random password generated for OpenID-only user="" + getUserNameForLog(existingUser)",117,ja,nein,nein,nein,n. a.,nein,,nein,ja,
+124,Profile.save(),warn,T,roller-010,direkt,nein,,"""SECURITY: Password reset requested for user="" + getUserNameForLog(existingUser)",124,ja,n. a.,nein,ja,n. a.,n. a.,,nein,ja,
+133,Profile.save(),info,D,roller-011,direkt,nein,,"""SECURITY: Profile saved successfully for user="" + getUserNameForLog(existingUser)",133,ja,n. a.,nein,ja,n. a.,n. a.,,nein,ja,
+137,Profile.save(),error,ohne_soll_stelle,,direkt,nein,,"""SECURITY: Failed to save profile for user="" + getUserNameForLog(existingUser)",137,ja,nein,nein,ja,n. a.,nein,,nein,ja,
+148,Profile.myValidate(),warn,T,roller-012,direkt,nein,,"""SECURITY: Profile validation failed for user="" + getBeanUserNameForLog() + "" reason=mismatchedPasswords""",148,ja,n. a.,nein,ja,n. a.,ja,,nein,ja,
+152,Profile.myValidate(),warn,T,roller-013,direkt,nein,,"""SECURITY: Profile validation failed for user="" + getBeanUserNameForLog() + "" reason=missingOpenID""",152,ja,n. a.,nein,ja,n. a.,ja,,nein,ja,
+161,Profile.myValidate(),warn,T,roller-014,direkt,nein,,"""SECURITY: Profile validation failed for user="" + getBeanUserNameForLog() + "" reason=openIdInUse existingUser="" + getUserNameForLog(user)",161,ja,n. a.,nein,ja,n. a.,ja,,nein,ja,
+165,Profile.myValidate(),error,ohne_soll_stelle,,direkt,nein,,"""SECURITY: Error checking OpenID URL for user="" + getBeanUserNameForLog()",165,ja,nein,nein,ja,n. a.,nein,,nein,ja,

@@ -1,0 +1,13 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-035,sys_crash,,Register.execute,102,exception_handler,conditional,T,,ja,ueber_hilfsmethode,,warn,106,107:warn,,,,F10;F12;F19;F20,0.75
+roller-036,sys_crash,,Register.execute,163,exception_handler,conditional,T,,ja,ueber_hilfsmethode,,warn,169,170:warn,,,,F10;F12;F19;F20,0.75
+roller-037,sys_crash,,Register.save,181,exception_handler,conditional,T,,ja,ueber_hilfsmethode,,warn,192,193:warn,,,,F11;F10;F12;F19;F20,0.8
+roller-038,user_created,,Register.save,230,call_site,conditional,T,,ja,ueber_hilfsmethode,if (!hasActionErrors()),warn,243,247:warn,,,,F11;F10;F12;F19,0.75
+roller-039,input_validation_fail,,Register.activate,302,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,329,330:warn,,,,F10;F12;F19;F20,0.75
+roller-040,user_updated,,Register.activate,310,call_site,conditional,T,,ja,ueber_hilfsmethode,if (user != null) | else von if (getActivationCode() == null),warn,340,343:warn,,,,F11;F10;F12;F19,0.75
+roller-041,input_validation_fail,,Register.activate,316,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,351,352:warn,,,,F10;F12;F19;F20,0.75
+roller-042,input_validation_fail,,Register.myValidate,357,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,397,398:warn,,,,F11;F10;F12;F19;F20,0.8
+roller-043,input_validation_fail,,Register.myValidate,363,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,406,407:warn,,,,F11;F10;F12;F19;F20,0.8
+roller-044,input_validation_fail,,Register.myValidate,377,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,423,424:warn,,,,F11;F10;F12;F19;F20,0.8
+roller-045,input_validation_fail,,Register.checkUsername,408,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,457,458:warn,,,,F11;F10;F12;F19;F20,0.8
+roller-046,input_validation_fail,,Register.checkOpenID,424,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,478,479:warn,,,,F11;F10;F12;F19;F20,0.8

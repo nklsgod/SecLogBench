@@ -1,0 +1,16 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+63,"RouteModelResource.list(sortColumn, asc)",warn,T,teedy-127,direkt,nein,,"Security event: route model list request rejected, reason=authentication_failed, endpoint=GET /routemodel",63,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+67,"RouteModelResource.list(sortColumn, asc)",info,ohne_soll_stelle,,direkt,nein,,"Security event: route model list requested, userId={}",67,ja,nein,nein,nein,n. a.,nein,,nein,ja,
+74,"RouteModelResource.list(sortColumn, asc)",info,ohne_soll_stelle,,direkt,nein,,"Security event: route model list completed, userId={}, count={}",74,ja,nein,nein,nein,n. a.,nein,,nein,ja,
+107,"RouteModelResource.add(name, steps)",warn,T,teedy-128,direkt,nein,,"Security event: route model add request rejected, reason=authentication_failed, endpoint=PUT /routemodel",107,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+111,"RouteModelResource.add(name, steps)",info,T,teedy-132,direkt,nein,,"Security event: route model add requested, userId={}",111,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+125,"RouteModelResource.add(name, steps)",info,D,teedy-132,direkt,nein,,"Security event: route model created, routeModelId={}, routeModelName={}, userId={}",125,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,V17a
+300,"RouteModelResource.update(id, name, steps)",warn,T,teedy-152,direkt,nein,,"Security event: route model update request rejected, reason=authentication_failed, endpoint=POST /routemodel/{}",300,n. a.,nein,nein,ja,ja,ja,,nein,nein,V17a
+304,"RouteModelResource.update(id, name, steps)",info,T,teedy-156,direkt,nein,,"Security event: route model update requested, routeModelId={}, userId={}",304,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,V17a
+323,"RouteModelResource.update(id, name, steps)",info,D,teedy-156,direkt,nein,,"Security event: route model updated, routeModelId={}, routeModelName={}, userId={}",323,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,V17a
+350,RouteModelResource.delete(id),warn,T,teedy-157,direkt,nein,,"Security event: route model delete request rejected, reason=authentication_failed, endpoint=DELETE /routemodel/{}",350,n. a.,nein,nein,ja,ja,ja,,nein,nein,V17a
+354,RouteModelResource.delete(id),info,T,teedy-159,direkt,nein,,"Security event: route model delete requested, routeModelId={}, userId={}",354,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,V17a
+367,RouteModelResource.delete(id),info,D,teedy-159,direkt,nein,,"Security event: route model deleted, routeModelId={}, routeModelName={}, userId={}",367,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,
+398,RouteModelResource.get(id),warn,T,teedy-160,direkt,nein,,"Security event: route model get request rejected, reason=authentication_failed, endpoint=GET /routemodel/{}",398,n. a.,nein,nein,ja,ja,ja,,nein,nein,V17a
+402,RouteModelResource.get(id),info,T,teedy-162,direkt,nein,,"Security event: route model get requested, routeModelId={}, userId={}",402,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,V17a
+412,RouteModelResource.get(id),info,D,teedy-162,direkt,nein,,"Security event: route model retrieved, routeModelId={}, routeModelName={}, userId={}",412,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,

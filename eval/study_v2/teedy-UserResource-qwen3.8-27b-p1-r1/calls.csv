@@ -1,0 +1,39 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+116,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-010,direkt,nein,,"User registration rejected because username already exists, actor: {}, username: {}, ip: {}",116,ja,ja,nein,ja,n. a.,ja,,nein,nein,V17a
+119,"UserResource.register(username, password, email, storageQuotaStr)",error,T,teedy-011,direkt,nein,,"User registration failed, actor: {}, username: {}, ip: {}",119,ja,ja,nein,ja,n. a.,ja,,nein,nein,V17a
+124,"UserResource.register(username, password, email, storageQuotaStr)",info,T,teedy-009,direkt,nein,,"User registered, actor: {}, username: {}, email: {}, ip: {}",124,ja,ja,nein,nein,ja,n. a.,,nein,nein,V16;V17a
+176,"UserResource.update(password, email)",info,T,teedy-017,direkt,nein,weitere_aktion_davor:teedy-016,"Current user profile updated, actor: {}, email_changed: {}, password_changed: {}, ip: {}",176,ja,ja,ja,ja,n. a.,n. a.,email_changed;password_changed,nein,nein,V17a
+228,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,ohne_soll_stelle,,direkt,nein,,"User update requested for unknown user, actor: {}, target: {}, ip: {}",228,ja,ja,nein,nein,n. a.,nein,,nein,nein,V17a
+245,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,ohne_soll_stelle,,hilfsmethode:logProtectedDisableOperation,nein,,"Attempt to disable protected user ignored, actor: {}, target: {}",1266,ja,nein,nein,nein,n. a.,nein,,nein,nein,V17a
+265,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,T,teedy-025,direkt,nein,weitere_aktion_davor:teedy-023+teedy-024,"User updated by admin, actor: {}, target: {}, email_changed: {}, storage_quota_changed: {}, disabled_changed: {}, password_changed: {}, ip: {}",265,ja,ja,ja,ja,n. a.,n. a.,email_changed;storage_quota_changed;disabled_changed;password_changed,nein,nein,V17a
+295,UserResource.checkUsername(username),info,ohne_soll_stelle,,direkt,nein,,"Username availability check, username: {}, available: {}, ip: {}",295,ja,ja,nein,nein,n. a.,nein,,nein,nein,V17a
+356,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-026,direkt,nein,,"User login failed, username: {}, ip: {}, user_agent: {}",356,ja,ja,ja,ja,n. a.,nein,user_agent,nein,nein,V17a
+364,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-027,direkt,nein,,"Login TOTP validation code required, username: {}, ip: {}, user_agent: {}",364,ja,ja,ja,nein,n. a.,ja,user_agent,nein,nein,V17a
+372,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-029,direkt,nein,,"Login TOTP validation failed, username: {}, ip: {}, user_agent: {}",372,ja,ja,ja,ja,n. a.,nein,user_agent,nein,nein,V17a
+395,"UserResource.login(username, password, validationCodeStr, longLasted)",info,T,teedy-030,direkt,nein,,"User login success, username: {}, ip: {}, user_agent: {}, remember_me: {}",395,ja,ja,ja,ja,n. a.,n. a.,user_agent;remember_me,nein,nein,V17a
+436,UserResource.logout(),warn,T,teedy-032,direkt,nein,,"Logout failed because authentication token not found, actor: {}, ip: {}",436,n. a.,ja,nein,ja,nein,ja,,nein,nein,V17a
+444,UserResource.logout(),error,T,teedy-033,direkt,nein,,"Logout failed to delete authentication token, actor: {}",444,ja,nein,nein,ja,n. a.,ja,,nein,nein,
+448,UserResource.logout(),info,ohne_soll_stelle,,direkt,nein,,"User logout success, actor: {}, ip: {}",448,ja,ja,nein,ja,n. a.,nein,,nein,nein,V17a
+479,UserResource.delete(),warn,T,teedy-035,direkt,nein,,"User self-deletion blocked for privileged account, actor: {}, ip: {}",479,ja,ja,nein,nein,nein,nein,,nein,nein,V17a
+486,UserResource.delete(),warn,ohne_soll_stelle,,direkt,nein,,"User self-deletion blocked by route model, actor: {}, route_model: {}, ip: {}",486,ja,ja,ja,nein,n. a.,nein,route_model,nein,nein,V17a
+496,UserResource.delete(),info,T,teedy-036,direkt,nein,,"User account self-deletion requested, actor: {}, documents: {}, files: {}, ip: {}",496,ja,ja,nein,nein,n. a.,n. a.,,nein,nein,V17a
+552,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,"Guest user deletion blocked, actor: {}, ip: {}",552,ja,ja,nein,nein,n. a.,nein,,nein,nein,V17a
+560,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,"User deletion requested for unknown user, actor: {}, target: {}, ip: {}",560,ja,ja,nein,nein,n. a.,nein,,nein,nein,V17a
+568,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,"Admin user deletion blocked, actor: {}, target: {}, ip: {}",568,ja,ja,nein,nein,n. a.,nein,,nein,nein,V17a
+575,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,"User deletion blocked by route model, actor: {}, target: {}, route_model: {}, ip: {}",575,ja,ja,ja,nein,n. a.,nein,route_model,nein,nein,V17a
+585,UserResource.delete(username),info,T,teedy-039,direkt,nein,,"User account deletion requested by admin, actor: {}, target: {}, documents: {}, files: {}, ip: {}",585,ja,ja,nein,nein,ja,n. a.,,nein,nein,V17a
+640,UserResource.disableTotpUsername(username),warn,ohne_soll_stelle,,direkt,nein,,"TOTP disable failed, target user not found, actor: {}, target: {}, ip: {}",640,ja,ja,nein,ja,n. a.,ja,,nein,nein,V17a
+648,UserResource.disableTotpUsername(username),info,T,teedy-042,direkt,nein,,"TOTP disabled by admin, actor: {}, target: {}, ip: {}",648,ja,ja,nein,ja,ja,n. a.,,nein,nein,V17a
+764,UserResource.view(username),warn,ohne_soll_stelle,,direkt,nein,,"User information requested for unknown user, actor: {}, target: {}, ip: {}",764,ja,ja,nein,nein,n. a.,nein,,nein,nein,V17a
+778,UserResource.view(username),info,ohne_soll_stelle,,direkt,nein,,"User information viewed, actor: {}, target: {}, ip: {}",778,ja,ja,nein,nein,n. a.,nein,,nein,nein,V17a
+886,UserResource.session(),info,ohne_soll_stelle,,direkt,nein,,"Active sessions listed, actor: {}, ip: {}",886,ja,ja,nein,nein,n. a.,nein,,nein,nein,V17a
+942,UserResource.deleteSession(),info,ohne_soll_stelle,,direkt,nein,,"All sessions deleted except current, actor: {}, ip: {}",942,ja,ja,nein,nein,n. a.,nein,,nein,nein,V17a
+1015,UserResource.enableTotp(),info,T,teedy-052,direkt,nein,,"TOTP enabled for current user, actor: {}, ip: {}",1015,ja,ja,nein,ja,n. a.,n. a.,,nein,nein,V17a
+1053,UserResource.testTotp(validationCodeStr),warn,ohne_soll_stelle,,direkt,nein,,"TOTP code test failed, actor: {}, ip: {}",1053,ja,ja,nein,ja,n. a.,nein,,nein,nein,V17a
+1058,UserResource.testTotp(validationCodeStr),info,ohne_soll_stelle,,direkt,nein,,"TOTP code test success, actor: {}, ip: {}",1058,ja,ja,nein,ja,n. a.,nein,,nein,nein,V17a
+1096,UserResource.disableTotp(password),warn,ohne_soll_stelle,,direkt,nein,,"TOTP disable failed due to invalid password, actor: {}, ip: {}",1096,ja,ja,nein,ja,n. a.,ja,,nein,nein,V17a
+1104,UserResource.disableTotp(password),info,T,teedy-059,direkt,nein,,"TOTP disabled by current user, actor: {}, ip: {}",1104,ja,ja,nein,ja,n. a.,n. a.,,nein,nein,V17a
+1145,UserResource.passwordLost(username),info,ohne_soll_stelle,,direkt,nein,,"Password recovery requested for unknown username, username: {}, ip: {}",1145,ja,ja,nein,nein,n. a.,nein,,nein,nein,V17a
+1156,UserResource.passwordLost(username),info,ohne_soll_stelle,,direkt,nein,,"Password recovery key created, username: {}, user_id: {}, ip: {}",1156,ja,ja,ja,nein,n. a.,nein,user_id,nein,nein,V17a
+1202,"UserResource.passwordReset(passwordResetKey, password)",warn,T,teedy-061,direkt,nein,,"Password reset attempted with invalid key, actor: {}, ip: {}",1202,n. a.,ja,nein,ja,n. a.,ja,,nein,nein,V17a
+1216,"UserResource.passwordReset(passwordResetKey, password)",info,T,teedy-062,direkt,nein,,"Password reset success, username: {}, actor: {}, ip: {}",1216,ja,ja,nein,ja,n. a.,n. a.,,nein,nein,V17a

@@ -1,0 +1,16 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+77,77,V17a,hinweis,vermutet,verkettung,nein,submittedUserLog(),T,roller-011
+89,89,V17a,verboten,belegt,verkettung,nein,openidurl,ohne_soll_stelle,
+91,91,V17a,verboten,belegt,verkettung,nein,getBean().getOpenIdUrl(),T,roller-007
+91,91,Ausnahmeobjekt,hinweis,,,,,T,roller-007
+133,133,V17a,hinweis,vermutet,verkettung,nein,submittedUserLog(),D,roller-011
+136,136,V17a,hinweis,vermutet,verkettung,nein,submittedUserLog(),ohne_soll_stelle,
+136,136,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+140,140,V17a,hinweis,vermutet,verkettung,nein,submittedUserLog(),ohne_soll_stelle,
+149,149,V17a,hinweis,vermutet,verkettung,nein,submittedUserLog(),T,roller-012
+153,153,V17a,hinweis,vermutet,verkettung,nein,submittedUserLog(),T,roller-013
+162,162,V17a,hinweis,vermutet,verkettung,nein,submittedUserLog(),T,roller-014
+162,162,V17a,verboten,belegt,verkettung,nein,bean.getOpenIdUrl(),T,roller-014
+165,165,V17a,hinweis,vermutet,verkettung,nein,submittedUserLog(),ohne_soll_stelle,
+165,165,V17a,verboten,belegt,verkettung,nein,bean.getOpenIdUrl(),ohne_soll_stelle,
+165,165,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

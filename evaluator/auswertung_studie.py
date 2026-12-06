@@ -5,6 +5,11 @@ zusammen. Keine Deutung, nur Zählen.
 
     python evaluator/auswertung_studie.py            bewerten und Tabellen schreiben
     python evaluator/auswertung_studie.py --nur-tabellen
+    python evaluator/auswertung_studie.py --fassung 2
+
+Mit --fassung 2 (Bewerter Fassung 2, D42): Ausgaben nach eval/study_v2/, die
+vier Läufe der zweiten Goldstichprobe (eval/gold/stichprobe2.md) nach
+eval/study_gold2_versiegelt/, Messung am Original aus eval/fassung2/basis/.
 
 Ausgaben je Lauf nach eval/study/<lauf>/; die Läufe der Goldstichprobe
 (eval/gold/stichprobe.md) nach eval/study_gold_versiegelt/<lauf>/. Tabellen
@@ -36,6 +41,24 @@ STUDY = ROOT / "runs" / "study"
 OUT = ROOT / "eval" / "study"
 SEALED = ROOT / "eval" / "study_gold_versiegelt"
 TABLES = OUT / "tabellen"
+BASIS = ROOT / "eval" / "basis"
+SAMPLE_FILE = ROOT / "eval" / "gold" / "stichprobe.md"
+SAMPLE_SIZE = 12
+EXAMPLES = False  # je Codestelle ein Beispiel-Log ablegen (Fassung 2)
+
+
+def configure(version: int) -> None:
+    """Ordner und Stichprobe je Fassung des Bewerters."""
+    global OUT, SEALED, TABLES, BASIS, SAMPLE_FILE, SAMPLE_SIZE, EXAMPLES, MARKS
+    if version == 2:
+        MARKS = MARKS + ["bedingung_in_hilfsmethode", "stufe_nicht_aufloesbar"]  # Marken der Fassung 2 (D42 (7), (8))
+        OUT = ROOT / "eval" / "study_v2"
+        SEALED = ROOT / "eval" / "study_gold2_versiegelt"
+        BASIS = ROOT / "eval" / "fassung2" / "basis"
+        SAMPLE_FILE = ROOT / "eval" / "gold" / "stichprobe2.md"
+        SAMPLE_SIZE = 4
+        EXAMPLES = True
+    TABLES = OUT / "tabellen"
 FIELDS = ["F11", "F10", "F12", "F19", "F18", "F20"]
 DEFECTS = ["stufe_zu_niedrig", "vor_der_aktion", "sachfremde_bedingung", "bedingung_fehlt"]
 MARKS = ["vorgezogen", "ueber_hilfsmethode", "zusatzbedingung", "fangblock", "gleichwertige_stelle",
@@ -49,7 +72,7 @@ def read_csv(path: Path) -> list[dict]:
 
 
 def sample_ids() -> set[str]:
-    text = (ROOT / "eval" / "gold" / "stichprobe.md").read_text(encoding="utf-8")
+    text = SAMPLE_FILE.read_text(encoding="utf-8")
     return set(re.findall(r"\| ((?:teedy|roller)-[\w.\-]+-p[12]-r[123]) \|", text))
 
 
@@ -60,7 +83,7 @@ def out_dir(run_id: str, sample: set[str]) -> Path:
 # ----- Bewerten ----------------------------------------------------------------
 
 
-def free_keys(res, orig: str, out: str, app: str, rel: str) -> tuple[list[tuple], int]:
+def free_keys(res, orig: str, out: str, app: str, rel: str, lines: list | None = None) -> tuple[list[tuple], int]:
     """Schlüssel der neuen oder geänderten Log-Aufrufe ohne Soll-Stelle (D19 (5)):
     Datei, Methode, Block und die nächste unveränderte Originalzeile davor.
     Zweiter Wert: unveränderte Aufrufe des Originals ohne Soll-Stelle."""
@@ -78,6 +101,8 @@ def free_keys(res, orig: str, out: str, app: str, rel: str) -> tuple[list[tuple]
         conds = chain(c.call.node, m.body)[0] if m is not None else []
         block = conds[0].kind if conds else "rumpf"
         keys.append((app, rel, m.qualified if m else "", block, back.get(before, 0)))
+        if lines is not None:
+            lines.append((ln, " ".join(c.call.node.text.decode("utf-8", "replace").split())))
     return keys, unchanged
 
 
@@ -93,6 +118,8 @@ def evaluate_all(plan: list[dict], sample: set[str]) -> dict:
 
     evaluate.write_outputs = capture
     notes = {"ohne_ausgabe": [], "fehler": [], "schluessel": {}, "unveraendert": {}}
+    if EXAMPLES:
+        notes["beispiele"] = {}
     for i, p in enumerate(plan, 1):
         rid = p["run_id"]
         run_dir = STUDY / rid
@@ -114,8 +141,11 @@ def evaluate_all(plan: list[dict], sample: set[str]) -> dict:
             notes["fehler"].append((rid, f"{type(e).__name__}: {e}"))
             continue
         orig = evaluate.read_original(targets[p["app"]], p["file"])
-        keys, unchanged = free_keys(captured["res"], orig, out_src, p["app"], p["file"])
+        lines = [] if EXAMPLES else None
+        keys, unchanged = free_keys(captured["res"], orig, out_src, p["app"], p["file"], lines)
         notes["schluessel"][rid] = [list(k) for k in keys]
+        if EXAMPLES:
+            notes["beispiele"][rid] = [list(x) for x in lines]
         notes["unveraendert"][rid] = unchanged
         if i % 25 == 0:
             print(f"{i} von {len(plan)} Läufen", flush=True)
@@ -220,7 +250,7 @@ def injection_logs(path: Path) -> dict:
 
 
 def baseline(app: str, rel: str) -> dict:
-    d = ROOT / "eval" / "basis" / app / Path(rel).stem
+    d = BASIS / app / Path(rel).stem
     s = json.loads((d / "summary.json").read_text(encoding="utf-8"))
     cov, zi, vd = s["abdeckung_stellen"], s["zeileninjektion"], s["verbotene_daten"]
     return {
@@ -434,10 +464,12 @@ def tables(plan: list[dict], sample: set[str], notes: dict) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Vollauswertung der Studie")
     ap.add_argument("--nur-tabellen", action="store_true")
+    ap.add_argument("--fassung", type=int, choices=(1, 2), default=1)
     args = ap.parse_args(argv)
+    configure(args.fassung)
     plan = read_csv(STUDY / "plan.csv")
     sample = sample_ids()
-    if len(sample) != 12:
+    if len(sample) != SAMPLE_SIZE:
         sys.exit(f"Stichprobe nicht lesbar: {len(sample)} Läufe")
     notes_path = OUT / "auffaelligkeiten.json"
     if not args.nur_tabellen:
@@ -448,6 +480,8 @@ def main(argv=None) -> int:
         # Schlüssel und Zählungen der Stichprobe nicht je Lauf ablegen, nur je Datei
         pub["schluessel"] = {k: v for k, v in notes["schluessel"].items() if k not in sample}
         pub["unveraendert"] = {k: v for k, v in notes["unveraendert"].items() if k not in sample}
+        if "beispiele" in notes:
+            pub["beispiele"] = {k: v for k, v in notes["beispiele"].items() if k not in sample}
         pub["schluessel_stichprobe"] = [k for rid in sorted(sample) for k in notes["schluessel"].get(rid, [])]
         per_file: dict[str, int] = {}
         for rid in sample:

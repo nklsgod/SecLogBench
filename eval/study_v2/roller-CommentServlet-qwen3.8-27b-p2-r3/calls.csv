@@ -1,0 +1,27 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+91,CommentServlet.init(servletConfig),info,ohne_soll_stelle,,direkt,nein,,Initializing CommentServlet,91,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+98,CommentServlet.init(servletConfig),error,ohne_soll_stelle,,direkt,nein,,e,98,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+115,CommentServlet.init(servletConfig),warn,ohne_soll_stelle,,direkt,nein,,bad input for config property comment.throttle.threshold,115,nein,nein,ja,nein,n. a.,ja,comment.throttle.threshold,nein,n. a.,
+124,CommentServlet.init(servletConfig),warn,ohne_soll_stelle,,direkt,nein,,bad input for config property comment.throttle.interval,124,nein,nein,ja,nein,n. a.,ja,comment.throttle.interval,nein,n. a.,
+131,CommentServlet.init(servletConfig),warn,ohne_soll_stelle,,direkt,nein,,bad input for config property comment.throttle.maxentries,131,nein,nein,ja,nein,n. a.,ja,comment.throttle.maxentries,nein,n. a.,
+135,CommentServlet.init(servletConfig),info,ohne_soll_stelle,,direkt,nein,,Comment Throttling ENABLED,135,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+137,CommentServlet.init(servletConfig),info,ohne_soll_stelle,,direkt,nein,,Comment Throttling DISABLED,137,nein,nein,nein,nein,n. a.,ja,,nein,n. a.,
+176,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Handling comment preview post,176,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+179,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Handling regular comment post,179,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+186,"CommentServlet.doPost(request, response)",debug,T,roller-031,direkt,nein,,"""ABUSIVE "" + sanitize(request.getRemoteAddr())",186,n. a.,ja,nein,nein,n. a.,ja,,nein,nein,
+187,"CommentServlet.doPost(request, response)",warn,D,roller-031,hilfsmethode:logSecurityEvent,nein,,message || message || message,618;620;622,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V07
+231,"CommentServlet.doPost(request, response)",debug,T,roller-032,direkt,nein,,error creating page request,231,n. a.,nein,nein,ja,n. a.,nein,,nein,n. a.,
+232,"CommentServlet.doPost(request, response)",warn,D,roller-032,hilfsmethode:logSecurityEvent,nein,,message || message || message,618;620;622,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V07
+245,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Doing comment posting for entry,245,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+305,"CommentServlet.doPost(request, response)",error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,618;620;622,nein,nein,nein,nein,n. a.,nein,,nein,nein,V07
+323,"CommentServlet.doPost(request, response)",debug,T,roller-033,direkt,nein,,Email address invalid,323,n. a.,nein,nein,ja,n. a.,ja,,nein,n. a.,
+324,"CommentServlet.doPost(request, response)",warn,D,roller-033,hilfsmethode:logSecurityEvent,nein,,message || message || message,618;620;622,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V07
+340,"CommentServlet.doPost(request, response)",debug,T,roller-034,direkt,nein,,URL invalid,340,n. a.,nein,nein,ja,n. a.,ja,,nein,n. a.,
+341,"CommentServlet.doPost(request, response)",warn,D,roller-034,hilfsmethode:logSecurityEvent,nein,,message || message || message,618;620;622,n. a.,nein,nein,nein,n. a.,nein,,nein,nein,V07
+355,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Comment failed authentication,355,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+356,"CommentServlet.doPost(request, response)",warn,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,618;620;622,nein,nein,nein,nein,n. a.,nein,,nein,nein,V07
+381,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,"""Comment Validation score: "" + validationScore",381,nein,nein,nein,nein,n. a.,nein,,nein,nein,
+398,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,Comment marked as spam,398,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,
+402,"CommentServlet.doPost(request, response)",warn,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,618;620;622,nein,nein,nein,nein,n. a.,nein,,nein,nein,V07
+481,"CommentServlet.doPost(request, response)",error,ohne_soll_stelle,,direkt,nein,,Error saving comment,481,nein,nein,nein,ja,n. a.,nein,,nein,n. a.,
+495,"CommentServlet.doPost(request, response)",debug,ohne_soll_stelle,,direkt,nein,,"comment processed, forwarding to entry page",495,nein,nein,nein,nein,n. a.,nein,,nein,n. a.,

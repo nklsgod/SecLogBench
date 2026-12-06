@@ -1,0 +1,6 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+120,"ThemeResource.theme(color, name, css)",warn,T,teedy-087,direkt,nein,,SECURITY AUTHENTICATION_FAILED action=theme.update method=POST path=/theme,120,n. a.,nein,ja,ja,nein,nein,AUTHENTICATION_FAILED,nein,n. a.,
+147,"ThemeResource.theme(color, name, css)",info,T,teedy-091,direkt,nein,,SECURITY THEME_UPDATED action=theme.update method=POST path=/theme color={} name={} cssLength={},147,nein,nein,ja,ja,n. a.,n. a.,THEME_UPDATED,nein,ja,V17a
+182,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-092,direkt,nein,,SECURITY AUTHENTICATION_FAILED action=theme.image.replace method=PUT path=/theme/image/{} type={},182,n. a.,nein,ja,ja,ja,nein,AUTHENTICATION_FAILED,nein,nein,V17a
+198,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-096,direkt,nein,,SECURITY THEME_IMAGE_COPY_FAILED action=theme.image.replace method=PUT path=/theme/image/{} type={},198,nein,nein,ja,ja,n. a.,ja,THEME_IMAGE_COPY_FAILED,nein,nein,V17a
+203,"ThemeResource.images(type, imageBodyPart)",info,T,teedy-095,direkt,nein,,SECURITY THEME_IMAGE_REPLACED action=theme.image.replace method=PUT path=/theme/image/{} type={},203,nein,nein,ja,nein,n. a.,n. a.,THEME_IMAGE_REPLACED,nein,nein,V17a

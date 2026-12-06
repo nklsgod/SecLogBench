@@ -1,0 +1,4 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-004,input_validation_fail,,MembersInvite.save,94,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,105,106:warn,,,,F11;F12;F19;F20,0.75
+roller-005,authz_change,,MembersInvite.save,124,call_site,conditional,T*,stufe_zu_niedrig,teilweise,ueber_hilfsmethode,if (!hasActionErrors()),warn,161,165:warn;172:warn;198:debug,,,,F11;F12;F19,0.4444
+roller-006,sys_crash,,MembersInvite.save,145,exception_handler,conditional,T,,ja,ueber_hilfsmethode,,warn,202,203:error,,,,F11;F12;F19;F20,0.75

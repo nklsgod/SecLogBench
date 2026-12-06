@@ -1,0 +1,5 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+136,463,V17a,verboten,belegt,platzhalter,nein,sanitizeLogValue(objectId),T,teedy-132
+331,463,V17a,verboten,belegt,platzhalter,nein,sanitizeLogValue(objectId),T,teedy-156
+373,463,V17a,verboten,belegt,platzhalter,nein,sanitizeLogValue(objectId),T,teedy-159
+426,463,V17a,verboten,belegt,platzhalter,nein,sanitizeLogValue(objectId),T,teedy-162

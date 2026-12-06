@@ -1,0 +1,12 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+52,WebhookResource.list(documentId),warn,T,teedy-063,direkt,nein,,security_event=webhook_access_denied operation=list reason=authentication_required,52,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+55,WebhookResource.list(documentId),info,T,teedy-065,direkt,nein,,security_event=webhook_authorization_check operation=list actor_id={} required_permission=ADMIN,55,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+72,WebhookResource.list(documentId),info,D,teedy-065,direkt,nein,,security_event=webhook_listed actor_id={} count={},72,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,
+98,"WebhookResource.add(eventStr, url)",warn,T,teedy-066,direkt,nein,,security_event=webhook_access_denied operation=add reason=authentication_required,98,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+101,"WebhookResource.add(eventStr, url)",info,T,teedy-070,direkt,nein,,security_event=webhook_authorization_check operation=add actor_id={} required_permission=ADMIN,101,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+105,"WebhookResource.add(eventStr, url)",info,D,teedy-070,direkt,nein,,security_event=webhook_creation_requested actor_id={} webhook_event={} destination_host={},105,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+118,"WebhookResource.add(eventStr, url)",info,D,teedy-070,direkt,nein,,security_event=webhook_creation_persisted actor_id={} webhook_event={} destination_host={},118,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+146,WebhookResource.delete(id),warn,T,teedy-071,direkt,nein,,security_event=webhook_access_denied operation=delete reason=authentication_required webhook_id={},146,n. a.,nein,nein,ja,ja,ja,,nein,ja,
+150,WebhookResource.delete(id),info,T,teedy-073,direkt,nein,,security_event=webhook_authorization_check operation=delete actor_id={} required_permission=ADMIN webhook_id={},150,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+158,WebhookResource.delete(id),warn,ohne_soll_stelle,,direkt,nein,,security_event=webhook_deletion_rejected actor_id={} webhook_id={} reason=not_found,158,ja,nein,nein,ja,n. a.,ja,,nein,ja,
+166,WebhookResource.delete(id),info,D,teedy-073,direkt,nein,,security_event=webhook_deletion_persisted actor_id={} webhook_id={},166,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,

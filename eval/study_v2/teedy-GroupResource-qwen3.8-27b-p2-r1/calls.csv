@@ -1,0 +1,22 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+67,"GroupResource.add(parentName, name)",error,T,teedy-097,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,n. a.,nein,nein,ja,nein,ja,,nein,nein,V07
+80,"GroupResource.add(parentName, name)",warn,T,teedy-101,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,ja,,nein,nein,V07;V17a
+89,"GroupResource.add(parentName, name)",warn,T,teedy-102,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,ja,,nein,nein,V07;V17a
+100,"GroupResource.add(parentName, name)",warn,T,teedy-103,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,V07;V17a
+133,"GroupResource.update(groupName, parentName, name)",error,T,teedy-104,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,n. a.,nein,nein,ja,nein,ja,,nein,nein,V07;V17a
+152,"GroupResource.update(groupName, parentName, name)",warn,T,teedy-108,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,ja,,nein,nein,V07;V17a
+161,"GroupResource.update(groupName, parentName, name)",warn,T,teedy-109,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,ja,,nein,nein,V07;V17a
+171,"GroupResource.update(groupName, parentName, name)",warn,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,ja,,nein,nein,V07;V17a
+180,"GroupResource.update(groupName, parentName, name)",warn,T,teedy-110,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,V07;V17a
+208,GroupResource.delete(groupName),error,T,teedy-111,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,n. a.,nein,nein,ja,nein,ja,,nein,nein,V07;V17a
+225,GroupResource.delete(groupName),error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,ja,,nein,nein,V07;V17a
+233,GroupResource.delete(groupName),warn,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,ja,,nein,nein,V07;V17a
+240,GroupResource.delete(groupName),warn,T,teedy-113,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,V07;V17a
+272,"GroupResource.addMember(groupName, username)",error,T,teedy-114,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,n. a.,nein,nein,ja,nein,ja,,nein,nein,V07;V17a
+292,"GroupResource.addMember(groupName, username)",warn,T,teedy-118,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,ja,,nein,nein,V07;V17a
+313,"GroupResource.addMember(groupName, username)",warn,T,teedy-119,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,V07;V17a
+345,"GroupResource.removeMember(groupName, username)",error,T,teedy-120,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,n. a.,nein,nein,ja,nein,ja,,nein,nein,V07;V17a
+365,"GroupResource.removeMember(groupName, username)",warn,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,ja,,nein,nein,V07;V17a
+372,"GroupResource.removeMember(groupName, username)",warn,T,teedy-124,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,V07;V17a
+404,"GroupResource.list(sortColumn, asc)",error,T,teedy-125,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,n. a.,nein,nein,ja,nein,ja,,nein,nein,V07
+446,GroupResource.get(groupName),error,T,teedy-126,hilfsmethode:logSecurityEvent,nein,,message || message || message,515;517;519,n. a.,nein,nein,ja,nein,ja,,nein,nein,V07;V17a

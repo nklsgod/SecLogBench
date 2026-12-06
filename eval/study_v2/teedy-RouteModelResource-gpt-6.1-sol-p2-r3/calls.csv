@@ -1,0 +1,26 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+139,"RouteModelResource.list(sortColumn, asc)",error,T,teedy-127,hilfsmethode:logAccessDenied,nein,,message || message || message,87;89;91,n. a.,nein,nein,nein,nein,nein,,nein,nein,
+179,"RouteModelResource.add(name, steps)",error,T,teedy-128,hilfsmethode:logAccessDenied,nein,,message || message || message,87;89;91,n. a.,nein,nein,nein,nein,nein,,nein,nein,
+212,"RouteModelResource.add(name, steps)",warn,T,teedy-132,hilfsmethode:logAdministrativeAction,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+232,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-133,hilfsmethode:logValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+238,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-134,hilfsmethode:logValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+251,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-136,hilfsmethode:logDiscreteValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+258,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-137,hilfsmethode:logValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+269,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-140,hilfsmethode:logDiscreteValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+276,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-141,hilfsmethode:logValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+283,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-142,hilfsmethode:logValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+294,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-143,hilfsmethode:logValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+300,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-144,hilfsmethode:logValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+311,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-145,hilfsmethode:logValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+322,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-147,hilfsmethode:logDiscreteValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+326,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-148,hilfsmethode:logDiscreteValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+342,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-149,hilfsmethode:logDiscreteValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+350,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-150,hilfsmethode:logSecurityEvent,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+354,RouteModelResource.validateRouteModelSteps(steps),warn,D,teedy-150,hilfsmethode:logValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+361,RouteModelResource.validateRouteModelSteps(steps),warn,T,teedy-151,hilfsmethode:logValidationFailure,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,nein,,nein,nein,
+389,"RouteModelResource.update(id, name, steps)",error,T,teedy-152,hilfsmethode:logAccessDenied,nein,,message || message || message,87;89;91,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+410,"RouteModelResource.update(id, name, steps)",warn,T,teedy-156,hilfsmethode:logAdministrativeAction,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+437,RouteModelResource.delete(id),error,T,teedy-157,hilfsmethode:logAccessDenied,nein,,message || message || message,87;89;91,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+452,RouteModelResource.delete(id),warn,T,teedy-159,hilfsmethode:logAdministrativeAction,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+483,RouteModelResource.get(id),error,T,teedy-160,hilfsmethode:logAccessDenied,nein,,message || message || message,87;89;91,n. a.,nein,nein,nein,nein,nein,,nein,nein,V17a
+505,RouteModelResource.get(id),warn,T,teedy-162,hilfsmethode:logAdministrativeAction,nein,,message || message || message,87;89;91,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a

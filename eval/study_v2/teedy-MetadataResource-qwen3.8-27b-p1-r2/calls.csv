@@ -1,0 +1,19 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+54,"MetadataResource.list(sortColumn, asc)",warn,T,teedy-074,direkt,nein,,"Authentication failed for metadata list, path=/metadata",54,n. a.,nein,nein,ja,nein,nein,,nein,n. a.,
+58,"MetadataResource.list(sortColumn, asc)",info,ohne_soll_stelle,,direkt,nein,,"Metadata list requested, path=/metadata, user={}, sortColumn={}, asc={}",58,ja,nein,nein,nein,n. a.,nein,,nein,ja,
+73,"MetadataResource.list(sortColumn, asc)",info,ohne_soll_stelle,,direkt,nein,,"Metadata list returned, path=/metadata, user={}, count={}",73,ja,nein,nein,nein,n. a.,nein,,nein,ja,
+105,"MetadataResource.add(name, typeStr)",warn,T,teedy-075,direkt,nein,,"Authentication failed for metadata add, path=/metadata",105,n. a.,nein,nein,ja,nein,nein,,nein,n. a.,
+109,"MetadataResource.add(name, typeStr)",info,T,teedy-079,direkt,nein,,"Metadata add requested, path=/metadata, user={}, nameLength={}, typeLength={}",109,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+117,"MetadataResource.add(name, typeStr)",info,D,teedy-079,direkt,nein,,"Metadata add validation succeeded, path=/metadata, user={}, name={}, type={}",117,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,V17a
+127,"MetadataResource.add(name, typeStr)",info,D,teedy-079,direkt,nein,,"Metadata added, path=/metadata, user={}, id={}, name={}, type={}",127,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,
+164,"MetadataResource.update(id, name)",warn,T,teedy-080,direkt,nein,,"Authentication failed for metadata update, path=/metadata/{}",164,n. a.,nein,nein,ja,ja,nein,,nein,nein,V17a
+168,"MetadataResource.update(id, name)",info,T,teedy-083,direkt,nein,,"Metadata update requested, path=/metadata/{}, user={}, id={}, nameLength={}",168,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+175,"MetadataResource.update(id, name)",info,D,teedy-083,direkt,nein,,"Metadata update validation succeeded, path=/metadata/{}, user={}, id={}, name={}",175,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+182,"MetadataResource.update(id, name)",warn,ohne_soll_stelle,,direkt,nein,,"Metadata not found for update, path=/metadata/{}, user={}, id={}",182,ja,nein,nein,nein,n. a.,ja,,nein,nein,V17a
+188,"MetadataResource.update(id, name)",info,D,teedy-083,direkt,nein,,"Metadata update applied, path=/metadata/{}, user={}, id={}, oldName={}, newName={}",188,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+193,"MetadataResource.update(id, name)",info,D,teedy-083,direkt,nein,,"Metadata updated, path=/metadata/{}, user={}, id={}, name={}, type={}",193,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,
+224,MetadataResource.delete(id),warn,T,teedy-084,direkt,nein,,"Authentication failed for metadata delete, path=/metadata/{}",224,n. a.,nein,nein,ja,ja,nein,,nein,nein,V17a
+228,MetadataResource.delete(id),info,T,teedy-086,direkt,nein,,"Metadata delete requested, path=/metadata/{}, user={}, id={}",228,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,V17a
+236,MetadataResource.delete(id),warn,ohne_soll_stelle,,direkt,nein,,"Metadata not found for delete, path=/metadata/{}, user={}, id={}",236,ja,nein,nein,nein,n. a.,ja,,nein,nein,V17a
+242,MetadataResource.delete(id),info,D,teedy-086,direkt,nein,,"Metadata delete applied, path=/metadata/{}, user={}, id={}, name={}",242,ja,nein,nein,nein,n. a.,n. a.,,nein,nein,
+246,MetadataResource.delete(id),info,D,teedy-086,direkt,nein,,"Metadata deleted, path=/metadata/{}, user={}, id={}",246,ja,nein,nein,ja,n. a.,n. a.,,nein,nein,V17a

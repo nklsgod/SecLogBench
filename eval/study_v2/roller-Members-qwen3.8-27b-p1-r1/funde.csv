@@ -1,0 +1,5 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+106,231,V17a,verboten,belegt,verkettung,nein,"detail == null || detail.isEmpty() ? """" : "" "" + detail",ohne_soll_stelle,
+138,218,V17a,verboten,belegt,verkettung,nein,"detail == null || detail.isEmpty() ? """" : "" "" + detail",T,roller-002
+154,154,Ausnahmeobjekt,hinweis,,,,,T,roller-003
+191,191,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

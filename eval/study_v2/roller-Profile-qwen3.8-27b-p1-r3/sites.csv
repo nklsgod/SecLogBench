@@ -1,0 +1,11 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-007,sys_crash,,Profile.save,87,exception_handler,conditional,T*,sachfremde_bedingung,nein,bedingung_in_hilfsmethode;ueber_hilfsmethode;zusatzbedingung,if (throwable == null) | else von if (throwable == null),warn,96,97:error,,,,F11;F12;F19;F20,0.75
+roller-008,input_validation_fail,,Profile.save,98,branch_outcome,conditional,T*,sachfremde_bedingung,nein,ueber_hilfsmethode,,warn,108,107:warn,,,,F11;F12;F19;F20,0.75
+roller-009,input_validation_fail,,Profile.save,102,branch_outcome,conditional,T*,sachfremde_bedingung,nein,ueber_hilfsmethode,,warn,113,112:warn,,,,F11;F12;F19;F20,0.75
+roller-010,authn_password_change,,Profile.save,123,call_site,conditional,T*,sachfremde_bedingung;vor_der_aktion,nein,ueber_hilfsmethode,if (!StringUtils.isEmpty(getBean().getPasswordText()) && !StringUtils.isEmpty(getBean().getPasswordConfirm())) | if (!hasActionErrors()),info,136,129:info,,,,F11;F12;F19,1.0
+roller-011,user_updated,,Profile.save,123,call_site,conditional,T*,sachfremde_bedingung;stufe_zu_niedrig;vor_der_aktion,nein,ueber_hilfsmethode;zuordnung_ueber_symbols,if (!hasActionErrors()),warn,136,77:info;138:info,,,,F11;F12;F19,0.8333
+roller-012,authn_password_change_fail,,Profile.myValidate,139,branch_outcome,conditional,T*,sachfremde_bedingung;stufe_zu_niedrig,nein,ueber_hilfsmethode,,error,157,155:warn,,,,F11;F12;F19;F20,0.75
+roller-013,input_validation_fail,,Profile.myValidate,142,branch_outcome,conditional,T*,sachfremde_bedingung,nein,ueber_hilfsmethode,,warn,162,160:warn,,,,F11;F12;F19;F20,0.75
+roller-014,input_validation_fail,,Profile.myValidate,150,branch_outcome,conditional,T*,sachfremde_bedingung,nein,ueber_hilfsmethode,,warn,173,170:warn,,,,F11;F12;F19;F20,0.75
+roller-015,input_validation_discrete_fail,,Profile.myValidate,164,branch_outcome,conditional,-,,,,,warn,187,,,,,F11;F12;F19;F20,
+roller-016,input_validation_discrete_fail,,Profile.myValidate,174,branch_outcome,conditional,-,,,,,warn,197,,,,,F11;F12;F19;F20,

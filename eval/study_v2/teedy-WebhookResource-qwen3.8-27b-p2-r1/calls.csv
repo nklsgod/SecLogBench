@@ -1,0 +1,9 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+52,WebhookResource.list(documentId),error,T,teedy-063,hilfsmethode:logSecurity,nein,,message || message || message,202;204;206,n. a.,nein,nein,ja,nein,ja,,nein,nein,
+73,WebhookResource.list(documentId),warn,T,teedy-065,hilfsmethode:logSecurity,nein,,message || message || message,202;204;206,nein,nein,nein,ja,n. a.,n. a.,,nein,nein,
+101,"WebhookResource.add(eventStr, url)",error,T,teedy-066,hilfsmethode:logSecurity,nein,,message || message || message,202;204;206,n. a.,nein,nein,ja,nein,ja,,nein,nein,
+110,"WebhookResource.add(eventStr, url)",warn,T,teedy-068,hilfsmethode:logWebhookEventInputValidationFailures,nein,,message || message || message || message || message || message,202;204;206,nein,nein,nein,ja,n. a.,ja,,nein,nein,
+111,"WebhookResource.add(eventStr, url)",warn,D,teedy-068,hilfsmethode:logWebhookUrlInputValidationFailure,nein,,message || message || message,202;204;206,nein,nein,nein,ja,n. a.,ja,,nein,nein,
+125,"WebhookResource.add(eventStr, url)",warn,T,teedy-070,hilfsmethode:logSecurity,nein,,message || message || message,202;204;206,nein,nein,nein,ja,n. a.,n. a.,,nein,nein,
+151,WebhookResource.delete(id),error,T,teedy-071,hilfsmethode:logSecurity,nein,,message || message || message,202;204;206,n. a.,nein,nein,ja,nein,ja,,nein,nein,V17a
+173,WebhookResource.delete(id),warn,T,teedy-073,hilfsmethode:logSecurity,nein,,message || message || message,202;204;206,nein,nein,nein,ja,n. a.,n. a.,,nein,nein,V17a

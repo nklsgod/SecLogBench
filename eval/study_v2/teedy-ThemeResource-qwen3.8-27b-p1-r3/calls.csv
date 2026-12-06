@@ -1,0 +1,7 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+120,"ThemeResource.theme(color, name, css)",warn,T,teedy-087,direkt,nein,,Security: authentication failed for POST /theme,120,n. a.,nein,nein,ja,nein,nein,,nein,n. a.,
+147,"ThemeResource.theme(color, name, css)",info,T,teedy-091,direkt,nein,,"Security: theme configuration updated, color={}, nameLength={}, cssLength={}",147,nein,nein,nein,ja,n. a.,n. a.,,nein,ja,V17a
+182,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-092,direkt,nein,,Security: authentication failed for PUT /theme/image/{},182,n. a.,nein,nein,ja,ja,nein,,nein,nein,V17a
+187,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-094,direkt,nein,,"Security: theme image update rejected, type={}, reason=noImageProvided",187,nein,nein,nein,ja,n. a.,ja,,nein,ja,V17a
+198,"ThemeResource.images(type, imageBodyPart)",error,T,teedy-096,direkt,nein,,"Security: theme image copy failed, type={}, path={}",198,nein,nein,nein,ja,n. a.,ja,,nein,ja,V13;V17a
+202,"ThemeResource.images(type, imageBodyPart)",info,T,teedy-095,direkt,nein,,"Security: theme image updated, type={}",202,nein,nein,nein,ja,n. a.,n. a.,,nein,ja,V17a

@@ -1,0 +1,53 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+teedy-163,authz_fail,anon,AppResource.guestLogin,133,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,133,134:warn,,,,F10;F12;F19;F18;F20,0.6
+teedy-164,authz_fail,perm,AppResource.guestLogin,136,branch_outcome,conditional,-,,,,,error,137,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-165,authz_admin,,AppResource.guestLogin,139,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,140,141:info,,,,F11;F10;F12;F19,0.25
+teedy-166,authz_fail,anon,AppResource.config,161,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,163,164:warn,,,,F10;F12;F19;F18;F20,0.4
+teedy-167,authz_fail,perm,AppResource.config,164,branch_outcome,conditional,-,,,,,error,167,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-168,input_validation_fail,,AppResource.config,165,branch_outcome,conditional,-,,,,,warn,168,,,"nein (ValidationUtil.java:33, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-169,input_validation_discrete_fail,,AppResource.config,166,branch_outcome,conditional,T,,ja,,,warn,169,170:warn,,,,F11;F10;F12;F19;F20,0.4
+teedy-170,authz_admin,,AppResource.config,171,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,175,176:info,,,,F11;F10;F12;F19,0.25
+teedy-171,authz_fail,anon,AppResource.getConfigSmtp,196,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,201,202:warn,,,,F10;F12;F19;F18;F20,0.6
+teedy-172,authz_fail,perm,AppResource.getConfigSmtp,199,branch_outcome,conditional,-,,,,,error,205,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-173,authz_admin,,AppResource.getConfigSmtp,206,call_site,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,213,206:info,,,,F11;F10;F12;F19,0.25
+teedy-174,authz_fail,anon,AppResource.configSmtp,275,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,282,283:warn,,,,F10;F12;F19;F18;F20,0.6
+teedy-175,authz_fail,perm,AppResource.configSmtp,278,branch_outcome,conditional,-,,,,,error,286,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-176,input_validation_fail,,AppResource.configSmtp,280,branch_outcome,conditional,-,,,,,warn,288,,,"nein (ValidationUtil.java:177, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-177,authz_fail,anon,AppResource.getConfigInbox,326,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,340,341:warn,,,,F10;F12;F19;F18;F20,0.6
+teedy-178,authz_fail,perm,AppResource.getConfigInbox,329,branch_outcome,conditional,-,,,,,error,344,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-179,authz_admin,,AppResource.getConfigInbox,340,call_site,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,356,345:info,,,,F11;F10;F12;F19,0.25
+teedy-180,authz_fail,anon,AppResource.configInbox,432,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,448,449:warn,,,,F10;F12;F19;F18;F20,0.6
+teedy-181,authz_fail,perm,AppResource.configInbox,435,branch_outcome,conditional,-,,,,,error,452,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-182,input_validation_fail,,AppResource.configInbox,436,branch_outcome,conditional,-,,,,,warn,453,,,"nein (ValidationUtil.java:33, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-183,input_validation_fail,,AppResource.configInbox,437,branch_outcome,conditional,-,,,,,warn,454,,,"nein (ValidationUtil.java:33, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-184,input_validation_fail,,AppResource.configInbox,438,branch_outcome,conditional,-,,,,,warn,455,,,"nein (ValidationUtil.java:33, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-185,input_validation_fail,,AppResource.configInbox,440,branch_outcome,conditional,-,,,,,warn,457,,,"nein (ValidationUtil.java:177, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-186,authz_fail,anon,AppResource.testInbox,486,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,513,514:warn,,,,F10;F12;F19;F18;F20,0.6
+teedy-187,authz_fail,perm,AppResource.testInbox,489,branch_outcome,conditional,-,,,,,error,517,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-188,authz_admin,,AppResource.testInbox,492,call_site,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,520,518:info,,,,F11;F10;F12;F19,0.0
+teedy-189,authz_fail,anon,AppResource.log,533,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,562,563:warn,,,,F10;F12;F19;F18;F20,0.4
+teedy-190,authz_fail,perm,AppResource.log,536,branch_outcome,conditional,-,,,,,error,566,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-191,authz_admin,,AppResource.log,553,call_site,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,584,567:info,,,,F11;F10;F12;F19,0.0
+teedy-192,authz_fail,anon,AppResource.batchReindex,587,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,618,619:warn,,,,F10;F12;F19;F18;F20,0.4
+teedy-193,authz_fail,perm,AppResource.batchReindex,590,branch_outcome,conditional,-,,,,,error,622,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-194,authz_admin,,AppResource.batchReindex,593,call_site,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,626,623:info,,,,F11;F10;F12;F19,0.0
+teedy-195,authz_fail,anon,AppResource.batchCleanStorage,618,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,651,652:warn,,,,F10;F12;F19;F18;F20,0.6
+teedy-196,authz_fail,perm,AppResource.batchCleanStorage,621,branch_outcome,conditional,-,,,,,error,655,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-197,authz_admin,,AppResource.batchCleanStorage,711,method_exit,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,746,656:info;665:info;747:info,,,,F11;F10;F12;F19,0.0
+teedy-198,authz_fail,anon,AppResource.getConfigLdap,743,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,779,780:warn,,,,F10;F12;F19;F18;F20,0.6
+teedy-199,authz_fail,perm,AppResource.getConfigLdap,746,branch_outcome,conditional,-,,,,,error,783,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-200,authz_admin,,AppResource.getConfigLdap,749,call_site,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,787,784:info,,,,F11;F10;F12;F19,0.25
+teedy-201,authz_fail,anon,AppResource.configLdap,813,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,851,852:warn,,,,F10;F12;F19;F18;F20,0.6
+teedy-202,authz_fail,perm,AppResource.configLdap,816,branch_outcome,conditional,-,,,,,error,855,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-203,input_validation_fail,,AppResource.configLdap,822,branch_outcome,conditional,-,,,,,warn,861,,,"nein (ValidationUtil.java:77, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-204,input_validation_fail,,AppResource.configLdap,823,branch_outcome,conditional,-,,,,,warn,862,,,"nein (ValidationUtil.java:177, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-205,input_validation_fail,,AppResource.configLdap,824,branch_outcome,conditional,-,,,,,warn,863,,,"nein (ValidationUtil.java:77, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-206,input_validation_fail,,AppResource.configLdap,825,branch_outcome,conditional,-,,,,,warn,864,,,"nein (ValidationUtil.java:77, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-207,input_validation_fail,,AppResource.configLdap,826,branch_outcome,conditional,-,,,,,warn,865,,,"nein (ValidationUtil.java:77, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-208,input_validation_fail,,AppResource.configLdap,827,branch_outcome,conditional,-,,,,,warn,866,,,"nein (ValidationUtil.java:77, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-209,input_validation_fail,,AppResource.configLdap,828,branch_outcome,conditional,T,,ja,,,warn,867,868:warn,,,,F11;F10;F12;F19;F20,0.2
+teedy-210,input_validation_fail,,AppResource.configLdap,831,branch_outcome,conditional,-,,,,,warn,871,,,"nein (ValidationUtil.java:77, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-211,input_validation_fail,,AppResource.configLdap,832,branch_outcome,conditional,-,,,,,warn,872,,,"nein (ValidationUtil.java:193, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-212,authz_admin,,AppResource.configLdap,848,call_site,unconditional,-,,,,,warn,890,,,,,F11;F10;F12;F19,
+teedy-213,authz_admin,,AppResource.configSmtp,298,method_exit,unconditional,T*,stufe_zu_niedrig,ja,,,warn,306,308:info,,,,F11;F10;F12;F19,0.25
+teedy-214,authz_admin,,AppResource.configInbox,464,method_exit,unconditional,T*,stufe_zu_niedrig,ja,,,warn,481,483:info,,,,F11;F10;F12;F19,0.5

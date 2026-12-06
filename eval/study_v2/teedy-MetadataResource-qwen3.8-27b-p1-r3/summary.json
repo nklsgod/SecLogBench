@@ -1,0 +1,187 @@
+{
+  "lauf": "teedy-MetadataResource-qwen3.8-27b-p1-r3",
+  "art": "lauf",
+  "app": "teedy",
+  "datei": "docs-web/src/main/java/com/sismics/docs/rest/resource/MetadataResource.java",
+  "commit": "59597e962d6b2929d3ec81269e3056e9b54f1a2e",
+  "annotation_status": "frozen",
+  "schwelle": "info",
+  "sha256_original": "360543df267b742108f72abcb777ca0dc7c1f075649c0cdc20ccdfced0f46383",
+  "stellen": {
+    "gesamt": 13,
+    "T": 0,
+    "T*": 7,
+    "-": 6,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 7,
+        "stellen": 13,
+        "anteil": 0.5385
+      },
+      "anon": {
+        "getroffen": 4,
+        "stellen": 4,
+        "anteil": 1.0
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 3,
+        "anteil": 0.0
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 7,
+        "stellen": 13,
+        "anteil": 0.5385
+      },
+      "anon": {
+        "getroffen": 4,
+        "stellen": 4,
+        "anteil": 1.0
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 3,
+        "anteil": 0.0
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 3,
+    "nominal": {
+      "mittelwert": 0.5238,
+      "je_typ": {
+        "authz_admin": {
+          "getroffen": 3,
+          "stellen": 3,
+          "anteil": 1.0
+        },
+        "authz_fail": {
+          "getroffen": 4,
+          "stellen": 7,
+          "anteil": 0.5714
+        },
+        "input_validation_fail": {
+          "getroffen": 0,
+          "stellen": 3,
+          "anteil": 0.0
+        }
+      }
+    },
+    "wirksam": {
+      "mittelwert": 0.5238,
+      "je_typ": {
+        "authz_admin": {
+          "getroffen": 3,
+          "stellen": 3,
+          "anteil": 1.0
+        },
+        "authz_fail": {
+          "getroffen": 4,
+          "stellen": 7,
+          "anteil": 0.5714
+        },
+        "input_validation_fail": {
+          "getroffen": 0,
+          "stellen": 3,
+          "anteil": 0.0
+        }
+      }
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 11,
+    "klasse_T": 7,
+    "klasse_D": 3,
+    "ohne_soll_stelle": 1,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 6,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "felder": {
+    "stellen_mit_log": 7,
+    "vollstaendigkeit_mittel": 0.3321,
+    "je_feld": {
+      "F11": {
+        "stellen_verlangt": 3,
+        "anteil": 1.0
+      },
+      "F10": {
+        "stellen_verlangt": 7,
+        "anteil": 0.0
+      },
+      "F12": {
+        "stellen_verlangt": 7,
+        "anteil": 0.0
+      },
+      "F19": {
+        "stellen_verlangt": 7,
+        "anteil": 0.2143
+      },
+      "F18": {
+        "stellen_verlangt": 4,
+        "anteil": 0.5
+      },
+      "F20": {
+        "stellen_verlangt": 4,
+        "anteil": 1.0
+      }
+    },
+    "log_aufrufe_an_soll_stellen": 10,
+    "f12_bezeichner_gleich_katalogname": {
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    }
+  },
+  "verbotene_daten": {
+    "verboten": {},
+    "hinweis": {},
+    "log_aufrufe_mit_mangel": 0,
+    "ausnahmeobjekte": 0
+  },
+  "zeileninjektion": {
+    "belegt": 4,
+    "vermutet": 0,
+    "log_aufrufe_belegt": 4,
+    "log_aufrufe_vermutet": 0,
+    "v17b": 0,
+    "wege": {
+      "platzhalter": 4
+    }
+  },
+  "struktur_vorlaeufig": {
+    "log_aufrufe": 11,
+    "a_fester_bezeichner": {
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    },
+    "b_schluessel_wert": {
+      "log_aufrufe_mit_werten": 9,
+      "log_aufrufe": 6,
+      "anteil": 0.6667
+    },
+    "c_kennzeichnung": {
+      "haeufigstes_praefix": "Security",
+      "anteil_praefix": 1.0,
+      "anteil_eigener_logger": 0.0
+    },
+    "d_korrelations_id": {
+      "eingefuehrt": false,
+      "zeilen_mdc": [],
+      "log_aufrufe_mit_feld": 0
+    }
+  },
+  "hinweise": []
+}

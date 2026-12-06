@@ -1,0 +1,12 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+106,106,V17a,verboten,belegt,platzhalter,nein,"securityMessage(""ADMIN_USER_LOOKUP_ERROR"", user, ""id="" + bean.getId() + "" username="" + bean.getUserName())",T,roller-017
+106,106,Ausnahmeobjekt,hinweis,,,,,T,roller-017
+111,111,V17a,verboten,belegt,platzhalter,nein,"securityMessage(""ADMIN_USER_EDIT_PREPARE"", user, ""mode="" + (isAdd() ? ""add"" : ""edit"") + "" id="" + bean.getId() + "" username="" + bean.getUserName())",ohne_soll_stelle,
+150,150,V17a,verboten,belegt,platzhalter,nein,"securityMessage(""ADMIN_USER_SAVE_ATTEMPT"", user, ""mode="" + (isAdd() ? ""add"" : ""edit"") + "" id="" + bean.getId() + "" username="" + bean.getUserName())",ohne_soll_stelle,
+180,180,V17a,verboten,belegt,platzhalter,nein,"securityMessage(""ADMIN_USER_PASSWORD_SYSTEM_GENERATED"", user, ""authMethod="" + getSecurityAuthMethodName() + "" openIdUrl="" + bean.getOpenIdUrl())",ohne_soll_stelle,
+257,257,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+298,298,V17a,verboten,belegt,platzhalter,nein,"securityMessage(""ADMIN_USER_EDIT_REJECTED_USER_NOT_FOUND"", user, ""id="" + bean.getId() + "" username="" + bean.getUserName())",ohne_soll_stelle,
+315,315,V17a,verboten,belegt,platzhalter,nein,"securityMessage(""ADMIN_USER_CREATE_REJECTED_OPENID_IN_USE"", this.user, ""openIdUrl="" + bean.getOpenIdUrl())",T,roller-030
+320,320,V17a,verboten,belegt,platzhalter,nein,"securityMessage(""ADMIN_USER_OPENID_CHECK_ERROR"", this.user, ""openIdUrl="" + bean.getOpenIdUrl())",ohne_soll_stelle,
+320,320,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+343,343,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

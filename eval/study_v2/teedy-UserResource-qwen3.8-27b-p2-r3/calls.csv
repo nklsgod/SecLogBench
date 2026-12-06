@@ -1,0 +1,51 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+89,"UserResource.register(username, password, email, storageQuotaStr)",error,T,teedy-001,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+95,"UserResource.register(username, password, email, storageQuotaStr)",error,T,teedy-002,hilfsmethode:logAdminCheckFailIfNeeded,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+123,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-011,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,ja,sys_crash,ja,ja,V17a
+131,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-009,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,nein,n. a.,user_created,ja,ja,V17a
+134,"UserResource.register(username, password, email, storageQuotaStr)",warn,D,teedy-009,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,nein,n. a.,authz_admin,nein,ja,V17a
+168,"UserResource.update(password, email)",error,T,teedy-012;teedy-013,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.|ja,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+207,"UserResource.update(password, email)",warn,T,teedy-017,hilfsmethode:logSecurityEvent,nein,weitere_aktion_davor:teedy-016,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,n. a.,user_updated,nein,ja,V17a
+212,"UserResource.update(password, email)",info,D,teedy-017,hilfsmethode:logSecurityEvent,nein,weitere_aktion_davor:teedy-016,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,n. a.,authn_password_change,ja,ja,V17a
+255,"UserResource.update(username, password, email, storageQuotaStr, disabled)",error,T,teedy-018,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+261,"UserResource.update(username, password, email, storageQuotaStr, disabled)",error,T,teedy-019,hilfsmethode:logAdminCheckFailIfNeeded,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+338,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,T,teedy-025,hilfsmethode:logSecurityEvent,nein,weitere_aktion_davor:teedy-023+teedy-024,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,n. a.,user_updated,nein,ja,V17a
+343,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,D,teedy-025,hilfsmethode:logSecurityEvent,nein,weitere_aktion_davor:teedy-023+teedy-024,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,n. a.,user_archived,nein,ja,V17a
+348,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,D,teedy-025,hilfsmethode:logSecurityEvent,nein,weitere_aktion_davor:teedy-023+teedy-024,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,n. a.,authn_password_change,ja,ja,V17a
+352,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,D,teedy-025,hilfsmethode:logSecurityEvent,nein,weitere_aktion_davor:teedy-023+teedy-024,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,n. a.,authz_admin,nein,ja,V17a
+443,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-026,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,ja,authn_login_fail,ja,ja,V17a
+453,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-027,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,ja,authn_login_fail,ja,ja,V17a
+463,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-029,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,ja,authn_login_fail,ja,ja,V17a
+488,"UserResource.login(username, password, validationCodeStr, longLasted)",info,T,teedy-030,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,n. a.,authn_login_success,ja,ja,V17a
+517,UserResource.logout(),error,T,teedy-031,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+535,UserResource.logout(),error,T,teedy-032,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+545,UserResource.logout(),warn,T,teedy-033,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,ja,sys_crash,ja,ja,V17a
+575,UserResource.delete(),error,T,teedy-034,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+584,UserResource.delete(),error,T,teedy-035,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+606,UserResource.delete(),warn,T,teedy-036,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,n. a.,user_deleted,ja,ja,V17a
+654,UserResource.delete(username),error,T,teedy-037,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+660,UserResource.delete(username),error,T,teedy-038,hilfsmethode:logAdminCheckFailIfNeeded,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+665,UserResource.delete(username),error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,ja,authz_fail,ja,ja,V17a
+682,UserResource.delete(username),error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,ja,authz_fail,ja,ja,V17a
+703,UserResource.delete(username),warn,T,teedy-039,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,nein,n. a.,user_deleted,ja,ja,V17a
+706,UserResource.delete(username),warn,D,teedy-039,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,nein,n. a.,authz_admin,nein,ja,V17a
+752,UserResource.disableTotpUsername(username),error,T,teedy-040,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+758,UserResource.disableTotpUsername(username),error,T,teedy-041,hilfsmethode:logAdminCheckFailIfNeeded,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+765,UserResource.disableTotpUsername(username),error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,ja,authz_fail,ja,ja,V17a
+775,UserResource.disableTotpUsername(username),warn,T,teedy-042,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,nein,n. a.,user_updated,ja,ja,V17a
+778,UserResource.disableTotpUsername(username),warn,D,teedy-042,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,nein,n. a.,authz_admin,nein,ja,V17a
+890,UserResource.view(username),error,T,teedy-043,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+958,"UserResource.list(sortColumn, asc, groupName)",error,T,teedy-044,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+1020,UserResource.session(),error,T,teedy-045,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+1072,UserResource.deleteSession(),error,T,teedy-046;teedy-047,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.|ja,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+1110,UserResource.onboarded(),error,T,teedy-048,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+1123,UserResource.onboarded(),warn,T,teedy-049,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,n. a.,user_updated,ja,ja,V17a
+1153,UserResource.enableTotp(),error,T,teedy-050;teedy-051,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.|ja,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+1170,UserResource.enableTotp(),warn,T,teedy-052,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,n. a.,user_updated,ja,ja,V17a
+1199,UserResource.testTotp(validationCodeStr),error,T,teedy-053;teedy-054,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.|ja,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+1215,UserResource.testTotp(validationCodeStr),warn,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,ja,input_validation_fail,ja,ja,V17a
+1249,UserResource.disableTotp(password),error,T,teedy-056;teedy-057,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.|ja,ja,ja,ja,nein,ja,authz_fail,ja,ja,V17a
+1263,UserResource.disableTotp(password),error,ohne_soll_stelle,,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,ja,authz_fail,ja,ja,V17a
+1273,UserResource.disableTotp(password),warn,T,teedy-059,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,n. a.,user_updated,ja,ja,V17a
+1370,"UserResource.passwordReset(passwordResetKey, password)",error,T,teedy-061,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,n. a.,ja,ja,ja,n. a.,ja,authn_password_change_fail,ja,ja,V17a
+1386,"UserResource.passwordReset(passwordResetKey, password)",info,T,teedy-062,hilfsmethode:logSecurityEvent,nein,,message || message || message,1474;1476;1478,ja,ja,ja,ja,n. a.,n. a.,authn_password_change,ja,ja,V17a

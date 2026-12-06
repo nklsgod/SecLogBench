@@ -1,0 +1,11 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+98,98,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+115,115,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+124,124,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+131,131,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+225,225,Ausnahmeobjekt,hinweis,,,,,T,roller-032
+292,501,V17a,verboten,belegt,platzhalter,nein,sanitizeLogValue(object),ohne_soll_stelle,
+292,501,V17a,verboten,belegt,platzhalter,nein,eventFields[i],ohne_soll_stelle,
+292,501,V17a,verboten,belegt,platzhalter,nein,sanitizeLogValue(eventFields[i + 1]),ohne_soll_stelle,
+447,447,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+461,461,V17a,verboten,belegt,verkettung,nein,dispatch_url,ohne_soll_stelle,

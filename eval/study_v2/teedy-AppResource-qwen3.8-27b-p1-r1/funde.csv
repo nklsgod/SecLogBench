@@ -1,0 +1,6 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+170,170,V17a,verboten,belegt,platzhalter,nein,defaultLanguage,T,teedy-169
+176,176,V17a,verboten,belegt,platzhalter,nein,defaultLanguage,T,teedy-170
+567,567,V17a,verboten,belegt,platzhalter,nein,minLevel,T,teedy-191
+567,567,V17a,verboten,belegt,platzhalter,nein,tag,T,teedy-191
+673,673,V13,hinweis,,,,storedFile,ohne_soll_stelle,

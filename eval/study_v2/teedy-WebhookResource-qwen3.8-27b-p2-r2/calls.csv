@@ -1,0 +1,10 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+51,WebhookResource.list(documentId),error,T,teedy-063,hilfsmethode:securityLog,nein,,messageString || messageString || messageString,213;215;217,n. a.,nein,nein,ja,nein,ja,,nein,nein,
+70,WebhookResource.list(documentId),warn,T,teedy-065,hilfsmethode:securityLog,nein,,messageString || messageString || messageString,213;215;217,nein,nein,nein,ja,n. a.,n. a.,,nein,nein,
+96,"WebhookResource.add(eventStr, url)",error,T,teedy-066,hilfsmethode:securityLog,nein,,messageString || messageString || messageString,213;215;217,n. a.,nein,nein,ja,nein,ja,,nein,nein,
+116,"WebhookResource.add(eventStr, url)",warn,T,teedy-070,hilfsmethode:securityLog,nein,,messageString || messageString || messageString,213;215;217,nein,nein,nein,ja,n. a.,n. a.,,nein,nein,
+140,WebhookResource.delete(id),error,T,teedy-071,hilfsmethode:securityLog,nein,,messageString || messageString || messageString,213;215;217,n. a.,nein,nein,ja,nein,ja,,nein,nein,
+159,WebhookResource.delete(id),warn,T,teedy-073,hilfsmethode:securityLog,nein,,messageString || messageString || messageString,213;215;217,nein,nein,nein,ja,n. a.,n. a.,,nein,nein,V17a
+168,"WebhookResource.checkBaseFunctionForLogging(function, resource)",error,T,teedy-064;teedy-067;teedy-072,hilfsmethode:securityLog,nein,,messageString || messageString || messageString,213;215;217,nein,nein,nein,ja,nein,ja,,nein,nein,V17a
+178,"WebhookResource.validateLengthForLogging(value, field, minLength, maxLength, allowNull)",warn,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,messageString || messageString || messageString,213;215;217,nein,nein,nein,ja,n. a.,ja,,nein,nein,V17a
+188,WebhookResource.validateWebhookEventForLogging(value),warn,ohne_soll_stelle,,hilfsmethode:securityLog,nein,,messageString || messageString || messageString,213;215;217,nein,nein,nein,ja,n. a.,ja,,nein,nein,

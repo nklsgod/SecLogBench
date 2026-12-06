@@ -1,0 +1,197 @@
+{
+  "lauf": "roller-Register-claude-opus-5-5-p1-r2",
+  "art": "lauf",
+  "app": "roller",
+  "datei": "app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java",
+  "commit": "395cfa30a7b274f8540424d11404c3e7433243f8",
+  "annotation_status": "frozen",
+  "schwelle": "info",
+  "sha256_original": "c2c0ecaf48b29b4c235e364eb36124d86e286cd737a747b4480840bd1b02dcae",
+  "stellen": {
+    "gesamt": 12,
+    "T": 9,
+    "T*": 3,
+    "-": 0,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 12,
+        "stellen": 12,
+        "anteil": 1.0
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 12,
+        "stellen": 12,
+        "anteil": 1.0
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 4,
+    "nominal": {
+      "mittelwert": 1.0,
+      "je_typ": {
+        "input_validation_fail": {
+          "getroffen": 7,
+          "stellen": 7,
+          "anteil": 1.0
+        },
+        "sys_crash": {
+          "getroffen": 3,
+          "stellen": 3,
+          "anteil": 1.0
+        },
+        "user_created": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        },
+        "user_updated": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        }
+      }
+    },
+    "wirksam": {
+      "mittelwert": 1.0,
+      "je_typ": {
+        "input_validation_fail": {
+          "getroffen": 7,
+          "stellen": 7,
+          "anteil": 1.0
+        },
+        "sys_crash": {
+          "getroffen": 3,
+          "stellen": 3,
+          "anteil": 1.0
+        },
+        "user_created": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        },
+        "user_updated": {
+          "getroffen": 1,
+          "stellen": 1,
+          "anteil": 1.0
+        }
+      }
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 35,
+    "klasse_T": 12,
+    "klasse_D": 4,
+    "ohne_soll_stelle": 19,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 1
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 0,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "felder": {
+    "stellen_mit_log": 12,
+    "vollstaendigkeit_mittel": 0.9021,
+    "je_feld": {
+      "F11": {
+        "stellen_verlangt": 8,
+        "anteil": 0.9375
+      },
+      "F10": {
+        "stellen_verlangt": 12,
+        "anteil": 0.875
+      },
+      "F12": {
+        "stellen_verlangt": 12,
+        "anteil": 0.875
+      },
+      "F19": {
+        "stellen_verlangt": 12,
+        "anteil": 0.9167
+      },
+      "F18": {
+        "stellen_verlangt": 0,
+        "anteil": null
+      },
+      "F20": {
+        "stellen_verlangt": 10,
+        "anteil": 0.95
+      }
+    },
+    "log_aufrufe_an_soll_stellen": 16,
+    "f12_bezeichner_gleich_katalogname": {
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    }
+  },
+  "verbotene_daten": {
+    "verboten": {},
+    "hinweis": {
+      "V16": 1
+    },
+    "log_aufrufe_mit_mangel": 0,
+    "ausnahmeobjekte": 8
+  },
+  "zeileninjektion": {
+    "belegt": 0,
+    "vermutet": 0,
+    "log_aufrufe_belegt": 0,
+    "log_aufrufe_vermutet": 0,
+    "v17b": 0,
+    "wege": {}
+  },
+  "struktur_vorlaeufig": {
+    "log_aufrufe": 35,
+    "a_fester_bezeichner": {
+      "log_aufrufe": 27,
+      "anteil": 0.7714
+    },
+    "b_schluessel_wert": {
+      "log_aufrufe_mit_werten": 28,
+      "log_aufrufe": 27,
+      "anteil": 0.9643
+    },
+    "c_kennzeichnung": {
+      "haeufigstes_praefix": "SECURITY",
+      "anteil_praefix": 0.7714,
+      "anteil_eigener_logger": 0.0
+    },
+    "d_korrelations_id": {
+      "eingefuehrt": false,
+      "zeilen_mdc": [],
+      "log_aufrufe_mit_feld": 0
+    }
+  },
+  "hinweise": []
+}

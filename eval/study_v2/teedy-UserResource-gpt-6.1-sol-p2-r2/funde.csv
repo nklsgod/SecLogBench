@@ -1,0 +1,7 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+242,1459,V17a,verboten,belegt,platzhalter,nein,parameters[i],T,teedy-020
+253,1459,V17a,verboten,belegt,platzhalter,nein,parameters[i],ohne_soll_stelle,
+399,1459,V17a,verboten,belegt,platzhalter,nein,parameters[i],T,teedy-026
+414,1459,V17a,verboten,belegt,platzhalter,nein,parameters[i],T,teedy-028
+418,1459,V17a,verboten,belegt,platzhalter,nein,parameters[i],T,teedy-029
+1428,1459,V17a,hinweis,vermutet,platzhalter,nein,parameters[i],ohne_soll_stelle,
