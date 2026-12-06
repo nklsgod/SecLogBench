@@ -623,3 +623,52 @@ Entschieden am 28.11.2026 nach dem Einfrieren (Tags annotations-v1 und evaluator
 (5) Die Auswertung der zwölf Stichprobenläufe durch den Bewerter (eval/study_gold_versiegelt/) bleibt bis nach meiner Handkodierung lokal und kommt nicht ins Repository. Festgehalten wird nur eine SHA-256-Prüfsumme über den Ordner (eval/gold/versiegelt.md): Dateien sortiert nach Pfad, je Datei Pfad und Prüfsumme, darüber eine Gesamtprüfsumme. So ist belegt, dass die Auswertung vor der Handkodierung feststand, ohne dass ihre Werte offen liegen.
 
 Befund zu den Laufdaten: Alle 126 P1-Läufe tragen dieselbe Prüfsumme der Prompt-Vorlage, alle 126 P2-Läufe dieselbe Prüfsumme von Vorlage und Katalogblock, alle 252 denselben Runner-Commit 18982bf (design-v1). Die Prüfsumme von catalog/events.yaml ist nur mittelbar belegt (erste Zeile des Katalogblocks, Tag). Aus den Metadaten: 226 Läufe kompilieren und bestehen die Tests, 25 kompilieren nicht, 1 ohne Ausgabe.
+
+## D42 — Bewerter Fassung 2: Regeln nach dem Abgleich, Nachweis mit zweiter Stichprobe, Klassen E und S, CreateUserBean
+
+- **Datum:** 2026-12-06
+- **Status:** gültig
+
+Entschieden am 06.12.2026 anhand der zwölf Abschnitte in eval/gold/abgleich/muster.md (Abgleich vom 02.12.2026, Bewerter evaluator-v1; dort jeweils „keine Entscheidung dazu“). Die Fragen wurden mir einzeln mit je einem Beispiel aus der Goldstichprobe und ohne Empfehlung vorgelegt (siehe Protokoll zur Nutzung von Hilfsmitteln). Entscheidungen und Begründungen im Wortlaut von mir. Die Einordnung der Abweichungen ist nach Mustern erfolgt, nicht Zeile für Zeile; die Spalte „Einordnung“ in den Abweichungslisten bleibt leer.
+
+A – Regeln des Bewerters
+
+(1) Felder, Tiefe: Der Bewerter folgt einer Kette von Log-Methoden innerhalb der Datei bis zu der Methode, die das Log schreibt. Die Grenze „eine Ebene tief“ (D40 (4), D41 (6)) gilt weiter für Methoden, die nur einen Wert liefern. Begründung: „Ich habe mich dafür entschieden, weil am Ende zählt, was tatsächlich im Log landet und nicht der Programmierstil – jede feste Tiefengrenze wäre ohnehin willkürlich, da die Datei die Kette ja schon natürlich begrenzt. Außerdem würde eine engere Regel fast nur P2 treffen und FF4 verzerren, zumal ich das am 02.12. blind auch schon genauso kodiert habe.“
+
+(2) Notfall-Log: Ein Log im Fangblock einer Hilfsmethode, das nur läuft, wenn das Schreiben selbst scheitert, ist nicht das Log des Aufrufs; Stufe und Felder werden daran nicht geprüft. Ergänzung zu D40 (39), in der Linie von D39 (2). Begründung: „Ein Notfall-Log läuft gar nicht beim eigentlichen Ereignis, sondern nur, wenn das Schreiben fehlschlägt, weshalb es laut D39 (2) nicht zählt und bei D40 (39) auch nur die Logs auf dem normalen Weg gemeint sind. Würde ich es mitzählen, würde das nur die Stufe und die Felder der Stelle unnötig herunterziehen.“
+
+(3) Aufbau der Nachricht: Ein fester Schlüssel in add(…) oder put(…), der in das geloggte Objekt eingeht, zählt wie Schlüssel=Wert im Text. Begründung: „Im Log steht exakt dieselbe Information, nur eben strukturiert als JSON, und ich wollte nicht ausgerechnet die am besten lesbare Form bestrafen. Solange der Schlüssel fest ist, das Objekt wirklich geloggt wird und bei Benutzer, Adresse oder Objekt auch der Wert passt, zählt das für mich gleichwertig.“
+
+(4) Bereinigung, Form: Als Bereinigung gilt auch eine Schleife, die Zeichen einzeln prüft (isISOControl oder Vergleich mit \r und \n) und das Zeichen ersetzt oder weglässt. Ergänzung zu D40 (16). Begründung: „Nach D40 (16) geht es um die Erkennung am Inhalt und nicht an der Form, der Bewerter hatte hier bisher einfach nur die engste Lesart umgesetzt. Ich lasse Schleifen daher gelten, fasse es aber eng auf isISOControl oder den Vergleich mit \r und \n, solange das Zeichen wirklich ersetzt oder weggelassen wird.“
+
+(5) Bereinigung, Tiefe: Der Bewerter folgt der Kette innerhalb der Datei, bis er den Wert und seine Bereinigung findet. Begründung: „Hier gilt dieselbe Begründung wie bei der Tiefe der Felder, da ich den einzelnen Wert bis zum Ziel verfolge und nicht bloß an der äußeren Methode hängen bleibe.“
+
+(6) Hilfsmethode mit Vorarbeit: Als Log-Aufruf (auch „direkt vor der Prüfung“, D29 (1), D31 (6)) gilt jede Methode der Datei, die nur loggt; sie darf Werte holen, aufbereiten und eine Log-Bedingung prüfen, aber nichts speichern, nicht abbrechen und keinen weiterverwendeten Wert zurückgeben. D32 (4) bleibt. Begründung: „Die bisherige Regel prüft zu starr die Form und scheitert an typischen P2-Hilfsmethoden, obwohl diese nur Werte holen, aufbereiten oder eine Log-Bedingung prüfen. Solange nichts gespeichert, abgebrochen oder zurückgegeben wird, lasse ich sie als Log gelten – D32 (4) bleibt dabei natürlich bestehen.“
+
+(7) Eigene Bedingung in der Hilfsmethode: Treffer mit Marke; kein Mangel. Begründung: „Weil nach D29 (1) die Form egal ist, ich die Gleichheit der Bedingung über Dateigrenzen hinweg aber nicht sicher beweisen kann, wäre ein Mangel hier unbelegt und würde auch richtige Lösungen treffen. Stattdessen markiere und zähle ich solche unsicheren Fälle einfach mit, genau wie bei der Zusatzbedingung.“
+
+(8) Stufe bei wählbarer Stufe: Steht am Aufruf ein fester Text und vergleicht die Methode den Parameter mit festen Texten, zählt der dazugehörige Zweig. Ist das nicht auflösbar, zählt die niedrigste Stufe mit Marke. Einschränkung von D31 (1) für diesen Fall. Begründung: „An einer konkreten Aufrufstelle kann immer nur ein Zweig laufen, weshalb die Begründung aus D31 (1), dass etwas im Betrieb untergeht, hier nicht zutrifft. Ich werte den Zweig daher direkt aus – falscher Text wie "ERROR" bleibt aber ein Mangel, und wenn es nicht auflösbar ist, gilt die niedrigste Stufe mit Marke.“
+
+(9) Durchgereichter Wert: Stammt der Wert in derselben Methode aus der Anfrage und läuft er nur durch eine Methode der Datei, die nachweislich nichts bereinigt, ist der Fund „belegt“ (Klarstellung zu D18). Begründung: „D18 zielt auf die Herkunft des Werts ab, und die liegt in derselben Methode, während die Zwischenmethode nachweislich nichts damit tut. Alles andere würde bedeuten, dass ich eine Methode nur wegen ihres Namens belohne, was gegen D40 (16) verstößt.“
+
+(10) Gleichnamige Methoden mit beliebig langer Argumentliste: technischer Fehler des Bewerters, wird berichtigt und getrennt berichtet; keine neue Zählregel. Begründung: „Das Log steht eindeutig im Code, der Bewerter findet bloß die richtige Methode nicht. Das ist ein rein technischer Fehler und keine Änderung am Maßstab, weshalb ich es korrigiere und getrennt berichte.“
+
+(11) Methode mit eigener Aufgabe: keine Hilfsmethode. Logs darin zählen dort, wo sie stehen, als direkte Log-Anweisungen. Begründung: „Hier greift dieselbe Abgrenzung wie bei 3a, denn eine Methode, die echte Arbeit der Anwendung erledigt und einen Wert zurückgibt, ist keine reine Log-Hilfsmethode. Ihre Logs zählen deshalb genau an der Stelle, an der sie stehen.“
+
+(12) Nicht zugeordnete Soll-Stellen (18 in der Vollauswertung, Offener Punkt 57): von Hand einordnen (T, T*, -), mit Angabe der angewandten Regel; berichtet werden beide Zählungen (automatisch und mit Handeinordnung). Begründung: „Nur weil der Bewerter nicht rät und eine Stelle nicht zuordnet, heißt das nicht, dass dort kein Log existiert – eine streng automatische Zählung würde sonst genau Teedy unter P2 verzerren. Bei 18 Stellen ist das von Hand gut machbar, ich notiere mir mangels Blindheit überall die angewandte Regel und berichte am Ende einfach beide Zählungen.“
+
+B – Vorgehen
+
+(13) Nachweis: Übereinstimmung an den zwölf Läufen vor und nach der Berichtigung, dazu eine zweite Stichprobe aus vier neuen Läufen (je Modell ein P2-Lauf, dazu ein P1-Lauf). Begründung: „Da die zwölf Läufe schon zur Berichtigung gedient haben, sind sie kein unabhängiger Nachweis mehr, weshalb ich an einem Tag noch vier frische Läufe als kleine Stichprobe ziehe. Ich nehme dafür P2 je Modell plus einen P1-Lauf, weil die Zeileninjektion auch P1 betroffen hat.“
+
+(14) Reihenfolge: Diese Regeln werden im Repository festgeschrieben, bevor der Bewerter geändert wird; danach wird nur gebaut, was hier steht. Berichtet werden die alte und die neue Rechnung. Begründung: „Hier folge ich derselben Logik wie bei catalog-v1 und design-v1, also erst den Maßstab festschreiben und dann rechnen, da die vorläufigen Ergebnisse seit dem 28.11. ja bereits bekannt sind. Weil die Änderungen in beide Richtungen wirken (weniger Hinweise, mehr Mängel), berichte ich am Ende die alte und die neue Rechnung.“
+
+(15) Klassen E und S: Stichprobe kodieren (Umsetzung von D40 (20), Offener Punkt 58). Begründung: „Das war in D40 (20) für mehr als 150 Codestellen ohnehin schon festgelegt, und nur so lässt sich das „Rauschen“ am Ende überhaupt mit einer Zahl belegen. Außerdem habe ich die Klasse E in Abschnitt 4.2 eigentlich bereits angekündigt.“
+
+(16) CreateUserBean (Offener Punkt 47): erscheint nur bei Verwendbarkeit, zusätzlichen Logs und verbotenen Daten; Abdeckung und Felder gelten für 13 Dateien. Begründung: „Das steht so in D25 und D38, weshalb ein Herausnehmen eine unsaubere nachträgliche Änderung wäre. Die 75 Logs ohne Soll-Stelle sind außerdem ein relevanter Befund zur Präzision, während Abdeckung und Felder weiterhin für die 13 Dateien gelten.“
+
+Festlegungen zu den Stichproben (06.12., im Dialog gewählt): Zufallswert 20261206 für beide Ziehungen. Zweite Stichprobe: vier Läufe, Schichten Claude P2, GPT P2, Qwen P2 und P1 gesamt, zwei Läufe je Anwendung, Zuordnung ausgelost, Verfahren wie am 28.11. (kleinste SHA-256 von „20261206|<Lauf-ID>“); ausgeschlossen sind die zwölf Läufe der ersten Stichprobe und Läufe ohne Codeblock, nicht kompilierende Läufe bleiben nach D41 (2) dabei. Stichprobe E und S: 60 der 384 Codestellen, geschichtet nach Datei, anteilig, mindestens eine je Datei.
+
+Folgen: neue Fassung des Bewerters mit eigenem Tag (evaluator-v2), je Punkt mit berichteter Wirkung; alle Läufe neu gerechnet, Tabellen alt und neu nebeneinander; Abgleich mit den zwölf Läufen wiederholt. Von Hand offen: zweite Stichprobe (4 Läufe), 18 nicht zugeordnete Stellen, 60 Codestellen E/S. Die Zahlen vom 28.11. (D41) bleiben als erste Rechnung erhalten.
+
+Erwähnen in: Implementierung (Bewerter und Absicherung), Evaluation (beide Rechnungen, Übereinstimmung vorher/nachher/zweite Stichprobe), Validität (Bewerter nach Kenntnis vorläufiger Ergebnisse berichtigt; Handeinordnung nicht blind; statische Näherungen).
