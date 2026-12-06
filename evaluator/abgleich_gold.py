@@ -5,11 +5,13 @@ und einen Bericht. Ändert nichts am Bewerter und deutet keine Abweichung.
 
     python evaluator/abgleich_gold.py               Fassung 1: eval/study_gold_versiegelt/ -> eval/gold/abgleich/
     python evaluator/abgleich_gold.py --fassung 2   Fassung 2: eval/study_v2/ -> eval/gold/abgleich_v2/
+    python evaluator/abgleich_gold.py --fassung 3   Fassung 3: eval/study_v3/ -> eval/gold/abgleich_v3/
 
 Mit --fassung 2 stellt der Bericht die Übereinstimmung mit Fassung 1 und
 Fassung 2 nebeneinander, zählt die Muster aus eval/gold/abgleich/muster.md
 für beide Fassungen und weist Abweichungen aus, die es mit Fassung 1 nicht gab
-(auch einzeln in neue_abweichungen.csv).
+(auch einzeln in neue_abweichungen.csv). Mit --fassung 3 ebenso, mit Fassung 2
+als „vorher“ und Fassung 3 als „nachher“.
 
 Zeilen mit dem Vermerk „kein Log, D42 (11)“ in der Notiz (Handprüfung der
 zweiten Stichprobe, eval/gold/vorlagen2/README.md) werden wie die Zeilen zum
@@ -28,6 +30,8 @@ SEALED = ROOT / "eval" / "study_gold_versiegelt"
 OUT = ROOT / "eval" / "gold" / "abgleich"
 TOOL_V2 = ROOT / "eval" / "study_v2"
 OUT_V2 = ROOT / "eval" / "gold" / "abgleich_v2"
+TOOL_V3 = ROOT / "eval" / "study_v3"
+OUT_V3 = ROOT / "eval" / "gold" / "abgleich_v3"
 NO_LOG = "kein log, d42 (11)"
 # Die zehn Muster aus eval/gold/abgleich/muster.md: (Nummer, Art, Merkmal, Hand, Bewerter)
 MUSTER = [
@@ -264,7 +268,7 @@ def hand_runs() -> list[str]:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Abgleich der Handprüfung mit dem Bewerter")
-    ap.add_argument("--fassung", type=int, choices=(1, 2), default=1)
+    ap.add_argument("--fassung", type=int, choices=(1, 2, 3), default=1)
     args = ap.parse_args(argv)
     runs = hand_runs()
     if args.fassung == 1:
@@ -275,16 +279,18 @@ def main(argv=None) -> None:
         write_report(runs, d["order"], d["agree"], d["dev_s"], d["dev_l"], d["dev_opt"], d["one_side"], d["body"],
                      d["helper"], d["cross"], d["crossfield"], d["no_log"])
         return
-    missing = [r for r in runs if not (TOOL_V2 / r / "sites.csv").exists()]
+    before, after, out = (SEALED, TOOL_V2, OUT_V2) if args.fassung == 2 else (TOOL_V2, TOOL_V3, OUT_V3)
+    a, b = args.fassung - 1, args.fassung
+    missing = [r for r in runs if not (after / r / "sites.csv").exists()]
     if missing:
-        sys.exit(f"Fassung 2 fehlt für: {', '.join(missing)}")
-    d1 = analyse(SEALED, runs)
-    d2 = analyse(TOOL_V2, runs)
-    write_lists(OUT_V2, runs, d2)
+        sys.exit(f"Fassung {b} fehlt für: {', '.join(missing)}")
+    d1 = analyse(before, runs)
+    d2 = analyse(after, runs)
+    write_lists(out, runs, d2)
     new = new_deviations(d1, d2)
-    write(OUT_V2 / "neue_abweichungen.csv", ["art", "lauf", "kennung_oder_zeile", "merkmal", "hand", "bewerter_fassung1",
-                                             "bewerter_fassung2", "text", "art_bewerter"], new)
-    write_report_v2(runs, d1, d2, new)
+    write(out / "neue_abweichungen.csv", ["art", "lauf", "kennung_oder_zeile", "merkmal", "hand", f"bewerter_fassung{a}",
+                                          f"bewerter_fassung{b}", "text", "art_bewerter"], new)
+    write_report_v2(runs, d1, d2, new, b)
 
 
 def pattern_key(kind: str, r: list) -> tuple:
@@ -417,24 +423,35 @@ def write_report(runs, order, agree, dev_s, dev_l, dev_opt, one_side, body, help
     (OUT / "bericht.md").write_text("\n".join(L), encoding="utf-8", newline="\n")
 
 
-def write_report_v2(runs, d1, d2, new):
+def write_report_v2(runs, d1, d2, new, version=2):
     def pct(n, k):
         return f"{100 * k / n:.1f} %".replace(".", ",") if n else "–"
 
-    L = ["# Abgleich von Handprüfung und Bewerter: Fassung 1 und Fassung 2", "",
-         "Erzeugt von `evaluator/abgleich_gold.py --fassung 2` aus `eval/gold/hand/`, `eval/study_gold_versiegelt/` "
-         "(Fassung 1, Tag `evaluator-v1`) und `eval/study_v2/` (Fassung 2, Tag `evaluator-v2`). Nur Zählung und "
+    va, vb = version - 1, version
+    A, B, sa, sb = f"Fassung {va}", f"Fassung {vb}", f"F{va}", f"F{vb}"
+    out = OUT_V2 if version == 2 else OUT_V3
+    if version == 2:
+        src = ("`eval/study_gold_versiegelt/` (Fassung 1, Tag `evaluator-v1`) und `eval/study_v2/` (Fassung 2, "
+               "Tag `evaluator-v2`)")
+        check = ("„Fassung 1“ ist zur Kontrolle neu gezählt und muss der Zahl in der Überschrift von `muster.md` "
+                 "gleichen.")
+    else:
+        src = "`eval/study_v2/` (Fassung 2, Tag `evaluator-v2`) und `eval/study_v3/` (Fassung 3, Tag `evaluator-v3`)"
+        check = "Fassung 1 steht in `eval/gold/abgleich_v2/bericht.md`."
+
+    L = [f"# Abgleich von Handprüfung und Bewerter: {A} und {B}", "",
+         f"Erzeugt von `evaluator/abgleich_gold.py --fassung {vb}` aus `eval/gold/hand/`, {src}. Nur Zählung und "
          "Beschreibung, keine Einordnung. Verglichen wird wie in `eval/gold/abgleich/bericht.md`; die Listen in diesem "
-         "Ordner sind die der Fassung 2.", "",
+         f"Ordner sind die der {B}.", "",
          "Die zwölf Läufe haben zur Berichtigung gedient und sind deshalb kein unabhängiger Nachweis (D42 (13)).", "",
          "## Übereinstimmung vorher und nachher", "",
-         "| Merkmal | verglichen F1 | gleich F1 | Anteil F1 | verglichen F2 | gleich F2 | Anteil F2 | Abweichungen F1 → F2 |",
+         f"| Merkmal | verglichen {sa} | gleich {sa} | Anteil {sa} | verglichen {sb} | gleich {sb} | Anteil {sb} | Abweichungen {sa} → {sb} |",
          "|---|---|---|---|---|---|---|---|"]
     for f in d2["order"]:
         n1, k1 = d1["agree"]["alle", f]
         n2, k2 = d2["agree"]["alle", f]
         L.append(f"| {f} | {n1} | {k1} | {pct(n1, k1)} | {n2} | {k2} | {pct(n2, k2)} | {n1 - k1} → {n2 - k2} |")
-    L += ["", "## Anteil gleich je Lauf (Fassung 1 → Fassung 2)", "",
+    L += ["", f"## Anteil gleich je Lauf ({A} → {B})", "",
           "| Lauf | Zeichen | Mängel | Klasse | Felder (verlangt) | verbotene Daten | Zeileninjektion |", "|---|---|---|---|---|---|---|"]
     for r in runs:
         cells = []
@@ -445,9 +462,8 @@ def write_report_v2(runs, d1, d2, new):
         L.append(f"| {r} | " + " | ".join(cells) + " |")
     c1, c2 = muster_counts(d1), muster_counts(d2)
     L += ["", "## Muster aus `eval/gold/abgleich/muster.md`", "",
-          "Gezählt wie dort (gleiches Merkmal, gleicher Wert von Hand, gleicher Wert des Bewerters). "
-          "„Fassung 1“ ist zur Kontrolle neu gezählt und muss der Zahl in der Überschrift von `muster.md` gleichen.", "",
-          "| Muster | Merkmal | Hand | Bewerter | Fassung 1 | Fassung 2 |", "|---|---|---|---|---|---|"]
+          "Gezählt wie dort (gleiches Merkmal, gleicher Wert von Hand, gleicher Wert des Bewerters). " + check, "",
+          f"| Muster | Merkmal | Hand | Bewerter | {A} | {B} |", "|---|---|---|---|---|---|"]
     for nr, kind, f, a, b in MUSTER:
         k = (kind, f, a, b)
         L.append(f"| {nr} | {f} ({'Stelle' if kind == 'Stelle' else 'Log'}) | {a} | {b} | {c1[k]} | {c2[k]} |")
@@ -457,12 +473,12 @@ def write_report_v2(runs, d1, d2, new):
     rest1 = sum(v for k, v in c1.items() if isinstance(k, tuple) and k not in known)
     rest2 = sum(v for k, v in c2.items() if isinstance(k, tuple) and k not in known)
     L.append(f"| – | übrige Abweichungen (kein Muster 1–10) | | | {rest1} | {rest2} |")
-    L += ["", "## Abweichungen, die es mit Fassung 1 nicht gab", "",
+    L += ["", f"## Abweichungen, die es mit {A} nicht gab", "",
           f"{sum(r[0] == 'neu' for r in new)} neue Abweichungen und {sum(r[0] == 'geaendert' for r in new)} Abweichungen "
           "mit einem anderen Wert des Bewerters, einzeln in `neue_abweichungen.csv`. "
-          "Neu heißt: Lauf, Kennung oder Zeile und Merkmal standen mit Fassung 1 nicht in den Abweichungslisten "
+          f"Neu heißt: Lauf, Kennung oder Zeile und Merkmal standen mit {A} nicht in den Abweichungslisten "
           "(bei Logs nur auf einer Seite: Lauf, Zeile und Seite).", "",
-          "| Art | Merkmal | Hand | Bewerter F1 | Bewerter F2 | Anzahl | Läufe |", "|---|---|---|---|---|---|---|"]
+          f"| Art | Merkmal | Hand | Bewerter {sa} | Bewerter {sb} | Anzahl | Läufe |", "|---|---|---|---|---|---|---|"]
     grp = defaultdict(list)
     for r in new:
         grp[r[0], r[3], r[4], r[5], r[6]].append(r)
@@ -471,8 +487,8 @@ def write_report_v2(runs, d1, d2, new):
         L.append(f"| {art} | {f} | {a} | {b1} | {b2} | {len(rs)} | {where} |")
     one = d2["one_side"]
     c = Counter((r[0], r[2]) for r in one)
-    L += ["", "## Logs, die nur auf einer Seite stehen (Fassung 2)", "",
-          f"{len(one)} Logs (Fassung 1: {len(d1['one_side'])}), einzeln in `logs_nur_auf_einer_seite.csv`.", "",
+    L += ["", f"## Logs, die nur auf einer Seite stehen ({B})", "",
+          f"{len(one)} Logs ({A}: {len(d1['one_side'])}), einzeln in `logs_nur_auf_einer_seite.csv`.", "",
           "| Lauf | nur von Hand | nur beim Bewerter |", "|---|---|---|"]
     for r in runs:
         if c[r, "Hand"] or c[r, "Bewerter"]:
@@ -480,13 +496,13 @@ def write_report_v2(runs, d1, d2, new):
     body = d2["body"]
     L += ["", "## Zeilen im Rumpf einer Hilfsmethode", "",
           f"{len(body)} Zeilen, nicht als Abweichung gezählt, einzeln in `rumpf_hilfsmethode.csv`. "
-          f"{sum(r[2] == 'ja' for r in body)} davon führt der Bewerter mit Fassung 2 als eigenen Log-Aufruf "
-          f"(Fassung 1: {sum(r[2] == 'ja' for r in d1['body'])})."]
+          f"{sum(r[2] == 'ja' for r in body)} davon führt der Bewerter mit {B} als eigenen Log-Aufruf "
+          f"({A}: {sum(r[2] == 'ja' for r in d1['body'])})."]
     if d2["no_log"]:
         L += ["", "## Zeilen mit dem Vermerk „kein Log, D42 (11)“", "",
               f"{len(d2['no_log'])} Zeilen, nicht als Abweichung gezählt, einzeln in `kein_log.csv`."]
     L.append("")
-    (OUT_V2 / "bericht.md").write_text("\n".join(L), encoding="utf-8", newline="\n")
+    (out / "bericht.md").write_text("\n".join(L), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

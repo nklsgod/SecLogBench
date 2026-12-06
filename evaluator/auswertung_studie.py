@@ -44,17 +44,19 @@ TABLES = OUT / "tabellen"
 BASIS = ROOT / "eval" / "basis"
 SAMPLE_FILE = ROOT / "eval" / "gold" / "stichprobe.md"
 SAMPLE_SIZE = 12
-EXAMPLES = False  # je Codestelle ein Beispiel-Log ablegen (Fassung 2)
+EXAMPLES = False  # je Codestelle ein Beispiel-Log ablegen (ab Fassung 2)
+VERSION = 1
 
 
 def configure(version: int) -> None:
     """Ordner und Stichprobe je Fassung des Bewerters."""
-    global OUT, SEALED, TABLES, BASIS, SAMPLE_FILE, SAMPLE_SIZE, EXAMPLES, MARKS
-    if version == 2:
+    global OUT, SEALED, TABLES, BASIS, SAMPLE_FILE, SAMPLE_SIZE, EXAMPLES, MARKS, VERSION
+    VERSION = version
+    if version >= 2:
         MARKS = MARKS + ["bedingung_in_hilfsmethode", "stufe_nicht_aufloesbar"]  # Marken der Fassung 2 (D42 (7), (8))
-        OUT = ROOT / "eval" / "study_v2"
-        SEALED = ROOT / "eval" / "study_gold2_versiegelt"
-        BASIS = ROOT / "eval" / "fassung2" / "basis"
+        OUT = ROOT / "eval" / ("study_v2" if version == 2 else "study_v3")
+        SEALED = ROOT / "eval" / ("study_gold2_versiegelt" if version == 2 else "study_gold2_v3_versiegelt")
+        BASIS = ROOT / "eval" / f"fassung{version}" / "basis"
         SAMPLE_FILE = ROOT / "eval" / "gold" / "stichprobe2.md"
         SAMPLE_SIZE = 4
         EXAMPLES = True
@@ -307,6 +309,37 @@ def write_csv(path: Path, header: list[str], rows: list[list]) -> None:
         w.writerows(rows)
 
 
+OBJECT_KEY = re.compile(r"(?<![A-Za-z0-9_])object\s*[=:]\s*[\"'\[(<]?\{\}", re.IGNORECASE)
+
+
+def object_key_table(runs: dict, sample: set[str], apps: list, models: list) -> None:
+    """Logs mit dem Schlüssel object vor einem Laufzeitwert im festen Text
+    (Spalte vorlage in calls.csv). Der Schlüssel zählt nicht als Objekt, er wird
+    nur ausgewiesen (zweiter Nachtrag zu D42 (l)). Gezählt je Anwendung ×
+    Modell × Prompt über alle Läufe; davon die Logs, an denen F18 verlangt ist,
+    und von diesen die mit F18 nein."""
+    rows = []
+    for a in apps:
+        for mo in models:
+            for pr in ("p1", "p2"):
+                n = hit = req = no = 0
+                for rid, r in runs.items():
+                    if (r["app"], r["model"], r["prompt"]) != (a, mo, pr):
+                        continue
+                    path = out_dir(rid, sample) / "calls.csv"
+                    for c in read_csv(path) if path.exists() else []:
+                        n += 1
+                        if OBJECT_KEY.search(c["vorlage"]):
+                            hit += 1
+                            if c["F18"] in ("ja", "nein"):
+                                req += 1
+                                no += c["F18"] == "nein"
+                rows.append([a, mo, pr, n, hit, req, no])
+    write_csv(TABLES / "schluessel_object.csv",
+              ["anwendung", "modell", "prompt", "log_aufrufe", "mit_schluessel_object", "davon_f18_verlangt",
+               "davon_f18_nein"], rows)
+
+
 def tables(plan: list[dict], sample: set[str], notes: dict) -> dict:
     annotation = {a: evaluate.load_annotation(a)["sites"] for a in ("teedy", "roller")}
     runs = {p["run_id"]: dict(p, **run_metrics(p, sample, annotation)) for p in plan}
@@ -419,6 +452,9 @@ def tables(plan: list[dict], sample: set[str], notes: dict) -> dict:
                "p1_spanne_wiederholungen_max", "p2_n", "p2_mittel", "p2_spanne_wiederholungen_mittel",
                "p2_spanne_wiederholungen_max", "differenz_p2_minus_p1"], rows)
 
+    if VERSION >= 3:
+        object_key_table(runs, sample, apps, models)
+
     # technische Verwendbarkeit
     rows = []
     for a in apps:
@@ -464,7 +500,7 @@ def tables(plan: list[dict], sample: set[str], notes: dict) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Vollauswertung der Studie")
     ap.add_argument("--nur-tabellen", action="store_true")
-    ap.add_argument("--fassung", type=int, choices=(1, 2), default=1)
+    ap.add_argument("--fassung", type=int, choices=(1, 2, 3), default=1)
     args = ap.parse_args(argv)
     configure(args.fassung)
     plan = read_csv(STUDY / "plan.csv")

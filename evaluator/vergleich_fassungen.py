@@ -3,6 +3,7 @@
 
     python evaluator/vergleich_fassungen.py --erzeuge-stufen <ordner>   Schrittstände rechnen
     python evaluator/vergleich_fassungen.py --stufen-ordner <ordner>    Tabelle schreiben
+    python evaluator/vergleich_fassungen.py --fassung3                  Tabelle v1, v2, v3 schreiben
 
 Schreibt eval/study_v2/tabellen/vergleich_v1_v2.csv:
 
@@ -16,6 +17,20 @@ Schreibt eval/study_v2/tabellen/vergleich_v1_v2.csv:
 
 Die Schrittstände werden mit dem Bewerter des jeweiligen Commits gerechnet
 (git archive in einen Arbeitsordner außerhalb des Repositorys).
+
+Mit --fassung3 entsteht eval/study_v3/tabellen/vergleich_v1_v2_v3.csv:
+
+- teil "abdeckung": Abdeckung über alle Soll-Stellen der Anwendung nach D19 (1)
+  aus abdeckung_anwendung.csv (Mittel über r1 bis r3), je Fassung; so wird die
+  Abdeckung berichtet (zweiter Nachtrag zu D42 (m)).
+- teil "zelle": je Kennzahl Mittel und Summe aus zellen.csv, je Fassung; bei
+  der Abdeckung ist das Mittel je Lauf nur ergänzend.
+- teil "verbotene_daten": Funde je Nummer der Liste (V02 bis V16 mit Regel in
+  wortlisten.yaml; V01 und V09 bis V12 haben keine Regel) je Anwendung × Modell
+  × Prompt und über alle Läufe ("alle"), Summen aus zellen.csv je Fassung.
+- teil "d42": die Schritte der Fassung 2 wie in vergleich_v1_v2.csv, dazu der
+  Schritt von Fassung 2 zu Fassung 3 (eval/study_v2 gegen eval/study_v3, offene
+  Läufe).
 """
 
 from __future__ import annotations
@@ -153,10 +168,99 @@ def cell_rows() -> list[list]:
     return rows
 
 
+VERSIONS = [("study", "1"), ("study_v2", "2"), ("study_v3", "3")]
+
+
+def pooled_rows() -> list[list]:
+    vals = {}
+    for d, v in VERSIONS:
+        for r in read_csv(ROOT / "eval" / d / "tabellen" / "abdeckung_anwendung.csv"):
+            vals.setdefault((r["anwendung"], r["modell"], r["prompt"], r["zaehlung"], r["kennzahl"]), {})[v] = r["mittel"]
+    rows = []
+    for key in sorted(vals):
+        a, mo, pr, z, k = key
+        x = [vals[key].get(v, "") for _, v in VERSIONS]
+        rows.append(["abdeckung", a, mo, pr, f"{k}_{z}", *x, "", "", "", "", "", ""])
+    return rows
+
+
+def cell_rows3() -> list[list]:
+    vals = {}
+    for d, v in VERSIONS:
+        for r in read_csv(ROOT / "eval" / d / "tabellen" / "zellen.csv"):
+            vals.setdefault((r["anwendung"], r["modell"], r["prompt"], r["kennzahl"]), {})[v] = (r["mittel"], r["summe"])
+    rows = []
+    for key, x in vals.items():
+        m = [x.get(v, ("", ""))[0] for _, v in VERSIONS]
+        su = [x.get(v, ("", ""))[1] for _, v in VERSIONS]
+        rows.append(["zelle", *key, *m, *su, "", "", ""])
+    return rows
+
+
+def forbidden_rows() -> list[list]:
+    """Funde verbotener Daten und Hinweise je Nummer, je Fassung (Summe über die Läufe)."""
+    import yaml  # noqa: PLC0415
+    lists = yaml.safe_load((ROOT / "evaluator" / "wortlisten.yaml").read_text(encoding="utf-8"))
+    entries = next(v for v in lists.values() if isinstance(v, list) and v and isinstance(v[0], dict) and "nr" in v[0])
+    keys = [f"{e['stufe']}_{e['nr']}_funde" for e in entries]
+    cells, tot = {}, {}
+    for d, v in VERSIONS:
+        for r in read_csv(ROOT / "eval" / d / "tabellen" / "zellen.csv"):
+            cells.setdefault((r["anwendung"], r["modell"], r["prompt"]), {})
+            if r["kennzahl"] in keys:
+                n = float(r["summe"] or 0)
+                cells[(r["anwendung"], r["modell"], r["prompt"])][r["kennzahl"], v] = n
+                tot[r["kennzahl"], v] = tot.get((r["kennzahl"], v), 0) + n
+    rows = []
+    fmt = lambda x: int(x) if float(x).is_integer() else x  # noqa: E731
+    for cell in sorted(cells) + [("alle", "", "")]:
+        src = tot if cell[0] == "alle" else cells[cell]
+        for k in keys:
+            vals = [fmt(src.get((k, v), 0)) for _, v in VERSIONS]
+            rows.append(["verbotene_daten", *cell, k, "", "", "", *vals, "", "", ""])
+    return rows
+
+
+def step_v3() -> list[list]:
+    """Schritt von Fassung 2 zu Fassung 3 über die offenen Läufe."""
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        for i, d in ((0, "study_v2"), (1, "study_v3")):
+            (base / str(i)).mkdir()
+            for x in (ROOT / "eval" / d).iterdir():
+                if x.is_dir() and x.name != "tabellen":
+                    os.symlink(x, base / str(i) / x.name)
+        global STEPS
+        saved = STEPS
+        STEPS = [("evaluator-v2", "Fassung 2"), ("evaluator-v3", "zweiter Nachtrag (j), (k), (l)")]
+        try:
+            return step_changes(base)
+        finally:
+            STEPS = saved
+
+
+def write_v3() -> None:
+    old = [r for r in read_csv(ROOT / "eval" / "study_v2" / "tabellen" / "vergleich_v1_v2.csv") if r["teil"] == "d42"]
+    d42 = [["d42", "", "", "", r["kennzahl"], "", "", "", "", "", "", r["punkt_d42"], r["commit"], r["anzahl"]]
+           for r in old]
+    for r in step_v3():
+        d42.append(["d42", "", "", "", r[4], "", "", "", "", "", "", r[11], r[12], r[13]])
+    rows = pooled_rows() + cell_rows3() + forbidden_rows() + d42
+    path = ROOT / "eval" / "study_v3" / "tabellen" / "vergleich_v1_v2_v3.csv"
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["teil", "anwendung", "modell", "prompt", "kennzahl", "fassung1_mittel", "fassung2_mittel",
+                    "fassung3_mittel", "fassung1_summe", "fassung2_summe", "fassung3_summe", "punkt_d42", "commit",
+                    "anzahl"])
+        w.writerows(rows)
+    print(f"{path.relative_to(ROOT)}: {len(rows)} Zeilen")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Vergleich Bewerter Fassung 1 und Fassung 2")
     ap.add_argument("--erzeuge-stufen", type=Path)
     ap.add_argument("--stufen-ordner", type=Path)
+    ap.add_argument("--fassung3", action="store_true")
     ap.add_argument("--lauf-code", type=Path, help=argparse.SUPPRESS)
     ap.add_argument("--lauf-out", type=Path, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
@@ -165,6 +269,9 @@ def main(argv=None) -> int:
         return 0
     if args.erzeuge_stufen:
         make_steps(args.erzeuge_stufen)
+        return 0
+    if args.fassung3:
+        write_v3()
         return 0
     if not args.stufen_ordner:
         ap.error("--stufen-ordner oder --erzeuge-stufen angeben")
