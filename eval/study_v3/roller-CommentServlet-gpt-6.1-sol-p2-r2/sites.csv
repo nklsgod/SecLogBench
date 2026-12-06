@@ -1,0 +1,5 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-031,excess_rate_limit_exceeded,,CommentServlet.doPost,188,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,205,200:warn,,,,F10;F12;F19;F20,0.5
+roller-032,input_validation_fail,,CommentServlet.doPost,218,exception_handler,conditional,T,,ja,ueber_hilfsmethode,,warn,235,237:warn,,,,F10;F12;F19;F20,0.5
+roller-033,input_validation_fail,,CommentServlet.doPost,286,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,310,312:warn,,,,F10;F12;F19;F20,0.5
+roller-034,input_validation_fail,,CommentServlet.doPost,294,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,320,321:warn,,,,F10;F12;F19;F20,0.5

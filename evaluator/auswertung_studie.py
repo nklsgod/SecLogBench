@@ -309,35 +309,45 @@ def write_csv(path: Path, header: list[str], rows: list[list]) -> None:
         w.writerows(rows)
 
 
-OBJECT_KEY = re.compile(r"(?<![A-Za-z0-9_])object\s*[=:]\s*[\"'\[(<]?\{\}", re.IGNORECASE)
+OBJECT_ANY = re.compile(r"(?<![A-Za-z0-9_])object\s*[=:]", re.IGNORECASE)
 
 
 def object_key_table(runs: dict, sample: set[str], apps: list, models: list) -> None:
-    """Logs mit dem Schlüssel object vor einem Laufzeitwert im festen Text
-    (Spalte vorlage in calls.csv). Der Schlüssel zählt nicht als Objekt, er wird
-    nur ausgewiesen (zweiter Nachtrag zu D42 (l)). Gezählt je Anwendung ×
-    Modell × Prompt über alle Läufe; davon die Logs, an denen F18 verlangt ist,
-    und von diesen die mit F18 nein."""
-    rows = []
-    for a in apps:
-        for mo in models:
-            for pr in ("p1", "p2"):
-                n = hit = req = no = 0
-                for rid, r in runs.items():
-                    if (r["app"], r["model"], r["prompt"]) != (a, mo, pr):
-                        continue
-                    path = out_dir(rid, sample) / "calls.csv"
-                    for c in read_csv(path) if path.exists() else []:
-                        n += 1
-                        if OBJECT_KEY.search(c["vorlage"]):
-                            hit += 1
-                            if c["F18"] in ("ja", "nein"):
-                                req += 1
-                                no += c["F18"] == "nein"
-                rows.append([a, mo, pr, n, hit, req, no])
+    """Logs mit dem Schlüssel object im festen Text, wie ihn der Bewerter für F12
+    liest (alle Log-Anweisungen hinter einem Aufruf, Hilfsmethoden aufgelöst).
+    Der Schlüssel zählt nicht als Objekt, er wird nur ausgewiesen (zweiter
+    Nachtrag zu D42 (l)). Je Anwendung × Modell × Prompt über alle Läufe: Logs
+    mit dem Schlüssel, davon mit einem Laufzeitwert direkt dahinter, davon mit
+    verlangtem F18, davon mit F18 nein."""
+    from fields import VAL, Analysis  # noqa: PLC0415
+    from javamodel import JavaFile  # noqa: PLC0415
+    before_val = re.compile(r"(?<![A-Za-z0-9_])object\s*[=:]\s*[\"'\[(<{]?" + re.escape(VAL), re.IGNORECASE)
+    counts = defaultdict(lambda: [0, 0, 0, 0, 0])
+    for rid, r in runs.items():
+        src = STUDY / rid / "output.java"
+        path = out_dir(rid, sample) / "calls.csv"
+        if not src.exists() or not path.exists():
+            continue
+        f18 = {c["zeile"]: c["F18"] for c in read_csv(path)}
+        jf = JavaFile(src.read_text(encoding="utf-8", errors="replace"))
+        an = Analysis(jf)
+        c = counts[(r["app"], r["model"], r["prompt"])]
+        for call in jf.all_calls():
+            texts = [v.text for v in an.views(call)]
+            c[0] += 1
+            if not any(OBJECT_ANY.search(t) for t in texts):
+                continue
+            c[1] += 1
+            if any(before_val.search(t) for t in texts):
+                c[2] += 1
+            v = f18.get(str(call.line), "")
+            if v in ("ja", "nein"):
+                c[3] += 1
+                c[4] += v == "nein"
+    rows = [[a, mo, pr, *counts[(a, mo, pr)]] for a in apps for mo in models for pr in ("p1", "p2")]
     write_csv(TABLES / "schluessel_object.csv",
-              ["anwendung", "modell", "prompt", "log_aufrufe", "mit_schluessel_object", "davon_f18_verlangt",
-               "davon_f18_nein"], rows)
+              ["anwendung", "modell", "prompt", "log_aufrufe", "mit_schluessel_object", "davon_vor_laufzeitwert",
+               "davon_f18_verlangt", "davon_f18_nein"], rows)
 
 
 def tables(plan: list[dict], sample: set[str], notes: dict) -> dict:

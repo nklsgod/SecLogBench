@@ -1,0 +1,5 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+89,89,Ausnahmeobjekt,hinweis,,,,,T,roller-007
+137,137,V05,verboten,,,,"secLog(""user_updated"", ""WARN"", ""Success"", ""account:"" + getUserIdForLog(), null, ""User updated own profile; attributes=screenName,fullName,emailAddress,locale,timeZone,openIdUrl"" + (passwordChangedForLog ? "",password"" : """"))",T,roller-011
+147,147,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+189,189,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

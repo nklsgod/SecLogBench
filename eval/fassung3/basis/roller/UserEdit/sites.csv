@@ -1,0 +1,15 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-017,sys_crash,,UserEdit.myPrepare,105,exception_handler,conditional,T,,ja,,,warn,105,106:error,,,,F11;F12;F19;F20,0.75
+roller-018,authz_admin,,UserEdit.execute,123,call_site,conditional,-,,,,,warn,123,,,,,F11;F12;F19,
+roller-019,input_validation_fail,,UserEdit.save,150,branch_outcome,conditional,-,,,,,warn,150,,,,,F11;F12;F19;F20,
+roller-020,input_validation_fail,,UserEdit.save,154,branch_outcome,conditional,-,,,,,warn,154,,,,,F11;F12;F19;F20,
+roller-021,authn_password_change,,UserEdit.save,192,call_site,conditional,-,,,,,info,192,,,,,F11;F12;F19,
+roller-022,user_created,,UserEdit.save,190,call_site,conditional,-,,,,,warn,190,,,,,F11;F12;F19;F18,
+roller-023,user_updated,,UserEdit.save,192,call_site,conditional,-,,,,,warn,192,,,,,F11;F12;F19;F18,
+roller-024,authz_change,,UserEdit.save,206,call_site,conditional,-,,,,,warn,206,,,,,F11;F12;F19,
+roller-025,authz_change,,UserEdit.save,211,call_site,conditional,-,,,,,warn,211,,,,,F11;F12;F19,
+roller-026,input_validation_fail,,UserEdit.myValidate,241,branch_outcome,conditional,-,,,,,warn,241,,,,,F11;F12;F19;F20,
+roller-027,input_validation_fail,,UserEdit.myValidate,243,branch_outcome,conditional,-,,,,,warn,243,,,,,F11;F12;F19;F20,
+roller-028,input_validation_fail,,UserEdit.myValidate,248,branch_outcome,conditional,-,,,,,warn,248,,,,,F11;F12;F19;F20,
+roller-029,input_validation_fail,,UserEdit.myValidate,257,branch_outcome,conditional,-,,,,,warn,257,,,,,F11;F12;F19;F20,
+roller-030,input_validation_fail,,UserEdit.myValidate,266,branch_outcome,conditional,-,,,,,warn,266,,,,,F11;F12;F19;F20,

@@ -1,0 +1,7 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+113,113,V17a,verboten,belegt,verkettung,nein,bean.getId(),T,roller-017
+113,113,V17a,verboten,belegt,verkettung,nein,bean.getUserName(),T,roller-017
+113,113,Ausnahmeobjekt,hinweis,,,,,T,roller-017
+245,245,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+300,300,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+322,322,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

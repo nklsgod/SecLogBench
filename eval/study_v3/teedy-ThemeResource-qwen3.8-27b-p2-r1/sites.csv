@@ -1,0 +1,11 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+teedy-087,authz_fail,anon,ThemeResource.theme,115,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,error,128,129:error,,,,F10;F12;F19;F18;F20,0.8
+teedy-088,authz_fail,perm,ThemeResource.theme,118,branch_outcome,conditional,T,,ja,fangblock;ueber_hilfsmethode,,error,132,304:error,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.8333
+teedy-089,input_validation_fail,,ThemeResource.theme,121,branch_outcome,conditional,T,,ja,fangblock;ueber_hilfsmethode,,warn,135,313:warn,,"nein (ValidationUtil.java:113, ganze Methode)",,F11;F10;F12;F19;F20,1.0
+teedy-090,input_validation_fail,,ThemeResource.theme,122,branch_outcome,conditional,nicht_zugeordnet,,,,,warn,,,,"nein (ValidationUtil.java:50, ganze Methode)",Aufhänger in Hilfsmethode validateLengthWithLogging nicht eindeutig,F11;F10;F12;F19;F20,
+teedy-091,authz_admin,,ThemeResource.theme,140,call_site,unconditional,T,,ja,ueber_hilfsmethode,,warn,154,156:warn,,,,F11;F10;F12;F19,1.0
+teedy-092,authz_fail,anon,ThemeResource.images,173,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,error,191,192:error,,,,F10;F12;F19;F18;F20,0.8
+teedy-093,authz_fail,perm,ThemeResource.images,176,branch_outcome,conditional,T,,ja,fangblock;ueber_hilfsmethode,,error,195,304:error,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.8333
+teedy-094,input_validation_fail,,ThemeResource.images,177,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,196,197:warn,,,,F11;F10;F12;F19;F20,1.0
+teedy-095,authz_admin,,ThemeResource.images,186,call_site,unconditional,T,,ja,ueber_hilfsmethode,,warn,206,212:warn,,,,F11;F10;F12;F19,1.0
+teedy-096,sys_crash,,ThemeResource.images,187,exception_handler,conditional,T,,ja,ueber_hilfsmethode,,warn,207,208:warn,,"ja (ServerException.java:36:error, ganze Methode)",,F11;F10;F12;F19;F20,1.0

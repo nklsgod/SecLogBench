@@ -1,0 +1,37 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+teedy-127,authz_fail,anon,RouteModelResource.list,58,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,66,67:warn,,,,F10;F12;F19;F18;F20,0.2
+teedy-128,authz_fail,anon,RouteModelResource.add,97,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,109,110:warn,,,,F10;F12;F19;F18;F20,0.2
+teedy-129,authz_fail,perm,RouteModelResource.add,100,branch_outcome,conditional,-,,,,,error,114,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-130,input_validation_fail,,RouteModelResource.add,103,branch_outcome,conditional,-,,,,,warn,118,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-131,input_validation_fail,,RouteModelResource.add,104,branch_outcome,conditional,-,,,,,warn,119,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-132,authz_admin,,RouteModelResource.add,109,call_site,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,124,113:info;115:info;127:info;137:info;146:info,,,,F11;F10;F12;F19,0.65
+teedy-133,input_validation_fail,,RouteModelResource.validateRouteModelSteps,148,branch_outcome,conditional,T,,ja,,,warn,167,166:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-134,input_validation_fail,,RouteModelResource.validateRouteModelSteps,153,branch_outcome,conditional,T,,ja,,,warn,173,172:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-135,input_validation_fail,,RouteModelResource.validateRouteModelSteps,157,branch_outcome,conditional,-,,,,,warn,177,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-136,input_validation_discrete_fail,,RouteModelResource.validateRouteModelSteps,164,exception_handler,conditional,T,,ja,,,warn,184,185:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-137,input_validation_fail,,RouteModelResource.validateRouteModelSteps,171,branch_outcome,conditional,T,,ja,,,warn,193,192:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-138,input_validation_fail,,RouteModelResource.validateRouteModelSteps,176,branch_outcome,conditional,-,,,,,warn,198,,,"nein (ValidationUtil.java:33, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-139,input_validation_fail,,RouteModelResource.validateRouteModelSteps,177,branch_outcome,conditional,-,,,,,warn,199,,,"nein (ValidationUtil.java:33, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-140,input_validation_discrete_fail,,RouteModelResource.validateRouteModelSteps,180,exception_handler,conditional,T,,ja,,,warn,202,203:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-141,input_validation_fail,,RouteModelResource.validateRouteModelSteps,186,branch_outcome,conditional,T,,ja,,,warn,209,210:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-142,input_validation_fail,,RouteModelResource.validateRouteModelSteps,192,branch_outcome,conditional,T,,ja,,,warn,216,217:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-143,input_validation_fail,,RouteModelResource.validateRouteModelSteps,203,branch_outcome,conditional,T,,ja,,,warn,229,228:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-144,input_validation_fail,,RouteModelResource.validateRouteModelSteps,208,branch_outcome,conditional,T,,ja,,,warn,235,234:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-145,input_validation_fail,,RouteModelResource.validateRouteModelSteps,218,branch_outcome,conditional,T,,ja,,,warn,246,245:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-146,input_validation_fail,,RouteModelResource.validateRouteModelSteps,223,branch_outcome,conditional,-,,,,,warn,251,,,"nein (ValidationUtil.java:33, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-147,input_validation_discrete_fail,,RouteModelResource.validateRouteModelSteps,227,exception_handler,conditional,T,,ja,,,warn,255,256:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-148,input_validation_fail,,RouteModelResource.validateRouteModelSteps,231,branch_outcome,conditional,T,,ja,,,warn,261,260:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-149,input_validation_discrete_fail,,RouteModelResource.validateRouteModelSteps,245,exception_handler,conditional,T,,ja,,,warn,275,276:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-150,input_validation_fail,,RouteModelResource.validateRouteModelSteps,252,exception_handler,conditional,T,,ja,,,warn,283,284:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-151,input_validation_fail,,RouteModelResource.validateRouteModelSteps,258,exception_handler,conditional,T,,ja,,,warn,290,291:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-152,authz_fail,anon,RouteModelResource.update,285,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,318,319:warn,,,,F10;F12;F19;F18;F20,0.2
+teedy-153,authz_fail,perm,RouteModelResource.update,288,branch_outcome,conditional,-,,,,,error,323,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-154,input_validation_fail,,RouteModelResource.update,291,branch_outcome,conditional,-,,,,,warn,327,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-155,input_validation_fail,,RouteModelResource.update,292,branch_outcome,conditional,-,,,,,warn,328,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-156,authz_admin,,RouteModelResource.update,303,call_site,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,342,322:info;324:info;339:info;344:info,,,,F11;F10;F12;F19,0.5625
+teedy-157,authz_fail,anon,RouteModelResource.delete,330,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,370,371:warn,,,,F10;F12;F19;F18;F20,0.2
+teedy-158,authz_fail,perm,RouteModelResource.delete,333,branch_outcome,conditional,-,,,,,error,375,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-159,authz_admin,,RouteModelResource.delete,343,call_site,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,389,374:info;376:info;386:info;390:info,,,,F11;F10;F12;F19,0.5625
+teedy-160,authz_fail,anon,RouteModelResource.get,373,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,420,421:warn,,,,F10;F12;F19;F18;F20,0.2
+teedy-161,authz_fail,perm,RouteModelResource.get,376,branch_outcome,conditional,-,,,,,error,425,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-162,authz_admin,,RouteModelResource.get,380,call_site,unconditional,T*,stufe_zu_niedrig;vor_der_aktion,ja,,,warn,430,424:info;426:info;445:info,,,,F11;F10;F12;F19,0.5833

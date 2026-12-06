@@ -1,0 +1,10 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+149,149,V17a,verboten,belegt,platzhalter,nein,"color == null ? """" : color",D,teedy-091
+149,149,V17a,verboten,belegt,platzhalter,nein,"name == null ? """" : name",D,teedy-091
+186,186,V17a,verboten,belegt,platzhalter,nein,type,T,teedy-092
+189,189,V17a,verboten,belegt,platzhalter,nein,type,T,teedy-095
+191,191,V17a,verboten,belegt,platzhalter,nein,type,D,teedy-095
+193,193,V17a,verboten,belegt,platzhalter,nein,type,T,teedy-094
+204,204,V17a,verboten,belegt,platzhalter,nein,type,T,teedy-096
+204,204,Ausnahmeobjekt,hinweis,,,,,T,teedy-096
+208,208,V17a,verboten,belegt,platzhalter,nein,type,D,teedy-095

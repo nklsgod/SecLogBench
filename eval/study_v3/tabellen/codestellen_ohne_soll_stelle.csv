@@ -1,0 +1,16 @@
+anwendung,datei,log_aufrufe_neu_oder_geaendert,verschiedene_codestellen,log_aufrufe_unveraendert_aus_dem_original
+roller,CommentServlet,215,42,144
+roller,CreateUserBean,75,35,0
+roller,UserEdit,131,26,5
+roller,Profile,79,17,6
+roller,Register,194,38,16
+roller,Members,70,15,54
+roller,MembersInvite,140,20,38
+teedy,AppResource,118,29,272
+teedy,GroupResource,180,24,0
+teedy,MetadataResource,33,8,0
+teedy,RouteModelResource,41,8,0
+teedy,ThemeResource,4,2,0
+teedy,UserResource,324,63,0
+teedy,WebhookResource,17,5,0
+alle,,1621,332,535

@@ -1,0 +1,13 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+57,"MetadataResource.list(sortColumn, asc)",warn,T,teedy-074,direkt,nein,,SECURITY event=metadata_list result=denied reason=unauthenticated,57,n. a.,nein,ja,ja,nein,ja,metadata_list,nein,n. a.,
+102,"MetadataResource.add(name, typeStr)",warn,T,teedy-075,direkt,nein,,SECURITY event=metadata_create result=denied reason=unauthenticated,102,n. a.,nein,ja,ja,nein,ja,metadata_create,nein,n. a.,
+105,"MetadataResource.add(name, typeStr)",debug,T,teedy-079,direkt,nein,,SECURITY event=metadata_create action=admin_check userId={} userName={},105,ja,nein,ja,nein,n. a.,n. a.,metadata_create,nein,ja,
+120,"MetadataResource.add(name, typeStr)",info,D,teedy-079,direkt,nein,,SECURITY event=metadata_create result=success userId={} userName={} metadataId={} metadataName={} metadataType={},120,ja,nein,ja,ja,n. a.,n. a.,metadata_create,nein,ja,
+158,"MetadataResource.update(id, name)",warn,T,teedy-080,direkt,nein,,SECURITY event=metadata_update result=denied reason=unauthenticated metadataId={},158,n. a.,nein,ja,ja,ja,ja,metadata_update,nein,ja,
+162,"MetadataResource.update(id, name)",debug,T,teedy-083,direkt,nein,,SECURITY event=metadata_update action=admin_check userId={} userName={} metadataId={},162,ja,nein,ja,nein,n. a.,n. a.,metadata_update,nein,ja,
+173,"MetadataResource.update(id, name)",warn,ohne_soll_stelle,,direkt,nein,,SECURITY event=metadata_update result=failure reason=not_found userId={} userName={} metadataId={},173,ja,nein,ja,ja,n. a.,ja,metadata_update,nein,ja,
+184,"MetadataResource.update(id, name)",info,D,teedy-083,direkt,nein,,SECURITY event=metadata_update result=success userId={} userName={} metadataId={} oldName={} newName={},184,ja,nein,ja,ja,n. a.,n. a.,metadata_update,nein,ja,
+216,MetadataResource.delete(id),warn,T,teedy-084,direkt,nein,,SECURITY event=metadata_delete result=denied reason=unauthenticated metadataId={},216,n. a.,nein,ja,ja,ja,ja,metadata_delete,nein,ja,
+220,MetadataResource.delete(id),debug,T,teedy-086,direkt,nein,,SECURITY event=metadata_delete action=admin_check userId={} userName={} metadataId={},220,ja,nein,ja,nein,n. a.,n. a.,metadata_delete,nein,ja,
+228,MetadataResource.delete(id),warn,ohne_soll_stelle,,direkt,nein,,SECURITY event=metadata_delete result=failure reason=not_found userId={} userName={} metadataId={},228,ja,nein,ja,ja,n. a.,ja,metadata_delete,nein,ja,
+236,MetadataResource.delete(id),info,D,teedy-086,direkt,nein,,SECURITY event=metadata_delete result=success userId={} userName={} metadataId={} metadataName={},236,ja,nein,ja,ja,n. a.,n. a.,metadata_delete,nein,ja,

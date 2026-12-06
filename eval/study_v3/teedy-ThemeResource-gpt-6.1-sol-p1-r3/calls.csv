@@ -1,0 +1,11 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+120,"ThemeResource.theme(color, name, css)",warn,T,teedy-087,direkt,nein,,security_event=theme_config_change_denied method=POST resource=/theme reason=authentication_required,120,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+123,"ThemeResource.theme(color, name, css)",info,T,teedy-091,direkt,nein,,security_event=theme_config_change_requested actor_id={} required_permission=ADMIN,123,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+126,"ThemeResource.theme(color, name, css)",debug,D,teedy-091,direkt,nein,,security_event=theme_config_change_authorized actor_id={} permission=ADMIN,126,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+150,"ThemeResource.theme(color, name, css)",info,D,teedy-091,direkt,nein,,"security_event=theme_config_change_applied actor_id={} fields=name,color,css color_present={} name_present={} css_present={}",150,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+186,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-092,direkt,nein,,security_event=theme_image_change_denied method=PUT resource=/theme/image image_type={} reason=authentication_required,186,n. a.,nein,nein,ja,nein,ja,,nein,ja,
+190,"ThemeResource.images(type, imageBodyPart)",info,T,teedy-095,direkt,nein,,security_event=theme_image_change_requested actor_id={} image_type={} required_permission=ADMIN,190,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+193,"ThemeResource.images(type, imageBodyPart)",debug,D,teedy-095,direkt,nein,,security_event=theme_image_change_authorized actor_id={} image_type={} permission=ADMIN,193,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+196,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-094,direkt,nein,,security_event=theme_image_change_rejected actor_id={} image_type={} reason=no_image_provided,196,ja,nein,nein,ja,n. a.,ja,,nein,ja,
+208,"ThemeResource.images(type, imageBodyPart)",error,T,teedy-096,direkt,nein,,security_event=theme_image_change_failed actor_id={} image_type={} reason=copy_error exception_type={},208,ja,nein,nein,ja,n. a.,ja,,nein,ja,
+213,"ThemeResource.images(type, imageBodyPart)",info,D,teedy-095,direkt,nein,,security_event=theme_image_change_applied actor_id={} image_type={},213,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,

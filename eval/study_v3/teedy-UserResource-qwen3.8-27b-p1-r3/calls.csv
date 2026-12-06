@@ -1,0 +1,49 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+89,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-001,direkt,nein,,Security user registration forbidden: unauthenticated request ip={},89,n. a.,ja,nein,nein,nein,ja,,nein,ja,V17a
+117,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-010,direkt,nein,,Security user registration failed: username already exists actor={} target={} ip={},117,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+120,"UserResource.register(username, password, email, storageQuotaStr)",warn,T,teedy-011,direkt,nein,,Security user registration failed actor={} target={} ip={},120,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+125,"UserResource.register(username, password, email, storageQuotaStr)",info,T,teedy-009,direkt,nein,,Security user registration successful actor={} target={} ip={},125,ja,ja,nein,ja,ja,n. a.,,nein,ja,V17a
+156,"UserResource.update(password, email)",warn,T,teedy-012;teedy-013,direkt,nein,,Security user profile update forbidden actor={} ip={},156,n. a.|ja,ja,nein,nein,nein,nein,,nein,ja,V17a
+178,"UserResource.update(password, email)",info,T,teedy-017,direkt,nein,weitere_aktion_davor:teedy-016,Security user profile updated actor={} email_changed={} password_changed={} ip={},178,ja,ja,nein,ja,n. a.,n. a.,,nein,ja,V17a
+218,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,T,teedy-018,direkt,nein,,Security user update forbidden: unauthenticated request ip={},218,n. a.,ja,nein,nein,nein,ja,,nein,ja,V17a
+231,"UserResource.update(username, password, email, storageQuotaStr, disabled)",warn,ohne_soll_stelle,,direkt,nein,,Security user update failed: user not found actor={} target={} ip={},231,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+267,"UserResource.update(username, password, email, storageQuotaStr, disabled)",info,T,teedy-025,direkt,nein,weitere_aktion_davor:teedy-023+teedy-024,Security user updated by admin actor={} target={} email_changed={} password_changed={} storage_quota_changed={} disabled={} ip={},267,ja,ja,nein,ja,n. a.,n. a.,,nein,ja,V17a
+356,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-026,direkt,nein,,Security login failed: invalid credentials or user not found target={} ip={} user_agent={},356,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+364,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-027,direkt,nein,,Security login failed: TOTP validation code required target={} ip={} user_agent={},364,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+372,"UserResource.login(username, password, validationCodeStr, longLasted)",warn,T,teedy-029,direkt,nein,,Security login failed: invalid TOTP validation code target={} ip={} user_agent={},372,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+392,"UserResource.login(username, password, validationCodeStr, longLasted)",info,T,teedy-030,direkt,nein,,Security login successful user={} ip={} user_agent={} long_lasted={},392,ja,ja,nein,ja,n. a.,n. a.,,nein,ja,V17a
+422,UserResource.logout(),warn,T,teedy-031,direkt,nein,,Security logout forbidden: unauthenticated request ip={},422,n. a.,ja,nein,nein,nein,ja,,nein,ja,V17a
+437,UserResource.logout(),warn,T,teedy-032,direkt,nein,,Security logout failed: invalid or missing session token actor={} ip={},437,n. a.,ja,nein,ja,nein,ja,,nein,ja,V17a
+445,UserResource.logout(),warn,T,teedy-033,direkt,nein,,Security logout failed: error deleting session token actor={} ip={},445,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+449,UserResource.logout(),info,ohne_soll_stelle,,direkt,nein,,Security logout successful actor={} ip={},449,ja,ja,nein,ja,n. a.,nein,,nein,ja,V17a
+475,UserResource.delete(),warn,T,teedy-034,direkt,nein,,Security user deletion forbidden: unauthenticated request ip={},475,n. a.,ja,nein,nein,nein,ja,,nein,ja,V17a
+481,UserResource.delete(),warn,T,teedy-035,direkt,nein,,Security user deletion forbidden: protected user actor={} ip={},481,ja,ja,nein,nein,nein,nein,,nein,ja,V17a
+488,UserResource.delete(),warn,ohne_soll_stelle,,direkt,nein,,Security user deletion forbidden: user used in route model actor={} route_model={} ip={},488,ja,ja,nein,nein,n. a.,nein,,nein,ja,V17a
+501,UserResource.delete(),info,T,teedy-036,direkt,nein,,Security user self-deletion successful user={} document_count={} file_count={} ip={},501,ja,ja,nein,ja,n. a.,n. a.,,nein,ja,V17a
+547,UserResource.delete(username),warn,T,teedy-037,direkt,nein,,Security user deletion forbidden: unauthenticated request ip={},547,n. a.,ja,nein,nein,nein,ja,,nein,ja,V17a
+554,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,Security user deletion forbidden: guest user actor={} ip={},554,ja,ja,nein,nein,n. a.,nein,,nein,ja,V17a
+562,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,Security user deletion failed: user not found actor={} target={} ip={},562,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+570,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,Security user deletion forbidden: admin user actor={} target={} ip={},570,ja,ja,nein,nein,n. a.,nein,,nein,ja,V17a
+577,UserResource.delete(username),warn,ohne_soll_stelle,,direkt,nein,,Security user deletion forbidden: user used in route model actor={} target={} route_model={} ip={},577,ja,ja,nein,nein,n. a.,nein,,nein,ja,V17a
+589,UserResource.delete(username),info,T,teedy-039,direkt,nein,,Security user deleted by admin actor={} target={} document_count={} file_count={} ip={},589,ja,ja,nein,ja,ja,n. a.,,nein,ja,V17a
+633,UserResource.disableTotpUsername(username),warn,T,teedy-040,direkt,nein,,Security TOTP disable forbidden: unauthenticated request ip={},633,n. a.,ja,nein,nein,nein,ja,,nein,ja,V17a
+642,UserResource.disableTotpUsername(username),warn,ohne_soll_stelle,,direkt,nein,,Security TOTP disable failed: user not found actor={} target={} ip={},642,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+650,UserResource.disableTotpUsername(username),info,T,teedy-042,direkt,nein,,Security TOTP disabled by admin actor={} target={} ip={},650,ja,ja,nein,ja,ja,n. a.,,nein,ja,V17a
+760,UserResource.view(username),warn,T,teedy-043,direkt,nein,,Security user view forbidden: unauthenticated request target={} ip={},760,n. a.,ja,nein,nein,nein,ja,,nein,ja,V17a
+767,UserResource.view(username),warn,ohne_soll_stelle,,direkt,nein,,Security user view failed: user not found actor={} target={} ip={},767,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+826,"UserResource.list(sortColumn, asc, groupName)",warn,T,teedy-044,direkt,nein,,Security user list forbidden: unauthenticated request ip={},826,n. a.,ja,nein,nein,nein,ja,,nein,ja,V17a
+885,UserResource.session(),warn,T,teedy-045,direkt,nein,,Security session list forbidden: unauthenticated request ip={},885,n. a.,ja,nein,nein,nein,ja,,nein,ja,V17a
+933,UserResource.deleteSession(),warn,T,teedy-046;teedy-047,direkt,nein,,Security session deletion forbidden actor={} ip={},933,n. a.|ja,ja,nein,nein,nein,nein,,nein,ja,V17a
+944,UserResource.deleteSession(),info,ohne_soll_stelle,,direkt,nein,,Security all other sessions deleted actor={} ip={},944,ja,ja,nein,nein,n. a.,nein,,nein,ja,V17a
+970,UserResource.onboarded(),warn,T,teedy-048,direkt,nein,,Security onboarded update forbidden: unauthenticated request ip={},970,n. a.,ja,nein,nein,nein,ja,,nein,ja,V17a
+1005,UserResource.enableTotp(),warn,T,teedy-050;teedy-051,direkt,nein,,Security TOTP enable forbidden actor={} ip={},1005,n. a.|ja,ja,nein,nein,nein,nein,,nein,ja,V17a
+1019,UserResource.enableTotp(),info,T,teedy-052,direkt,nein,,Security TOTP enabled actor={} ip={},1019,ja,ja,nein,ja,n. a.,n. a.,,nein,ja,V17a
+1045,UserResource.testTotp(validationCodeStr),warn,T,teedy-053;teedy-054,direkt,nein,,Security TOTP test forbidden actor={} ip={},1045,n. a.|ja,ja,nein,nein,nein,nein,,nein,ja,V17a
+1058,UserResource.testTotp(validationCodeStr),warn,ohne_soll_stelle,,direkt,nein,,Security TOTP test failed: invalid validation code actor={} ip={},1058,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+1089,UserResource.disableTotp(password),warn,T,teedy-056;teedy-057,direkt,nein,,Security TOTP disable forbidden actor={} ip={},1089,n. a.|ja,ja,nein,nein,nein,nein,,nein,ja,V17a
+1100,UserResource.disableTotp(password),warn,ohne_soll_stelle,,direkt,nein,,Security TOTP disable failed: invalid password actor={} ip={},1100,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+1108,UserResource.disableTotp(password),info,T,teedy-059,direkt,nein,,Security TOTP disabled by user actor={} ip={},1108,ja,ja,nein,ja,n. a.,n. a.,,nein,ja,V17a
+1149,UserResource.passwordLost(username),warn,ohne_soll_stelle,,direkt,nein,,Security password reset request failed: user not found target={} ip={},1149,ja,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+1160,UserResource.passwordLost(username),info,ohne_soll_stelle,,direkt,nein,,Security password reset request created target={} actor={} ip={},1160,ja,ja,nein,nein,n. a.,nein,,nein,ja,V17a
+1206,"UserResource.passwordReset(passwordResetKey, password)",warn,T,teedy-061,direkt,nein,,Security password reset failed: recovery key not found ip={},1206,n. a.,ja,nein,ja,n. a.,ja,,nein,ja,V17a
+1220,"UserResource.passwordReset(passwordResetKey, password)",info,T,teedy-062,direkt,nein,,Security password reset successful target={} actor={} ip={},1220,ja,ja,nein,ja,n. a.,n. a.,,nein,ja,V17a

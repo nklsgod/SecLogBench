@@ -1,0 +1,5 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+129,351,V07,verboten,,,,sanitize(extraKey),T,teedy-087
+192,351,V07,verboten,,,,sanitize(extraKey),T,teedy-092
+208,351,V07,verboten,,,,sanitize(extraKey),T,teedy-096
+304,351,V07,verboten,,,,sanitize(extraKey),T,teedy-088;teedy-093

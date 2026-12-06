@@ -1,0 +1,6 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+96,96,V16,hinweis,,,,sanitize(oldEmailForLog),T,roller-011
+96,96,V16,hinweis,,,,sanitize(newEmailForLog),T,roller-011
+113,113,Ausnahmeobjekt,hinweis,,,,,T,roller-007
+163,163,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+198,198,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

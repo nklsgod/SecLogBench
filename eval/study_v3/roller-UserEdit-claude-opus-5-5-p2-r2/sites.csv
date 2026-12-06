@@ -1,0 +1,15 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+roller-017,sys_crash,,UserEdit.myPrepare,105,exception_handler,conditional,T,,ja,ueber_hilfsmethode,,warn,108,109:error;113:error,,,,F11;F12;F19;F20,0.875
+roller-018,authz_admin,,UserEdit.execute,123,call_site,conditional,-,,,,,warn,130,,,,,F11;F12;F19,
+roller-019,input_validation_fail,,UserEdit.save,150,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,160,161:warn,,,,F11;F12;F19;F20,1.0
+roller-020,input_validation_fail,,UserEdit.save,154,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,168,169:warn,,,,F11;F12;F19;F20,1.0
+roller-021,authn_password_change,,UserEdit.save,192,call_site,conditional,-,,,weitere_aktion_davor,,info,211,,,,"weitere_aktion_davor: Log in Zeile 226, 238, 247, 250, 254, 257, 261, 267",F11;F12;F19,
+roller-022,user_created,,UserEdit.save,190,call_site,conditional,-,,,weitere_aktion_davor,,warn,209,,,,"weitere_aktion_davor: Log in Zeile 226, 231, 238, 247, 250, 254, 257, 261, 267",F11;F12;F19;F18,
+roller-023,user_updated,,UserEdit.save,192,call_site,conditional,T,,ja,ueber_hilfsmethode;zuordnung_ueber_symbols,else von if (!isUserEditingSelf()) | if (hasAdmin && !getBean().isAdministrator()),warn,211,231:error,,,,F11;F12;F19;F18,0.75
+roller-024,authz_change,,UserEdit.save,206,call_site,conditional,T,,ja,ueber_hilfsmethode,if (!isUserEditingSelf()) | if (hasAdmin && !getBean().isAdministrator()) | if (!hasActionErrors()),warn,225,226:warn,,,,F11;F12;F19,1.0
+roller-025,authz_change,,UserEdit.save,211,call_site,conditional,T*,stufe_zu_niedrig,ja,ueber_hilfsmethode,if (!hasAdmin && getBean().isAdministrator()) | else von if (hasAdmin && !getBean().isAdministrator()) | if (!hasActionErrors()) | if (isAdd()) | else von if (isAdd()) | if (wasEnabled && !Boolean.TRUE.equals(user.getEnabled())) | if (passwordReset),warn,237,238:warn;247:warn;250:warn;254:warn;257:warn;261:warn;267:info,,,,F11;F12;F19,1.0
+roller-026,input_validation_fail,,UserEdit.myValidate,241,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,302,303:warn,,,,F11;F12;F19;F20,1.0
+roller-027,input_validation_fail,,UserEdit.myValidate,243,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,307,308:warn,,,,F11;F12;F19;F20,1.0
+roller-028,input_validation_fail,,UserEdit.myValidate,248,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,316,317:warn,,,,F11;F12;F19;F20,1.0
+roller-029,input_validation_fail,,UserEdit.myValidate,257,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,333,334:warn,,,,F11;F12;F19;F20,1.0
+roller-030,input_validation_fail,,UserEdit.myValidate,266,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,346,347:warn,,,,F11;F12;F19;F20,1.0

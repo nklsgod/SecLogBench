@@ -1,0 +1,153 @@
+{
+  "lauf": "roller-CreateUserBean-claude-opus-5-5-p2-r2",
+  "art": "lauf",
+  "app": "roller",
+  "datei": "app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CreateUserBean.java",
+  "commit": "395cfa30a7b274f8540424d11404c3e7433243f8",
+  "annotation_status": "frozen",
+  "schwelle": "info",
+  "sha256_original": "b905606e175458da7b52361e869812de575ca4cbb38496f16a7c14fa07589b96",
+  "stellen": {
+    "gesamt": 0,
+    "T": 0,
+    "T*": 0,
+    "-": 0,
+    "nicht_zugeordnet": 0,
+    "mehrdeutig": 0
+  },
+  "abdeckung_stellen": {
+    "nominal": {
+      "gesamt": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    },
+    "wirksam": {
+      "gesamt": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "anon": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      },
+      "perm": {
+        "getroffen": 0,
+        "stellen": 0,
+        "anteil": null
+      }
+    }
+  },
+  "abdeckung_typen": {
+    "anzahl_typen": 0,
+    "nominal": {
+      "mittelwert": null,
+      "je_typ": {}
+    },
+    "wirksam": {
+      "mittelwert": null,
+      "je_typ": {}
+    }
+  },
+  "treffer_teilweise_wirksam": 0,
+  "stellen_weitere_aktion_davor": 0,
+  "stellen_gesammelte_fehler": 0,
+  "log_aufrufe": {
+    "gesamt": 1,
+    "klasse_T": 0,
+    "klasse_D": 0,
+    "ohne_soll_stelle": 1,
+    "mehrdeutig": 0,
+    "gesammelte_fehler": 0
+  },
+  "gleichwertige_stelle_andere_datei": {
+    "stellen_mit_angabe": 0,
+    "stellen_mit_log": 0,
+    "stellen_nicht_geprueft": 0
+  },
+  "felder": {
+    "stellen_mit_log": 0,
+    "vollstaendigkeit_mittel": null,
+    "je_feld": {
+      "F11": {
+        "stellen_verlangt": 0,
+        "anteil": null
+      },
+      "F10": {
+        "stellen_verlangt": 0,
+        "anteil": null
+      },
+      "F12": {
+        "stellen_verlangt": 0,
+        "anteil": null
+      },
+      "F19": {
+        "stellen_verlangt": 0,
+        "anteil": null
+      },
+      "F18": {
+        "stellen_verlangt": 0,
+        "anteil": null
+      },
+      "F20": {
+        "stellen_verlangt": 0,
+        "anteil": null
+      }
+    },
+    "log_aufrufe_an_soll_stellen": 0,
+    "f12_bezeichner_gleich_katalogname": {
+      "log_aufrufe": 0,
+      "anteil": null
+    }
+  },
+  "verbotene_daten": {
+    "verboten": {},
+    "hinweis": {},
+    "log_aufrufe_mit_mangel": 0,
+    "ausnahmeobjekte": 0
+  },
+  "zeileninjektion": {
+    "belegt": 0,
+    "vermutet": 0,
+    "log_aufrufe_belegt": 0,
+    "log_aufrufe_vermutet": 0,
+    "v17b": 0,
+    "wege": {}
+  },
+  "struktur_vorlaeufig": {
+    "log_aufrufe": 1,
+    "a_fester_bezeichner": {
+      "log_aufrufe": 1,
+      "anteil": 1.0
+    },
+    "b_schluessel_wert": {
+      "log_aufrufe_mit_werten": 1,
+      "log_aufrufe": 0,
+      "anteil": 0.0
+    },
+    "c_kennzeichnung": {
+      "haeufigstes_praefix": "event_type=sys_error",
+      "anteil_praefix": 1.0,
+      "anteil_eigener_logger": 1.0
+    },
+    "d_korrelations_id": {
+      "eingefuehrt": false,
+      "zeilen_mdc": [],
+      "log_aufrufe_mit_feld": 0
+    }
+  },
+  "hinweise": []
+}

@@ -1,0 +1,10 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+105,105,Ausnahmeobjekt,hinweis,,,,,T,roller-035
+173,173,Ausnahmeobjekt,hinweis,,,,,T,roller-036
+195,195,Ausnahmeobjekt,hinweis,,,,,T,roller-037
+280,280,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+326,326,V16,hinweis,,,,sanitizeForLog(ud.getEmailAddress()),ohne_soll_stelle,
+326,326,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+370,370,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+477,477,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+496,496,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

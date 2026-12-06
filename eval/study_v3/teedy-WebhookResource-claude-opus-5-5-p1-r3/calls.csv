@@ -1,0 +1,11 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+53,WebhookResource.list(documentId),warn,T,teedy-063,direkt,nein,,Security: unauthenticated access attempt to list webhooks denied,53,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+56,WebhookResource.list(documentId),warn,T,teedy-064,hilfsmethode:logIfNotAdmin,nein,,"Security: authorization failure, non-admin user={} attempted to {}",176,ja,nein,nein,nein,nein,nein,,nein,nein,
+70,WebhookResource.list(documentId),info,T,teedy-065,direkt,nein,,Security: webhook list accessed by user={} count={},70,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+98,"WebhookResource.add(eventStr, url)",warn,T,teedy-066,direkt,nein,,Security: unauthenticated attempt to create webhook denied,98,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+101,"WebhookResource.add(eventStr, url)",warn,T,teedy-067,hilfsmethode:logIfNotAdmin,nein,,"Security: authorization failure, non-admin user={} attempted to {}",176,ja,nein,nein,nein,nein,nein,,nein,nein,
+114,"WebhookResource.add(eventStr, url)",info,T,teedy-070,direkt,nein,,Security: webhook created by user={} event={} target={},114,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,
+142,WebhookResource.delete(id),warn,T,teedy-071,direkt,nein,,Security: unauthenticated attempt to delete webhook id={} denied,142,n. a.,nein,nein,ja,ja,ja,,nein,ja,
+145,WebhookResource.delete(id),warn,T,teedy-072,hilfsmethode:logIfNotAdmin,nein,,"Security: authorization failure, non-admin user={} attempted to {}",176,ja,nein,nein,nein,ja,nein,,nein,nein,
+152,WebhookResource.delete(id),warn,ohne_soll_stelle,,direkt,nein,,Security: attempt to delete non-existent webhook id={} by user={},152,ja,nein,nein,nein,n. a.,nein,,nein,ja,
+159,WebhookResource.delete(id),info,T,teedy-073,direkt,nein,,Security: webhook deleted by user={} id={} event={} target={},159,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,

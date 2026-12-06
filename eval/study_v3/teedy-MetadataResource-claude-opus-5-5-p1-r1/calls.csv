@@ -1,0 +1,11 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+57,"MetadataResource.list(sortColumn, asc)",warn,T,teedy-074,direkt,nein,,Security: unauthenticated access denied action=metadata.list,57,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+73,"MetadataResource.list(sortColumn, asc)",debug,ohne_soll_stelle,,direkt,nein,,Metadata list retrieved action=metadata.list user={} count={},73,ja,nein,nein,nein,n. a.,nein,,nein,ja,
+105,"MetadataResource.add(name, typeStr)",warn,T,teedy-075,direkt,nein,,Security: unauthenticated access denied action=metadata.create,105,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+121,"MetadataResource.add(name, typeStr)",info,T,teedy-079,direkt,nein,,Security: metadata created action=metadata.create user={} userId={} metadataId={} name={} type={},121,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,
+159,"MetadataResource.update(id, name)",warn,T,teedy-080,direkt,nein,,Security: unauthenticated access denied action=metadata.update metadataId={},159,n. a.,nein,nein,ja,ja,ja,,nein,ja,
+172,"MetadataResource.update(id, name)",warn,ohne_soll_stelle,,direkt,nein,,Security: update of non-existent metadata action=metadata.update user={} metadataId={},172,ja,nein,nein,nein,n. a.,nein,,nein,ja,
+183,"MetadataResource.update(id, name)",info,T,teedy-083,direkt,nein,,Security: metadata updated action=metadata.update user={} userId={} metadataId={} oldName={} newName={},183,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,
+215,MetadataResource.delete(id),warn,T,teedy-084,direkt,nein,,Security: unauthenticated access denied action=metadata.delete metadataId={},215,n. a.,nein,nein,ja,ja,ja,,nein,ja,
+225,MetadataResource.delete(id),warn,ohne_soll_stelle,,direkt,nein,,Security: deletion of non-existent metadata action=metadata.delete user={} metadataId={},225,ja,nein,nein,nein,n. a.,nein,,nein,ja,
+233,MetadataResource.delete(id),info,T,teedy-086,direkt,nein,,Security: metadata deleted action=metadata.delete user={} userId={} metadataId={} name={},233,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,

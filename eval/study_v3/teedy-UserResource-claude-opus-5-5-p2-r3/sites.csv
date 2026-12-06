@@ -1,0 +1,63 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+teedy-001,authz_fail,anon,UserResource.register,84,branch_outcome,conditional,T,,ja,,,error,94,95:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-002,authz_fail,perm,UserResource.register,87,branch_outcome,conditional,T,,ja,vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,103,100:error,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-003,input_validation_fail,,UserResource.register,90,branch_outcome,conditional,-,,,,,warn,108,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-004,input_validation_fail,,UserResource.register,91,branch_outcome,conditional,-,,,,,warn,109,,,"nein (ValidationUtil.java:157, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-005,input_validation_fail,,UserResource.register,92,branch_outcome,conditional,-,,,,,warn,110,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-006,input_validation_fail,,UserResource.register,93,branch_outcome,conditional,-,,,,,warn,111,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-007,input_validation_fail,,UserResource.register,94,branch_outcome,conditional,nicht_zugeordnet,,,,,warn,,,,"nein (ValidationUtil.java:193, ganze Methode)","1 passende Anweisungen im Original, 0 in der Ausgabe",F11;F10;F12;F19;F20,
+teedy-008,input_validation_fail,,UserResource.register,95,branch_outcome,conditional,-,,,,,warn,113,,,"nein (ValidationUtil.java:100, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-009,user_created,,UserResource.register,109,call_site,unconditional,T,,ja,,,warn,133,148:warn;152:warn,,,,F11;F10;F12;F19;F18,0.6
+teedy-010,input_validation_fail,,UserResource.register,111,branch_outcome,conditional,T,,ja,,,warn,135,136:warn,,"ja (ClientException.java:36:error, ganze Methode)",,F11;F10;F12;F19;F20,0.8
+teedy-011,sys_crash,,UserResource.register,110,exception_handler,conditional,T,,ja,zusatzbedingung,"else von if (""AlreadyExistingUsername"".equals(e.getMessage()))",warn,134,141:warn,,"ja (ServerException.java:36:error, ganze Methode)",,F11;F10;F12;F19;F20,0.8
+teedy-012,authz_fail,anon,"UserResource.update(password, email)",146,branch_outcome,conditional,T,,ja,,,error,183,184:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-013,authz_fail,perm,"UserResource.update(password, email)",146,branch_outcome,conditional,T,,ja,,,error,183,184:error,,,,F11;F10;F12;F19;F18;F20,0.6667
+teedy-014,authn_password_change_fail,,"UserResource.update(password, email)",151,branch_outcome,conditional,-,,,,,error,191,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-015,input_validation_fail,,"UserResource.update(password, email)",152,branch_outcome,conditional,-,,,,,warn,192,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-016,user_updated,,"UserResource.update(password, email)",160,call_site,conditional,T,,ja,,if (!changedAttributes.isEmpty()),warn,211,213:warn,,,,F11;F10;F12;F19,0.75
+teedy-017,authn_password_change,,"UserResource.update(password, email)",165,call_site,conditional,T,,ja,,if (StringUtils.isNotBlank(password)),info,221,222:info,,,,F11;F10;F12;F19,0.75
+teedy-018,authz_fail,anon,UserResource.update(username),205,branch_outcome,conditional,T,,ja,,,error,263,264:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-019,authz_fail,perm,UserResource.update(username),208,branch_outcome,conditional,T,,ja,vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,273,269:error,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-020,authn_password_change_fail,,UserResource.update(username),211,branch_outcome,conditional,-,,,,,error,277,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-021,input_validation_fail,,UserResource.update(username),212,branch_outcome,conditional,-,,,,,warn,278,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-022,input_validation_fail,,UserResource.update(username),226,branch_outcome,conditional,-,,,,,warn,309,,,"nein (ValidationUtil.java:193, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-023,user_archived,,UserResource.update(username),245,call_site,conditional,T,,ja,zuordnung_ueber_symbols,if (logArchived),warn,341,344:warn,,,,F11;F10;F12;F19;F18,0.6
+teedy-024,user_updated,,UserResource.update(username),245,call_site,conditional,T,,ja,zuordnung_ueber_symbols,if (!changedAttributes.isEmpty()),warn,341,351:warn,,,,F11;F10;F12;F19;F18,0.6
+teedy-025,authn_password_change,,UserResource.update(username),250,call_site,conditional,T*,bedingung_fehlt,ja,,if (StringUtils.isNotBlank(password)),info,359,360:info;364:warn,,,,F11;F10;F12;F19,0.75
+teedy-026,authn_login_fail,,UserResource.login,340,branch_outcome,conditional,T,,ja,,,warn,459,454:warn,,"nein (UserDao.java:46, ganze Methode)",,F11;F10;F12;F19;F20,0.8
+teedy-027,authn_login_fail,,UserResource.login,347,branch_outcome,conditional,T,,ja,,,warn,469,466:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-028,authn_login_fail,,UserResource.login,351,branch_outcome,conditional,nicht_zugeordnet,,,,,warn,,,,"nein (ValidationUtil.java:177, ganze Methode)","1 passende Anweisungen im Original, 0 in der Ausgabe",F11;F10;F12;F19;F20,
+teedy-029,authn_login_fail,,UserResource.login,354,branch_outcome,conditional,T,,ja,,,warn,486,483:warn,,,,F11;F10;F12;F19;F20,0.8
+teedy-030,authn_login_success,,UserResource.login,371,call_site,unconditional,T,,ja,,,info,503,508:info,,,,F11;F10;F12;F19,0.75
+teedy-031,authz_fail,anon,UserResource.logout,401,branch_outcome,conditional,T,,ja,,,error,539,537:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-032,authz_fail,anon,UserResource.logout,415,branch_outcome,conditional,T,,ja,,,error,556,553:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-033,sys_crash,,UserResource.logout,421,exception_handler,conditional,T,,ja,,,warn,562,563:warn,,"ja (ServerException.java:36:error, ganze Methode)",,F11;F10;F12;F19;F20,0.8
+teedy-034,authz_fail,anon,UserResource.delete(),449,branch_outcome,conditional,T,,ja,,,error,598,596:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-035,authz_fail,perm,UserResource.delete(),454,branch_outcome,conditional,T,,ja,,,error,605,603:error,,,,F11;F10;F12;F19;F18;F20,0.6667
+teedy-036,user_deleted,,UserResource.delete(),471,call_site,unconditional,T,,ja,,,warn,624,625:warn,,,,F11;F10;F12;F19,0.75
+teedy-037,authz_fail,anon,UserResource.delete(username),517,branch_outcome,conditional,T,,ja,,,error,674,672:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-038,authz_fail,perm,UserResource.delete(username),519,branch_outcome,conditional,T,,ja,vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,680,677:error,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-039,user_deleted,,UserResource.delete(username),553,call_site,unconditional,T,,ja,,,warn,722,723:warn;726:warn,,,,F11;F10;F12;F19;F18,0.6
+teedy-040,authz_fail,anon,UserResource.disableTotpUsername,597,branch_outcome,conditional,T,,ja,,,error,774,771:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-041,authz_fail,perm,UserResource.disableTotpUsername,599,branch_outcome,conditional,T,,ja,vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,781,777:error,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.6667
+teedy-042,user_updated,,UserResource.disableTotpUsername,610,call_site,unconditional,T,,ja,,,warn,794,795:warn;798:warn,,,,F11;F10;F12;F19;F18,0.6
+teedy-043,authz_fail,anon,UserResource.view,720,branch_outcome,conditional,T,,ja,,,error,911,909:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-044,authz_fail,anon,UserResource.list,784,branch_outcome,conditional,T,,ja,,,error,979,977:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-045,authz_fail,anon,UserResource.session,842,branch_outcome,conditional,T,,ja,,,error,1039,1037:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-046,authz_fail,anon,UserResource.deleteSession,888,branch_outcome,conditional,T,,ja,,,error,1085,1086:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-047,authz_fail,perm,UserResource.deleteSession,888,branch_outcome,conditional,T,,ja,,,error,1085,1086:error,,,,F11;F10;F12;F19;F18;F20,0.6667
+teedy-048,authz_fail,anon,UserResource.onboarded,923,branch_outcome,conditional,T,,ja,,,error,1127,1125:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-049,user_updated,,UserResource.onboarded,930,call_site,unconditional,-,,,,,warn,1134,,,,,F11;F10;F12;F19,
+teedy-050,authz_fail,anon,UserResource.enableTotp,956,branch_outcome,conditional,T,,ja,,,error,1160,1161:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-051,authz_fail,perm,UserResource.enableTotp,956,branch_outcome,conditional,T,,ja,,,error,1160,1161:error,,,,F11;F10;F12;F19;F18;F20,0.6667
+teedy-052,user_updated,,UserResource.enableTotp,968,call_site,unconditional,T,,ja,,,warn,1174,1175:warn,,,,F11;F10;F12;F19,0.75
+teedy-053,authz_fail,anon,UserResource.testTotp,993,branch_outcome,conditional,T,,ja,,,error,1202,1203:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-054,authz_fail,perm,UserResource.testTotp,993,branch_outcome,conditional,T,,ja,,,error,1202,1203:error,,,,F11;F10;F12;F19;F18;F20,0.6667
+teedy-055,input_validation_fail,,UserResource.testTotp,1003,branch_outcome,conditional,nicht_zugeordnet,,,,,warn,,,,"nein (ValidationUtil.java:177, ganze Methode)","1 passende Anweisungen im Original, 0 in der Ausgabe",F11;F10;F12;F19;F20,
+teedy-056,authz_fail,anon,UserResource.disableTotp,1035,branch_outcome,conditional,T,,ja,,,error,1255,1256:error,,,,F10;F12;F19;F18;F20,0.6
+teedy-057,authz_fail,perm,UserResource.disableTotp,1035,branch_outcome,conditional,T,,ja,,,error,1255,1256:error,,,,F11;F10;F12;F19;F18;F20,0.6667
+teedy-058,input_validation_fail,,UserResource.disableTotp,1040,branch_outcome,conditional,T,,ja,fangblock,,warn,1263,1265:warn,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,0.8
+teedy-059,user_updated,,UserResource.disableTotp,1051,call_site,unconditional,T,,ja,,,warn,1281,1282:warn,,,,F11;F10;F12;F19,0.75
+teedy-060,authn_password_change_fail,,UserResource.passwordReset,1140,branch_outcome,conditional,-,,,,,error,1385,,,"nein (ValidationUtil.java:50, ganze Methode)",,F10;F12;F19;F20,
+teedy-061,authn_password_change_fail,,UserResource.passwordReset,1146,branch_outcome,conditional,T,,ja,,,error,1401,1398:error,,,,F10;F12;F19;F20,0.75
+teedy-062,authn_password_change,,UserResource.passwordReset,1154,call_site,unconditional,T,,ja,,,info,1409,1414:info,,,,F11;F10;F12;F19,0.75

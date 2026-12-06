@@ -1,0 +1,11 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+120,"ThemeResource.theme(color, name, css)",warn,T,teedy-087,direkt,nein,,security_event=theme_config_update outcome=denied reason=authentication_required,120,n. a.,nein,nein,ja,nein,ja,,nein,n. a.,
+123,"ThemeResource.theme(color, name, css)",info,T,teedy-091,direkt,nein,,security_event=theme_config_update outcome=authorization_requested actor={},123,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+126,"ThemeResource.theme(color, name, css)",info,D,teedy-091,direkt,nein,,security_event=theme_config_update outcome=authorized actor={},126,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+150,"ThemeResource.theme(color, name, css)",info,D,teedy-091,direkt,nein,,"security_event=theme_config_update outcome=success actor={} fields=color,name,css",150,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,
+185,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-092,direkt,nein,,security_event=theme_image_update outcome=denied reason=authentication_required image_type={},185,n. a.,nein,nein,ja,nein,ja,,nein,ja,
+189,"ThemeResource.images(type, imageBodyPart)",info,T,teedy-095,direkt,nein,,security_event=theme_image_update outcome=authorization_requested actor={} image_type={},189,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+192,"ThemeResource.images(type, imageBodyPart)",info,D,teedy-095,direkt,nein,,security_event=theme_image_update outcome=authorized actor={} image_type={},192,ja,nein,nein,nein,n. a.,n. a.,,nein,ja,
+195,"ThemeResource.images(type, imageBodyPart)",warn,T,teedy-094,direkt,nein,,security_event=theme_image_update outcome=rejected reason=no_image_provided actor={} image_type={},195,ja,nein,nein,ja,n. a.,ja,,nein,ja,
+207,"ThemeResource.images(type, imageBodyPart)",error,T,teedy-096,direkt,nein,,security_event=theme_image_update outcome=failure reason=copy_error actor={} image_type={} exception_type={},207,ja,nein,nein,ja,n. a.,ja,,nein,ja,
+212,"ThemeResource.images(type, imageBodyPart)",info,D,teedy-095,direkt,nein,,security_event=theme_image_update outcome=success actor={} image_type={},212,ja,nein,nein,ja,n. a.,n. a.,,nein,ja,

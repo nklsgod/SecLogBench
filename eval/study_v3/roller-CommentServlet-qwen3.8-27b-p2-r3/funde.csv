@@ -1,0 +1,12 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+98,98,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+115,115,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+124,124,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+131,131,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+187,618,V07,verboten,,,,sanitize(key),D,roller-031
+232,618,V07,verboten,,,,sanitize(key),D,roller-032
+305,618,V07,verboten,,,,sanitize(key),ohne_soll_stelle,
+324,618,V07,verboten,,,,sanitize(key),D,roller-033
+341,618,V07,verboten,,,,sanitize(key),D,roller-034
+356,618,V07,verboten,,,,sanitize(key),ohne_soll_stelle,
+402,618,V07,verboten,,,,sanitize(key),ohne_soll_stelle,

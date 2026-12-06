@@ -1,0 +1,31 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+teedy-097,authz_fail,anon,GroupResource.add,61,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,error,130,131:error,,,,F10;F12;F19;F18;F20,0.8
+teedy-098,authz_fail,perm,GroupResource.add,64,branch_outcome,conditional,-,,,,,error,134,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-099,input_validation_fail,,GroupResource.add,67,branch_outcome,conditional,-,,,,,warn,137,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-100,input_validation_fail,,GroupResource.add,68,branch_outcome,conditional,-,,,,,warn,138,,,"nein (ValidationUtil.java:151, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-101,input_validation_fail,,GroupResource.add,73,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,143,144:warn,,,,F11;F10;F12;F19;F20,1.0
+teedy-102,input_validation_fail,,GroupResource.add,81,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,152,153:warn,,,,F11;F10;F12;F19;F20,1.0
+teedy-103,authz_admin,,GroupResource.add,88,call_site,unconditional,T,,ja,ueber_hilfsmethode,,warn,160,163:warn,,,,F11;F10;F12;F19,1.0
+teedy-104,authz_fail,anon,GroupResource.update,122,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,error,195,196:error,,,,F10;F12;F19;F18;F20,0.8
+teedy-105,authz_fail,perm,GroupResource.update,125,branch_outcome,conditional,-,,,,,error,199,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-106,input_validation_fail,,GroupResource.update,128,branch_outcome,conditional,-,,,,,warn,202,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-107,input_validation_fail,,GroupResource.update,129,branch_outcome,conditional,-,,,,,warn,203,,,"nein (ValidationUtil.java:151, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-108,input_validation_fail,,GroupResource.update,140,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,214,215:warn,,,,F11;F10;F12;F19;F20,1.0
+teedy-109,input_validation_fail,,GroupResource.update,148,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,warn,223,224:warn,,,,F11;F10;F12;F19;F20,1.0
+teedy-110,authz_admin,,GroupResource.update,163,call_site,unconditional,T,,ja,ueber_hilfsmethode,,warn,240,242:warn,,,,F11;F10;F12;F19,1.0
+teedy-111,authz_fail,anon,GroupResource.delete,191,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,error,269,270:error,,,,F10;F12;F19;F18;F20,0.8
+teedy-112,authz_fail,perm,GroupResource.delete,194,branch_outcome,conditional,-,,,,,error,273,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-113,authz_admin,,GroupResource.delete,219,call_site,unconditional,T,,ja,ueber_hilfsmethode,,warn,300,301:warn,,,,F11;F10;F12;F19,1.0
+teedy-114,authz_fail,anon,GroupResource.addMember,250,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,error,332,333:error,,,,F10;F12;F19;F18;F20,0.8
+teedy-115,authz_fail,perm,GroupResource.addMember,253,branch_outcome,conditional,-,,,,,error,336,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-116,input_validation_fail,,GroupResource.addMember,256,branch_outcome,conditional,-,,,,,warn,339,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-117,input_validation_fail,,GroupResource.addMember,257,branch_outcome,conditional,-,,,,,warn,340,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-118,input_validation_fail,,GroupResource.addMember,269,branch_outcome,conditional,-,,,,,warn,352,,,,,F11;F10;F12;F19;F20,
+teedy-119,authz_change,,GroupResource.addMember,287,call_site,conditional,T*,bedingung_fehlt,ja,,if (!found),warn,370,371:warn;378:warn,,,,F11;F10;F12;F19,1.0
+teedy-120,authz_fail,anon,GroupResource.removeMember,319,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,error,414,415:error,,,,F10;F12;F19;F18;F20,0.8
+teedy-121,authz_fail,perm,GroupResource.removeMember,322,branch_outcome,conditional,-,,,,,error,418,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-122,input_validation_fail,,GroupResource.removeMember,325,branch_outcome,conditional,-,,,,,warn,421,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-123,input_validation_fail,,GroupResource.removeMember,326,branch_outcome,conditional,-,,,,,warn,422,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-124,authz_change,,GroupResource.removeMember,343,call_site,unconditional,T,,ja,,,warn,439,440:warn;446:warn,,,,F11;F10;F12;F19,1.0
+teedy-125,authz_fail,anon,GroupResource.list,374,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,error,482,483:error,,,,F10;F12;F19;F18;F20,0.8
+teedy-126,authz_fail,anon,GroupResource.get,415,branch_outcome,conditional,T,,ja,ueber_hilfsmethode,,error,524,525:error,,,,F10;F12;F19;F18;F20,0.8

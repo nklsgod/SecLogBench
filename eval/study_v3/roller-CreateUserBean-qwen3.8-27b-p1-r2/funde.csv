@@ -1,0 +1,4 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+127,127,V16,hinweis,,,,safe(fullName),ohne_soll_stelle,
+142,142,V16,hinweis,,,,safe(emailAddress),ohne_soll_stelle,
+271,271,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

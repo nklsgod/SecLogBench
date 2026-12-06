@@ -1,0 +1,7 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+107,107,V17a,verboten,belegt,verkettung,nein,sval,ohne_soll_stelle,
+132,132,V17a,verboten,belegt,verkettung,nein,sval,T,roller-002
+154,154,Ausnahmeobjekt,hinweis,,,,,T,roller-003
+155,155,Ausnahmeobjekt,hinweis,,,,,D,roller-003
+190,190,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+191,191,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

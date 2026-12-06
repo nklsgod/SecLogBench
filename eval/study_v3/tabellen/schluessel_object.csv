@@ -1,0 +1,13 @@
+anwendung,modell,prompt,log_aufrufe,mit_schluessel_object,davon_vor_laufzeitwert,davon_f18_verlangt,davon_f18_nein
+roller,claude-opus-5-5,p1,392,1,0,0,0
+roller,claude-opus-5-5,p2,332,188,80,8,2
+roller,gpt-6.1-sol,p1,392,0,0,0,0
+roller,gpt-6.1-sol,p2,337,189,104,0,0
+roller,qwen3.8-27b,p1,409,0,0,0,0
+roller,qwen3.8-27b,p2,277,150,104,0,0
+teedy,claude-opus-5-5,p1,667,0,0,0,0
+teedy,claude-opus-5-5,p2,712,504,290,212,163
+teedy,gpt-6.1-sol,p1,843,0,0,0,0
+teedy,gpt-6.1-sol,p2,629,337,194,100,72
+teedy,qwen3.8-27b,p1,550,0,0,0,0
+teedy,qwen3.8-27b,p2,545,448,316,190,180

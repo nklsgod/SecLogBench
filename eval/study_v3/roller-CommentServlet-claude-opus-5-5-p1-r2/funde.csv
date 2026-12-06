@@ -1,0 +1,8 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+147,147,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+169,169,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+178,178,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+185,185,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+281,281,Ausnahmeobjekt,hinweis,,,,,D,roller-032
+419,419,V07,verboten,,,,sanitizeForLog(errorKey.getKey()),ohne_soll_stelle,
+485,485,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

@@ -1,0 +1,5 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+182,182,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+218,218,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(this.userName),ohne_soll_stelle,
+218,218,V17a,hinweis,vermutet,verkettung,nein,sanitizeForLog(this.id),ohne_soll_stelle,
+218,218,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,

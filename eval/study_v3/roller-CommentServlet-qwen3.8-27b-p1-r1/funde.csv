@@ -1,0 +1,16 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+98,98,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+115,115,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+124,124,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+131,131,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+189,189,V17a,verboten,belegt,verkettung,nein,method,ohne_soll_stelle,
+234,234,Ausnahmeobjekt,hinweis,,,,,T,roller-032
+307,307,V16,hinweis,,,,commentRequest.getEmail(),T,roller-033
+307,307,V17a,verboten,belegt,verkettung,nein,commentRequest.getEmail(),T,roller-033
+353,353,V16,hinweis,,,,comment.getEmail(),ohne_soll_stelle,
+363,363,V16,hinweis,,,,comment.getEmail(),ohne_soll_stelle,
+370,370,V16,hinweis,,,,comment.getEmail(),ohne_soll_stelle,
+417,417,V16,hinweis,,,,comment.getEmail(),ohne_soll_stelle,
+454,454,V16,hinweis,,,,comment.getEmail(),ohne_soll_stelle,
+454,454,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+472,472,V17a,verboten,belegt,verkettung,nein,dispatch_url,ohne_soll_stelle,

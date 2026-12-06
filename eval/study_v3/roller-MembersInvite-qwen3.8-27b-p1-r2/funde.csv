@@ -1,0 +1,13 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+68,68,V17a,hinweis,vermutet,verkettung,nein,getUserName(),ohne_soll_stelle,
+82,82,V17a,hinweis,vermutet,verkettung,nein,getUserName(),ohne_soll_stelle,
+86,86,V17a,hinweis,vermutet,verkettung,nein,getUserName(),ohne_soll_stelle,
+96,96,V17a,hinweis,vermutet,verkettung,nein,getUserName(),T,roller-004
+99,99,V17a,hinweis,vermutet,verkettung,nein,getUserName(),ohne_soll_stelle,
+99,99,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+121,121,V17a,hinweis,vermutet,verkettung,nein,getUserName(),ohne_soll_stelle,
+121,121,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+142,142,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+147,147,V17a,hinweis,vermutet,verkettung,nein,getPermissionString(),D,roller-005
+152,152,V17a,hinweis,vermutet,verkettung,nein,getPermissionString(),T,roller-006
+152,152,Ausnahmeobjekt,hinweis,,,,,T,roller-006

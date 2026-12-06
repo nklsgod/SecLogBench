@@ -1,0 +1,12 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+teedy-063,authz_fail,anon,WebhookResource.list,45,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,52,53:warn,,,,F10;F12;F19;F18;F20,0.2
+teedy-064,authz_fail,perm,WebhookResource.list,48,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,57,56:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.5
+teedy-065,authz_admin,,WebhookResource.list,52,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,61,70:info,,,,F11;F10;F12;F19,0.5
+teedy-066,authz_fail,anon,WebhookResource.add,86,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,97,98:warn,,,,F10;F12;F19;F18;F20,0.2
+teedy-067,authz_fail,perm,WebhookResource.add,89,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,103,102:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.5
+teedy-068,input_validation_fail,,WebhookResource.add,92,branch_outcome,conditional,-,,,,,warn,106,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-069,input_validation_fail,,WebhookResource.add,93,branch_outcome,conditional,-,,,,,warn,107,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-070,authz_admin,,WebhookResource.add,97,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,114,116:info,,,,F11;F10;F12;F19,0.5
+teedy-071,authz_fail,anon,WebhookResource.delete,125,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,,,error,143,144:warn,,,,F10;F12;F19;F18;F20,0.4
+teedy-072,authz_fail,perm,WebhookResource.delete,128,branch_outcome,conditional,T*,stufe_zu_niedrig,ja,bedingung_in_hilfsmethode;ueber_hilfsmethode;vorgezogen,if (!hasBaseFunction(BaseFunction.ADMIN)),error,148,147:warn,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,0.5
+teedy-073,authz_admin,,WebhookResource.delete,138,call_site,unconditional,T*,stufe_zu_niedrig,ja,,,warn,160,162:info,,,,F11;F10;F12;F19,0.5

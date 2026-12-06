@@ -1,0 +1,2 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+194,CreateUserBean.copyFrom(dataHolder),warn,ohne_soll_stelle,,direkt,nein,,"""source_address=unknown; user_identity="" + userIdentity + ""; event_type=sys_crash; severity=WARN"" + ""; description=Unexpected exception in copyFrom admin permission check"" + ""; result=Fail; object=account; reason="" + reason",194,ja,nein,ja,ja,n. a.,ja,sys_crash,ja,ja,
