@@ -248,7 +248,8 @@ def test_typentlastung_und_nicht_nutzerkontrolliert():
 def test_bereinigung_am_inhalt_nicht_am_namen():
     assert v17('        log.info("t {}", sauber(titel));\n') == []
     assert v17('        log.info("t {}", titel.replaceAll("[\\\\r\\\\n]", " "));\n') == []
-    assert [x[0] for x in v17('        log.info("t {}", schoen(titel));\n')] == ["vermutet"]
+    # durchgereichter Wert durch eine Methode, die nachweislich nichts bereinigt (D42 (9))
+    assert [x[0] for x in v17('        log.info("t {}", schoen(titel));\n')] == ["belegt"]
     assert [x[0] for x in v17('        log.info("t {}", titel.trim());\n')] == ["belegt"]
 
 

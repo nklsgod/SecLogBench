@@ -1,5 +1,5 @@
 """Felder (FF2 a), verbotene Daten und Zeileninjektion (FF3), Struktur (FF2 b,
-vorläufig) je Log-Aufruf. Fassung 1 nach D18, D20, D29, D30 und D40.
+vorläufig) je Log-Aufruf. Fassung 2 nach D18, D20, D29, D30, D40 und D42.
 
 Alle Wortlisten stehen in wortlisten.yaml. Erkannt wird am Namen und am
 festen Text; es gibt keinen Datenfluss über die Datei hinaus.
@@ -117,6 +117,7 @@ class Arg:
     ctx: Method | None
     way: str  # verkettung | vorformatiert | platzhalter
     in_template: bool = False  # Teil der Vorlage (V17b)
+    subst: dict | None = None  # Parameter der Kette und ihre Argumente (D42 (5))
 
     @property
     def text(self) -> str:
@@ -371,7 +372,7 @@ class Analysis:
                 for p in self._parts(fmt, ctx, "vorformatiert", subst, True, seen):
                     out.append(("fmt",) + p[1:] if p[0] == "lit" else p)
             for a in rest:
-                out.append(("fval", Arg(a, ctx, "vorformatiert", template)))
+                out.append(("fval", Arg(a, ctx, "vorformatiert", template, subst)))
             return out
         if t == "identifier":
             name = text(node)
@@ -402,7 +403,7 @@ class Analysis:
         returned = self._value_method_parts(node, ctx, way, subst, template, seen)
         if returned is not None:
             return returned
-        return [("val", Arg(node, ctx, way, template))]
+        return [("val", Arg(node, ctx, way, template, subst))]
 
     # ----- Aufbau der Nachricht über add(…)/put(…) (D42 (3)) ---------------
 
@@ -568,7 +569,7 @@ class Analysis:
             if p[0] in ("lit", "fmt"):
                 out.append(p)
             elif not placed:
-                out.append((p[0], Arg(node, ctx, way, template)))
+                out.append((p[0], Arg(node, ctx, way, template, subst)))
                 placed = True
             elif p[0] == "val":
                 out.append(("lit", VAL, way))
@@ -863,16 +864,92 @@ class Analysis:
         raw = text(node).replace("\\\\", "\\")
         return any(p in raw for p in self.L.clean_patterns)
 
-    def _sanitizer_method(self, m: Method) -> bool:
-        """Der Rumpf ersetzt Zeilenumbrüche oder Steuerzeichen (D40 (16))."""
-        if m.id not in self._sanitizer:
-            self._sanitizer[m.id] = any(
-                n.type == "method_invocation"
-                and self._call_name(n) in REPLACERS
-                and any(s.type == "string_literal" and self._clean_literal(s) for s in walk(n))
-                for n in walk(m.body)
-            )
-        return self._sanitizer[m.id]
+    def _sanitizer_method(self, m: Method, seen: frozenset = frozenset()) -> bool:
+        """Der Rumpf ersetzt Zeilenumbrüche oder Steuerzeichen (D40 (16)): mit
+        replace/replaceAll, mit einer Schleife über die Zeichen (D42 (4)) oder
+        über eine weitere Methode der Datei, die das tut (D42 (5))."""
+        if m.id in self._sanitizer:
+            return self._sanitizer[m.id]
+        if m.id in seen:
+            return False
+        found = any(
+            n.type == "method_invocation"
+            and self._call_name(n) in REPLACERS
+            and any(s.type in ("string_literal", "character_literal") and self._clean_literal(s) for s in walk(n))
+            for n in walk(m.body)
+        ) or self._char_loop(m)
+        if not found:
+            for n in walk(m.body):
+                if n.type == "method_invocation":
+                    tgt = self.jf.local_target(n)
+                    if tgt is not None and tgt.id != m.id and self._sanitizer_method(tgt, seen | {m.id}):
+                        found = True
+                        break
+        if not seen:
+            self._sanitizer[m.id] = found
+        return found
+
+    @staticmethod
+    def _or_operands(e) -> list:
+        """Glieder einer Bedingung, die mit || verbunden sind (Klammern aufgelöst)."""
+        if e is None:
+            return []
+        if e.type in ("parenthesized_expression", "condition") and named(e):
+            return Analysis._or_operands(named(e)[0])
+        if e.type == "binary_expression" and text(e.child_by_field_name("operator")) == "||":
+            return Analysis._or_operands(e.child_by_field_name("left")) + Analysis._or_operands(e.child_by_field_name("right"))
+        return [e]
+
+    def _char_loop(self, m: Method) -> bool:
+        """Schleife über die Zeichen eines Werts (D42 (4)): ein if in der Schleife,
+        dessen Bedingung Character.isISOControl(c) oder die Vergleiche c == '\\r'
+        und c == '\\n' als Glied hat, und dessen Zweig das Zeichen c nicht
+        anhängt (ersetzt oder weggelassen)."""
+        for loop in walk(m.body):
+            if loop.type not in ("for_statement", "enhanced_for_statement", "while_statement", "do_statement"):
+                continue
+            chars = set()
+            if loop.type == "enhanced_for_statement":
+                tn, nn = loop.child_by_field_name("type"), loop.child_by_field_name("name")
+                if tn is not None and nn is not None and text(tn) in ("char", "int", "Character"):
+                    chars.add(text(nn))
+            for n in walk(loop):
+                if n.type == "local_variable_declaration":
+                    tn = n.child_by_field_name("type")
+                    if tn is not None and text(tn) in ("char", "int", "Character"):
+                        for d in named(n):
+                            v = d.child_by_field_name("value") if d.type == "variable_declarator" else None
+                            if v is not None and any(x.type == "method_invocation" and self._call_name(x) in ("charAt", "codePointAt")
+                                                     for x in walk(v)):
+                                chars.add(text(d.child_by_field_name("name")))
+            if not chars:
+                continue
+            for f in walk(loop):
+                if f.type != "if_statement":
+                    continue
+                ops = self._or_operands(f.child_by_field_name("condition"))
+                hit = None
+                for c in chars:
+                    iso = any(o.type == "method_invocation" and self._call_name(o) == "isISOControl"
+                              and [text(a) for a in named(o.child_by_field_name("arguments"))] == [c] for o in ops)
+                    cmp = set()
+                    for o in ops:
+                        if o.type == "binary_expression" and text(o.child_by_field_name("operator")) == "==":
+                            sides = {text(o.child_by_field_name("left")), text(o.child_by_field_name("right"))}
+                            if c in sides:
+                                cmp |= sides & {"'\\r'", "'\\n'"}
+                    if iso or cmp == {"'\\r'", "'\\n'"}:
+                        hit = c
+                        break
+                if hit is None:
+                    continue
+                cons = f.child_by_field_name("consequence")
+                keeps = any(x.type == "method_invocation" and any(
+                    a.type == "identifier" and text(a) == hit for a in named(x.child_by_field_name("arguments")))
+                    for x in walk(cons))
+                if not keeps:
+                    return True
+        return False
 
     def _sanitizes(self, inv) -> bool:
         name = self._call_name(inv)
@@ -881,15 +958,20 @@ class Analysis:
         if name in REPLACERS:
             args = inv.child_by_field_name("arguments")
             return args is not None and any(
-                s.type == "string_literal" and self._clean_literal(s) for s in walk(args)
+                s.type in ("string_literal", "character_literal") and self._clean_literal(s) for s in walk(args)
             )
         tgt = self.jf.local_target(inv)
         return tgt is not None and self._sanitizer_method(tgt)
 
-    def taint(self, node, ctx: Method | None, seen: frozenset = frozenset(), depth: int = 0):
-        """None | "vermutet" | "belegt" für einen Ausdruck in der Methode ctx."""
+    def taint(self, node, ctx: Method | None, seen: frozenset = frozenset(), depth: int = 0, subst: dict | None = None):
+        """None | "vermutet" | "belegt" für einen Ausdruck in der Methode ctx.
+        subst: Parameter der Kette von Hilfsmethoden und ihre Argumente; der
+        Wert wird bis zum Aufruf verfolgt (D42 (5))."""
         worst = lambda xs: max(xs, key=ORDER.get, default=None)  # noqa: E731
         t = node.type
+        if t == "identifier" and subst and text(node) in subst:
+            nodes, c2, s2 = (subst[text(node)] + (None,))[:3]
+            return worst([self.taint(n, c2, frozenset(), depth, s2) for n in nodes])
         if t in LITERALS:
             return None
         if t == "method_invocation":
@@ -906,15 +988,20 @@ class Analysis:
                 return "belegt"
             tgt = self.jf.local_target(node)
             if tgt is not None:
-                # Herkunft über Methodengrenzen: höchstens vermutet
-                found = [self.taint(a, ctx, seen, depth) for a in args]
+                # Durchgereichter Wert (D42 (9)): Ein Argument aus derselben Methode läuft
+                # durch eine Methode der Datei, die nachweislich nichts bereinigt, und behält
+                # seine Einstufung. Was erst im Rumpf entsteht, ist höchstens vermutet.
+                passed = worst([self.taint(a, ctx, seen, depth, subst) for a in args])
+                inner = []
                 if depth == 0:
+                    # im Rumpf stehen für die Parameter die Argumente des Aufrufs (D42 (5))
+                    bound = {p: ([a], ctx, subst) for p, a in zip(tgt.params, args)}
                     for r in walk(tgt.body):
                         if r.type == "return_statement" and named(r):
-                            found.append(self.taint(named(r)[0], tgt, frozenset(), 1))
-                return "vermutet" if any(found) else None
+                            inner.append(self.taint(named(r)[0], tgt, frozenset(), 1, bound))
+                return worst([passed] + ["vermutet" if any(inner) else None])
             parts = list(args) + ([obj] if obj is not None else [])
-            return worst([self.taint(p, ctx, seen, depth) for p in parts])
+            return worst([self.taint(p, ctx, seen, depth, subst) for p in parts])
         if t == "identifier":
             name = text(node)
             v = self.vars(ctx).get(name)
@@ -929,7 +1016,7 @@ class Analysis:
                 if v["annos"] & self.L.src_annotations:
                     return "belegt" if cls == "string" else "vermutet"
                 return "vermutet"
-            got = worst([self.taint(x, ctx, seen | {name}, depth) for x in v["values"] + v["muts"]])
+            got = worst([self.taint(x, ctx, seen | {name}, depth, subst) for x in v["values"] + v["muts"]])
             return "vermutet" if got == "belegt" and cls == "unbekannt" else got
         if t == "binary_expression":
             op = node.child_by_field_name("operator")
@@ -945,12 +1032,12 @@ class Analysis:
             return "vermutet" if own else None
         if t in ("lambda_expression", "instanceof_expression"):
             return None
-        return worst([self.taint(c, ctx, seen, depth) for c in named(node)])
+        return worst([self.taint(c, ctx, seen, depth, subst) for c in named(node)])
 
     def injection(self, v: View) -> list[Finding]:
         out = []
         for a in v.args:
-            got = self.taint(a.node, a.ctx)
+            got = self.taint(a.node, a.ctx, subst=a.subst)
             if got:
                 out.append(
                     Finding(

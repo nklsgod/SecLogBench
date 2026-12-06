@@ -1,0 +1,11 @@
+site_id,event_id,subtype,method,line,anchor,conditionality,zeichen,mangel,wirksam,marken,bedingung,stufe_katalog,zeile_stelle,log_aufrufe,mehrdeutige_aufrufe,gleichwertig_andere_datei,hinweis,felder_verlangt,vollstaendigkeit
+teedy-087,authz_fail,anon,ThemeResource.theme,115,branch_outcome,conditional,-,,,,,error,115,,,,,F10;F12;F19;F18;F20,
+teedy-088,authz_fail,perm,ThemeResource.theme,118,branch_outcome,conditional,-,,,,,error,118,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-089,input_validation_fail,,ThemeResource.theme,121,branch_outcome,conditional,-,,,,,warn,121,,,"nein (ValidationUtil.java:113, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-090,input_validation_fail,,ThemeResource.theme,122,branch_outcome,conditional,-,,,,,warn,122,,,"nein (ValidationUtil.java:50, ganze Methode)",,F11;F10;F12;F19;F20,
+teedy-091,authz_admin,,ThemeResource.theme,140,call_site,unconditional,-,,,,,warn,140,,,,,F11;F10;F12;F19,
+teedy-092,authz_fail,anon,ThemeResource.images,173,branch_outcome,conditional,-,,,,,error,173,,,,,F10;F12;F19;F18;F20,
+teedy-093,authz_fail,perm,ThemeResource.images,176,branch_outcome,conditional,-,,,,,error,176,,,nein (BaseResource.java:90),,F11;F10;F12;F19;F18;F20,
+teedy-094,input_validation_fail,,ThemeResource.images,177,branch_outcome,conditional,-,,,,,warn,177,,,,,F11;F10;F12;F19;F20,
+teedy-095,authz_admin,,ThemeResource.images,186,call_site,unconditional,-,,,,,warn,186,,,,,F11;F10;F12;F19,
+teedy-096,sys_crash,,ThemeResource.images,187,exception_handler,conditional,-,,,,,warn,187,,,"ja (ServerException.java:36:error, ganze Methode)",,F11;F10;F12;F19;F20,

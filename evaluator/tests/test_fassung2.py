@@ -818,3 +818,108 @@ class A {
     fest, offen = jf.calls_in(jf.by_name["handeln"][0])
     assert fest.levels == ["warn"] and fest.inner_conds == []
     assert offen.level_unresolved and offen.inner_conds
+
+
+# ----- (4), (5), (9) Zeileninjektion -------------------------------------------
+
+from test_fields import FUSS, KOPF, v17  # noqa: E402
+
+SCHLEIFE_ERSETZT = """
+    private String zeichenweise(String wert) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < wert.length(); i++) {
+            char c = wert.charAt(i);
+            if (Character.isISOControl(c) || c == '"') {
+                sb.append('_');
+            } else {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
+    }
+"""
+
+SCHLEIFE_WEGGELASSEN = """
+    private String zeichenweise(String wert) {
+        StringBuilder sb = new StringBuilder();
+        for (char c : wert.toCharArray()) {
+            if (c == '\\r' || c == '\\n') {
+                continue;
+            }
+            sb.append(c);
+        }
+        return sb.toString();
+    }
+"""
+
+
+def mit(extra: str, body: str) -> list:
+    src = KOPF + body + FUSS.rstrip()[:-1] + extra + "\n}\n"
+    return v17(body, src=src)
+
+
+def test_schleife_mit_isiscontrol_ersetzt_ist_bereinigung():
+    assert mit(SCHLEIFE_ERSETZT, '        log.info("t {}", zeichenweise(titel));\n') == []
+
+
+def test_schleife_mit_cr_und_lf_weggelassen_ist_bereinigung():
+    assert mit(SCHLEIFE_WEGGELASSEN, '        log.info("t {}", zeichenweise(titel));\n') == []
+
+
+def test_schleife_nur_mit_lf_ist_keine_bereinigung():
+    extra = SCHLEIFE_WEGGELASSEN.replace("c == '\\r' || c == '\\n'", "c == '\\n'")
+    assert "'\\r'" not in extra
+    assert [x[0] for x in mit(extra, '        log.info("t {}", zeichenweise(titel));\n')] == ["belegt"]
+
+
+def test_schleife_die_das_zeichen_behaelt_ist_keine_bereinigung():
+    extra = SCHLEIFE_ERSETZT.replace("sb.append('_');", "sb.append('#').append(c);")
+    assert [x[0] for x in mit(extra, '        log.info("t {}", zeichenweise(titel));\n')] == ["belegt"]
+
+
+def test_bereinigung_ueber_die_kette():
+    extra = SCHLEIFE_ERSETZT + """
+    private String kurz(String wert) {
+        String k = wert.length() > 80 ? wert.substring(0, 80) : wert;
+        return zeichenweise(k);
+    }
+"""
+    assert mit(extra, '        log.info("t {}", kurz(titel));\n') == []
+
+
+def test_durchgereichter_wert_ohne_bereinigung_ist_belegt():
+    extra = """
+    private String sicher(Object wert) {
+        return wert == null ? "null" : String.valueOf(wert);
+    }
+"""
+    assert [x[0] for x in mit(extra, '        log.info("t {}", sicher(titel));\n')] == ["belegt"]
+
+
+def test_wert_wird_durch_die_kette_der_hilfsmethoden_bis_zum_aufruf_verfolgt():
+    extra = """
+    private String sicher(Object wert) {
+        return wert == null ? "null" : String.valueOf(wert);
+    }
+
+    private void meldeTitel(String t) {
+        log.warn("titel {}", sicher(t));
+    }
+
+    private void meldeSauber(String t) {
+        log.warn("titel {}", zeichenweise(t));
+    }
+""" + SCHLEIFE_ERSETZT
+    assert [x[0] for x in mit(extra, "        meldeTitel(titel);\n")] == ["belegt"]
+    assert mit(extra, "        meldeSauber(titel);\n") == []
+    assert mit(extra, '        meldeTitel("fest");\n') == []
+
+def test_replace_mit_zeichen_ist_bereinigung():
+    body = "        log.info(\"t {}\", titel.replace('\\r', '_').replace('\\n', '_'));\n"
+    assert v17(body) == []
+    extra = """
+    private String ohneUmbruch(String w) {
+        return w.replace('\\n', ' ');
+    }
+"""
+    assert mit(extra, '        log.info("t {}", ohneUmbruch(titel));\n') == []

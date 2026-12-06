@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bewerter, Fassung 1: Abdeckung der Soll-Stellen (Forschungsfrage 1), Felder
+"""Bewerter, Fassung 2: Abdeckung der Soll-Stellen (Forschungsfrage 1), Felder
 und Struktur (Forschungsfrage 2), verbotene Daten und Zeileninjektion
 (Forschungsfrage 3).
 
@@ -490,7 +490,7 @@ def cmd_basis(args) -> None:
 
 
 def main(argv=None) -> None:
-    ap = argparse.ArgumentParser(description="Bewerter Fassung 1: Abdeckung, Felder, verbotene Daten, Zeileninjektion, Struktur")
+    ap = argparse.ArgumentParser(description="Bewerter Fassung 2: Abdeckung, Felder, verbotene Daten, Zeileninjektion, Struktur")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p1 = sub.add_parser("lauf", help="einen Lauf bewerten (Ordner mit result.json und output.java)")
     p1.add_argument("lauf")

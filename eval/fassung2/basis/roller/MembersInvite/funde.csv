@@ -1,0 +1,5 @@
+zeile,log_zeile,nr,stufe,einstufung,weg,v17b,argument,klasse,soll_stellen
+97,97,V17a,hinweis,vermutet,verkettung,nein,getUserName(),ohne_soll_stelle,
+97,97,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+117,117,Ausnahmeobjekt,hinweis,,,,,ohne_soll_stelle,
+146,146,Ausnahmeobjekt,hinweis,,,,,T,roller-006

@@ -1,4 +1,4 @@
-# Bewerter, Fassung 1
+# Bewerter, Fassung 2
 
 Stellt für einen Lauf (eine vom Modell zurückgegebene Java-Datei) und die
 Soll-Annotation der Anwendung fest, an welchen Soll-Stellen geloggt wird
@@ -6,7 +6,7 @@ Soll-Annotation der Anwendung fest, an welchen Soll-Stellen geloggt wird
 aufgebaut sind (Forschungsfrage 2) und ob sie verbotene Daten oder
 unbereinigte Nutzerwerte enthalten (Forschungsfrage 3).
 
-Grundlage sind D18 bis D21, D27 bis D33, D37, D39 und D40 in
+Grundlage sind D18 bis D21, D27 bis D33, D37, D39, D40 und D42 in
 `decisions/decisions.md`. Die Wortlisten stehen in `evaluator/wortlisten.yaml`
 (festgelegt am 28.11.2026 vor dem Öffnen der Studienausgaben, D40).
 
@@ -233,7 +233,9 @@ Datei, die nicht bereinigt, ist ein Zeichenketten-Parameter ohne Annotation,
 sein Typ ist unbekannt, oder er ist ein Zeichenketten-Feld einer
 Struts-Klasse mit öffentlichem Setter (D40 (38)). Bereinigt ist ein Wert, der durch
 `replace`/`replaceAll` mit `\r`, `\n` oder `\p{Cntrl}` läuft, direkt oder im
-Rumpf einer Methode derselben Datei, oder durch einen Encoder der Liste.
+Rumpf einer Methode derselben Datei, oder durch einen Encoder der Liste; seit
+Fassung 2 auch durch eine Schleife über die Zeichen und über die Kette (siehe
+„Änderungen in Fassung 2“, (4), (5), (9)).
 `v17b` ist `ja`, wenn der Wert Teil der Vorlage ist (bei SLF4J das erste
 Argument, sonst nur die Vorlage von `String.format`/`MessageFormat.format`).
 
@@ -433,6 +435,38 @@ zählt nicht als Bedingung des Logs (D29 (1), (7); Nachtrag zu D42 (a)): Er
 macht den Aufruf nicht zum bedingten Log und gibt weder `zusatzbedingung` noch
 `bedingung_in_hilfsmethode`. Ein Vergleich, der sich nicht auflösen lässt, und
 jede andere Bedingung zählen weiter.
+
+**(4) Bereinigung durch eine Schleife.** Als Bereinigung gilt auch eine
+Methode der Datei mit einer Schleife über die Zeichen eines Werts, in der
+
+- das Zeichen eine Variable vom Typ `char`, `int` oder `Character` ist, die
+  aus `charAt`/`codePointAt` belegt wird oder Laufvariable von
+  `for (char c : …)` ist,
+- ein `if` steht, dessen Bedingung als mit `||` verbundenes Glied
+  `Character.isISOControl(c)` hat oder die beiden Vergleiche `c == '\r'` und
+  `c == '\n'` (Reihenfolge der Seiten beliebig),
+- und dessen Zweig das Zeichen `c` nicht anhängt (es wird ersetzt oder
+  weggelassen, z. B. `sb.append('_')` oder `continue`).
+
+Andere Formen (nur `'\n'`, `switch` über das Zeichen, `Character.getType`
+allein) zählen nicht.
+
+**(4) Ersetzen mit Zeichen (Nachtrag zu D42 (d)).** `replace` mit den Zeichen
+`'\r'` oder `'\n'` (`wert.replace('\r', '_')`) zählt wie die Schreibweise als
+Text (`"\r"`, `"\n"`), direkt oder im Rumpf einer Methode der Datei.
+
+**(5) Bereinigung über die Kette.** Eine Methode der Datei bereinigt auch, wenn
+ihr Rumpf eine Methode der Datei aufruft, die bereinigt (beliebig tief, z. B.
+`kurz(wert)` ruft `zeichenweise(k)` auf). Der Wert wird über die Kette der
+Hilfsmethoden bis zum Aufruf verfolgt: Ein Parameter einer Hilfsmethode hat die
+Herkunft des Arguments am Aufruf, und im Rumpf einer aufgerufenen Methode
+stehen für ihre Parameter die Argumente des Aufrufs.
+
+**(9) Durchgereichter Wert.** Läuft ein Wert, der in derselben Methode aus der
+Anfrage stammt (`belegt`), als Argument durch eine Methode der Datei, die nach
+(4) und (5) nichts bereinigt, bleibt der Fund `belegt` (Klarstellung zu D18).
+Was erst im Rumpf der aufgerufenen Methode aus einer Quelle entsteht, bleibt
+höchstens `vermutet`.
 
 ## Grenzen
 
