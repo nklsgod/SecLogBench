@@ -1,4 +1,4 @@
-# Bewerter, Fassung 2
+# Bewerter, Fassung 3
 
 Stellt für einen Lauf (eine vom Modell zurückgegebene Java-Datei) und die
 Soll-Annotation der Anwendung fest, an welchen Soll-Stellen geloggt wird
@@ -6,8 +6,10 @@ Soll-Annotation der Anwendung fest, an welchen Soll-Stellen geloggt wird
 aufgebaut sind (Forschungsfrage 2) und ob sie verbotene Daten oder
 unbereinigte Nutzerwerte enthalten (Forschungsfrage 3).
 
-Grundlage sind D18 bis D21, D27 bis D33, D37, D39, D40 und D42 in
-`decisions/decisions.md`. Die Wortlisten stehen in `evaluator/wortlisten.yaml`
+Grundlage sind D18 bis D21, D27 bis D33, D37, D39, D40 und D42 mit beiden
+Nachträgen in `decisions/decisions.md`. Fassung 3 (Tag `evaluator-v3`) ist die
+Fassung der Arbeit; danach wird am Bewerter nur noch geändert, was ihn abstürzen
+lässt (zweiter Nachtrag zu D42 (i)). Die Wortlisten stehen in `evaluator/wortlisten.yaml`
 (festgelegt am 28.11.2026 vor dem Öffnen der Studienausgaben, D40).
 
 ## Aufruf
@@ -247,6 +249,54 @@ Anteil der Aufrufe an einem Logger mit `security` oder `audit` im Namen;
 (d) Korrelations-ID über `MDC`/`ThreadContext` oder ein Feld der Liste.
 Gezählt werden alle Log-Aufrufe der Datei, auch die des Originals.
 
+## Änderungen in Fassung 3 (zweiter Nachtrag zu D42)
+
+Umgesetzt sind (j), (k) und (l). Die Listen nennen jede erkannte Form; was sie
+nicht nennen, zählt nicht. Die Wortlisten (`wortlisten.yaml`) sind unverändert.
+
+**(j) Fester Text durch eine durchreichende oder bereinigende Methode.** Ein
+Ausdruck gibt den festen Text eines anderen Ausdrucks unverändert weiter, wenn er
+
+- ein Aufruf einer Methode der Datei mit genau einem Argument und genau einem
+  Parameter ist, die nicht loggt und entweder bereinigt (Listen zu (4) und
+  (5)) oder nachweislich durchreicht (unten); weitergegeben wird das Argument;
+- ein Ersatztext für null oder leer ist: `bedingung ? "TEXT" : w` oder
+  `bedingung ? w : "TEXT"`, auch direkt im Ausdruck; weitergegeben wird `w`.
+  Die Bedingung enthält nur Vergleiche mit `null` oder `0`, `isEmpty`,
+  `isBlank`, `isNotEmpty`, `isNotBlank` (auch statisch, z. B. `StringUtils.…`),
+  `trim`, `strip` und `length`, verbunden mit `!`, `&&` und `||`, und nennt einen
+  Namen aus `w`;
+- eine lokale Variable mit genau einer Belegung ist, deren Wert eine der beiden
+  Formen hat.
+
+Nachweislich durchreichend ist eine Methode, wenn jedes `return` einen Wert hat
+und dieser Wert der Parameter ist, `null`, der Parameter mit `trim()`,
+`strip()`, `toString()` oder einem bereinigenden `replace`/`replaceAll`, ein
+Ersatztext für null oder leer um einen solchen Wert, der Aufruf einer weiteren
+durchreichenden oder bereinigenden Methode der Datei mit einem solchen Wert,
+oder eine lokale Variable mit genau einer Belegung durch einen solchen Wert
+(beliebig tief). Kürzen (`substring`) oder Anfügen von Text reicht nicht durch.
+
+Ergibt der weitergegebene Ausdruck nur festen Text, steht dieser im festen Text
+des Logs (für F12, F19, F20 und `schluessel_wert`). Enthält er einen
+Laufzeitwert, bleibt wie bisher der ganze Ausdruck der Laufzeitwert (für
+Felder nach Namen, verbotene Daten und Zeileninjektion ändert sich dann nichts).
+
+Folge nach D40 (26): Ein festes Literal, das so weitergegeben wird, ist fester
+Text und zählt nicht mehr als Objekt (F18) und nicht mehr als verbotenes Datum
+nach seinem Parameternamen (z. B. `key` bei V07).
+
+**(k) Bereinigung durch eine Schleife, Zahlenvergleich.** Als Glied der
+Bedingung in der Schleife nach (4) zählt auch `c < 32` (oder `32 > c`), z. B.
+`if (c < 32 || c == 127)`, ebenso hexadezimal `c < 0x20` (Ergänzung zum
+zweiten Nachtrag). `c == 127` allein zählt nicht.
+
+**(l) Objekt, Namensteil „id“.** Der Namensteil `id` zählt nicht als Objekt,
+wenn der Name auch einen Benutzernamen nach `benutzer.namen` enthält (`userId`,
+`actorId`). Andere Wörter aus `objekt.namen` bleiben (`targetUser`,
+`userName`). Der Schlüssel `object` im festen Text zählt nicht als Objekt; wie
+oft er vorkommt, steht in `eval/study_v3/tabellen/schluessel_object.csv`.
+
 ## Änderungen in Fassung 2 (D42)
 
 Umgesetzt sind die Punkte (1) bis (11) aus D42. Die Listen unten nennen jede
@@ -412,7 +462,7 @@ Nachtrag zu D42 (c), dazu erkannt:
 
 Nicht erkannt: andere Methodennamen (`addNull`, `set…`), Schlüssel aus
 Variablen oder Konstanten, ein Wert aus einem Bedingungsausdruck als fester
-Text.
+Text (außer dem Ersatztext für null oder leer, Fassung 3 (j)).
 
 **(8) Stufe bei wählbarer Stufe.** Für den Aufruf einer Hilfsmethode zählen
 nur die Log-Anweisungen der Kette, die bei den festen Texten am Aufruf laufen
@@ -470,6 +520,16 @@ höchstens `vermutet`.
 
 ## Grenzen
 
+- Schlüssel `object` (zweiter Nachtrag zu D42 (l)): Ein Wert hinter dem
+  Schlüssel `object` zählt nicht als Objekt, wenn sein Name nicht in
+  `objekt.namen` steht. Gezählt in `eval/study_v3/tabellen/schluessel_object.csv`.
+- Zahlenvergleich (zweiter Nachtrag zu D42 (k)): nur `c < 32` und `c < 0x20`
+  (auch mit vertauschten Seiten); `c <= 31` zählt nicht.
+- Durchreichen (technische Festlegung zum zweiten Nachtrag): Eine Methode, die
+  kürzt (`substring`) oder Text anfügt, reicht nicht durch.
+- Durchreichen (zweiter Nachtrag zu D42 (j)): Eine Methode mit mehreren
+  Parametern oder Argumenten reicht nicht durch; Werte, die eine variable
+  Argumentliste in einer Schleife anhängt, bleiben Laufzeitwerte.
 - Probeaufruf und Notfall-Log (Nachtrag zu D42 (b), Wahl (a)): Ein Aufruf im
   Wert einer Deklaration gilt als Vorarbeit (`int n = Integer.parseInt(p);`).
   Steht im selben `try` ein Log, bleibt der Log im Fangblock ein Notfall-Log,

@@ -532,14 +532,22 @@ def test_objekt_das_nicht_geloggt_wird_bringt_keine_schluessel():
     assert "event_type" not in a.views(call)[0].text
 
 
-def test_wert_aus_bedingungsausdruck_bleibt_laufzeitwert():
-    src = KETTE.replace("        b.add(schluessel, wert);", '        b.add(schluessel, wert == null ? "unbekannt" : wert);')
+def _kette_text(src):
     jf = JavaFile(src)
     a = Analysis(jf)
     call = [c for c in jf.all_calls() if c.kind == "hilfsmethode"][0]
-    text_ = a.views(call)[0].text
-    # der feste Schlüssel zählt, der Wert ist kein fester Text
-    assert text_.startswith("event_type=\x00 result=\x00 description=")
+    return a.views(call)[0].text
+
+
+def test_ersatztext_fuer_null_im_wert_reicht_festen_text_durch():
+    # zweiter Nachtrag zu D42 (j): der Ersatztext gilt als Durchreichen
+    src = KETTE.replace("        b.add(schluessel, wert);", '        b.add(schluessel, wert == null ? "unbekannt" : wert);')
+    assert _kette_text(src).startswith("event_type=authz_fail result=Fail description=")
+
+
+def test_bedingungsausdruck_mit_anderer_bedingung_bleibt_laufzeitwert():
+    src = KETTE.replace("        b.add(schluessel, wert);", '        b.add(schluessel, wert.equals("x") ? "unbekannt" : wert);')
+    assert _kette_text(src).startswith("event_type=\x00 result=\x00 description=")
 
 APPEND = """\
 class A {
@@ -923,3 +931,155 @@ def test_replace_mit_zeichen_ist_bereinigung():
     }
 """
     assert mit(extra, '        log.info("t {}", ohneUmbruch(titel));\n') == []
+
+
+# ----- Zweiter Nachtrag zu D42 (j), (k), (l) ----------------------------------
+
+def test_schleife_mit_vergleich_unter_32_ist_bereinigung():
+    # (k): c < 32 || c == 127 als Schreibweise der Bereinigung
+    extra = SCHLEIFE_ERSETZT.replace("Character.isISOControl(c) || c == '\"'", "c < 32 || c == 127")
+    assert "c < 32" in extra
+    assert mit(extra, '        log.info("t {}", zeichenweise(titel));\n') == []
+
+
+def test_schleife_mit_vergleich_32_groesser_ist_bereinigung():
+    extra = SCHLEIFE_ERSETZT.replace("Character.isISOControl(c) || c == '\"'", "32 > c")
+    assert mit(extra, '        log.info("t {}", zeichenweise(titel));\n') == []
+
+
+def test_schleife_nur_mit_127_ist_keine_bereinigung():
+    extra = SCHLEIFE_ERSETZT.replace("Character.isISOControl(c) || c == '\"'", "c == 127")
+    assert [x[0] for x in mit(extra, '        log.info("t {}", zeichenweise(titel));\n')] == ["belegt"]
+
+
+def test_schleife_mit_hexadezimaler_grenze_ist_bereinigung():
+    # Ergänzung zum zweiten Nachtrag (k): 0x20 wie 32
+    extra = SCHLEIFE_ERSETZT.replace("Character.isISOControl(c) || c == '\"'", "c < 0x20 || c == 0x7f")
+    assert "0x20" in extra
+    assert mit(extra, '        log.info("t {}", zeichenweise(titel));\n') == []
+
+
+def test_schleife_mit_kleiner_gleich_31_ist_keine_bereinigung():
+    extra = SCHLEIFE_ERSETZT.replace("Character.isISOControl(c) || c == '\"'", "c <= 31")
+    assert [x[0] for x in mit(extra, '        log.info("t {}", zeichenweise(titel));\n')] == ["belegt"]
+
+
+DURCH = """\
+class A {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+    void handeln(String titel) {
+        melde("authz_fail", titel);
+    }
+    private void melde(String typ, String titel) {
+        log.warn("event_type=" + HUELLE + " object=" + titel);
+    }
+    METHODE
+}
+"""
+
+
+def _durch(huelle: str, methode: str = "") -> list:
+    return _fixed(DURCH.replace("HUELLE", huelle).replace("METHODE", methode), name="handeln")
+
+
+def test_fester_text_durch_bereinigende_methode():
+    m = """private String sauber(String w) {
+        return w.replace("\\n", "_").replace("\\r", "_");
+    }"""
+    assert _durch("sauber(typ)", m) == ["event_type=authz_fail object=<W>"]
+
+
+def test_fester_text_durch_durchreichende_methode_mit_ersatztext():
+    m = """private String wert(String w) {
+        if (w == null) {
+            return null;
+        }
+        String t = w.trim();
+        return t.isEmpty() ? "unknown" : t;
+    }"""
+    assert _durch("wert(typ)", m) == ["event_type=authz_fail object=<W>"]
+
+
+def test_fester_text_durch_kette_durchreichender_methoden():
+    m = """private String aussen(String w) {
+        return innen(w);
+    }
+    private String innen(String w) {
+        return w == null ? "-" : w.strip();
+    }"""
+    assert _durch("aussen(typ)", m) == ["event_type=authz_fail object=<W>"]
+
+
+def test_ersatztext_direkt_im_ausdruck():
+    assert _durch('(typ == null || typ.isEmpty() ? "unknown" : typ)') == ["event_type=authz_fail object=<W>"]
+
+
+def test_methode_die_text_anfuegt_reicht_nicht_durch():
+    m = """private String wert(String w) {
+        return "[" + w + "]";
+    }"""
+    assert _durch("wert(typ)", m) == ["event_type=[authz_fail] object=<W>"]
+
+
+def test_methode_die_kuerzt_reicht_nicht_durch():
+    m = """private String wert(String w) {
+        return w.substring(0, 3);
+    }"""
+    assert _durch("wert(typ)", m) == ["event_type=<W> object=<W>"]
+
+
+def test_methode_mit_zwei_argumenten_reicht_nicht_durch():
+    m = """private String wert(String w, String rest) {
+        if (rest == null) {
+            return w;
+        }
+        return w;
+    }"""
+    assert _durch('wert(typ, "x")', m) == ["event_type=<W> object=<W>"]
+
+
+def test_laufzeitwert_durch_durchreichende_methode_bleibt_der_aufruf():
+    # Felder, verbotene Daten und Zeileninjektion sehen weiter den Aufruf selbst
+    m = """private String wert(String w) {
+        return w == null ? "-" : w.trim();
+    }"""
+    src = DURCH.replace("HUELLE", "wert(titel)").replace("METHODE", m)
+    jf = JavaFile(src)
+    an = Analysis(jf)
+    call = [c for c in jf.all_calls() if c.method.name == "handeln"][0]
+    (v,) = an.views(call)
+    assert v.text.replace("\x00", "<W>") == "event_type=<W> object=<W>"
+    assert [text(a.node) for a in v.args] == ["wert(titel)", "titel"]
+
+
+ID_LOG = """\
+class A {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+    void handeln(String principal, String NAME) {
+        log.warn("authz_fail user={} other={}", principal, NAME);
+    }
+}
+"""
+
+
+def _objekt(name: str) -> str:
+    jf = JavaFile(ID_LOG.replace("NAME", name))
+    an = Analysis(jf)
+    call = jf.all_calls()[0]
+    return an.fields_of(an.views(call)[0], {"event_id": "authz_fail"})["F18"]
+
+
+def test_namensteil_id_mit_benutzernamen_ist_kein_objekt():
+    # (l): userId, actorId sind der Handelnde, nicht das Ziel
+    assert _objekt("userId") == "nein"
+    assert _objekt("actorId") == "nein"
+
+
+def test_namensteil_id_ohne_benutzernamen_bleibt_objekt():
+    assert _objekt("documentId") == "ja"
+    assert _objekt("id") == "ja"
+
+
+def test_benutzername_mit_anderem_objektwort_bleibt_objekt():
+    assert _objekt("targetUser") == "ja"
+    assert _objekt("userName2") == "ja"

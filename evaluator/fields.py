@@ -1,5 +1,5 @@
 """Felder (FF2 a), verbotene Daten und Zeileninjektion (FF3), Struktur (FF2 b,
-vorläufig) je Log-Aufruf. Fassung 2 nach D18, D20, D29, D30, D40 und D42.
+vorläufig) je Log-Aufruf. Fassung 3 nach D18, D20, D29, D30, D40 und D42 mit zwei Nachträgen.
 
 Alle Wortlisten stehen in wortlisten.yaml. Erkannt wird am Namen und am
 festen Text; es gibt keinen Datenfluss über die Datei hinaus.
@@ -105,7 +105,11 @@ class Lists:
         return False
 
     def is_object(self, names) -> bool:
-        return any(name_has(n, w) for n in names for w in self.object_names)
+        """Ein Name aus objekt.namen; der Namensteil "id" zählt nicht, wenn der
+        Name auch einen Benutzernamen enthält (userId, actorId; zweiter Nachtrag
+        zu D42 (l))."""
+        return any(name_has(n, w) for n in names for w in self.object_names
+                   if not (w == "id" and self.is_user([n])))
 
 
 # ----- Sicht auf eine Log-Anweisung ---------------------------------------
@@ -177,6 +181,7 @@ class Analysis:
         self._fields = self._field_types()
         self._struts_fields = self._setter_fields()
         self._sanitizer: dict[int, bool] = {}
+        self._passing: dict[int, bool] = {}
 
     # ----- Variablen und Typen --------------------------------------------
 
@@ -389,6 +394,17 @@ class Analysis:
                 concat = op is not None and text(op) == "+"
                 if inner.type == "string_literal" or concat or self._formatter(inner):
                     return self._parts(inner, ctx, way, subst, template, seen | {name})
+                if self._through(inner) is not None:
+                    fixed = self._parts(inner, ctx, way, subst, template, seen | {name})
+                    if self._only_fixed(fixed):
+                        return fixed
+        thr = self._through(node)
+        if thr is not None:
+            # fester Text durch eine durchreichende oder bereinigende Methode der Datei
+            # oder mit Ersatztext für null oder leer (zweiter Nachtrag zu D42 (j))
+            fixed = self._parts(thr, ctx, way, subst, template, seen)
+            if self._only_fixed(fixed):
+                return fixed
         entries = self._built_entries(node, ctx, subst, seen)
         if entries:
             # geloggtes Objekt mit festen Schlüsseln in add(…)/put(…) (D42 (3))
@@ -404,6 +420,124 @@ class Analysis:
         if returned is not None:
             return returned
         return [("val", Arg(node, ctx, way, template, subst))]
+
+    # ----- Durchreichen von festem Text (zweiter Nachtrag zu D42 (j)) -------
+
+    PASS_CALLS = {"trim", "strip", "toString"}
+    EMPTY_CALLS = {"isEmpty", "isBlank", "isNotEmpty", "isNotBlank", "trim", "strip", "length"}
+
+    @staticmethod
+    def _only_fixed(parts) -> bool:
+        return bool(parts) and all(p[0] in ("lit", "fmt") for p in parts)
+
+    def _empty_check(self, cond, value) -> bool:
+        """Die Bedingung prüft nur auf null oder leer: Vergleiche mit null oder 0,
+        isEmpty/isBlank/isNotEmpty/isNotBlank (auch statisch), trim/strip, length,
+        verbunden mit !, &&, ||; sie nennt einen Namen aus dem Wert."""
+        ops = {"==", "!=", "&&", "||", "!", ">", "<=", "<"}
+        has_check = False
+        for n in walk(cond):
+            if n.type == "method_invocation":
+                if self._call_name(n) not in self.EMPTY_CALLS:
+                    return False
+                if self._call_name(n) != "trim" and self._call_name(n) != "strip":
+                    has_check = True
+            elif n.type == "null_literal":
+                has_check = True
+            elif n.type in LITERALS and not (n.type == "decimal_integer_literal" and text(n) == "0"):
+                return False
+            elif n.type in ("binary_expression", "unary_expression"):
+                if text(n.child_by_field_name("operator")) not in ops:
+                    return False
+            elif n.type not in ("identifier", "field_access", "parenthesized_expression", "argument_list",
+                                "condition", "this") and n.is_named:
+                return False
+        mine = {text(x) for x in walk(value) if x.type == "identifier"}
+        return has_check and bool(mine & {text(x) for x in walk(cond) if x.type == "identifier"})
+
+    def _fallback(self, node):
+        """Ersatztext für null oder leer: cond ? "TEXT" : w oder cond ? w : "TEXT";
+        liefert w."""
+        if node.type != "ternary_expression":
+            return None
+        cond = node.child_by_field_name("condition")
+        a, b = node.child_by_field_name("consequence"), node.child_by_field_name("alternative")
+        if cond is None or a is None or b is None:
+            return None
+        if a.type == "string_literal" and b.type != "string_literal":
+            w = b
+        elif b.type == "string_literal" and a.type != "string_literal":
+            w = a
+        else:
+            return None
+        return w if self._empty_check(cond, w) else None
+
+    def _through(self, node):
+        """Ausdruck, dessen festen Text node unverändert weitergibt: das Argument
+        einer durchreichenden oder bereinigenden Methode der Datei mit genau einem
+        Argument, oder der Wert neben einem Ersatztext für null oder leer."""
+        if node.type == "parenthesized_expression" and named(node):
+            return self._through(named(node)[0])
+        w = self._fallback(node)
+        if w is not None:
+            return w
+        if node.type != "method_invocation":
+            return None
+        tgt = self.jf.local_target(node)
+        args = named(node.child_by_field_name("arguments")) if node.child_by_field_name("arguments") else []
+        if tgt is None or len(args) != 1 or len(tgt.params) != 1 or tgt.id in self.jf.logging:
+            return None
+        if self._sanitizer_method(tgt) or self._passing_method(tgt):
+            return args[0]
+        return None
+
+    def _passing_method(self, m: Method, seen: frozenset = frozenset()) -> bool:
+        """Nachweislich durchreichend: jedes return gibt den Parameter zurück, null,
+        den Parameter mit trim/strip/toString oder einem bereinigenden replace,
+        über einen Ersatztext für null oder leer oder über eine weitere
+        durchreichende oder bereinigende Methode der Datei; eine lokale Variable
+        mit genau einer Belegung steht für ihren Wert."""
+        if m.id in self._passing:
+            return self._passing[m.id]
+        if m.id in seen:
+            return False
+        param = m.params[0]
+        loc = self.vars(m)
+
+        def red(e, depth=0) -> bool:
+            if depth > 20:
+                return False
+            if e.type == "parenthesized_expression" and named(e):
+                return red(named(e)[0], depth + 1)
+            if e.type == "null_literal":
+                return True
+            if e.type == "identifier":
+                if text(e) == param:
+                    return True
+                v = loc.get(text(e))
+                return bool(v and v["kind"] == "local" and len(v["values"]) == 1 and not v["muts"]
+                            and red(v["values"][0], depth + 1))
+            w = self._fallback(e)
+            if w is not None:
+                return red(w, depth + 1)
+            if e.type == "method_invocation":
+                obj = e.child_by_field_name("object")
+                args = named(e.child_by_field_name("arguments")) if e.child_by_field_name("arguments") else []
+                name = self._call_name(e)
+                if obj is not None and obj.type != "this" and (
+                        (name in self.PASS_CALLS and not args) or (name in REPLACERS and self._sanitizes(e))):
+                    return red(obj, depth + 1)
+                tgt = self.jf.local_target(e)
+                if tgt is not None and len(args) == 1 and len(tgt.params) == 1 and tgt.id not in self.jf.logging \
+                        and (self._sanitizer_method(tgt) or self._passing_method(tgt, seen | {m.id})):
+                    return red(args[0], depth + 1)
+            return False
+
+        rets = [r for r in walk(m.body) if r.type == "return_statement"]
+        ok = bool(rets) and all(named(r) and red(named(r)[0]) for r in rets)
+        if not seen:
+            self._passing[m.id] = ok
+        return ok
 
     # ----- Aufbau der Nachricht über add(…)/put(…) (D42 (3)) ---------------
 
@@ -902,8 +1036,9 @@ class Analysis:
 
     def _char_loop(self, m: Method) -> bool:
         """Schleife über die Zeichen eines Werts (D42 (4)): ein if in der Schleife,
-        dessen Bedingung Character.isISOControl(c) oder die Vergleiche c == '\\r'
-        und c == '\\n' als Glied hat, und dessen Zweig das Zeichen c nicht
+        dessen Bedingung Character.isISOControl(c), den Vergleich c < 32 oder c < 0x20
+        (zweiter Nachtrag zu D42 (k)) oder die Vergleiche c == '\\r' und c == '\\n' als
+        Glied hat, und dessen Zweig das Zeichen c nicht
         anhängt (ersetzt oder weggelassen)."""
         for loop in walk(m.body):
             if loop.type not in ("for_statement", "enhanced_for_statement", "while_statement", "do_statement"):
@@ -938,7 +1073,16 @@ class Analysis:
                             sides = {text(o.child_by_field_name("left")), text(o.child_by_field_name("right"))}
                             if c in sides:
                                 cmp |= sides & {"'\\r'", "'\\n'"}
-                    if iso or cmp == {"'\\r'", "'\\n'"}:
+                    below = any(  # c < 32, auch c < 0x20 (zweiter Nachtrag zu D42 (k) mit Ergänzung)
+                        o.type == "binary_expression"
+                        and ((text(o.child_by_field_name("operator")) == "<"
+                              and text(o.child_by_field_name("left")) == c
+                              and text(o.child_by_field_name("right")).lower() in ("32", "0x20"))
+                             or (text(o.child_by_field_name("operator")) == ">"
+                                 and text(o.child_by_field_name("left")).lower() in ("32", "0x20")
+                                 and text(o.child_by_field_name("right")) == c))
+                        for o in ops)
+                    if iso or below or cmp == {"'\\r'", "'\\n'"}:
                         hit = c
                         break
                 if hit is None:
