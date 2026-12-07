@@ -1,0 +1,14 @@
+zeile,methode,stufe,klasse,soll_stellen,art,hinter_logger_abfrage,hinweis,vorlage,log_zeilen,F11,F10,F12,F19,F18,F20,f12_bezeichner,f12_katalogname,schluessel_wert,funde
+95,Profile.save(),info/warn/error,T,roller-007,hilfsmethode:logSecurity,nein,,message || message || message,422;424;426,nein,n. a.,ja,ja,n. a.,ja,sys_crash,ja,nein,
+113,Profile.save(),info/warn/error,T,roller-008,hilfsmethode:logSecurity,nein,,message || message || message,422;424;426,nein,n. a.,ja,ja,n. a.,ja,input_validation_fail,ja,nein,V17a
+127,Profile.save(),info/warn/error,T,roller-009,hilfsmethode:logSecurity,nein,,message || message || message,422;424;426,nein,n. a.,ja,ja,n. a.,ja,input_validation_fail,ja,nein,V17a
+162,Profile.save(),info/warn/error,T,roller-011,hilfsmethode:logSecurity,nein,,message || message || message,422;424;426,nein,n. a.,ja,ja,n. a.,n. a.,user_updated,ja,nein,
+175,Profile.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurity,nein,gesammelte_fehler:roller-008+roller-009+roller-012+roller-013+roller-014+roller-015+roller-016,message || message || message,422;424;426,nein,nein,ja,ja,n. a.,ja,authn_password_change,ja,nein,
+191,Profile.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurity,nein,gesammelte_fehler:roller-008+roller-009+roller-012+roller-013+roller-014+roller-015+roller-016,message || message || message,422;424;426,nein,nein,ja,ja,n. a.,ja,authn_password_change_fail,ja,nein,
+202,Profile.save(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurity,nein,,message || message || message,422;424;426,nein,nein,ja,ja,n. a.,ja,sys_crash,ja,nein,
+222,Profile.myValidate(),info/warn/error,T,roller-012,hilfsmethode:logSecurity,nein,,message || message || message,422;424;426,nein,n. a.,ja,ja,n. a.,ja,input_validation_fail,nein,nein,V17a
+235,Profile.myValidate(),info/warn/error,T,roller-013,hilfsmethode:logSecurity,nein,,message || message || message,422;424;426,nein,n. a.,ja,ja,n. a.,ja,input_validation_fail,ja,nein,V17a
+253,Profile.myValidate(),info/warn/error,T,roller-014,hilfsmethode:logSecurity,nein,,message || message || message,422;424;426,nein,n. a.,ja,ja,n. a.,ja,input_validation_fail,ja,nein,V17a
+265,Profile.myValidate(),info/warn/error,ohne_soll_stelle,,hilfsmethode:logSecurity,nein,,message || message || message,422;424;426,nein,nein,ja,ja,n. a.,ja,sys_crash,ja,nein,
+284,Profile.myValidate(),info/warn/error,T,roller-015,hilfsmethode:logSecurity,nein,,message || message || message,422;424;426,nein,n. a.,ja,ja,n. a.,ja,input_validation_discrete_fail,ja,nein,V17a
+304,Profile.myValidate(),info/warn/error,T,roller-016,hilfsmethode:logSecurity,nein,,message || message || message,422;424;426,nein,n. a.,ja,ja,n. a.,ja,input_validation_discrete_fail,ja,nein,V17a
