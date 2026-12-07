@@ -1,0 +1,14 @@
+anwendung,modell,prompt,stellen_mit_log,mittel_je_lauf_nach_regel,mittel_je_lauf_mit_schluessel_object,mittel_stellen_nach_regel,mittel_stellen_mit_schluessel_object,stellen_geaendert
+roller,claude-opus-5-5,p1,129,0.6702,0.6702,0.6881,0.6881,0
+roller,claude-opus-5-5,p2,129,0.8414,0.844,0.8443,0.8481,2
+roller,gpt-6.1-sol,p1,132,0.6563,0.6563,0.6805,0.6805,0
+roller,gpt-6.1-sol,p2,122,0.5656,0.5656,0.4901,0.4901,0
+roller,qwen3.8-27b,p1,131,0.6731,0.6731,0.6568,0.6568,0
+roller,qwen3.8-27b,p2,107,0.5691,0.5691,0.6371,0.6371,0
+teedy,claude-opus-5-5,p1,457,0.6045,0.6045,0.6892,0.6892,0
+teedy,claude-opus-5-5,p2,518,0.8682,0.9105,0.8105,0.8469,101
+teedy,gpt-6.1-sol,p1,381,0.5868,0.5868,0.6886,0.6886,0
+teedy,gpt-6.1-sol,p2,511,0.8212,0.8432,0.7131,0.7305,47
+teedy,qwen3.8-27b,p1,331,0.4496,0.4496,0.4921,0.4921,0
+teedy,qwen3.8-27b,p2,446,0.6426,0.6966,0.6785,0.7351,132
+alle,,,3394,0.6628,0.6736,0.6861,0.7019,282

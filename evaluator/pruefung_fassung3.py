@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Zusätzliche Tabellen zur Rechnung mit Bewerter Fassung 3 (ohne Änderung am Bewerter):
 
-    python evaluator/pruefung_fassung3.py
+    python evaluator/pruefung_fassung3.py                       beide Tabellen unten
+    python evaluator/pruefung_fassung3.py --feldvollstaendigkeit
 
 - eval/study_v3/tabellen/verbotene_daten_pruefung.csv: jeder Fund der Nummern
   V03, V05 und V07 aus Fassung 1 (eval/study/, für die zwölf Läufe der ersten
@@ -19,6 +20,17 @@
   Bewerter für F12 liest). Die Zweitzählung ist keine Regel des Bewerters
   (zweiter Nachtrag zu D42 (l)); sie zeigt nur, wie viel der Schlüssel object
   ausmachen würde. Gezählt über alle Läufe wie die übrigen Tabellen.
+
+- eval/study_v3/tabellen/feldvollstaendigkeit_zweitzaehlung.csv (mit
+  --feldvollstaendigkeit): je Anwendung × Modell × Prompt die Vollständigkeit
+  der verlangten Felder nach D40 (3) in zwei Zählungen: nach der Regel des
+  Bewerters (eval/study_v3/) und mit dem Schlüssel object vor einem
+  Laufzeitwert als erfülltem F18. Für die zweite Zählung werden alle Läufe in
+  einem temporären Ordner noch einmal bewertet, wobei nur zur Laufzeit dieses
+  Skripts F18 auch dann erfüllt ist; der Code des Bewerters bleibt unverändert.
+  Je Zählung das Mittel je Lauf (wie vollstaendigkeit in zellen.csv) und das
+  Mittel über alle Soll-Stellen mit Log, dazu die Zahl der Soll-Stellen, deren
+  Vollständigkeit sich ändert. Gezählt über alle Läufe wie die übrigen Tabellen.
 
 Die vier Läufe der zweiten Goldstichprobe erscheinen in keiner Liste mit Werten.
 """
@@ -125,8 +137,82 @@ def f18_table(plan: list[dict], sealed: set[str]) -> None:
                   "erfuellt_mit_schluessel_object", "anteil_mit_schluessel_object"], rows)
 
 
+def completeness(d: Path) -> tuple[float | None, dict]:
+    """Vollständigkeit des Laufs (summary.json) und je Soll-Stelle (sites.csv)."""
+    import json  # noqa: PLC0415
+    summ = json.loads((d / "summary.json").read_text(encoding="utf-8"))
+    sites = {r["site_id"]: float(r["vollstaendigkeit"]) for r in au.read_csv(d / "sites.csv") if r["vollstaendigkeit"] != ""}
+    return summ["felder"]["vollstaendigkeit_mittel"], sites
+
+
+def completeness_table(plan: list[dict], sealed: set[str]) -> None:
+    import contextlib  # noqa: PLC0415
+    import io  # noqa: PLC0415
+    import statistics  # noqa: PLC0415
+    import tempfile  # noqa: PLC0415
+
+    import evaluate  # noqa: PLC0415
+    import fields  # noqa: PLC0415
+
+    obj = re.compile(r"(?<![A-Za-z0-9_])object\s*[=:]\s*[\"'\[(<{]?" + re.escape(VAL), re.IGNORECASE)
+    rule = fields.Analysis._object
+
+    def with_key(self, v):
+        return rule(self, v) or bool(obj.search(v.text))
+
+    cells = defaultdict(lambda: {"a": [], "b": [], "sa": [], "sb": [], "diff": 0})
+    with tempfile.TemporaryDirectory() as tmp:
+        fields.Analysis._object = with_key
+        try:
+            for p in plan:
+                rid = p["run_id"]
+                src = au.STUDY / rid / "output.java"
+                base = au.out_dir(rid, sealed)
+                if not src.exists() or not (base / "summary.json").exists():
+                    continue
+                alt = Path(tmp) / rid
+                with contextlib.redirect_stdout(io.StringIO()):
+                    evaluate.evaluate_file(p["app"], p["file"], src.read_text(encoding="utf-8", errors="replace"),
+                                           alt, {"lauf": rid, "art": "lauf"})
+                ra, sa = completeness(base)
+                rb, sb = completeness(alt)
+                c = cells[(p["app"], p["model"], p["prompt"])]
+                if ra is not None:
+                    c["a"].append(ra)
+                if rb is not None:
+                    c["b"].append(rb)
+                c["sa"] += list(sa.values())
+                c["sb"] += list(sb.values())
+                c["diff"] += sum(1 for k in set(sa) | set(sb) if sa.get(k) != sb.get(k))
+        finally:
+            fields.Analysis._object = rule
+
+    def mean(x):
+        return round(statistics.fmean(x), 4) if x else ""
+
+    rows = []
+    for key in sorted(cells):
+        c = cells[key]
+        rows.append([*key, len(c["sa"]), mean(c["a"]), mean(c["b"]), mean(c["sa"]), mean(c["sb"]), c["diff"]])
+    allc = {k: [x for c in cells.values() for x in c[k]] for k in ("a", "b", "sa", "sb")}
+    rows.append(["alle", "", "", len(allc["sa"]), mean(allc["a"]), mean(allc["b"]), mean(allc["sa"]), mean(allc["sb"]),
+                 sum(c["diff"] for c in cells.values())])
+    au.write_csv(au.TABLES / "feldvollstaendigkeit_zweitzaehlung.csv",
+                 ["anwendung", "modell", "prompt", "stellen_mit_log", "mittel_je_lauf_nach_regel",
+                  "mittel_je_lauf_mit_schluessel_object", "mittel_stellen_nach_regel",
+                  "mittel_stellen_mit_schluessel_object", "stellen_geaendert"], rows)
+
+
 def main() -> int:
     au.configure(3)
+    if "--feldvollstaendigkeit" in sys.argv[1:]:
+        plan = au.read_csv(au.STUDY / "plan.csv")
+        sealed = au.sample_ids()
+        if len(sealed) != au.SAMPLE_SIZE:
+            sys.exit(f"Stichprobe nicht lesbar: {len(sealed)} Läufe")
+        completeness_table(plan, sealed)
+        print("Feldvollständigkeit, Zweitzählung geschrieben")
+        return 0
     plan = au.read_csv(au.STUDY / "plan.csv")
     sealed = au.sample_ids()
     if len(sealed) != au.SAMPLE_SIZE:
