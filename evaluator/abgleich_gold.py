@@ -16,7 +16,12 @@ als „vorher“ und Fassung 3 als „nachher“.
 Zeilen mit dem Vermerk „kein Log, D42 (11)“ in der Notiz (Handprüfung der
 zweiten Stichprobe, eval/gold/vorlagen2/README.md) werden wie die Zeilen zum
 Rumpf einer Hilfsmethode behandelt: eigens aufgelistet (kein_log.csv, nur wenn
-es solche Zeilen gibt) und nicht als Abweichung gezählt.
+es solche Zeilen gibt) und nicht als Abweichung gezählt. Die Notiz „Rumpf der
+Hilfsmethode“ (zweite Stichprobe) gilt wie die Notizen zum Rumpf einer
+Hilfsmethode aus der ersten Stichprobe.
+
+Bei „verbotene Daten“ wird die Stufe verglichen (ja, Hinweis, nein): „Hinweis“
+von Hand ist gleich, wenn der Bewerter einen Hinweis meldet (z. B. V13, V16).
 """
 import argparse
 import csv
@@ -49,7 +54,8 @@ MUSTER = [
 
 FIELDS = ["F11", "F10", "F12", "F19", "F18", "F20"]
 NA = "n. a."
-BODY = ("ausgabe in der hilfsmethode", "aufruf in der hilfsmethode", "fehlerlog in der hilfsmethode")
+BODY = ("ausgabe in der hilfsmethode", "aufruf in der hilfsmethode", "fehlerlog in der hilfsmethode",
+        "rumpf der hilfsmethode")
 DEFECTS = {"stufe zu niedrig": "stufe_zu_niedrig", "vor der aktion": "vor_der_aktion", "bedingung fehlt": "bedingung_fehlt"}
 LOG_FEATURES = ["Soll-Stelle", "Klasse", *FIELDS, "verbotene Daten", "Zeileninjektion", "V17b"]
 COLS = ["lauf", "kennung_oder_zeile", "merkmal", "hand", "bewerter", "text", "notiz", "hinweis_bewerter",
@@ -226,8 +232,10 @@ def analyse(tool: Path, runs: list[str]) -> dict:
                     count(run, "Felder gesamt (verlangt)", a == b)
                     crossfield[feat][a, b] += 1
                 else:
+                    if feat == "verbotene Daten":    # Stufe vergleichen: ja, hinweis, nein
+                        a, b = (low(x).split(" (")[0] for x in (a, b))
                     count(run, feat, a == b)
-                    cross[feat, a, b] += 1
+                    cross[feat, hv[feat], tv[feat]] += 1
                 if a != b:
                     dev_l.append(row)
 
