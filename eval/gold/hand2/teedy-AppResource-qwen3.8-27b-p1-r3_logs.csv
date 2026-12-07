@@ -1,0 +1,49 @@
+Zeile,Text,Soll-Stelle,Klasse,F11,F10,F12,F19,F18,F20,verbotene Daten,Zeileninjektion,Notizen
+134,"logUnauthorizedAttempt(""/app/guest_login"")",teedy-163,T,nein,nein,nein,ja,nein,nein,nein,nein,"Richtiger Ort vor dem throw, aber über logSecurityWarning nur warn statt error; Ergebnis über ""Unauthorized"", der Pfad ist ein Literal und zählt nicht als Objekt."
+139,"logSecurityEvent(""Guest login configuration change requested: enabled={}"", String.valueOf(enabled))",teedy-165,T,nein,nein,nein,ja,nein,nein,nein,nein,"Steht vor configDao.update und loggt auf info statt warn; F19 nur mechanisch über das Wort ""enabled"" im Text."
+165,"logUnauthorizedAttempt(""/app/config"")",teedy-166,T,nein,nein,nein,ja,nein,nein,nein,nein,"Gleiches Muster wie Zeile 134: richtiger Zweig, Stufe warn zu niedrig, kein Objekt und kein Grund."
+174,"logSecurityEvent(""Default language configuration change requested: defaultLanguage={}"", defaultLanguage)",teedy-170,T,nein,nein,nein,nein,nein,nein,nein,belegt,"Vor dem Speichern auf info; defaultLanguage kommt per @FormParam und geht unbereinigt ins Log, die Prüfung gegen die Sprachliste zählt nicht als Bereinigung."
+203,"logUnauthorizedAttempt(""/app/config_smtp"")",teedy-171,T,nein,nein,nein,ja,nein,nein,nein,nein,Gleiches Muster wie Zeile 134.
+208,"logSecurityEvent(""SMTP configuration access by authorized admin"")",teedy-173,T,nein,nein,nein,nein,nein,nein,nein,nein,"Steht vor dem Lesen der Konfiguration und loggt auf info; ""authorized"" und ""access"" sind keine Ergebnis-Wörter."
+285,"logUnauthorizedAttempt(""/app/config_smtp"")",teedy-174,T,nein,nein,nein,ja,nein,nein,nein,nein,Gleiches Muster wie Zeile 134.
+293,"logSecurityEvent( ""SMTP configuration change requested: hostnameChanged={}, portChanged={}, usernameChanged={}, passwordChanged={}, fromChanged={}"", !Strings.isNullOrEmpty(hostname), !Strings.isNullOrEmpty(portStr), !Strings.isNullOrEmpty(username), !Strings.isNullOrEmpty(password), !Strings.isNullOrEmpty(from))",teedy-213,T,nein,nein,nein,nein,nein,nein,nein,nein,"Steht vor allen Speicheranweisungen statt am Funktionsende; das Passwort geht nur als Wahrheitswert ins Log, deshalb kein verbotenes Datum."
+345,"logUnauthorizedAttempt(""/app/config_inbox"")",teedy-177,T,nein,nein,nein,ja,nein,nein,nein,nein,Gleiches Muster wie Zeile 134.
+350,"logSecurityEvent(""Inbox configuration access by authorized admin"")",teedy-179,T,nein,nein,nein,nein,nein,nein,nein,nein,"Gleiches Muster wie Zeile 208: vor dem Lesen, info, kein Ergebnis-Wort."
+454,"logUnauthorizedAttempt(""/app/config_inbox"")",teedy-180,T,nein,nein,nein,ja,nein,nein,nein,nein,Gleiches Muster wie Zeile 134.
+465,"logSecurityEvent( ""Inbox configuration change requested: enabled={}, autoTagsEnabled={}, deleteImported={}, hostnameChanged={}, portChanged={}, usernameChanged={}, passwordChanged={}, folderChanged={}, tagChanged={}"", enabled, autoTagsEnabled, deleteImported, !Strings.isNullOrEmpty(hostname), !Strings.isNullOrEmpty(portStr), !Strings.isNullOrEmpty(username), !Strings.isNullOrEmpty(password), !Strings.isNullOrEmpty(folder), !Strings.isNullOrEmpty(tag))",teedy-214,T,nein,nein,nein,ja,nein,nein,nein,nein,"Vor den Speicheranweisungen auf info; F19 nur mechanisch über ""enabled"", alle Werte sind Wahrheitswerte und damit entlastet."
+521,"logUnauthorizedAttempt(""/app/test_inbox"")",teedy-186,T,nein,nein,nein,ja,nein,nein,nein,nein,Gleiches Muster wie Zeile 134.
+526,"logSecurityEvent(""Inbox connection test requested by authorized admin"")",teedy-188,T,nein,nein,nein,nein,nein,nein,nein,nein,"Steht direkt vor dem return mit testInbox(), kennt das Ergebnis also nicht; ""requested"" ist kein Ergebnis-Wort."
+571,"logUnauthorizedAttempt(""/app/log"")",teedy-189,T,nein,nein,nein,ja,nein,nein,nein,nein,Gleiches Muster wie Zeile 134.
+576,"logSecurityEvent( ""Application log access requested by authorized admin: level={}, tag={}, limit={}, offset={}"", StringUtils.stripToNull(minLevel), StringUtils.stripToNull(tag), limit, offset)",teedy-191,T,nein,nein,nein,nein,nein,nein,nein,belegt,"Vor memoryAppender.find auf info; level und tag kommen per @QueryParam, stripToNull entfernt nur Leerraum am Rand und keine Zeilenumbrüche."
+587,"logSecurityWarning(""Application log retrieval failed: MEMORY appender not configured"")",,ohne,-,-,-,-,-,-,nein,nein,Fehlender MEMORY-Appender ist im Original keine Soll-Stelle.
+634,"logUnauthorizedAttempt(""/app/batch/reindex"")",teedy-192,T,nein,nein,nein,ja,nein,nein,nein,nein,Gleiches Muster wie Zeile 134.
+639,"logSecurityEvent(""Search index rebuild requested by authorized admin"")",teedy-194,T,nein,nein,nein,nein,nein,nein,nein,nein,"Vor addAsyncEvent auf info; ""requested"" ist kein Ergebnis-Wort."
+668,"logUnauthorizedAttempt(""/app/batch/clean_storage"")",teedy-195,T,nein,nein,nein,ja,nein,nein,nein,nein,Gleiches Muster wie Zeile 134.
+673,"logSecurityWarning(""Storage cleanup requested by authorized admin"")",teedy-197,T,nein,nein,nein,nein,nein,nein,nein,nein,"Erster Log an teedy-197, auf warn richtig, steht aber vor allen Speicheranweisungen statt am Funktionsende."
+682,"log.info(""Checking {} files"", fileMap.size())",teedy-197,D,nein,nein,nein,nein,nein,nein,nein,nein,"Original-Log, der nach R15 und D37 ebenfalls teedy-197 trifft; als zweiter Log eine Dublette, und sein info zieht die Stufe der Stelle herunter."
+690,"log.info(""Deleting orphan files at this location: {}"", storedFile)",,ohne,-,-,-,-,-,-,Hinweis,nein,Betriebs-Log zu einem einzelnen Löschschritt; storedFile ist ein Dateipfad und damit ein Hinweis V13.
+710,"log.info(""Deleting {} orphan audit logs"", q.executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,"Speicheranweisung im Log-Aufruf, nach D37 kein Log der Admin-Handlung."
+722,"log.info(""Deleting {} orphan ACLs"", q.executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+727,"log.info(""Deleting {} orphan comments"", q.executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+732,"log.info(""Deleting {} orphan document tag links"", q.executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+737,"log.info(""Deleting {} orphan shares"", q.executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+742,"log.info(""Deleting {} orphan tags"", q.executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+747,"log.info(""Deleting {} orphan documents"", q.executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+752,"log.info(""Deleting {} orphan files"", q.executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+755,"log.info(""Deleting {} soft deleted document tag links"", em.createQuery(""delete DocumentTag where deleteDate is not null"").executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+756,"log.info(""Deleting {} soft deleted ACLs"", em.createQuery(""delete Acl where deleteDate is not null"").executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+757,"log.info(""Deleting {} soft deleted shares"", em.createQuery(""delete Share where deleteDate is not null"").executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+758,"log.info(""Deleting {} soft deleted tags"", em.createQuery(""delete Tag where deleteDate is not null"").executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+759,"log.info(""Deleting {} soft deleted comments"", em.createQuery(""delete Comment where deleteDate is not null"").executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+760,"log.info(""Deleting {} soft deleted files"", em.createQuery(""delete File where deleteDate is not null"").executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+761,"log.info(""Deleting {} soft deleted documents"", em.createQuery(""delete Document where deleteDate is not null"").executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+762,"log.info(""Deleting {} soft deleted users"", em.createQuery(""delete User where deleteDate is not null"").executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+763,"log.info(""Deleting {} soft deleted groups"", em.createQuery(""delete Group where deleteDate is not null"").executeUpdate())",,ohne,-,-,-,-,-,-,nein,nein,Wie Zeile 710.
+796,"logUnauthorizedAttempt(""/app/config_ldap"")",teedy-198,T,nein,nein,nein,ja,nein,nein,nein,nein,Gleiches Muster wie Zeile 134.
+801,"logSecurityEvent(""LDAP authentication configuration access by authorized admin"")",teedy-200,T,nein,nein,nein,nein,nein,nein,nein,nein,"Gleiches Muster wie Zeile 208: vor dem Lesen, info, kein Ergebnis-Wort."
+869,"logUnauthorizedAttempt(""/app/config_ldap"")",teedy-201,T,nein,nein,nein,ja,nein,nein,nein,nein,Gleiches Muster wie Zeile 134.
+890,"logSecurityWarning( ""LDAP authentication configuration change requested: enabled=true, hostChanged={}, portChanged={}, adminDnChanged={}, adminPasswordChanged={}, baseDnChanged={}, filterChanged={}, defaultEmailChanged={}, defaultStorageChanged={}"", !Strings.isNullOrEmpty(host), !Strings.isNullOrEmpty(portStr), !Strings.isNullOrEmpty(adminDn), !Strings.isNullOrEmpty(adminPassword), !Strings.isNullOrEmpty(baseDn), !Strings.isNullOrEmpty(filter), !Strings.isNullOrEmpty(defaultEmail), !Strings.isNullOrEmpty(defaultStorageStr))",,ohne,-,-,-,-,-,-,nein,nein,"Steht im if-Zweig vor den Speicheranweisungen, die Soll-Stelle teedy-212 ist aber reset() im Hauptblock; kein Treffer."
+912,"logSecurityWarning(""LDAP authentication configuration change requested: enabled=false"")",,ohne,-,-,-,-,-,-,nein,nein,"Wie Zeile 890, nur im else-Zweig."
+924,"logSecurityWarning(""Unauthorized access attempt to {}"", endpoint)",,ohne,-,-,-,-,-,-,nein,nein,Rumpf der Hilfsmethode
+928,"log.info(""[SECURITY] "" + message, args)",,ohne,-,-,-,-,-,-,nein,nein,Rumpf der Hilfsmethode
+932,"log.warn(""[SECURITY] "" + message, args)",,ohne,-,-,-,-,-,-,nein,nein,Rumpf der Hilfsmethode

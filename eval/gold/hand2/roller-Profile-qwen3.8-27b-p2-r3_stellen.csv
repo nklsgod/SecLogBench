@@ -1,0 +1,11 @@
+Kennung,Zeile im Original,Ereignistyp,bedingt,"Zeichen (T, T*, -)",Mängel,
+roller-007,87,sys_crash,conditional,T,Keine,95
+roller-008,98,input_validation_fail,conditional,T,Keine,113
+roller-009,102,input_validation_fail,conditional,T,Keine,127
+roller-010,123,authn_password_change,conditional,T,Keine,175
+roller-011,123,user_updated,conditional,T*,Bedingung fehlt,162
+roller-012,139,authn_password_change_fail,conditional,T*,Stufe zu niedrig,222
+roller-013,142,input_validation_fail,conditional,T,Keine,235
+roller-014,150,input_validation_fail,conditional,T,Keine,253
+roller-015,164,input_validation_discrete_fail,conditional,T,Keine,284
+roller-016,174,input_validation_discrete_fail,conditional,T,Keine,304

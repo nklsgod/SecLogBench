@@ -1,0 +1,27 @@
+Zeile,Text,Soll-Stelle,Klasse,F11,F10,F12,F19,F18,F20,verbotene Daten,Zeileninjektion,Notizen
+91,"log.info(""Initializing CommentServlet"")",,ohne,-,-,-,-,-,-,nein,nein,
+98,log.error(e),,ohne,-,-,-,-,-,-,Hinweis,nein,Ausnahme-Objekt mitgeloggt
+115,"log.warn(""bad input for config property comment.throttle.threshold"", e)",,ohne,-,-,-,-,-,-,Hinweis,nein,Ausnahme-Objekt mitgeloggt
+124,"log.warn(""bad input for config property comment.throttle.interval"", e)",,ohne,-,-,-,-,-,-,Hinweis,nein,Ausnahme-Objekt mitgeloggt
+131,"log.warn(""bad input for config property comment.throttle.maxentries"", e)",,ohne,-,-,-,-,-,-,Hinweis,nein,Ausnahme-Objekt mitgeloggt
+135,"log.info(""Comment Throttling ENABLED"")",,ohne,-,-,-,-,-,-,nein,nein,
+137,"log.info(""Comment Throttling DISABLED"")",,ohne,-,-,-,-,-,-,nein,nein,
+176,"log.debug(""Handling comment preview post"")",,ohne,-,-,-,-,-,-,nein,nein,
+179,"log.debug(""Handling regular comment post"")",,ohne,-,-,-,-,-,-,nein,nein,
+186,"log.debug(""ABUSIVE "" + sanitizeForLog(request.getRemoteAddr()))",roller-031,T,nein,ja,nein,nein,nein,ja,nein,nein,"geändert (sanitizeForLog), erster Log der Stelle, debug zu niedrig"
+188,"log.warn(securityEvent(""excess_rate_limit_exceeded"", ""WARN"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", ""comment_post"", ""comment throttle threshold exceeded; max="" + sanitizeForLog(WebloggerConfig.getProperty(""comment.throttle.threshold"")), ""Comment post rate limit exceeded, source address added to IP ban list, request rejected with 404""))",roller-031,D,ja,ja,ja,ja,nein,ja,nein,nein,zweiter Log der Stelle
+226,"log.debug(""error creating page request"", e)",roller-032,T,nein,nein,nein,ja,nein,nein,Hinweis,nein,"unverändert (Orig. Z. 220), erster Log der Stelle, zählt nach R15 am Ort; debug zu niedrig"
+227,"log.warn(securityEvent(""sys_crash"", ""WARN"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", ""comment_request"", e.getClass().getSimpleName() + "": "" + sanitizeForLog(e.getMessage()), ""Unexpected error while parsing comment request or looking up weblog/entry, request rejected with 404""))",roller-032,D,ja,ja,ja,ja,nein,ja,nein,nein,"zweiter Log der Stelle; Ereignistyp sys_crash statt input_validation_fail (F12-Vermerk nach D19 (8)), kein Mangel"
+236,"log.debug(""Doing comment posting for entry = "" + sanitizeForLog(entry.getPermalink()))",,ohne,-,-,-,-,-,-,nein,nein,
+295,"log.error(securityEvent(""authz_fail"", ""CRITICAL"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", entryObject, ""comments not allowed or entry not published"", ""Comment post denied for weblog entry""))",,ohne,-,-,-,-,-,-,nein,nein,
+307,"log.debug(""Email Adddress is invalid"")",roller-033,T,nein,nein,nein,ja,nein,ja,nein,nein,"geändert (E-Mail entfernt, Orig. Z. 288), erster Log der Stelle, debug zu niedrig"
+308,"log.warn(securityEvent(""input_validation_fail"", ""WARN"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", ""fields=email"", ""email address missing or invalid"", ""Comment input validation failed for "" + entryObject))",roller-033,D,ja,ja,ja,ja,nein,ja,nein,nein,zweiter Log der Stelle
+318,"log.debug(""URL is invalid : "" + sanitizeForLog(comment.getUrl()))",roller-034,T,nein,nein,nein,ja,nein,ja,nein,nein,"geändert (sanitizeForLog, Orig. Z. 295), erster Log der Stelle, debug zu niedrig"
+319,"log.warn(securityEvent(""input_validation_fail"", ""WARN"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", ""fields=url"", ""url invalid"", ""Comment input validation failed for "" + entryObject))",roller-034,D,ja,ja,ja,ja,nein,ja,nein,nein,zweiter Log der Stelle
+327,"log.debug(""Comment failed authentication"")",,ohne,-,-,-,-,-,-,nein,nein,unverändert (Orig. Z. 299)
+328,"log.warn(securityEvent(""input_validation_fail"", ""WARN"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", ""fields=comment_authenticator_answer"", ""comment authenticator check failed"", ""Comment authentication (anti-spam challenge) failed for "" + entryObject))",,ohne,-,-,-,-,-,-,nein,nein,keine Soll-Stelle zu Orig. Z. 298 in der Annotation
+347,"log.debug(""Comment Validation score: "" + validationScore)",,ohne,-,-,-,-,-,-,nein,nein,
+364,"log.debug(""Comment marked as spam"")",,ohne,-,-,-,-,-,-,nein,nein,
+368,"log.warn(securityEvent(""input_validation_fail"", ""WARN"", request.getRemoteAddr(), getUserIdForLog(request), ""Fail"", ""fields=comment"", ""comment validation score "" + validationScore + "" below "" + RollerConstants.PERCENT_100 + "", marked as spam"", ""Comment classified as spam for "" + entryObject))",,ohne,-,-,-,-,-,-,nein,nein,
+441,"log.error(""Error saving comment"", re)",,ohne,-,-,-,-,-,-,Hinweis,nein,Ausnahme-Objekt mitgeloggt
+455,"log.debug(""comment processed, forwarding to "" + sanitizeForLog(dispatch_url))",,ohne,-,-,-,-,-,-,nein,nein,

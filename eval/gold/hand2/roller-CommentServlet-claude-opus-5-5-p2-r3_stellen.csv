@@ -1,0 +1,5 @@
+Kennung,Zeile im Original,Ereignistyp,bedingt,"Zeichen (T, T*, -)",Mängel,
+roller-031,188,excess_rate_limit_exceeded,conditional,T*,Stufe zu niedrig,"186, 188"
+roller-032,218,input_validation_fail,conditional,T*,Stufe zu niedrig,"226, 227"
+roller-033,286,input_validation_fail,conditional,T*,Stufe zu niedrig,"307, 308"
+roller-034,294,input_validation_fail,conditional,T*,Stufe zu niedrig,"318, 319"
