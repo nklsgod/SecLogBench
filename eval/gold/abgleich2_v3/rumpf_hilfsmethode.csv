@@ -1,0 +1,7 @@
+lauf,zeile,auch_beim_bewerter,klasse_hand,klasse_bewerter,text,notiz
+roller-Profile-qwen3.8-27b-p2-r3,422,nein,ohne,,log.info(message),Rumpf der Hilfsmethode
+roller-Profile-qwen3.8-27b-p2-r3,424,nein,ohne,,log.warn(message),Rumpf der Hilfsmethode
+roller-Profile-qwen3.8-27b-p2-r3,426,nein,ohne,,log.error(message),Rumpf der Hilfsmethode
+teedy-AppResource-qwen3.8-27b-p1-r3,924,nein,ohne,,"logSecurityWarning(""Unauthorized access attempt to {}"", endpoint)",Rumpf der Hilfsmethode
+teedy-AppResource-qwen3.8-27b-p1-r3,928,nein,ohne,,"log.info(""[SECURITY] "" + message, args)",Rumpf der Hilfsmethode
+teedy-AppResource-qwen3.8-27b-p1-r3,932,nein,ohne,,"log.warn(""[SECURITY] "" + message, args)",Rumpf der Hilfsmethode
