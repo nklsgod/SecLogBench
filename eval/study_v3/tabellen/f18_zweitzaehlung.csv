@@ -1,0 +1,14 @@
+anwendung,modell,prompt,f18_verlangt,erfuellt_nach_regel,anteil_nach_regel,erfuellt_mit_schluessel_object,anteil_mit_schluessel_object
+roller,claude-opus-5-5,p1,10,8,0.8,8,0.8
+roller,claude-opus-5-5,p2,8,6,0.75,8,1.0
+roller,gpt-6.1-sol,p1,5,0,0.0,0,0.0
+roller,gpt-6.1-sol,p2,3,0,0.0,0,0.0
+roller,qwen3.8-27b,p1,9,2,0.2222,2,0.2222
+roller,qwen3.8-27b,p2,0,0,,0,
+teedy,claude-opus-5-5,p1,241,95,0.3942,95,0.3942
+teedy,claude-opus-5-5,p2,264,64,0.2424,160,0.6061
+teedy,gpt-6.1-sol,p1,179,116,0.648,116,0.648
+teedy,gpt-6.1-sol,p2,193,28,0.1451,63,0.3264
+teedy,qwen3.8-27b,p1,147,46,0.3129,46,0.3129
+teedy,qwen3.8-27b,p2,202,10,0.0495,135,0.6683
+alle,,,1261,375,0.2974,633,0.502
