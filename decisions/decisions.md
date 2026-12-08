@@ -708,3 +708,10 @@ Hexadezimale Schreibweise (Ergänzung vom 07.12.2026): `c < 0x20` zählt wie `c 
 (m) Die Abdeckung wird durchgehend als Anteil über alle Soll-Stellen nach D19 (1) berichtet; das Mittel je Lauf steht nur ergänzend in zellen.csv.
 
 Technische Festlegungen dazu (bestätigt am 07.12.2026): „durchreichend“ wie im README des Bewerters beschrieben; eine Methode, die kürzt (substring) oder Text anfügt, reicht nicht durch (bekannte Grenze). c == 127 allein zählt nicht.
+
+## D44 — Einordnung der Abweichungen der zweiten Goldstichprobe
+
+- **Datum:** 2026-12-08
+- **Status:** gültig
+
+Entschieden am 08.12.2026. Jede Abweichung zwischen Handprüfung und Bewerter (Fassung 3) in eval/gold/abgleich2_v3/abweichungen_stellen.csv und abweichungen_logs.csv erhält einen von drei Werten: bewerter_fehler, hand_fehler oder regel_offen, mit Begründung und Regelverweis. Begründung: Jede Abweichung hat eine dieser drei Ursachen, und jeweils passiert etwas anderes: Bewerterfehler werden nach der Stoppregel als Grenze berichtet, offene Regeln werden als Lücke dokumentiert. Die Handkodierung wird nicht berichtigt; Handfehler werden gezählt und berichtet. Ergebnis (nicht Teil der Regel): 55 Abweichungen, davon 31 bewerter_fehler, 10 hand_fehler, 14 regel_offen. Erwähnen in: Kap. 5 (Absicherung des Bewerters), 7 (Validität).
