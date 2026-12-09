@@ -1,0 +1,61 @@
+anwendung,datei,methode,block,originalzeile_davor,klasse,lcs_punkt,vorkommen,vorkommen_neu_geaendert,auswertbar
+roller,CommentServlet,"CommentServlet.doPost(request, response)",if,311,S,,4,4,ja
+roller,CommentServlet,"CommentServlet.doPost(request, response)",if,366,E,L15,1,1,ja
+roller,CommentServlet,"CommentServlet.doPost(request, response)",rumpf,311,S,,1,1,ja
+roller,CommentServlet,"CommentServlet.doPost(request, response)",else,178,S,,18,2,ja
+roller,CommentServlet,"CommentServlet.doPost(request, response)",if,394,S,,1,1,ja
+roller,CommentServlet,"CommentServlet.doPost(request, response)",rumpf,415,S,,18,16,ja
+roller,CommentServlet,"CommentServlet.doPost(request, response)",rumpf,313,S,,18,6,ja
+roller,CreateUserBean,CreateUserBean.copyFrom(dataHolder),rumpf,186,S,,6,6,ja
+roller,CreateUserBean,CreateUserBean.setAdministrator(administrator),rumpf,150,S,,1,1,ja
+roller,CreateUserBean,CreateUserBean.copyTo(dataHolder),if,163,E,L08,3,3,ja
+roller,CreateUserBean,CreateUserBean.setOpenIdUrl(openIdUrl),else,127,S,,1,1,ja
+roller,CreateUserBean,CreateUserBean.setPassword(password),if,79,S,,1,1,ja
+roller,CreateUserBean,CreateUserBean.setScreenName(screenName),else,87,S,,1,1,ja
+roller,Members,Members.save(),if,105,E,L20,15,15,ja
+roller,Members,Members.save(),if,110,E,L20,3,3,ja
+roller,Members,Members.getWeblogPermissions(),catch,176,E,L06,2,2,ja
+roller,MembersInvite,MembersInvite.save(),catch,96,E,L06,17,17,ja
+roller,MembersInvite,MembersInvite.save(),if,80,E,L20,7,7,ja
+roller,MembersInvite,MembersInvite.save(),rumpf,85,E,L08,2,2,ja
+roller,MembersInvite,MembersInvite.save(),rumpf,150,E,L01,18,5,ja
+roller,Profile,Profile.save(),if,86,E,L08,4,4,ja
+roller,Profile,Profile.save(),if,85,E,L08,1,1,ja
+roller,Profile,Profile.save(),catch,128,E,L06,1,1,ja
+roller,Register,Register.myValidate(),if,372,S,,1,1,ja
+roller,Register,Register.preserveUsernameAndPassword(unusedPassword),if,392,S,,5,5,ja
+roller,Register,Register.myValidate(),if,344,S,,1,1,ja
+roller,Register,"Register.sendActivationMailIfNeeded(ud, activationEnabled)",if,282,S,,1,1,ja
+roller,Register,"Register.retryActivationCode(mgr, inActivationCode)",else,269,S,,3,3,ja
+roller,Register,Register.execute(),if,156,S,,2,2,ja
+roller,Register,Register.activate(),catch,321,E,L06,18,14,ja
+roller,UserEdit,UserEdit.firstSave(),rumpf,132,S,,2,2,ja
+roller,UserEdit,UserEdit.myPrepare(),if,102,E,L01,2,2,ja
+roller,UserEdit,UserEdit.save(),if,173,E,L08,9,9,ja
+roller,UserEdit,UserEdit.save(),if,143,S,,2,2,ja
+roller,UserEdit,UserEdit.save(),rumpf,140,E,L08,6,6,ja
+teedy,AppResource,AppResource.batchCleanStorage(),rumpf,684,S,,18,2,ja
+teedy,AppResource,"AppResource.configLdap(enabled, host, portStr, adminDn, adminPassword, baseDn, filter, defaultEmail, defaultStorageStr)",if,837,E,L09,2,2,ja
+teedy,AppResource,"AppResource.configSmtp(hostname, portStr, username, password, from)",rumpf,278,E,L09,3,3,ja
+teedy,AppResource,"AppResource.configLdap(enabled, host, portStr, adminDn, adminPassword, baseDn, filter, defaultEmail, defaultStorageStr)",else,844,E,L09,11,11,ja
+teedy,AppResource,AppResource.batchCleanStorage(),rumpf,699,S,,18,2,ja
+teedy,GroupResource,GroupResource.delete(groupName),if,199,E,L01,15,15,ja
+teedy,GroupResource,GroupResource.get(groupName),if,422,E,L01,15,15,ja
+teedy,GroupResource,"GroupResource.list(sortColumn, asc)",rumpf,376,S,,2,2,ja
+teedy,GroupResource,GroupResource.get(groupName),rumpf,424,S,,1,1,ja
+teedy,MetadataResource,"MetadataResource.list(sortColumn, asc)",rumpf,51,S,,2,2,ja
+teedy,RouteModelResource,"RouteModelResource.list(sortColumn, asc)",rumpf,72,S,,2,2,ja
+teedy,ThemeResource,"ThemeResource.validateLengthWithLogging(value, field, min, max, required)",catch,276,T,,1,1,ja
+teedy,UserResource,UserResource.session(),rumpf,844,S,,1,1,ja
+teedy,UserResource,"UserResource.update(password, email)",if,152,E,L03,1,1,ja
+teedy,UserResource,UserResource.info(),if,649,E,L10,1,1,ja
+teedy,UserResource,"UserResource.update(username, password, email, storageQuotaStr, disabled)",if,227,E,L08,3,3,ja
+teedy,UserResource,UserResource.checkUsername(username),rumpf,287,S,,2,2,ja
+teedy,UserResource,UserResource.delete(),if,459,E,L20,14,14,ja
+teedy,UserResource,UserResource.passwordLost(username),if,1080,E,L01,1,1,ja
+teedy,UserResource,"UserResource.list(sortColumn, asc, groupName)",rumpf,812,S,,1,1,ja
+teedy,UserResource,"UserResource.list(sortColumn, asc, groupName)",rumpf,813,S,,3,3,ja
+teedy,UserResource,"UserResource.update(username, password, email, storageQuotaStr, disabled)",rumpf,208,E,L09,3,3,ja
+teedy,UserResource,"UserResource.login(username, password, validationCodeStr, longLasted)",if,350,S,,3,3,ja
+teedy,WebhookResource,WebhookResource.validateWebhookEventForLogging(value),catch,145,E,L01,1,1,ja
+teedy,WebhookResource,"WebhookResource.add(eventStr, url)",rumpf,99,T,,1,1,ja

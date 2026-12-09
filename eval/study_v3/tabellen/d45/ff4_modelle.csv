@@ -1,0 +1,5 @@
+anwendung,prompt,abdeckung_claude-opus-5-5,abdeckung_gpt-6.1-sol,abdeckung_qwen3.8-27b,spannweite_pp
+roller,p1,0.8261,0.8986,0.8406,7.25
+roller,p2,0.7319,0.8406,0.1884,65.22
+teedy,p1,0.7025,0.5514,0.5156,18.69
+teedy,p2,0.8069,0.6807,0.405,40.19

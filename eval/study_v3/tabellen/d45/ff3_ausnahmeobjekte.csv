@@ -1,0 +1,13 @@
+anwendung,modell,prompt,betroffen_alle,nenner_alle,rate_alle,betroffen_kompilierend,nenner_kompilierend,rate_kompilierend
+roller,claude-opus-5-5,p1,62,336,18.45,60,327,18.35
+roller,claude-opus-5-5,p2,30,233,12.88,30,220,13.64
+roller,gpt-6.1-sol,p1,15,375,4.0,13,365,3.56
+roller,gpt-6.1-sol,p2,0,296,0.0,0,296,0.0
+roller,qwen3.8-27b,p1,78,380,20.53,78,380,20.53
+roller,qwen3.8-27b,p2,6,204,2.94,0,82,0.0
+teedy,claude-opus-5-5,p1,15,614,2.44,15,614,2.44
+teedy,claude-opus-5-5,p2,0,658,0.0,0,658,0.0
+teedy,gpt-6.1-sol,p1,0,826,0.0,0,826,0.0
+teedy,gpt-6.1-sol,p2,0,608,0.0,0,520,0.0
+teedy,qwen3.8-27b,p1,8,493,1.62,8,493,1.62
+teedy,qwen3.8-27b,p2,0,491,0.0,0,286,0.0

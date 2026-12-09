@@ -1,0 +1,7 @@
+anwendung,modell,abdeckung_p1,abdeckung_p2,differenz_pp,dateien_plus,dateien_minus,dateien_gleich,groesster_beitrag_datei,anteil_groesster_beitrag,groesster_beitrag_pp,richtung_groesster_beitrag
+roller,claude-opus-5-5,0.8261,0.7319,-9.42,2,2,2,Profile,0.5789,-7.97,stützt die Gesamtdifferenz
+roller,gpt-6.1-sol,0.8986,0.8406,-5.8,0,3,3,UserEdit,0.75,-4.35,stützt die Gesamtdifferenz
+roller,qwen3.8-27b,0.8406,0.1884,-65.22,0,6,0,UserEdit,0.3556,-23.19,stützt die Gesamtdifferenz
+teedy,claude-opus-5-5,0.7025,0.8069,10.44,7,0,0,MetadataResource,0.2537,2.65,stützt die Gesamtdifferenz
+teedy,gpt-6.1-sol,0.5514,0.6807,12.93,6,1,0,AppResource,0.5843,8.1,stützt die Gesamtdifferenz
+teedy,qwen3.8-27b,0.5156,0.405,-11.06,3,4,0,AppResource,0.4,-10.9,stützt die Gesamtdifferenz

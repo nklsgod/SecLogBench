@@ -1,0 +1,13 @@
+anwendung,modell,prompt,aufrufe_alle,klasse_T_alle,klasse_D_alle,ohne_soll_stelle_alle,katalogpraezision_alle,aufrufe_kompilierend,klasse_T_kompilierend,klasse_D_kompilierend,ohne_soll_stelle_kompilierend,katalogpraezision_kompilierend
+roller,claude-opus-5-5,p1,336,126,21,189,0.375,327,123,20,184,0.3761
+roller,claude-opus-5-5,p2,233,118,47,68,0.5064,220,108,47,65,0.4909
+roller,gpt-6.1-sol,p1,375,132,22,221,0.352,365,129,21,215,0.3534
+roller,gpt-6.1-sol,p2,296,119,52,125,0.402,296,119,52,125,0.402
+roller,qwen3.8-27b,p1,380,130,19,231,0.3421,380,130,19,231,0.3421
+roller,qwen3.8-27b,p2,204,101,33,70,0.4951,82,34,13,35,0.4146
+teedy,claude-opus-5-5,p1,614,442,27,145,0.7199,614,442,27,145,0.7199
+teedy,claude-opus-5-5,p2,658,501,31,126,0.7614,658,501,31,126,0.7614
+teedy,gpt-6.1-sol,p1,826,366,244,216,0.4431,826,366,244,216,0.4431
+teedy,gpt-6.1-sol,p2,608,493,42,73,0.8109,520,424,36,60,0.8154
+teedy,qwen3.8-27b,p1,493,321,57,115,0.6511,493,321,57,115,0.6511
+teedy,qwen3.8-27b,p2,491,425,24,42,0.8656,286,243,18,25,0.8497

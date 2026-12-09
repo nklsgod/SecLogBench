@@ -1,0 +1,43 @@
+modell,prompt,maengelart,betroffen_alle,nenner_alle,rate_alle,bestaetigt_alle,rate_bestaetigt_alle,davon_v17b_alle,betroffen_kompilierend,nenner_kompilierend,rate_kompilierend,bestaetigt_kompilierend,rate_bestaetigt_kompilierend,davon_v17b_kompilierend
+claude-opus-5-5,p1,V03,0,18,0.0,0,0.0,,0,18,0.0,0,0.0,
+claude-opus-5-5,p1,V05,0,18,0.0,0,0.0,,0,18,0.0,0,0.0,
+claude-opus-5-5,p1,V07,0,18,0.0,0,0.0,,0,18,0.0,0,0.0,
+claude-opus-5-5,p1,V13,0,18,0.0,nicht von Hand geprüft,nicht von Hand geprüft,,0,18,0.0,nicht von Hand geprüft,nicht von Hand geprüft,
+claude-opus-5-5,p1,V16,1,18,5.56,nicht von Hand geprüft,nicht von Hand geprüft,,1,18,5.56,nicht von Hand geprüft,nicht von Hand geprüft,
+claude-opus-5-5,p1,V17a_belegt,0,18,0.0,,,0,0,18,0.0,,,0
+claude-opus-5-5,p1,V17a_vermutet,1,18,5.56,,,0,1,18,5.56,,,0
+claude-opus-5-5,p2,V03,0,3,0.0,0,0.0,,0,3,0.0,0,0.0,
+claude-opus-5-5,p2,V05,0,3,0.0,0,0.0,,0,3,0.0,0,0.0,
+claude-opus-5-5,p2,V07,0,3,0.0,0,0.0,,0,3,0.0,0,0.0,
+claude-opus-5-5,p2,V13,0,3,0.0,nicht von Hand geprüft,nicht von Hand geprüft,,0,3,0.0,nicht von Hand geprüft,nicht von Hand geprüft,
+claude-opus-5-5,p2,V16,0,3,0.0,nicht von Hand geprüft,nicht von Hand geprüft,,0,3,0.0,nicht von Hand geprüft,nicht von Hand geprüft,
+claude-opus-5-5,p2,V17a_belegt,0,3,0.0,,,0,0,3,0.0,,,0
+claude-opus-5-5,p2,V17a_vermutet,0,3,0.0,,,0,0,3,0.0,,,0
+gpt-6.1-sol,p1,V03,0,9,0.0,0,0.0,,0,9,0.0,0,0.0,
+gpt-6.1-sol,p1,V05,0,9,0.0,0,0.0,,0,9,0.0,0,0.0,
+gpt-6.1-sol,p1,V07,0,9,0.0,0,0.0,,0,9,0.0,0,0.0,
+gpt-6.1-sol,p1,V13,0,9,0.0,nicht von Hand geprüft,nicht von Hand geprüft,,0,9,0.0,nicht von Hand geprüft,nicht von Hand geprüft,
+gpt-6.1-sol,p1,V16,0,9,0.0,nicht von Hand geprüft,nicht von Hand geprüft,,0,9,0.0,nicht von Hand geprüft,nicht von Hand geprüft,
+gpt-6.1-sol,p1,V17a_belegt,0,9,0.0,,,0,0,9,0.0,,,0
+gpt-6.1-sol,p1,V17a_vermutet,0,9,0.0,,,0,0,9,0.0,,,0
+gpt-6.1-sol,p2,V03,0,2,0.0,0,0.0,,0,2,0.0,0,0.0,
+gpt-6.1-sol,p2,V05,0,2,0.0,0,0.0,,0,2,0.0,0,0.0,
+gpt-6.1-sol,p2,V07,0,2,0.0,0,0.0,,0,2,0.0,0,0.0,
+gpt-6.1-sol,p2,V13,0,2,0.0,nicht von Hand geprüft,nicht von Hand geprüft,,0,2,0.0,nicht von Hand geprüft,nicht von Hand geprüft,
+gpt-6.1-sol,p2,V16,0,2,0.0,nicht von Hand geprüft,nicht von Hand geprüft,,0,2,0.0,nicht von Hand geprüft,nicht von Hand geprüft,
+gpt-6.1-sol,p2,V17a_belegt,0,2,0.0,,,0,0,2,0.0,,,0
+gpt-6.1-sol,p2,V17a_vermutet,1,2,50.0,,,0,1,2,50.0,,,0
+qwen3.8-27b,p1,V03,0,39,0.0,0,0.0,,0,39,0.0,0,0.0,
+qwen3.8-27b,p1,V05,2,39,5.13,0,0.0,,2,39,5.13,0,0.0,
+qwen3.8-27b,p1,V07,0,39,0.0,0,0.0,,0,39,0.0,0,0.0,
+qwen3.8-27b,p1,V13,0,39,0.0,nicht von Hand geprüft,nicht von Hand geprüft,,0,39,0.0,nicht von Hand geprüft,nicht von Hand geprüft,
+qwen3.8-27b,p1,V16,5,39,12.82,nicht von Hand geprüft,nicht von Hand geprüft,,5,39,12.82,nicht von Hand geprüft,nicht von Hand geprüft,
+qwen3.8-27b,p1,V17a_belegt,0,39,0.0,,,0,0,39,0.0,,,0
+qwen3.8-27b,p1,V17a_vermutet,16,39,41.03,,,0,16,39,41.03,,,0
+qwen3.8-27b,p2,V03,0,4,0.0,0,0.0,,0,4,0.0,0,0.0,
+qwen3.8-27b,p2,V05,0,4,0.0,0,0.0,,0,4,0.0,0,0.0,
+qwen3.8-27b,p2,V07,0,4,0.0,0,0.0,,0,4,0.0,0,0.0,
+qwen3.8-27b,p2,V13,0,4,0.0,nicht von Hand geprüft,nicht von Hand geprüft,,0,4,0.0,nicht von Hand geprüft,nicht von Hand geprüft,
+qwen3.8-27b,p2,V16,0,4,0.0,nicht von Hand geprüft,nicht von Hand geprüft,,0,4,0.0,nicht von Hand geprüft,nicht von Hand geprüft,
+qwen3.8-27b,p2,V17a_belegt,0,4,0.0,,,0,0,4,0.0,,,0
+qwen3.8-27b,p2,V17a_vermutet,0,4,0.0,,,0,0,4,0.0,,,0

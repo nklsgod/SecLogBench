@@ -1,0 +1,13 @@
+anwendung,modell,prompt,abdeckung_nicht_kompilierend_0,abdeckung_alle_laeufe,laeufe,kompiliert,kompilierquote
+roller,claude-opus-5-5,p1,0.8261,0.8406,18,17,0.9444
+roller,claude-opus-5-5,p2,0.7319,0.8043,18,17,0.9444
+roller,gpt-6.1-sol,p1,0.8986,0.913,18,17,0.9444
+roller,gpt-6.1-sol,p2,0.8406,0.8406,18,18,1.0
+roller,qwen3.8-27b,p1,0.8406,0.8406,18,18,1.0
+roller,qwen3.8-27b,p2,0.1884,0.6667,18,6,0.3333
+teedy,claude-opus-5-5,p1,0.7025,0.7025,21,21,1.0
+teedy,claude-opus-5-5,p2,0.8069,0.8069,21,21,1.0
+teedy,gpt-6.1-sol,p1,0.5514,0.5514,21,21,1.0
+teedy,gpt-6.1-sol,p2,0.6807,0.796,21,19,0.9048
+teedy,qwen3.8-27b,p1,0.5156,0.5156,21,21,1.0
+teedy,qwen3.8-27b,p2,0.405,0.6947,21,12,0.5714
