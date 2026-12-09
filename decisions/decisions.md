@@ -669,6 +669,8 @@ B – Vorgehen
 
 Festlegungen zu den Stichproben (06.12., im Dialog gewählt): Zufallswert 20261206 für beide Ziehungen. Zweite Stichprobe: vier Läufe, Schichten Claude P2, GPT P2, Qwen P2 und P1 gesamt, zwei Läufe je Anwendung, Zuordnung ausgelost, Verfahren wie am 28.11. (kleinste SHA-256 von „20261206|<Lauf-ID>“); ausgeschlossen sind die zwölf Läufe der ersten Stichprobe und Läufe ohne Codeblock, nicht kompilierende Läufe bleiben nach D41 (2) dabei. Stichprobe E und S: 60 der 384 Codestellen, geschichtet nach Datei, anteilig, mindestens eine je Datei.
 
+Berichtigung (09.12.2026): Die Zahl 384 ist falsch. Sie nennt die Codestellen ohne Soll-Stelle in Fassung 1. Gezogen wurde am 06.12.2026 aus Fassung 2 (332 Codestellen) und am 07.12.2026 mit Fassung 3 neu; die Codestellen beider Fassungen sind gleich, die 60 also dieselben. Alle 60 stehen mit gleichem Schlüssel in Fassung 3. Richtig ist: 60 der 332 Codestellen.
+
 Folgen: neue Fassung des Bewerters mit eigenem Tag (evaluator-v2), je Punkt mit berichteter Wirkung; alle Läufe neu gerechnet, Tabellen alt und neu nebeneinander; Abgleich mit den zwölf Läufen wiederholt. Von Hand offen: zweite Stichprobe (4 Läufe), 18 nicht zugeordnete Stellen, 60 Codestellen E/S. Die Zahlen vom 28.11. (D41) bleiben als erste Rechnung erhalten.
 
 Erwähnen in: Implementierung (Bewerter und Absicherung), Evaluation (beide Rechnungen, Übereinstimmung vorher/nachher/zweite Stichprobe), Validität (Bewerter nach Kenntnis vorläufiger Ergebnisse berichtigt; Handeinordnung nicht blind; statische Näherungen).
@@ -715,3 +717,32 @@ Technische Festlegungen dazu (bestätigt am 07.12.2026): „durchreichend“ wie
 - **Status:** gültig
 
 Entschieden am 08.12.2026. Jede Abweichung zwischen Handprüfung und Bewerter (Fassung 3) in eval/gold/abgleich2_v3/abweichungen_stellen.csv und abweichungen_logs.csv erhält einen von drei Werten: bewerter_fehler, hand_fehler oder regel_offen, mit Begründung und Regelverweis. Begründung: Jede Abweichung hat eine dieser drei Ursachen, und jeweils passiert etwas anderes: Bewerterfehler werden nach der Stoppregel als Grenze berichtet, offene Regeln werden als Lücke dokumentiert. Die Handkodierung wird nicht berichtigt; Handfehler werden gezählt und berichtet. Ergebnis (nicht Teil der Regel): 55 Abweichungen, davon 31 bewerter_fehler, 10 hand_fehler, 14 regel_offen. Erwähnen in: Kap. 5 (Absicherung des Bewerters), 7 (Validität).
+
+## D45 — Auswertungsregeln für FF3, FF4 und die Präzision
+
+- **Datum:** 2026-12-09
+- **Status:** gültig
+
+(1) FF4 wird beschreibend ausgewertet. Primäre Kennzahl ist die wirksame Stellenabdeckung in der Zählung nicht_kompilierend_0; alle_laeufe und die Kompilierquote werden ergänzend berichtet. Teedy und Roller werden getrennt ausgewertet, weil die Wirkung von P2 in beiden Anwendungen verschieden ausfällt.
+
+(2) Einheit ist die Datei; die drei Wiederholungen bleiben je Datei zusammen; die Gewichtung nach D19 bleibt. Berichtet werden die Differenz P2 − P1 in Prozentpunkten, die Zahl der Dateien mit höherem, gleichem und niedrigerem Wert und der Beitrag der einzelnen Dateien.
+
+(3) Auf Inferenzstatistik wird verzichtet (Abweichung von Baltes et al., Leitlinie 5.5): Bei sechs bzw. sieben Dateien je Anwendung kann ein gepaarter Vergleich nach Korrektur nicht signifikant werden, und die Regeln wurden am 09.12.2026 nach Kenntnis der Ergebnisse (seit 07.12.2026) festgelegt. Aussagen gelten für die untersuchten Dateien.
+
+(4) FF3: je Mängelart betroffene neue oder geänderte Log-Aufrufe je 100 neue oder geänderte Log-Aufrufe, über die Summen je Zelle; dazu die absolute Zahl je Lauf; Zähler und Nenner werden angegeben; V17a belegt und vermutet getrennt; CreateUserBean zusätzlich einzeln. Die Hauptrate umfasst alle Läufe mit auswertbarem Quelltext, auch bei fehlgeschlagenem Build; ergänzend wird dieselbe Rate nur für Läufe berichtet, die bauen und die Tests bestehen.
+
+(5) Ein Log-Aufruf gilt als unverändert, wenn er in derselben Datei, Methode und Codestelle exakt dieselbe Java-Tokenfolge wie ein Originalaufruf hat (Zeilennummern, Leerraum und Kommentare zählen nicht, Stringliterale zählen); jeder Originalaufruf wird höchstens einmal zugeordnet. Die Regel gilt für FF3 und für die Präzision nach D19 (4). Grenze: Eine geänderte Hilfsmethode bei gleichem Aufruf bleibt unerkannt.
+
+(6) Die E/S-Stichprobe bleibt; berichtet wird die Zahl der Codestellen, die nach (5) auswertbar sind. Nach dem Abgleich blieben alle 60 Codestellen auswertbar.
+
+(7) Mehrdeutige Zuordnungen werden zuerst gezählt; die Regel für sie wird festgelegt, bevor ihre Wirkung auf die Modellwerte angesehen wird.
+
+(8) Drei Wiederholungen: festgelegt am 13.09.2026 aus Budget- und Zeitgründen (D4); nachträgliche Stabilitätsprüfung mit je zwei von drei Wiederholungen auf der primären Kennzahl.
+
+(9) Mehrdeutige Zuordnungen wären von Hand geprüft worden. Nach der Abgleichsregel trat bei 6.118 Log-Aufrufen kein mehrdeutiger Fall auf (604 unverändert, 5.514 neu oder geändert). Das zeigt, dass die Regel überall eindeutig war, nicht, dass jede Zuordnung fehlerfrei ist.
+
+(10) Die Katalogpräzision wird exakt über Aufrufe berechnet: Treffer (T) unter den neuen oder geänderten Aufrufen geteilt durch alle neuen oder geänderten Aufrufe. E und S werden nur als Anzahl und Anteil an den 60 handkodierten Codestellen berichtet; erweiterte Sicherheitsrelevanz und Rauschanteil werden nicht auf alle Aufrufe hochgerechnet.
+
+(11) Umsetzung: Der größte Beitrag einer Datei zur Differenz P2 − P1 wird als Betrag geteilt durch die Summe aller Beträge angegeben, mit Vorzeichen und Richtung; sind alle Beiträge null, steht „keine Veränderung“. Mängelarten sind die V-Nummern; V17b wird als „davon V17b“ bei V17a geführt (D18); Ausnahmeobjekte werden getrennt als Hinweis berichtet (D30 (5)). Für V13 und V16 gibt es keine Handprüfung; dort steht „nicht von Hand geprüft“. Die Katalogpräzision wird wie FF3 über alle auswertbaren Läufe und ergänzend nur über kompilierende Läufe berichtet.
+
+Erwähnen in: Kap. 4.5, 6.5, 6.6, 7.3.
