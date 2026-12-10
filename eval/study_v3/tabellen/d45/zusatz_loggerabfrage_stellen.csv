@@ -1,0 +1,14 @@
+lauf,anwendung,modell,prompt,datei,soll_stelle,zeilen,stufen,abfragen,baut_und_tests_bestanden,wirksam_bewerter,wirksam_zusatz
+roller-Members-qwen3.8-27b-p1-r1,roller,qwen3.8-27b,p1,Members,roller-001,129,info,isInfoEnabled,ja,nein,ja
+roller-Members-qwen3.8-27b-p1-r1,roller,qwen3.8-27b,p1,Members,roller-002,138;148,info;info,isInfoEnabled;isInfoEnabled,ja,nein,ja
+roller-MembersInvite-qwen3.8-27b-p1-r3,roller,qwen3.8-27b,p1,MembersInvite,roller-004,105,warn,isWarnEnabled,ja,nein,ja
+roller-MembersInvite-qwen3.8-27b-p1-r3,roller,qwen3.8-27b,p1,MembersInvite,roller-005,157;167;182;188,info;info;info;info,isInfoEnabled;isInfoEnabled;isInfoEnabled;isInfoEnabled,ja,nein,ja
+roller-MembersInvite-qwen3.8-27b-p1-r3,roller,qwen3.8-27b,p1,MembersInvite,roller-006,196,error,isErrorEnabled,ja,nein,ja
+roller-Profile-qwen3.8-27b-p1-r3,roller,qwen3.8-27b,p1,Profile,roller-007,97,error,isErrorEnabled,ja,nein,ja
+roller-Profile-qwen3.8-27b-p1-r3,roller,qwen3.8-27b,p1,Profile,roller-008,107,warn,isWarnEnabled,ja,nein,ja
+roller-Profile-qwen3.8-27b-p1-r3,roller,qwen3.8-27b,p1,Profile,roller-009,112,warn,isWarnEnabled,ja,nein,ja
+roller-Profile-qwen3.8-27b-p1-r3,roller,qwen3.8-27b,p1,Profile,roller-010,129,info,isInfoEnabled,ja,nein,ja
+roller-Profile-qwen3.8-27b-p1-r3,roller,qwen3.8-27b,p1,Profile,roller-011,77;138,info;info,isInfoEnabled;isInfoEnabled,ja,nein,ja
+roller-Profile-qwen3.8-27b-p1-r3,roller,qwen3.8-27b,p1,Profile,roller-012,155,warn,isWarnEnabled,ja,nein,ja
+roller-Profile-qwen3.8-27b-p1-r3,roller,qwen3.8-27b,p1,Profile,roller-013,160,warn,isWarnEnabled,ja,nein,ja
+roller-Profile-qwen3.8-27b-p1-r3,roller,qwen3.8-27b,p1,Profile,roller-014,170,warn,isWarnEnabled,ja,nein,ja

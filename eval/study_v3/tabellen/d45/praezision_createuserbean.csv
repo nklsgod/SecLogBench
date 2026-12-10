@@ -1,0 +1,7 @@
+modell,prompt,laeufe_alle,aufrufe_alle,klasse_T_alle,klasse_D_alle,ohne_soll_stelle_alle,katalogpraezision_alle,laeufe_kompilierend,aufrufe_kompilierend,klasse_T_kompilierend,klasse_D_kompilierend,ohne_soll_stelle_kompilierend,katalogpraezision_kompilierend
+claude-opus-5-5,p1,3,18,0,0,18,0.0,3,18,0,0,18,0.0
+claude-opus-5-5,p2,3,3,0,0,3,0.0,3,3,0,0,3,0.0
+gpt-6.1-sol,p1,3,9,0,0,9,0.0,3,9,0,0,9,0.0
+gpt-6.1-sol,p2,3,2,0,0,2,0.0,3,2,0,0,2,0.0
+qwen3.8-27b,p1,3,39,0,0,39,0.0,3,39,0,0,39,0.0
+qwen3.8-27b,p2,3,4,0,0,4,0.0,3,4,0,0,4,0.0

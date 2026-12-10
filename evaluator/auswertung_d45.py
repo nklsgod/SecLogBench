@@ -10,6 +10,7 @@ aus dem Messbaum (wie der Bewerter). Schreibt nach eval/study_v3/tabellen/d45/.
     python evaluator/auswertung_d45.py herkunft     Teil A: Herkunft jedes Log-Aufrufs
     python evaluator/auswertung_d45.py auswertung   Teil B: FF4, Stabilität, FF3, Präzision
     python evaluator/auswertung_d45.py alle         beides
+    python evaluator/auswertung_d45.py zusatz       Zusatzrechnung Logger-Abfragen (D46 (4))
 
 Teil A (D45 (5)): Ein Log-Aufruf der Ausgabe gilt als unverändert, wenn es im
 Original derselben Datei einen Log-Aufruf in derselben Methode, an derselben
@@ -29,7 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import evaluate  # noqa: E402
-from javamodel import COMMENT_TYPES, chain  # noqa: E402
+from javamodel import COMMENT_TYPES, GUARD_RE, LEVEL_ORDER, chain, norm, same, text  # noqa: E402
 from rules import Evaluation, catalog_level, evaluate_source  # noqa: E402
 
 ROOT = evaluate.ROOT
@@ -134,6 +135,11 @@ def assign(orig: list[tuple], out: list[tuple]) -> list[tuple]:
         else:
             res.append((CHANGED, "", ""))
     return res
+
+
+def evaluator_result(orig_src: str, src: str, ctx: dict):
+    """Bewertung einer Datei durch den Bewerter im Speicher (ohne Ausgabe)."""
+    return evaluate_source(orig_src, src, ctx["sites"], ctx["levels"], ctx["threshold"])
 
 
 def evaluator_calls(orig_src: str, src: str, ctx: dict) -> list:
@@ -512,6 +518,24 @@ def cmd_praezision(runs: list[dict]) -> None:
                                        "katalogpraezision_alle",
                                        "aufrufe_kompilierend", "klasse_T_kompilierend", "klasse_D_kompilierend",
                                        "ohne_soll_stelle_kompilierend", "katalogpraezision_kompilierend"], rows)
+    # CreateUserBean zusätzlich einzeln (D46 (5)); in den Roller-Zellen oben enthalten
+    crows = []
+    for m in MODELS:
+        for pr in PROMPTS:
+            sel = [r for r in runs if (r["app"], r["model"], r["prompt"], r["datei"]) == ("roller", m, pr, "CreateUserBean")]
+            line = [m, pr]
+            for part in (sel, [r for r in sel if r["ok"]]):
+                c = Counter(k for r in part for k in by_run[r["run_id"]])
+                n = sum(c.values())
+                line += [len(part), n, c["T"], c["D"], c["ohne_soll_stelle"], share(c["T"], n)]
+            crows.append(line)
+    write_csv(OUT / "praezision_createuserbean.csv", ["modell", "prompt",
+                                                      "laeufe_alle", "aufrufe_alle", "klasse_T_alle", "klasse_D_alle",
+                                                      "ohne_soll_stelle_alle", "katalogpraezision_alle",
+                                                      "laeufe_kompilierend", "aufrufe_kompilierend",
+                                                      "klasse_T_kompilierend", "klasse_D_kompilierend",
+                                                      "ohne_soll_stelle_kompilierend", "katalogpraezision_kompilierend"],
+              crows)
     # E/S-Stichprobe: auswertbar ist eine Codestelle mit mindestens einem neu/geänderten Vorkommen
     key = lambda r: (r["anwendung"], r["datei"], r["methode"], r["block"], r["originalzeile_davor"])  # noqa: E731
     occ = Counter(key(r) for r in herkunft if r["klasse"] == "ohne_soll_stelle")
@@ -528,9 +552,145 @@ def cmd_praezision(runs: list[dict]) -> None:
               [[k, c[k], share(c[k], len(ok)), len(ok)] for k in sorted(c)])
 
 
+# ----- Zusatzrechnung Logger-Abfragen (D46 (4)) ---------------------------------
+
+ALLOWED_QUERIES = {"isInfoEnabled", "isWarnEnabled", "isErrorEnabled"}
+
+
+def queries_above(node, stop) -> set[str]:
+    """Logger-Abfragen in den if-Bedingungen zwischen node und stop (wie chain im Bewerter)."""
+    names = set()
+    child, parent = node, node.parent
+    while parent is not None and not same(child, stop):
+        if parent.type == "if_statement":
+            cons = parent.child_by_field_name("consequence")
+            alt = parent.child_by_field_name("alternative")
+            if same(child, cons) or same(child, alt):
+                ct = norm(text(parent.child_by_field_name("condition")))
+                names |= {m.group(0) for m in GUARD_RE.finditer(ct)}
+        child, parent = parent, parent.parent
+    return names
+
+
+def helper_queries(jf, m, seen: frozenset = frozenset()) -> set[str]:
+    """Logger-Abfragen vor den Log-Anweisungen im Rumpf einer Hilfsmethode, auch über
+    die Kette weiterer Log-Methoden (wie log_items im Bewerter)."""
+    names = set()
+    for inv in jf.direct_logs.get(m.id, []):
+        if not jf.emergency(m, inv):
+            names |= queries_above(inv, m.body)
+    for inv, tgt in jf.local_calls.get(m.id, []):
+        if tgt.id not in seen and jf.chain_target(m, tgt) and not jf.emergency(m, inv):
+            names |= queries_above(inv, m.body) | helper_queries(jf, tgt, seen | {m.id})
+    return names
+
+
+def call_queries(jf, call) -> set[str]:
+    """Logger-Abfragen, hinter denen ein Log-Aufruf steht: am Aufruf und im Rumpf der Hilfsmethode."""
+    names = queries_above(call.node, call.method.body) if call.method is not None else set()
+    if call.kind == "hilfsmethode" and call.helper is not None:
+        names |= helper_queries(jf, call.helper)
+    return names
+
+
+def effective_extra(level: str, threshold: str, guard: bool, queries: set[str]) -> bool:
+    """Wirksam in der Zusatzrechnung: Stufe erreicht die Schwelle, und der Aufruf steht
+    nicht hinter einer Logger-Abfrage oder nur hinter isInfoEnabled, isWarnEnabled oder
+    isErrorEnabled."""
+    if LEVEL_ORDER[level] < LEVEL_ORDER[threshold]:
+        return False
+    return not guard or (bool(queries) and queries <= ALLOWED_QUERIES)
+
+
+def extra_sites(runs: list[dict]) -> list[dict]:
+    """Treffer, die der Bewerter als nicht wirksam führt und die in der Zusatzrechnung
+    wirksam sind. Geprüft werden nur Stellen mit einem Aufruf hinter einer Logger-Abfrage."""
+    targets = evaluate.load_yaml(ROOT / "targets.yaml")
+    cache: dict = {}
+    out = []
+    for run in runs:
+        if run["dir"] is None or not (run["dir"] / "sites.csv").exists():
+            continue
+        calls = {c["zeile"]: c for c in read_csv(run["dir"] / "calls.csv")}
+        cand = []
+        for s in read_csv(run["dir"] / "sites.csv"):
+            if s["zeichen"] not in ("T", "T*") or s["wirksam"] == "ja":
+                continue
+            lines = [x.split(":")[0] for x in s["log_aufrufe"].split(";") if x]
+            if any(calls[z]["hinter_logger_abfrage"] == "ja" for z in lines):
+                cand.append((s, lines))
+        if not cand:
+            continue
+        ctx = context(run["app"], run["file"], targets, cache)
+        src = (STUDY / run["run_id"] / "output.java").read_text(encoding="utf-8", errors="replace")
+        res = evaluator_result(ctx["orig"], src, ctx)
+        by_line = {cr.call.line: cr.call for cr in res.calls}
+        thr = catalog_level(ctx["threshold"])
+        for s, lines in cand:
+            parts = []
+            for z in lines:
+                c = by_line[int(z)]
+                q = call_queries(res.jf, c)
+                parts.append((z, c.level, c.guard, q, effective_extra(c.level, thr, c.guard, q)))
+            if all(x[4] for x in parts):
+                out.append({"run": run, "site_id": s["site_id"], "wirksam_bewerter": s["wirksam"],
+                            "zeilen": ";".join(x[0] for x in parts),
+                            "stufen": ";".join(x[1] for x in parts),
+                            "abfragen": ";".join(",".join(sorted(x[3])) or "-" for x in parts)})
+    return out
+
+
+def cmd_zusatz(runs: list[dict]) -> list[dict]:
+    n_sites = site_counts()
+    extra = extra_sites(runs)
+    add0, adda = Counter(), Counter()
+    for e in extra:
+        r = e["run"]
+        k = (r["app"], r["model"], r["prompt"], r["datei"], r["repetition"])
+        adda[k] += 1
+        if r["ok"]:
+            add0[k] += 1
+    tabs = {}
+    for name, k0, add in (("nk0", True, add0), ("alle", False, adda)):
+        h = coverage_table(runs, n_sites, k0)
+        tabs[name] = (h, {k: v + add[k] for k, v in h.items()})
+    rows, changed = [], set()
+    for a in ("roller", "teedy"):
+        for m in MODELS:
+            diff = {}
+            for name, (hb, hz) in tabs.items():
+                for tag, h in (("bewerter", hb), ("zusatz", hz)):
+                    diff[name, tag] = 100 * (cell_coverage(h, n_sites, a, m, "p2") - cell_coverage(h, n_sites, a, m, "p1"))
+            for pr in PROMPTS:
+                cov = {(name, tag): cell_coverage(h, n_sites, a, m, pr)
+                       for name, (hb, hz) in tabs.items() for tag, h in (("bewerter", hb), ("zusatz", hz))}
+                if any(abs(cov[n, "bewerter"] - cov[n, "zusatz"]) > 0 for n in tabs):
+                    changed.add((a, m, pr))
+                rows.append([a, m, pr,
+                             round(cov["nk0", "bewerter"], 4), round(cov["nk0", "zusatz"], 4),
+                             round(cov["alle", "bewerter"], 4), round(cov["alle", "zusatz"], 4),
+                             round(diff["nk0", "bewerter"], 2), round(diff["nk0", "zusatz"], 2),
+                             round(diff["alle", "bewerter"], 2), round(diff["alle", "zusatz"], 2)])
+    write_csv(OUT / "zusatz_loggerabfrage.csv",
+              ["anwendung", "modell", "prompt",
+               "abdeckung_nicht_kompilierend_0_bewerter", "abdeckung_nicht_kompilierend_0_zusatz",
+               "abdeckung_alle_laeufe_bewerter", "abdeckung_alle_laeufe_zusatz",
+               "differenz_p2_p1_pp_nicht_kompilierend_0_bewerter", "differenz_p2_p1_pp_nicht_kompilierend_0_zusatz",
+               "differenz_p2_p1_pp_alle_laeufe_bewerter", "differenz_p2_p1_pp_alle_laeufe_zusatz"], rows)
+    srows = [[e["run"]["run_id"], e["run"]["app"], e["run"]["model"], e["run"]["prompt"], e["run"]["datei"],
+              e["site_id"], e["zeilen"], e["stufen"], e["abfragen"], "ja" if e["run"]["ok"] else "nein",
+              e["wirksam_bewerter"], "ja"]
+             for e in sorted(extra, key=lambda e: (e["run"]["run_id"], e["site_id"]))
+             if (e["run"]["app"], e["run"]["model"], e["run"]["prompt"]) in changed]
+    write_csv(OUT / "zusatz_loggerabfrage_stellen.csv",
+              ["lauf", "anwendung", "modell", "prompt", "datei", "soll_stelle", "zeilen", "stufen", "abfragen",
+               "baut_und_tests_bestanden", "wirksam_bewerter", "wirksam_zusatz"], srows)
+    return extra
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Auswertung nach D45")
-    ap.add_argument("teil", choices=["herkunft", "auswertung", "alle"])
+    ap.add_argument("teil", choices=["herkunft", "auswertung", "alle", "zusatz"])
     args = ap.parse_args(argv)
     if args.teil in ("herkunft", "alle"):
         rows = cmd_herkunft()
@@ -541,6 +701,9 @@ def main(argv=None) -> None:
         cmd_ff4(runs)
         cmd_ff3(runs)
         cmd_praezision(runs)
+    if args.teil in ("auswertung", "alle", "zusatz"):
+        extra = cmd_zusatz(load_runs())
+        print(f"Zusatzrechnung Logger-Abfragen: {len(extra)} Stellen")
         print(f"Tabellen in {OUT.relative_to(ROOT)}")
 
 

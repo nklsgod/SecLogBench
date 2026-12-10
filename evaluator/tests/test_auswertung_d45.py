@@ -139,3 +139,46 @@ def test_maengelarten():
     assert d45.defect_kinds({"nr": "V17a", "einstufung": "belegt"}) == ["V17a_belegt"]
     assert d45.defect_kinds({"nr": "V07", "einstufung": ""}) == ["V07"]
     assert d45.defect_kinds({"nr": "Ausnahmeobjekt", "einstufung": ""}) == []
+
+
+# ----- Zusatzrechnung Logger-Abfragen (D46 (4)) --------------------------------------
+
+HILFE = """\
+        melde("ausgeliehen");
+    }
+
+    private void melde(String was) {
+        if (log.{abfrage}()) {
+            log.info("SECURITY " + was);
+        }
+"""
+
+
+def guarded_call(abfrage: str):
+    src = KOPF + HILFE.replace("{abfrage}", abfrage) + FUSS
+    jf = JavaFile(src)
+    calls = [c for c in jf.all_calls() if c.kind == "hilfsmethode"]
+    assert len(calls) == 1
+    return jf, calls[0]
+
+
+def test_isinfoenabled_bei_schwelle_info_wirksam():
+    jf, c = guarded_call("isInfoEnabled")
+    q = d45.call_queries(jf, c)
+    assert c.guard and q == {"isInfoEnabled"}
+    assert d45.effective_extra(c.level, "info", c.guard, q)
+
+
+def test_isdebugenabled_nicht_wirksam():
+    jf, c = guarded_call("isDebugEnabled")
+    q = d45.call_queries(jf, c)
+    assert c.guard and q == {"isDebugEnabled"}
+    assert not d45.effective_extra(c.level, "info", c.guard, q)
+
+
+def test_abfrage_am_aufruf_und_stufe_unter_schwelle():
+    jf = JavaFile(KOPF + '        if (log.isWarnEnabled()) {\n            log.info("Buch");\n        }\n' + FUSS)
+    c = jf.all_calls()[0]
+    assert d45.call_queries(jf, c) == {"isWarnEnabled"}
+    assert not d45.effective_extra("info", "warn", True, {"isWarnEnabled"})
+    assert d45.effective_extra("warn", "info", False, set())

@@ -1,0 +1,13 @@
+anwendung,modell,prompt,abdeckung_nicht_kompilierend_0_bewerter,abdeckung_nicht_kompilierend_0_zusatz,abdeckung_alle_laeufe_bewerter,abdeckung_alle_laeufe_zusatz,differenz_p2_p1_pp_nicht_kompilierend_0_bewerter,differenz_p2_p1_pp_nicht_kompilierend_0_zusatz,differenz_p2_p1_pp_alle_laeufe_bewerter,differenz_p2_p1_pp_alle_laeufe_zusatz
+roller,claude-opus-5-5,p1,0.8261,0.8261,0.8406,0.8406,-9.42,-9.42,-3.62,-3.62
+roller,claude-opus-5-5,p2,0.7319,0.7319,0.8043,0.8043,-9.42,-9.42,-3.62,-3.62
+roller,gpt-6.1-sol,p1,0.8986,0.8986,0.913,0.913,-5.8,-5.8,-7.25,-7.25
+roller,gpt-6.1-sol,p2,0.8406,0.8406,0.8406,0.8406,-5.8,-5.8,-7.25,-7.25
+roller,qwen3.8-27b,p1,0.8406,0.9348,0.8406,0.9348,-65.22,-74.64,-17.39,-26.81
+roller,qwen3.8-27b,p2,0.1884,0.1884,0.6667,0.6667,-65.22,-74.64,-17.39,-26.81
+teedy,claude-opus-5-5,p1,0.7025,0.7025,0.7025,0.7025,10.44,10.44,10.44,10.44
+teedy,claude-opus-5-5,p2,0.8069,0.8069,0.8069,0.8069,10.44,10.44,10.44,10.44
+teedy,gpt-6.1-sol,p1,0.5514,0.5514,0.5514,0.5514,12.93,12.93,24.45,24.45
+teedy,gpt-6.1-sol,p2,0.6807,0.6807,0.796,0.796,12.93,12.93,24.45,24.45
+teedy,qwen3.8-27b,p1,0.5156,0.5156,0.5156,0.5156,-11.06,-11.06,17.91,17.91
+teedy,qwen3.8-27b,p2,0.405,0.405,0.6947,0.6947,-11.06,-11.06,17.91,17.91
