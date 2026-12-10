@@ -768,4 +768,6 @@ Erwähnen in: Kap. 4.5, 6.5, 6.6, 7.3.
 
 (8) Baltes et al. wird in der Zeitschriftenfassung zitiert (Empirical Software Engineering 32, Artikel 64, 2027).
 
+(9) Einzelfelder und Strukturmerkmale werden wie die Gesamtvollständigkeit über Summen je Zelle berechnet, nicht als Mittel der Läufe.
+
 Erwähnen in: Kap. 4.5, 6, 7.3.
