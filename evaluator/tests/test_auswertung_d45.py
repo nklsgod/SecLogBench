@@ -182,3 +182,58 @@ def test_abfrage_am_aufruf_und_stufe_unter_schwelle():
     assert d45.call_queries(jf, c) == {"isWarnEnabled"}
     assert not d45.effective_extra("info", "warn", True, {"isWarnEnabled"})
     assert d45.effective_extra("warn", "info", False, set())
+
+
+# ----- Einzelfelder und Struktur über Summen (D46 (9)) ------------------------------
+
+
+class _CF:
+    def __init__(self, per_site):
+        self.per_site = per_site
+
+    def share(self, sid):
+        return 1.0
+
+
+def _site(sid, keys):
+    from types import SimpleNamespace
+    return SimpleNamespace(site={"site_id": sid}, hits=[SimpleNamespace(call=SimpleNamespace(key=k)) for k in keys])
+
+
+def test_einzelfelder_mittel_je_stelle_und_summe_je_zelle():
+    from types import SimpleNamespace
+    # Stelle s1 mit zwei Einträgen (ja, nein) -> 0,5; Stelle s2: F18 nicht verlangt -> nicht im Nenner
+    cfs = {1: _CF({"s1": {"F18": "ja"}}), 2: _CF({"s1": {"F18": "nein"}}), 3: _CF({"s2": {"F18": "n. a."}})}
+    res = SimpleNamespace(sites=[_site("s1", [1, 2]), _site("s2", [3])])
+    assert d45.site_field_shares(res, cfs, ["F18"]) == {"F18": [0.5]}
+    # zwei Läufe einer Zelle: Summe erfüllt / Summe verlangt, nicht Mittel der Läufe
+    leer = {f: [] for f in [*d45.FIELD_NAMES, d45.F18_OBJECT]}
+    lauf1 = {"shares": dict(leer, F11=[1.0]), "struct": {k: (0, 0) for k in d45.STRUCT_NAMES}}
+    lauf2 = {"shares": dict(leer, F11=[0.0, 0.0, 0.5]), "struct": {k: (0, 0) for k in d45.STRUCT_NAMES}}
+    z, n = d45.sum_cell([lauf1, lauf2])["F11"]
+    assert (z, n) == (1.5, 4)
+    assert d45.share(z, n) == 0.375  # Mittel der Läufe wäre (1,0 + 0,1667) / 2
+
+
+STRUKTUR = """\
+        log.info("SECURITY event=login_ok user={}", titel);
+        log.warn("SECURITY event=login_fail user={}", titel);
+        log.info("fertig");
+"""
+
+
+def test_struktur_je_lauf_und_summe_je_zelle():
+    import evaluate
+    src = KOPF + STRUKTUR + FUSS
+    res = d45.evaluate_source(src, src, [], {}, "info")
+    an, cfs = evaluate.analyse_fields(res, evaluate.catalog_ids())
+    st = d45.run_structure(an, cfs)
+    assert st["praefix"] == (2, 3)          # häufigstes Präfix SECURITY in zwei von drei Aufrufen
+    assert st["eigener_logger"] == (0, 3)   # Logger heißt log
+    assert st["korrelations_id"] == (0, 1)
+    assert st["fester_ereignisbezeichner"][1] == 3
+    zweiter = {"shares": {f: [] for f in [*d45.FIELD_NAMES, d45.F18_OBJECT]},
+               "struct": dict(st, praefix=(1, 1), korrelations_id=(1, 1))}
+    c = d45.sum_cell([{"shares": zweiter["shares"], "struct": st}, zweiter])
+    assert c["praefix"] == (3, 4)
+    assert c["korrelations_id"] == (1, 2)

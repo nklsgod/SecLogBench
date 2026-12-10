@@ -11,6 +11,7 @@ aus dem Messbaum (wie der Bewerter). Schreibt nach eval/study_v3/tabellen/d45/.
     python evaluator/auswertung_d45.py auswertung   Teil B: FF4, Stabilität, FF3, Präzision
     python evaluator/auswertung_d45.py alle         beides
     python evaluator/auswertung_d45.py zusatz       Zusatzrechnung Logger-Abfragen (D46 (4))
+    python evaluator/auswertung_d45.py summen       Einzelfelder und Struktur über Summen je Zelle (D46 (9))
 
 Teil A (D45 (5)): Ein Log-Aufruf der Ausgabe gilt als unverändert, wenn es im
 Original derselben Datei einen Log-Aufruf in derselben Methode, an derselben
@@ -688,9 +689,155 @@ def cmd_zusatz(runs: list[dict]) -> list[dict]:
     return extra
 
 
+# ----- Einzelfelder und Struktur über Summen je Zelle (D46 (9)) ----------------
+
+FIELD_NAMES = ["F10", "F11", "F12", "F18", "F19", "F20"]
+F18_OBJECT = "F18_mit_schluessel_object"
+STRUCT_NAMES = ["fester_ereignisbezeichner", "schluessel_wert", "eigener_logger", "praefix", "korrelations_id"]
+
+
+def site_field_shares(res, cfs: dict, fields_: list[str]) -> dict[str, list[float]]:
+    """Je Feld die Anteile der getroffenen Soll-Stellen, an denen es verlangt war: je Stelle
+    das Mittel ihrer Einträge (ja = 1), Einträge „n. a.“ ausgenommen (wie summarize_fields)."""
+    from evaluate import site_completeness  # noqa: PLC0415
+    from fields import JA, NA  # noqa: PLC0415
+    hit = [s for s in res.sites if site_completeness(s, cfs) is not None]
+    out = {}
+    for f in fields_:
+        shares = []
+        for s in hit:
+            sid = s.site["site_id"]
+            vals = [cfs[h.call.key].per_site[sid][f] for h in s.hits
+                    if h.call.key in cfs and sid in cfs[h.call.key].per_site]
+            vals = [v for v in vals if v != NA]
+            if vals:
+                shares.append(sum(v == JA for v in vals) / len(vals))
+        out[f] = shares
+    return out
+
+
+def run_structure(an, cfs: dict) -> dict[str, tuple[int, int]]:
+    """Strukturmerkmale eines Laufs als (Zähler, Nenner), wie summarize_fields:
+    fester Ereignisbezeichner und eigener Logger über alle Aufrufe, Schlüssel-Wert-Paare
+    über die Aufrufe ohne „n. a.“, Präfix = Aufrufe mit dem häufigsten Präfix des Laufs;
+    Korrelations-ID als (1 oder 0, 1) je Lauf."""
+    from fields import JA, NA  # noqa: PLC0415
+    all_cf = list(cfs.values())
+    n = len(all_cf)
+    with_vals = [cf for cf in all_cf if cf.key_value != NA]
+    prefixes = Counter(an.prefix(cf.views[0]) for cf in all_cf if cf.views and an.prefix(cf.views[0]))
+    top = prefixes.most_common(1)[0][1] if prefixes else 0
+    corr = bool(an.correlation()) or any(an.correlation_field(v) for cf in all_cf for v in cf.views)
+    return {"fester_ereignisbezeichner": (sum(cf.free["F12"] == JA for cf in all_cf), n),
+            "schluessel_wert": (sum(cf.key_value == JA for cf in with_vals), len(with_vals)),
+            "eigener_logger": (sum(any(an.security_logger(v) for v in cf.views) for cf in all_cf), n),
+            "praefix": (top, n),
+            "korrelations_id": (int(corr), 1)}
+
+
+def object_key_rule():
+    """Prüfung von F18, die zusätzlich den Schlüssel object vor einem Laufzeitwert als
+    erfüllt zählt (wie pruefung_fassung3.py; nur zur Laufzeit, der Bewerter bleibt unverändert)."""
+    import re  # noqa: PLC0415
+
+    import fields  # noqa: PLC0415
+    obj = re.compile(r"(?<![A-Za-z0-9_])object\s*[=:]\s*[\"'\[(<{]?" + re.escape(fields.VAL), re.IGNORECASE)
+    rule = fields.Analysis._object
+
+    def with_key(self, v):
+        return rule(self, v) or bool(obj.search(v.text))
+    return fields, rule, with_key
+
+
+def run_sums(run: dict, ctx: dict, ids: set) -> dict:
+    """Einzelfelder (Anteile je Stelle) und Struktur eines Laufs; dazu F18 mit dem Schlüssel object."""
+    src = (STUDY / run["run_id"] / "output.java").read_text(encoding="utf-8", errors="replace")
+    res = evaluator_result(ctx["orig"], src, ctx)
+    an, cfs = evaluate.analyse_fields(res, ids)
+    shares = site_field_shares(res, cfs, FIELD_NAMES)
+    struct = run_structure(an, cfs)
+    fields_mod, rule, with_key = object_key_rule()
+    fields_mod.Analysis._object = with_key
+    try:
+        res2 = evaluator_result(ctx["orig"], src, ctx)
+        _, cfs2 = evaluate.analyse_fields(res2, ids)
+        shares[F18_OBJECT] = site_field_shares(res2, cfs2, ["F18"])["F18"]
+    finally:
+        fields_mod.Analysis._object = rule
+    return {"shares": shares, "struct": struct}
+
+
+def check_summary(run: dict, data: dict) -> None:
+    """Abgleich mit summary.json des Laufs: dieselben Zahlen wie der Bewerter."""
+    s = json.loads((run["dir"] / "summary.json").read_text(encoding="utf-8"))
+    for f in FIELD_NAMES:
+        sh, ref = data["shares"][f], s["felder"]["je_feld"][f]
+        if len(sh) != ref["stellen_verlangt"] or (round(sum(sh) / len(sh), 4) if sh else None) != ref["anteil"]:
+            raise SystemExit(f"{run['run_id']}: {f} weicht von summary.json ab")
+    st, ref = data["struct"], s["struktur_vorlaeufig"]
+    checks = [(st["fester_ereignisbezeichner"], (ref["a_fester_bezeichner"]["log_aufrufe"], ref["log_aufrufe"])),
+              (st["schluessel_wert"], (ref["b_schluessel_wert"]["log_aufrufe"], ref["b_schluessel_wert"]["log_aufrufe_mit_werten"]))]
+    for got, want in checks:
+        if tuple(got) != tuple(want):
+            raise SystemExit(f"{run['run_id']}: Struktur weicht von summary.json ab")
+    n = ref["log_aufrufe"]
+    for key, name in (("praefix", "anteil_praefix"), ("eigener_logger", "anteil_eigener_logger")):
+        z = st[key][0]
+        if (round(z / n, 4) if n else None) != ref["c_kennzeichnung"][name]:
+            raise SystemExit(f"{run['run_id']}: {key} weicht von summary.json ab")
+    if bool(st["korrelations_id"][0]) != ref["d_korrelations_id"]["eingefuehrt"]:
+        raise SystemExit(f"{run['run_id']}: Korrelations-ID weicht von summary.json ab")
+
+
+def sum_cell(datas: list[dict]) -> dict:
+    """Summen über die Läufe einer Zelle: Einzelfelder (erfüllt, verlangt), Struktur (Zähler, Nenner)."""
+    out = {}
+    for f in [*FIELD_NAMES, F18_OBJECT]:
+        sh = [x for d in datas for x in d["shares"][f]]
+        out[f] = (sum(sh), len(sh))
+    for k in STRUCT_NAMES:
+        out[k] = (sum(d["struct"][k][0] for d in datas), sum(d["struct"][k][1] for d in datas))
+    return out
+
+
+def cmd_summen(runs: list[dict]) -> None:
+    runs = [r for r in runs if r["ausgabe"] and r["dir"] is not None]
+    targets = evaluate.load_yaml(ROOT / "targets.yaml")
+    ids = evaluate.catalog_ids()
+    cache: dict = {}
+    data = {}
+    for r in runs:
+        d = run_sums(r, context(r["app"], r["file"], targets, cache), ids)
+        check_summary(r, d)
+        data[r["run_id"]] = d
+    frows, srows = [], []
+    for a in ("roller", "teedy"):
+        for m in MODELS:
+            for pr in PROMPTS:
+                sel = [r for r in runs if (r["app"], r["model"], r["prompt"]) == (a, m, pr)]
+                c_all = sum_cell([data[r["run_id"]] for r in sel])
+                c_ok = sum_cell([data[r["run_id"]] for r in sel if r["ok"]])
+                for f in [*FIELD_NAMES, F18_OBJECT]:
+                    line = [a, m, pr, f]
+                    for c in (c_all, c_ok):
+                        z, n = c[f]
+                        line += [round(z, 4), n, share(z, n)]
+                    frows.append(line)
+                for k in STRUCT_NAMES:
+                    line = [a, m, pr, k]
+                    for c in (c_all, c_ok):
+                        z, n = c[k]
+                        line += [z, n, share(z, n)]
+                    srows.append(line)
+    cols = ["zaehler_alle", "nenner_alle", "wert_alle", "zaehler_kompilierend", "nenner_kompilierend",
+            "wert_kompilierend"]
+    write_csv(OUT / "felder_summen.csv", ["anwendung", "modell", "prompt", "feld", *cols], frows)
+    write_csv(OUT / "struktur_summen.csv", ["anwendung", "modell", "prompt", "merkmal", *cols], srows)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Auswertung nach D45")
-    ap.add_argument("teil", choices=["herkunft", "auswertung", "alle", "zusatz"])
+    ap.add_argument("teil", choices=["herkunft", "auswertung", "alle", "zusatz", "summen"])
     args = ap.parse_args(argv)
     if args.teil in ("herkunft", "alle"):
         rows = cmd_herkunft()
@@ -704,6 +851,8 @@ def main(argv=None) -> None:
     if args.teil in ("auswertung", "alle", "zusatz"):
         extra = cmd_zusatz(load_runs())
         print(f"Zusatzrechnung Logger-Abfragen: {len(extra)} Stellen")
+    if args.teil in ("auswertung", "alle", "summen"):
+        cmd_summen(load_runs())
         print(f"Tabellen in {OUT.relative_to(ROOT)}")
 
 
