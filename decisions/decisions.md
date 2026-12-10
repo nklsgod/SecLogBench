@@ -746,3 +746,26 @@ Entschieden am 08.12.2026. Jede Abweichung zwischen Handprüfung und Bewerter (F
 (11) Umsetzung: Der größte Beitrag einer Datei zur Differenz P2 − P1 wird als Betrag geteilt durch die Summe aller Beträge angegeben, mit Vorzeichen und Richtung; sind alle Beiträge null, steht „keine Veränderung“. Mängelarten sind die V-Nummern; V17b wird als „davon V17b“ bei V17a geführt (D18); Ausnahmeobjekte werden getrennt als Hinweis berichtet (D30 (5)). Für V13 und V16 gibt es keine Handprüfung; dort steht „nicht von Hand geprüft“. Die Katalogpräzision wird wie FF3 über alle auswertbaren Läufe und ergänzend nur über kompilierende Läufe berichtet.
 
 Erwähnen in: Kap. 4.5, 6.5, 6.6, 7.3.
+
+## D46 — Festlegungen für die Beschreibung der Kennzahlen
+
+- **Datum:** 2026-12-10
+- **Status:** gültig
+
+(1) „Kompilierend“ heißt: baut und besteht die Tests; in der Studie sind das dieselben 226 Läufe.
+
+(2) Die Feldvollständigkeit wird als Hauptzahl über alle getroffenen Soll-Stellen zusammen berechnet, wie die Abdeckung und die Raten bei FF3.
+
+(3) Bei E und S ist der Nenner die 60 Codestellen der Stichprobe; die zwei Codestellen mit Klasse T bilden eine dritte Gruppe.
+
+(4) Log-Aufrufe hinter isInfoEnabled(), isWarnEnabled() oder isErrorEnabled() zählt der Bewerter als nicht wirksam; das bleibt die Hauptzahl. In einer Zusatzrechnung gelten sie als wirksam, wenn ihre Stufe die Schwelle erreicht; beide Werte werden berichtet (vgl. D42 (14)).
+
+(5) Bei der Katalogpräzision bleibt CreateUserBean in den Roller-Zellen und wird zusätzlich einzeln ausgewiesen.
+
+(6) Die erweiterte Sicherheitsrelevanz wird nicht berichtet.
+
+(7) Es gibt zwei Kompilierquoten: für FF2 (c) über alle 252 Läufe, für FF4 über die Läufe der Dateien mit Soll-Stelle (ohne CreateUserBean).
+
+(8) Baltes et al. wird in der Zeitschriftenfassung zitiert (Empirical Software Engineering 32, Artikel 64, 2027).
+
+Erwähnen in: Kap. 4.5, 6, 7.3.
