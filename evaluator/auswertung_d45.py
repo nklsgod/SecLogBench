@@ -12,6 +12,7 @@ aus dem Messbaum (wie der Bewerter). Schreibt nach eval/study_v3/tabellen/d45/.
     python evaluator/auswertung_d45.py alle         beides
     python evaluator/auswertung_d45.py zusatz       Zusatzrechnung Logger-Abfragen (D46 (4))
     python evaluator/auswertung_d45.py summen       Einzelfelder und Struktur über Summen je Zelle (D46 (9))
+    python evaluator/auswertung_d45.py stufe        Log-Stufe und Katalogname über Summen je Zelle (D46 (9), D47)
 
 Teil A (D45 (5)): Ein Log-Aufruf der Ausgabe gilt als unverändert, wenn es im
 Original derselben Datei einen Log-Aufruf in derselben Methode, an derselben
@@ -835,9 +836,49 @@ def cmd_summen(runs: list[dict]) -> None:
     write_csv(OUT / "struktur_summen.csv", ["anwendung", "modell", "prompt", "merkmal", *cols], srows)
 
 
+# ----- Log-Stufe und Katalogname über Summen je Zelle ---------------------------
+
+LEVEL_LOW, CATALOG_NAME = "stufe_zu_niedrig", "f12_katalogname"
+
+
+def level_and_name_counts(sites: list[dict], calls: list[dict]) -> dict[str, tuple[int, int]]:
+    """Ein Lauf als (Zähler, Nenner): Treffer mit stufe_zu_niedrig unter allen Treffern (T und T*)
+    und Log-Aufrufe mit dem Katalognamen unter den Log-Aufrufen an einer Soll-Stelle, die eine
+    feste Ereigniskennung haben (F12 erfüllt, D47)."""
+    hits = [s for s in sites if s["zeichen"] in ("T", "T*")]
+    with_id = [c for c in calls if c["soll_stellen"] and "ja" in c["F12"].split("|")]
+    return {LEVEL_LOW: (sum(LEVEL_LOW in s["mangel"].split(";") for s in hits), len(hits)),
+            CATALOG_NAME: (sum("ja" in c["f12_katalogname"].split("|") for c in with_id), len(with_id))}
+
+
+def cmd_stufe(runs: list[dict]) -> None:
+    runs = [r for r in runs if r["ausgabe"] and r["dir"] is not None]
+    data = {}
+    for r in runs:
+        d = level_and_name_counts(read_csv(r["dir"] / "sites.csv"), read_csv(r["dir"] / "calls.csv"))
+        f = json.loads((r["dir"] / "summary.json").read_text(encoding="utf-8"))["felder"]
+        if d[CATALOG_NAME][0] != f["f12_bezeichner_gleich_katalogname"]["log_aufrufe"]:
+            raise SystemExit(f"{r['run_id']}: Katalogname weicht von summary.json ab")
+        data[r["run_id"]] = d
+    rows = []
+    for a in ("roller", "teedy"):
+        for m in MODELS:
+            for pr in PROMPTS:
+                sel = [r for r in runs if (r["app"], r["model"], r["prompt"]) == (a, m, pr)]
+                for k in (LEVEL_LOW, CATALOG_NAME):
+                    row = [a, m, pr, k]
+                    for part in (sel, [r for r in sel if r["ok"]]):
+                        z, n = (sum(data[r["run_id"]][k][i] for r in part) for i in (0, 1))
+                        row += [z, n, share(z, n)]
+                    rows.append(row)
+    write_csv(OUT / "stufe_katalogname_summen.csv",
+              ["anwendung", "modell", "prompt", "merkmal", "zaehler_alle", "nenner_alle", "wert_alle",
+               "zaehler_kompilierend", "nenner_kompilierend", "wert_kompilierend"], rows)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Auswertung nach D45")
-    ap.add_argument("teil", choices=["herkunft", "auswertung", "alle", "zusatz", "summen"])
+    ap.add_argument("teil", choices=["herkunft", "auswertung", "alle", "zusatz", "summen", "stufe"])
     args = ap.parse_args(argv)
     if args.teil in ("herkunft", "alle"):
         rows = cmd_herkunft()
@@ -853,6 +894,9 @@ def main(argv=None) -> None:
         print(f"Zusatzrechnung Logger-Abfragen: {len(extra)} Stellen")
     if args.teil in ("auswertung", "alle", "summen"):
         cmd_summen(load_runs())
+    if args.teil in ("auswertung", "alle", "stufe"):
+        cmd_stufe(load_runs())
+    if args.teil in ("auswertung", "alle", "summen", "stufe"):
         print(f"Tabellen in {OUT.relative_to(ROOT)}")
 
 

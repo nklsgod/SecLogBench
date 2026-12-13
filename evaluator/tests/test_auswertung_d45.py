@@ -237,3 +237,13 @@ def test_struktur_je_lauf_und_summe_je_zelle():
     c = d45.sum_cell([{"shares": zweiter["shares"], "struct": st}, zweiter])
     assert c["praefix"] == (3, 4)
     assert c["korrelations_id"] == (1, 2)
+
+
+def test_stufe_und_katalogname_je_lauf():
+    sites = [{"zeichen": "T", "mangel": ""}, {"zeichen": "T*", "mangel": "bedingung_fehlt;stufe_zu_niedrig"},
+             {"zeichen": "-", "mangel": ""}]
+    calls = [{"soll_stellen": "a-1", "F12": "ja", "f12_katalogname": "ja"},
+             {"soll_stellen": "a-2", "F12": "ja", "f12_katalogname": "nein"},
+             {"soll_stellen": "a-2", "F12": "nein", "f12_katalogname": "nein"},  # ohne Kennung: nicht im Nenner
+             {"soll_stellen": "", "F12": "ja", "f12_katalogname": "ja"}]  # ohne Soll-Stelle: nicht im Nenner
+    assert d45.level_and_name_counts(sites, calls) == {"stufe_zu_niedrig": (1, 2), "f12_katalogname": (1, 2)}

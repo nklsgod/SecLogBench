@@ -1,0 +1,25 @@
+anwendung,modell,prompt,merkmal,zaehler_alle,nenner_alle,wert_alle,zaehler_kompilierend,nenner_kompilierend,wert_kompilierend
+roller,claude-opus-5-5,p1,stufe_zu_niedrig,41,129,0.3178,39,126,0.3095
+roller,claude-opus-5-5,p1,f12_katalogname,0,26,0.0,0,26,0.0
+roller,claude-opus-5-5,p2,stufe_zu_niedrig,32,129,0.2481,32,119,0.2689
+roller,claude-opus-5-5,p2,f12_katalogname,113,142,0.7958,103,132,0.7803
+roller,gpt-6.1-sol,p1,stufe_zu_niedrig,34,132,0.2576,32,129,0.2481
+roller,gpt-6.1-sol,p1,f12_katalogname,0,0,nicht berechenbar,0,0,nicht berechenbar
+roller,gpt-6.1-sol,p2,stufe_zu_niedrig,15,122,0.123,15,122,0.123
+roller,gpt-6.1-sol,p2,f12_katalogname,32,48,0.6667,32,48,0.6667
+roller,qwen3.8-27b,p1,stufe_zu_niedrig,30,131,0.229,30,131,0.229
+roller,qwen3.8-27b,p1,f12_katalogname,0,54,0.0,0,54,0.0
+roller,qwen3.8-27b,p2,stufe_zu_niedrig,53,107,0.4953,11,36,0.3056
+roller,qwen3.8-27b,p2,f12_katalogname,53,81,0.6543,17,24,0.7083
+teedy,claude-opus-5-5,p1,stufe_zu_niedrig,356,457,0.779,356,457,0.779
+teedy,claude-opus-5-5,p1,f12_katalogname,5,316,0.0158,5,316,0.0158
+teedy,claude-opus-5-5,p2,stufe_zu_niedrig,3,518,0.0058,3,518,0.0058
+teedy,claude-opus-5-5,p2,f12_katalogname,456,480,0.95,456,480,0.95
+teedy,gpt-6.1-sol,p1,stufe_zu_niedrig,282,381,0.7402,282,381,0.7402
+teedy,gpt-6.1-sol,p1,f12_katalogname,6,310,0.0194,6,310,0.0194
+teedy,gpt-6.1-sol,p2,stufe_zu_niedrig,13,511,0.0254,10,437,0.0229
+teedy,gpt-6.1-sol,p2,f12_katalogname,404,492,0.8211,335,417,0.8034
+teedy,qwen3.8-27b,p1,stufe_zu_niedrig,251,331,0.7583,251,331,0.7583
+teedy,qwen3.8-27b,p1,f12_katalogname,0,178,0.0,0,178,0.0
+teedy,qwen3.8-27b,p2,stufe_zu_niedrig,52,446,0.1166,49,260,0.1885
+teedy,qwen3.8-27b,p2,f12_katalogname,273,382,0.7147,131,235,0.5574

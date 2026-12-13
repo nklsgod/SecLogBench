@@ -771,3 +771,18 @@ Erwähnen in: Kap. 4.5, 6.5, 6.6, 7.3.
 (9) Einzelfelder und Strukturmerkmale werden wie die Gesamtvollständigkeit über Summen je Zelle berechnet, nicht als Mittel der Läufe.
 
 Erwähnen in: Kap. 4.5, 6, 7.3.
+
+## D47 — Nenner beim Katalognamen
+
+- **Datum:** 2026-12-13
+- **Status:** gültig
+
+(1) Die Übereinstimmung mit dem Katalognamen wird gesondert erfasst: Anteil der einer Soll-Stelle zugeordneten Log-Aufrufe mit fester Ereigniskennung, deren Kennung mit dem im Ereigniskatalog hinterlegten Namen übereinstimmt (Variante B). Im Nenner stehen nur einer Soll-Stelle zugeordnete Log-Aufrufe, bei denen F12 erfüllt ist. Berechnet wird über Summen je Zelle nach D46 (9).
+
+(2) Begründung: „Da mit der Vollständigkeit des Feldes F12 bereits erfasst wird, wie häufig eine feste Ereigniskennung vergeben wurde, soll zusätzlich untersucht werden, inwiefern sich die Modelle bei der Vergabe einer festen Ereigniskennung an den im Ereigniskatalog vorgegebenen Namen halten.“
+
+(3) Die Entscheidung wurde nach Kenntnis der bisherigen Ergebnisse getroffen. Bis dahin standen alle einer Soll-Stelle zugeordneten Log-Aufrufe im Nenner (1.342 von 3.962, 33,87 %).
+
+(4) Der Bewerter und die Ergebnisse je Lauf bleiben unverändert; der Anteil in `summary.json` behält den bisherigen Nenner. Die Werte nach (1) stehen in `eval/study_v3/tabellen/d45/stufe_katalogname_summen.csv`.
+
+Erwähnen in: Kap. 4.5, 6.4.
